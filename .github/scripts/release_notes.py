@@ -30,7 +30,7 @@ if branch in ('1.7.10', 'arena/7b85b4be-immersive-engineering'):
 
 ## Внесённые изменения
 
-Последний коммит сборки: {subject} (`{short}`).
+{subject}.
 
 ## Установка
 
@@ -40,7 +40,7 @@ if branch in ('1.7.10', 'arena/7b85b4be-immersive-engineering'):
 4. Установите на сервер [EventHelper](https://github.com/Max-Haswell/EventHelper/releases). Клиентская сборка не требует EventHelper.
 5. Удалите предыдущие версии Immersive Engineering из соответствующих папок `mods` и перезапустите клиент и сервер.
 
-'''.format(version=version, subject=subject, short=commit[:7], client=clients[0], server=servers[0], commit=commit, run_id=run_id, attempt=run_attempt)
+'''.format(version=version, subject=subject, client=clients[0], server=servers[0], commit=commit, run_id=run_id, attempt=run_attempt)
 else:
     if len(files) != 1:
         raise SystemExit('Expected exactly one Minecraft 1.12.2 JAR')

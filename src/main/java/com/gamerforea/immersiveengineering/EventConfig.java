@@ -26,7 +26,7 @@ public final class EventConfig
 		}
 		catch (final Throwable throwable)
 		{
-			System.err.println("Failed load config. Use default values.");
+			System.err.println("[Immersive Engineering] Не удалось загрузить ImmersiveEnginnering.cfg (сервер: config/Events, клиент: config). Часть настроек может использовать значения по умолчанию. Причина: " + throwable);
 			throwable.printStackTrace();
 		}
 	}

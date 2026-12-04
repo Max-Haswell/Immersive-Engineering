@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Fast checks that do not need a running Minecraft server."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/metal'
+
+
+class RegressionChecks(unittest.TestCase):
+    def test_fuel_math(self):
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output,
+                            str(METAL / 'DieselFuelMath.java'),
+                            str(ROOT / 'tests/DieselFuelMathTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'DieselFuelMathTest'], check=True)
+
+    def test_generator_uses_fuel_guard(self):
+        source = (METAL / 'TileEntityDieselGenerator.java').read_text()
+        self.assertIn('if(run && DieselFuelMath.isUsable(burnTime))', source)
+        self.assertIn('DieselFuelMath.consumptionPerTick(burnTime)', source)
+        handler = (ROOT / 'src/main/java/blusunrize/immersiveengineering/api/energy/DieselHandler.java').read_text()
+        self.assertIn('return time==null ? 0 : time;', handler)
+
+    def test_creative_capacitor_checks_loaded_block(self):
+        source = (METAL / 'TileEntityCapacitorCreative.java').read_text()
+        self.assertIn('if (worldObj.blockExists(xCoord+to.offsetX, yCoord+to.offsetY, zCoord+to.offsetZ))\n\t\t{', source)
+
+    def test_release_notes_do_not_show_commit_hash(self):
+        commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
+        with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+            release = Path(tmp) / 'release-jars'
+            release.mkdir()
+            for kind in ('client', 'server'):
+                (release / ('ImmersiveEngineering-v0.7.11-' + kind + '.jar')).touch()
+            env = dict(os.environ, BRANCH='arena/7b85b4be-immersive-engineering',
+                       COMMIT=commit, RUN_ID='1', RUN_ATTEMPT='1')
+            subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')],
+                           cwd=tmp, env=env, check=True, capture_output=True)
+            notes = (release / 'RELEASE_NOTES.md').read_text()
+            self.assertNotIn(commit[:7], notes)
+            self.assertNotIn('Последний коммит', notes)
+            self.assertIn('EventHelper', notes)
+            self.assertIn('-client.jar', notes)
+            self.assertIn('-server.jar', notes)
+
+
+if __name__ == '__main__':
+    unittest.main()

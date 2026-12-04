@@ -35,9 +35,8 @@ public class DieselHandler
 	}
 	public static int getBurnTime(Fluid fuel)
 	{
-		if(fuel!=null)
-			return dieselGenBurnTime.get(fuel.getName());
-		return 0;
+		Integer time = fuel==null ? null : dieselGenBurnTime.get(fuel.getName());
+		return time==null ? 0 : time;
 	}
 	public static boolean isValidFuel(Fluid fuel)
 	{

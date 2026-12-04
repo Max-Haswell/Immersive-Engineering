@@ -43,7 +43,7 @@ public class TileEntityCapacitorCreative extends TileEntityCapacitorLV {
 		if (sideConfig[side]!=1)
 			return;
 		ForgeDirection to = ForgeDirection.getOrientation(side);
-		if (worldObj.blockExists(xCoord+to.offsetX, yCoord+to.offsetY, zCoord+to.offsetZ));
+		if (worldObj.blockExists(xCoord+to.offsetX, yCoord+to.offsetY, zCoord+to.offsetZ))
 		{
 			TileEntity te = worldObj.getTileEntity(xCoord+to.offsetX, yCoord+to.offsetY, zCoord+to.offsetZ);
 			if (te instanceof IEnergyReceiver)

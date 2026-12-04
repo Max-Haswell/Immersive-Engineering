@@ -104,10 +104,10 @@ public class TileEntityDieselGenerator extends TileEntityMultiblockPart implemen
 			else
 				run = !worldObj.isBlockIndirectlyGettingPowered(xCoord+(facing==4||facing==(mirrored?2:3)?1:-1), yCoord, zCoord+(facing==2||facing==(mirrored?5:4)?1:-1));
 
-			if(run && tank.getFluid()!=null && tank.getFluid().getFluid()!=null)
+			int burnTime = tank.getFluid()==null ? 0 : DieselHandler.getBurnTime(tank.getFluid().getFluid());
+			if(run && DieselFuelMath.isUsable(burnTime))
 			{
-				int burnTime = DieselHandler.getBurnTime(tank.getFluid().getFluid());
-				int fluidConsumed = 1000/burnTime;
+				int fluidConsumed = DieselFuelMath.consumptionPerTick(burnTime);
 				int output = Config.getInt("dieselGen_output");
 				int connected = 0;
 				IEnergyReceiver[] receivers = new IEnergyReceiver[3];
