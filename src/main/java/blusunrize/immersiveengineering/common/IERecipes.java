@@ -56,6 +56,12 @@ public class IERecipes
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemEarmuffs.instance), " S ", "S S", "W W", 'S', "stickIron", 'W', new ItemStack(Blocks.wool, 1, OreDictionary.WILDCARD_VALUE));
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemPowerpack.instance), "LBL", "WCW", 'L', Items.leather, 'B', new ItemStack(IEContent.blockMetalDevice, 1, BlockMetalDevices.META_capacitorLV), 'C', new ItemStack(IEContent.blockMetalDevice, 1, BlockMetalDevices.META_connectorLV), 'W', new ItemStack(IEContent.itemWireCoil, 1, 0));
 
+		// Faraday suit: aluminium plates in standard armor shapes.
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemFaradaySuit.helmet), "AAA", "A A", 'A', "plateAluminum");
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemFaradaySuit.chestplate), "A A", "AAA", "AAA", 'A', "plateAluminum");
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemFaradaySuit.leggings), "AAA", "A A", "A A", 'A', "plateAluminum");
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemFaradaySuit.boots), "A A", "A A", 'A', "plateAluminum");
+
 		// Steel armor uses standard armor shapes and Ore Dictionary steel.
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelArmor.helmet), "III", "I I", 'I', "ingotSteel");
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelArmor.chestplate), "I I", "III", "III", 'I', "ingotSteel");

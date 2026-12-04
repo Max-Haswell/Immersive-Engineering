@@ -1019,3 +1019,10 @@ item.ImmersiveEngineering.powerpack.name=Аккумуляторный рюкза
 
 item.ImmersiveEngineering.earmuffs.name=Защитные наушники
 desc.ImmersiveEngineering.earmuffs.scope=Уменьшают громкость механизмов Immersive Engineering
+
+# Faraday suit
+item.ImmersiveEngineering.faradayHelmet.name=Шлем Фарадея
+item.ImmersiveEngineering.faradayChestplate.name=Нагрудник Фарадея
+item.ImmersiveEngineering.faradayLeggings.name=Поножи Фарадея
+item.ImmersiveEngineering.faradayBoots.name=Ботинки Фарадея
+desc.ImmersiveEngineering.faraday.scope=Полный комплект защищает от урона типа flux

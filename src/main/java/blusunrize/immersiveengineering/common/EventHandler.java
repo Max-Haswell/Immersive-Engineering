@@ -405,6 +405,11 @@ public class EventHandler
 	@SubscribeEvent(priority = EventPriority.LOWEST)
 	public void onLivingHurt(LivingHurtEvent event)
 	{
+		if (blusunrize.immersiveengineering.common.items.ItemFaradaySuit.protects(event.entityLiving, event.source))
+		{
+			event.setCanceled(true);
+			return;
+		}
 		if (event.source.isFireDamage() && event.entityLiving.getActivePotionEffect(IEPotions.flammable) != null)
 		{
 			int amp = event.entityLiving.getActivePotionEffect(IEPotions.flammable).getAmplifier();

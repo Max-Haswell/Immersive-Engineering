@@ -1019,3 +1019,10 @@ item.ImmersiveEngineering.powerpack.name=Capacitor Backpack
 
 item.ImmersiveEngineering.earmuffs.name=Ear Defenders
 desc.ImmersiveEngineering.earmuffs.scope=Reduces Immersive Engineering machine sounds
+
+# Faraday suit
+item.ImmersiveEngineering.faradayHelmet.name=Faraday Helmet
+item.ImmersiveEngineering.faradayChestplate.name=Faraday Chestplate
+item.ImmersiveEngineering.faradayLeggings.name=Faraday Leggings
+item.ImmersiveEngineering.faradayBoots.name=Faraday Boots
+desc.ImmersiveEngineering.faraday.scope=Full suit protects against flux damage
