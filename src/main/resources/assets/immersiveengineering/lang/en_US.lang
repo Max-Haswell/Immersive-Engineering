@@ -1008,3 +1008,9 @@ item.ImmersiveEngineering.steelAxe.name=Steel Axe
 item.ImmersiveEngineering.steelShovel.name=Steel Shovel
 item.ImmersiveEngineering.steelHoe.name=Steel Hoe
 item.ImmersiveEngineering.steelSword.name=Steel Sword
+
+# Steel armor
+item.ImmersiveEngineering.steelHelmet.name=Steel Helmet
+item.ImmersiveEngineering.steelChestplate.name=Steel Chestplate
+item.ImmersiveEngineering.steelLeggings.name=Steel Leggings
+item.ImmersiveEngineering.steelBoots.name=Steel Boots

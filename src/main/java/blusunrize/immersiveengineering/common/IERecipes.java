@@ -53,6 +53,12 @@ public class IERecipes
 		String[] metals = {"Iron","Copper","Aluminum","Lead","Silver","Nickel","Constantan","Electrum","Steel"};
 
 
+		// Steel armor uses standard armor shapes and Ore Dictionary steel.
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelArmor.helmet), "III", "I I", 'I', "ingotSteel");
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelArmor.chestplate), "I I", "III", "III", 'I', "ingotSteel");
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelArmor.leggings), "III", "I I", "I I", 'I', "ingotSteel");
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelArmor.boots), "I I", "I I", 'I', "ingotSteel");
+
 		// Steel tools: accept steel ingots and wooden sticks registered by other mods.
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelTools.pickaxe), "III", " S ", " S ", 'I', "ingotSteel", 'S', "stickWood");
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelTools.axe), "II", "IS", " S", 'I', "ingotSteel", 'S', "stickWood").setMirrored(true);

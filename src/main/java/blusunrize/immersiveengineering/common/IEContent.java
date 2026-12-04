@@ -269,6 +269,7 @@ public class IEContent
 		WireType.ieWireCoil = itemWireCoil;
 		itemTool = new ItemIETool();
 		blusunrize.immersiveengineering.common.items.SteelTools.register();
+		blusunrize.immersiveengineering.common.items.SteelArmor.register();
 		itemToolbox = new ItemToolbox();
 		itemRevolver = new ItemRevolver();
 		itemBullet = new ItemBullet();

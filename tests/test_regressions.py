@@ -45,6 +45,25 @@ class RegressionChecks(unittest.TestCase):
                 text = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text()
                 self.assertIn('item.ImmersiveEngineering.steel' + name + '.name=', text)
 
+    def test_steel_armor_resources_and_recipes(self):
+        import struct
+        source = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/items/SteelArmor.java').read_text()
+        recipes = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IERecipes.java').read_text()
+        for name in ('Helmet', 'Chestplate', 'Leggings', 'Boots'):
+            self.assertIn('"steel' + name + '"', source)
+            self.assertIn('SteelArmor.' + name.lower(), recipes)
+            texture = ROOT / ('src/main/resources/assets/immersiveengineering/textures/items/steel' + name + '.png')
+            data = texture.read_bytes()
+            self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(struct.unpack('>II', data[16:24]), (16, 16))
+            for lang in ('en_US', 'ru_RU'):
+                text = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text()
+                self.assertIn('item.ImmersiveEngineering.steel' + name + '.name=', text)
+        for layer in (1, 2):
+            data = (ROOT / ('src/main/resources/assets/immersiveengineering/textures/models/armor/steel_layer_' + str(layer) + '.png')).read_bytes()
+            self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(struct.unpack('>II', data[16:24]), (64, 32))
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

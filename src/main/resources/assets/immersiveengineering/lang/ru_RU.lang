@@ -1008,3 +1008,9 @@ item.ImmersiveEngineering.steelAxe.name=Стальной топор
 item.ImmersiveEngineering.steelShovel.name=Стальная лопата
 item.ImmersiveEngineering.steelHoe.name=Стальная мотыга
 item.ImmersiveEngineering.steelSword.name=Стальной меч
+
+# Steel armor
+item.ImmersiveEngineering.steelHelmet.name=Стальной шлем
+item.ImmersiveEngineering.steelChestplate.name=Стальной нагрудник
+item.ImmersiveEngineering.steelLeggings.name=Стальные поножи
+item.ImmersiveEngineering.steelBoots.name=Стальные ботинки
