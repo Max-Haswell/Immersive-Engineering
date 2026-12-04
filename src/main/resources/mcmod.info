@@ -7,8 +7,8 @@
   "mcversion": "${mcversion}",
   "url": "",
   "updateUrl": "",
-  "authorList": ["BluSunrize","Damien A.W. Hazard"],
-  "credits": "TTFTCUTS for the catenary rendering code",
+  "authorList": ["BluSunrize", "Damien A.W. Hazard", "Max-Haswell", "Arena.ai agent"],
+  "credits": "Original Immersive Engineering by BluSunrize and contributors; catenary rendering by TTFTCUTS; 1.7.10 adaptations by Max-Haswell and Arena.ai agent; GameforEA fixes",
   "logoFile": "assets/immersiveengineering/logo.png",
   "screenshots": [],
   "dependencies": []

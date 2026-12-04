@@ -1000,3 +1000,11 @@ ie.manual.entry.computer.bottlingMachine2=the amount of energy stored in the bot
 ie.manual.entry.computer.capacitor.name=Capacitors (computers)
 ie.manual.entry.computer.capacitor.subtext=Many Farads at a lot of Volts
 ie.manual.entry.computer.capacitor0=Any capacitor can be connected to a computer on any side.<br>§lgetEnergyStored()§r: returns the amount of energy that is stored<br>§lgetMaxEnergyStored()§r: returns the amount of energy that can be stored
+
+
+# Steel tools
+item.ImmersiveEngineering.steelPickaxe.name=Steel Pickaxe
+item.ImmersiveEngineering.steelAxe.name=Steel Axe
+item.ImmersiveEngineering.steelShovel.name=Steel Shovel
+item.ImmersiveEngineering.steelHoe.name=Steel Hoe
+item.ImmersiveEngineering.steelSword.name=Steel Sword

@@ -29,6 +29,22 @@ class RegressionChecks(unittest.TestCase):
         source = (METAL / 'TileEntityCapacitorCreative.java').read_text()
         self.assertIn('if (worldObj.blockExists(xCoord+to.offsetX, yCoord+to.offsetY, zCoord+to.offsetZ))\n\t\t{', source)
 
+    def test_steel_tools_resources_and_recipes(self):
+        import struct
+        tools = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/items/SteelTools.java'
+        source = tools.read_text()
+        recipes = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IERecipes.java').read_text()
+        for name in ('Pickaxe', 'Axe', 'Shovel', 'Hoe', 'Sword'):
+            self.assertIn('"steel' + name + '"', source)
+            self.assertIn('SteelTools.' + name.lower(), recipes)
+            texture = ROOT / ('src/main/resources/assets/immersiveengineering/textures/items/steel' + name + '.png')
+            data = texture.read_bytes()
+            self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(struct.unpack('>II', data[16:24]), (16, 16))
+            for lang in ('en_US', 'ru_RU'):
+                text = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text()
+                self.assertIn('item.ImmersiveEngineering.steel' + name + '.name=', text)
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

@@ -53,6 +53,13 @@ public class IERecipes
 		String[] metals = {"Iron","Copper","Aluminum","Lead","Silver","Nickel","Constantan","Electrum","Steel"};
 
 
+		// Steel tools: accept steel ingots and wooden sticks registered by other mods.
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelTools.pickaxe), "III", " S ", " S ", 'I', "ingotSteel", 'S', "stickWood");
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelTools.axe), "II", "IS", " S", 'I', "ingotSteel", 'S', "stickWood").setMirrored(true);
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelTools.shovel), "I", "S", "S", 'I', "ingotSteel", 'S', "stickWood");
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelTools.hoe), "II", " S", " S", 'I', "ingotSteel", 'S', "stickWood").setMirrored(true);
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelTools.sword), "I", "I", "S", 'I', "ingotSteel", 'S', "stickWood");
+
 		addOredictRecipe(new ItemStack(IEContent.itemTool,1,0), " IF"," SI","S  ", 'I',"ingotIron", 'S',"stickWood", 'F',new ItemStack(Items.string));
 		addOredictRecipe(new ItemStack(IEContent.itemTool,1,1), "SI"," S", 'I',"ingotIron", 'S',"treatedStick").setMirrored(true);
 		addOredictRecipe(new ItemStack(IEContent.itemTool,1,2), " P ","SCS", 'C',"ingotCopper", 'P',Items.compass, 'S',"treatedStick");

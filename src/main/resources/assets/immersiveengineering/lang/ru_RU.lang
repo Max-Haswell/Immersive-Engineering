@@ -1000,3 +1000,11 @@ ie.manual.entry.computer.bottlingMachine2=количество энергии, �
 ie.manual.entry.computer.capacitor.name=Конденсаторы (компьютеры)
 ie.manual.entry.computer.capacitor.subtext=Много фарадов при множестве вольт
 ie.manual.entry.computer.capacitor0=Любой конденсатор можно подключить к компьютеру с любой стороны.<br>§lgetEnergyStored()§r: возвращает количество хранящейся энергии<br>§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, которое можно хранить
+
+
+# Steel tools
+item.ImmersiveEngineering.steelPickaxe.name=Стальная кирка
+item.ImmersiveEngineering.steelAxe.name=Стальной топор
+item.ImmersiveEngineering.steelShovel.name=Стальная лопата
+item.ImmersiveEngineering.steelHoe.name=Стальная мотыга
+item.ImmersiveEngineering.steelSword.name=Стальной меч
