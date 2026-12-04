@@ -1026,3 +1026,5 @@ item.ImmersiveEngineering.faradayChestplate.name=Faraday Chestplate
 item.ImmersiveEngineering.faradayLeggings.name=Faraday Leggings
 item.ImmersiveEngineering.faradayBoots.name=Faraday Boots
 desc.ImmersiveEngineering.faraday.scope=Full suit protects against flux damage
+
+item.ImmersiveEngineering.maintenanceKit.name=Maintenance Kit

@@ -1026,3 +1026,5 @@ item.ImmersiveEngineering.faradayChestplate.name=Нагрудник Фараде
 item.ImmersiveEngineering.faradayLeggings.name=Поножи Фарадея
 item.ImmersiveEngineering.faradayBoots.name=Ботинки Фарадея
 desc.ImmersiveEngineering.faraday.scope=Полный комплект защищает от урона типа flux
+
+item.ImmersiveEngineering.maintenanceKit.name=Набор для обслуживания

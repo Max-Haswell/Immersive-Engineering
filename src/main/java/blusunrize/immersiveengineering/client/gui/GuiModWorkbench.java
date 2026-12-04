@@ -24,8 +24,13 @@ public class GuiModWorkbench extends GuiContainer
 	//	TileEntityModWorkbench workbench;
 	public GuiModWorkbench(InventoryPlayer inventoryPlayer, TileEntityModWorkbench tile )
 	{
-		super(new ContainerModWorkbench(inventoryPlayer, tile));
+		this(new ContainerModWorkbench(inventoryPlayer, tile));
 		//		workbench = tile;
+	}
+
+	public GuiModWorkbench(ContainerModWorkbench container)
+	{
+		super(container);
 		this.ySize=168;
 	}
 

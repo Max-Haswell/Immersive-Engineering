@@ -581,6 +581,8 @@ public class ClientProxy extends CommonProxy
 	@Override
 	public Object getClientGuiElement(int ID, EntityPlayer player, World world, int x, int y, int z)
 	{
+		if(ID == Lib.GUIID_MaintenanceKit)
+			return player.getCurrentEquippedItem() != null && player.getCurrentEquippedItem().getItem() instanceof blusunrize.immersiveengineering.common.items.ItemMaintenanceKit ? new GuiModWorkbench(new blusunrize.immersiveengineering.common.gui.ContainerMaintenanceKit(player.inventory, world)) : null;
 		TileEntity te = world.getTileEntity(x, y, z);
 		if(ID==Lib.GUIID_CokeOven && te instanceof TileEntityCokeOven)
 			return new GuiCokeOven(player.inventory, (TileEntityCokeOven) te);

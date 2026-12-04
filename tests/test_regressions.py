@@ -115,6 +115,21 @@ class RegressionChecks(unittest.TestCase):
                 text = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text()
                 self.assertIn('item.ImmersiveEngineering.faraday' + name + '.name=', text)
 
+    def test_maintenance_kit_static_guards(self):
+        import struct
+        code = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui/ContainerMaintenanceKit.java').read_text()
+        self.assertIn('slot.inventory == inventoryPlayer && slot.getSlotIndex() == kitIndex', code)
+        self.assertIn('isKitSlot(slot) || (mode == 2 && button == kitIndex)', code)
+        self.assertIn('world.isRemote || current == kit', code)
+        self.assertIn('inventoryItemStacks.clear()', code)
+        self.assertIn('boolean canTakeStack(EntityPlayer player) { return false; }', code)
+        self.assertIn('boolean isItemValid(ItemStack stack) { return false; }', code)
+        self.assertIn('"MaintenanceTool"', code)
+        self.assertIn('if (!player.inventory.addItemStackToInventory(tool))', code)
+        image = (ROOT / 'src/main/resources/assets/immersiveengineering/textures/items/maintenanceKit.png').read_bytes()
+        self.assertEqual(image[:8], b'\x89PNG\r\n\x1a\n')
+        self.assertEqual(struct.unpack('>II', image[16:24]), (16, 16))
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
