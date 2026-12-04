@@ -34,75 +34,113 @@ tile.ImmersiveEngineering.metalDevice.relayHV.name=Высоковольтное 
 tile.ImmersiveEngineering.metalDevice.connectorHV.name=Высоковольтный коннектор
 tile.ImmersiveEngineering.metalDevice.capacitorHV.name=Высоковольтный конденсатор
 tile.ImmersiveEngineering.metalDevice.transformerHV.name=Высоковольтный трансформатор
-tile.ImmersiveEngineering.metalDevice.dynamo.name=Кинетический генератор
+tile.ImmersiveEngineering.metalDevice.dynamo.name=Кинетическое динамо
 tile.ImmersiveEngineering.metalDevice.thermoelectricGen.name=Термоэлектрический генератор
 tile.ImmersiveEngineering.metalDevice.conveyorBelt.name=Конвейерная лента
 tile.ImmersiveEngineering.metalDevice.furnaceHeater.name=Внешний нагреватель
-tile.ImmersiveEngineering.metalDevice.sorter.name=Сортировщик
+tile.ImmersiveEngineering.metalDevice.sorter.name=Сортировщик предметов
 tile.ImmersiveEngineering.metalDevice.sampleDrill.name=Колонковый бур
+tile.ImmersiveEngineering.metalDevice.conveyorDropper.name=Сбрасывающая конвейерная лента
 
 tile.ImmersiveEngineering.metalMultiblock.lightningRod.name=Основание громоотвода
 tile.ImmersiveEngineering.metalMultiblock.dieselGenerator.name=Дизельный генератор
-tile.ImmersiveEngineering.metalMultiblock.industrialSqueezer.name=Промышленная соковыжималка
-tile.ImmersiveEngineering.metalMultiblock.fermenter.name=Увлажнитель
-tile.ImmersiveEngineering.metalMultiblock.refinery.name=Очиститель
+tile.ImmersiveEngineering.metalMultiblock.industrialSqueezer.name=Промышленный отжимной пресс
+tile.ImmersiveEngineering.metalMultiblock.fermenter.name=Бродильный аппарат
+tile.ImmersiveEngineering.metalMultiblock.refinery.name=Рафинировочная установка
 tile.ImmersiveEngineering.metalMultiblock.crusher.name=Дробитель
-tile.ImmersiveEngineering.metalMultiblock.bucketWheel.name=Bucket Wheel
+tile.ImmersiveEngineering.metalMultiblock.bucketWheel.name=Ковшовое колесо
 tile.ImmersiveEngineering.metalMultiblock.excavator.name=Экскаватор
 tile.ImmersiveEngineering.metalMultiblock.arcFurnace.name=Дуговая печь
 tile.ImmersiveEngineering.metalMultiblock.tank.name=Жидкостный резервуар
-tile.ImmersiveEngineering.metalMultiblock.silo.name=Item Silo
+tile.ImmersiveEngineering.metalMultiblock.silo.name=Предметный бункер
+tile.ImmersiveEngineering.metalMultiblock.assembler.name=Сборщик
+tile.ImmersiveEngineering.metalMultiblock.bottlingMachine.name=Разливочная машина
+tile.ImmersiveEngineering.metalMultiblock.metalPress.name=Металлический пресс
 
 tile.ImmersiveEngineering.metalDecoration.fence.name=Стальной забор
 tile.ImmersiveEngineering.metalDecoration.scaffolding.name=Стальные леса
 tile.ImmersiveEngineering.metalDecoration.lantern.name=Фонарь
-tile.ImmersiveEngineering.metalDecoration.structuralArm.name=Структурная опора
-tile.ImmersiveEngineering.metalDecoration.radiator.name=Блок радиатора
+tile.ImmersiveEngineering.metalDecoration.structuralArm.name=Несущая консоль
+tile.ImmersiveEngineering.metalDecoration.radiator.name=Радиаторный блок
 tile.ImmersiveEngineering.metalDecoration.heavyEngineering.name=Тяжёлый инженерный блок
-tile.ImmersiveEngineering.metalDecoration.generator.name=Блок генератора
+tile.ImmersiveEngineering.metalDecoration.generator.name=Генераторный блок
 tile.ImmersiveEngineering.metalDecoration.lightEngineering.name=Лёгкий инженерный блок
-tile.ImmersiveEngineering.metalDecoration.connectorStructural.name=Коннектор структурного кабеля
-tile.ImmersiveEngineering.metalDecoration.wallMount.name=Стальная опора
+tile.ImmersiveEngineering.metalDecoration.connectorStructural.name=Структурный кабельный коннектор
+tile.ImmersiveEngineering.metalDecoration.wallMount.name=Стальное настенное крепление
 tile.ImmersiveEngineering.metalDecoration.sheetMetal.name=Блок листового металла
+tile.ImmersiveEngineering.metalDecoration.scaffolding2.name=Стальные леса
+tile.ImmersiveEngineering.metalDecoration.aluminiumFence.name=Алюминиевый забор
+tile.ImmersiveEngineering.metalDecoration.aluminiumScaffolding.name=Алюминиевые леса
+tile.ImmersiveEngineering.metalDecoration.aluminiumScaffolding2.name=Алюминиевые леса
+tile.ImmersiveEngineering.metalDecoration.aluminiumStructuralArm.name=Алюминиевая несущая консоль
+tile.ImmersiveEngineering.metalDecoration2.sheetMetalAlu.name=Блок алюминиевого листового металла
+tile.ImmersiveEngineering.metalDecoration2.sheetMetalLead.name=Блок свинцового листового металла
+tile.ImmersiveEngineering.metalDecoration2.sheetMetalSteel.name=Блок стального листового металла
 
-tile.ImmersiveEngineering.metalDevice2.breakerSwitch.name=Выключатель
+tile.ImmersiveEngineering.metalDevice2.breakerSwitch.name=Рубильник
+tile.ImmersiveEngineering.metalDevice2.energyMeter.name=Трансформатор тока
 tile.ImmersiveEngineering.metalDevice2.electricLantern.name=Электрический фонарь
+tile.ImmersiveEngineering.metalDevice2.floodlight.name=Прожектор
+tile.ImmersiveEngineering.metalDevice2.fluidPipe.name=Жидкостная труба
+tile.ImmersiveEngineering.metalDevice2.fluidPump.name=Жидкостный насос
+tile.ImmersiveEngineering.metalDevice2.barrel.name=Металлическая бочка
+tile.ImmersiveEngineering.metalDevice2.capacitorCreative.name=Творческий конденсатор
+tile.ImmersiveEngineering.metalDevice2.redstoneBreaker.name=Редстоуновый рубильник
+tile.ImmersiveEngineering.metalDevice2.chargingStation.name=Зарядная станция
+tile.ImmersiveEngineering.metalDevice2.blastFurnacePreheater.name=Подогреватель доменной печи
+
+tile.ImmersiveEngineering.treatedWood.0.name=Обработанные доски
+tile.ImmersiveEngineering.treatedWood.1.name=Обработанные доски
+tile.ImmersiveEngineering.treatedWood.2.name=Обработанные доски
 
 tile.ImmersiveEngineering.woodenDevice.post.name=Деревянный столб
 tile.ImmersiveEngineering.woodenDevice.watermill.name=Водяное колесо
 tile.ImmersiveEngineering.woodenDevice.windmill.name=Ветряная мельница
-tile.ImmersiveEngineering.woodenDevice.windmillAdvanced.name=Улучшеная ветряная мельница 
+tile.ImmersiveEngineering.woodenDevice.windmillAdvanced.name=Улучшенная ветряная мельница
 tile.ImmersiveEngineering.woodenDevice.crate.name=Деревянный ящик
 tile.ImmersiveEngineering.woodenDevice.modificationWorkbench.name=Верстак инженера
 tile.ImmersiveEngineering.woodenDevice.barrel.name=Деревянная бочка
 
-tile.ImmersiveEngineering.woodenDecoration.treatedWood.name=Доски из обработанной древесины
-tile.ImmersiveEngineering.woodenDecoration.fence.name=Забор из обработанной древесины
-tile.ImmersiveEngineering.woodenDecoration.slab0.name=Плита из обработанной древесины
-tile.ImmersiveEngineering.woodenDecoration.slab1.name=Плита из обработанной древесины
-tile.ImmersiveEngineering.woodenDecoration.doubleSlab.name=Двойная плита из обработанной древесины
-tile.ImmersiveEngineering.woodenDecoration.scaffolding.name=Леса из обработанной древесины
-tile.ImmersiveEngineering.woodenDecoration.wallMount.name=Крепление из обработанной древесины
+tile.ImmersiveEngineering.woodenDecoration.treatedWood.name=Обработанные доски
+tile.ImmersiveEngineering.woodenDecoration.fence.name=Забор из обработанного дерева
+tile.ImmersiveEngineering.woodenDecoration.slab0.name=Плита из обработанного дерева
+tile.ImmersiveEngineering.woodenDecoration.slab1.name=Плита из обработанного дерева
+tile.ImmersiveEngineering.woodenDecoration.doubleSlab.name=Двойная плита из обработанного дерева
+tile.ImmersiveEngineering.woodenDecoration.scaffolding.name=Леса из обработанного дерева
+tile.ImmersiveEngineering.woodenDecoration.wallMount.name=Деревянное настенное крепление
 
-tile.ImmersiveEngineering.woodenStairs.name=Ступеньки из обработанной древесины
+tile.ImmersiveEngineering.woodenStairs.name=Ступени из обработанного дерева
+tile.ImmersiveEngineering.woodenStairs1.name=Ступени из обработанного дерева
+tile.ImmersiveEngineering.woodenStairs2.name=Ступени из обработанного дерева
 
 tile.ImmersiveEngineering.stoneDevice.hempcrete.name=Костробетон
 tile.ImmersiveEngineering.stoneDevice.cokeOven.name=Коксовая печь
-tile.ImmersiveEngineering.stoneDevice.blastFurnace.name=Доменная печь
-tile.ImmersiveEngineering.stoneDevice.coalCoke.name=Блок коксового угля
-tile.ImmersiveEngineering.stoneDevice.insulatorGlass.name=Стеклоизоляция
+tile.ImmersiveEngineering.stoneDevice.blastFurnace.name=Примитивная доменная печь
+tile.ImmersiveEngineering.stoneDevice.coalCoke.name=Блок каменноугольного кокса
+tile.ImmersiveEngineering.stoneDevice.insulatorGlass.name=Изолирующее стекло
+tile.ImmersiveEngineering.stoneDevice.blastFurnaceAdvanced.name=Улучшенная доменная печь
 
 tile.ImmersiveEngineering.stoneDecoration.hempcrete.name=Костробетон
-tile.ImmersiveEngineering.stoneDecoration.cokeBrick.name=Кирпич коксовой печи
-tile.ImmersiveEngineering.stoneDecoration.blastBrick.name=Кирпич доменной печи
-tile.ImmersiveEngineering.stoneDecoration.coalCoke.name=Блок коксового угля
+tile.ImmersiveEngineering.stoneDecoration.cokeBrick.name=Коксовый кирпич
+tile.ImmersiveEngineering.stoneDecoration.blastBrick.name=Доменный кирпич
+tile.ImmersiveEngineering.stoneDecoration.coalCoke.name=Блок каменноугольного кокса
 tile.ImmersiveEngineering.stoneDecoration.concrete.name=Бетон
 tile.ImmersiveEngineering.stoneDecoration.concreteTile.name=Бетонная плитка
+tile.ImmersiveEngineering.stoneDecoration.blastBrickReinforced.name=Укреплённый доменный кирпич
+tile.ImmersiveEngineering.concreteStairs.name=Бетонные ступени
+tile.ImmersiveEngineering.concreteTileStairs.name=Ступени из бетонной плитки
+tile.ImmersiveEngineering.stoneSlab.hempcrete.name=Плита из костробетона
+tile.ImmersiveEngineering.stoneSlab.concrete.name=Бетонная плита
+tile.ImmersiveEngineering.stoneSlab.concreteTile.name=Плита из бетонной плитки
 
+tile.ImmersiveEngineering.hemp.name=Техническая конопля
 
-tile.ImmersiveEngineering.hemp.name=Промышленная конопля
+tile.ImmersiveEngineering.clothDevice.balloon.name=Воздушный шар
 
-fluid.creosote=Креозот
+#Hydraulicraft Support
+tile.harvesterTrolley.ieCrop.name=Тележка для сбора технической конопли
+
+fluid.creosote=Креозотовое масло
 fluid.plantoil=Растительное масло
 fluid.ethanol=Этанол
 fluid.biodiesel=Биодизель
@@ -117,20 +155,20 @@ item.ImmersiveEngineering.metal.ingotNickel.name=Никелевый слиток
 item.ImmersiveEngineering.metal.ingotConstantan.name=Константановый слиток
 item.ImmersiveEngineering.metal.ingotElectrum.name=Электрумовый слиток
 item.ImmersiveEngineering.metal.ingotSteel.name=Стальной слиток
-item.ImmersiveEngineering.metal.dustIron.name=Железная пыль
-item.ImmersiveEngineering.metal.dustGold.name=Золотая пыль
-item.ImmersiveEngineering.metal.dustCopper.name=Медная пыль
-item.ImmersiveEngineering.metal.dustAluminum.name=Алюминиевая пыль
-item.ImmersiveEngineering.metal.dustLead.name=Свинцовая пыль
-item.ImmersiveEngineering.metal.dustSilver.name=Серебряная пыль
-item.ImmersiveEngineering.metal.dustNickel.name=Никелевая пыль
-item.ImmersiveEngineering.metal.dustConstantan.name=Константановая пыль
-item.ImmersiveEngineering.metal.dustElectrum.name=Электрумовая пыль
-item.ImmersiveEngineering.metal.dustSteel.name=Стальная пыль
+item.ImmersiveEngineering.metal.dustIron.name=Железная крошка
+item.ImmersiveEngineering.metal.dustGold.name=Золотая крошка
+item.ImmersiveEngineering.metal.dustCopper.name=Медная крошка
+item.ImmersiveEngineering.metal.dustAluminum.name=Алюминиевая крошка
+item.ImmersiveEngineering.metal.dustLead.name=Свинцовая крошка
+item.ImmersiveEngineering.metal.dustSilver.name=Серебряная крошка
+item.ImmersiveEngineering.metal.dustNickel.name=Никелевая крошка
+item.ImmersiveEngineering.metal.dustConstantan.name=Константановая крошка
+item.ImmersiveEngineering.metal.dustElectrum.name=Электрумовая крошка
+item.ImmersiveEngineering.metal.dustSteel.name=Стальная крошка
 item.ImmersiveEngineering.metal.dustCoke.name=Коксовая пыль
 item.ImmersiveEngineering.metal.dustQuartz.name=Кварцевая пыль
-item.ImmersiveEngineering.metal.dustHOPGraphite.name=Пыль ВОП графита
-item.ImmersiveEngineering.metal.ingotHOPGraphite.name=Слиток ВОП графита
+item.ImmersiveEngineering.metal.dustHOPGraphite.name=Пыль HOP-графита
+item.ImmersiveEngineering.metal.ingotHOPGraphite.name=Слиток HOP-графита
 item.ImmersiveEngineering.metal.nuggetIron.name=Железный самородок
 item.ImmersiveEngineering.metal.nuggetCopper.name=Медный самородок
 item.ImmersiveEngineering.metal.nuggetAluminum.name=Алюминиевый самородок
@@ -140,88 +178,121 @@ item.ImmersiveEngineering.metal.nuggetNickel.name=Никелевый самор�
 item.ImmersiveEngineering.metal.nuggetConstantan.name=Константановый самородок
 item.ImmersiveEngineering.metal.nuggetElectrum.name=Электрумовый самородок
 item.ImmersiveEngineering.metal.nuggetSteel.name=Стальной самородок
+item.ImmersiveEngineering.metal.plateIron.name=Железная пластина
+item.ImmersiveEngineering.metal.plateCopper.name=Медная пластина
+item.ImmersiveEngineering.metal.plateAluminum.name=Алюминиевая пластина
+item.ImmersiveEngineering.metal.plateLead.name=Свинцовая пластина
+item.ImmersiveEngineering.metal.plateSilver.name=Серебряная пластина
+item.ImmersiveEngineering.metal.plateNickel.name=Никелевая пластина
+item.ImmersiveEngineering.metal.plateConstantan.name=Константановая пластина
+item.ImmersiveEngineering.metal.plateElectrum.name=Электрумовая пластина
+item.ImmersiveEngineering.metal.plateSteel.name=Стальная пластина
 
 
-item.ImmersiveEngineering.material.treatedStick.name=Обработанная палка
-item.ImmersiveEngineering.material.waterwheelSegment.name=Часть водяного колеса
+item.ImmersiveEngineering.material.treatedStick.name=Обработанная палочка
+item.ImmersiveEngineering.material.waterwheelSegment.name=Сегмент водяного колеса
 item.ImmersiveEngineering.material.windmillBlade.name=Лопасть ветряной мельницы
-item.ImmersiveEngineering.material.hempFiber.name=Волокно промышленной конопли
+item.ImmersiveEngineering.material.hempFiber.name=Волокно технической конопли
 item.ImmersiveEngineering.material.fabric.name=Прочная ткань
 item.ImmersiveEngineering.material.windmillBladeAdvanced.name=Улучшенная лопасть ветряной мельницы
-item.ImmersiveEngineering.material.coalCoke.name=Коксовый уголь
-item.ImmersiveEngineering.material.gunpartBarrel.name=Револьверное дуло 
-item.ImmersiveEngineering.material.gunpartDrum.name=Револьверный барабан
-item.ImmersiveEngineering.material.gunpartGrip.name=Деревянная рукоятка
-item.ImmersiveEngineering.material.gunpartHammer.name=Револьверный курок
+item.ImmersiveEngineering.material.coalCoke.name=Каменноугольный кокс
+item.ImmersiveEngineering.material.gunpartBarrel.name=Ствол револьвера
+item.ImmersiveEngineering.material.gunpartDrum.name=Барабан револьвера
+item.ImmersiveEngineering.material.gunpartGrip.name=Деревянная рукоять
+item.ImmersiveEngineering.material.gunpartHammer.name=Курок револьвера
 item.ImmersiveEngineering.material.componentIron.name=Железный механический компонент
 item.ImmersiveEngineering.material.componentSteel.name=Стальной механический компонент
 item.ImmersiveEngineering.material.slag.name=Шлак
-item.ImmersiveEngineering.seed.hemp.name=Семена промышленной конопли
+item.ImmersiveEngineering.material.stickIron.name=Железный стержень
+item.ImmersiveEngineering.material.stickSteel.name=Стальной стержень
+item.ImmersiveEngineering.material.stickAluminum.name=Алюминиевый стержень
+item.ImmersiveEngineering.seed.hemp.name=Семена технической конопли
 
-item.ImmersiveEngineering.fluidContainers.bottleCreosote.name=Бутылка креозота
-item.ImmersiveEngineering.fluidContainers.bucketCreosote.name=Ведро креозота
-item.ImmersiveEngineering.fluidContainers.bottlePlantoil.name=Бутылка растительного масла
+item.ImmersiveEngineering.fluidContainers.bottleCreosote.name=Бутылёк креозотового масла
+item.ImmersiveEngineering.fluidContainers.bucketCreosote.name=Ведро креозотового масла
+item.ImmersiveEngineering.fluidContainers.bottlePlantoil.name=Бутылёк растительного масла
 item.ImmersiveEngineering.fluidContainers.bucketPlantoil.name=Ведро растительного масла
-item.ImmersiveEngineering.fluidContainers.bottleEthanol.name=Бутылка этанола 
+item.ImmersiveEngineering.fluidContainers.bottleEthanol.name=Бутылёк этанола
 item.ImmersiveEngineering.fluidContainers.bucketEthanol.name=Ведро этанола
-item.ImmersiveEngineering.fluidContainers.bottleBiodiesel.name=Бутылка биодизеля
+item.ImmersiveEngineering.fluidContainers.bottleBiodiesel.name=Бутылёк биодизеля
 item.ImmersiveEngineering.fluidContainers.bucketBiodiesel.name=Ведро биодизеля
 
-item.ImmersiveEngineering.coil.copper.name=Катушка медного провода
-item.ImmersiveEngineering.coil.electrum.name=Катушка электрумового провода
-item.ImmersiveEngineering.coil.HV.name=Катушка высоковольтного провода
-item.ImmersiveEngineering.coil.rope.name=Катушка конопляной верёвки
-item.ImmersiveEngineering.coil.structural.name=Катушка стального кабеля
-item.ImmersiveEngineering.tool.hammer.name=Молот инженера 
-item.ImmersiveEngineering.tool.wirecutter.name=Плоскогубцы инженера 
+item.ImmersiveEngineering.coil.copper.name=Низковольтная катушка провода
+item.ImmersiveEngineering.coil.electrum.name=Средневольтная катушка провода
+item.ImmersiveEngineering.coil.HV.name=Высоковольтная катушка провода
+item.ImmersiveEngineering.coil.rope.name=Катушка пенькового каната
+item.ImmersiveEngineering.coil.structural.name=Катушка стального троса
+item.ImmersiveEngineering.tool.hammer.name=Молот инженера
+item.ImmersiveEngineering.tool.wirecutter.name=Кусачки инженера
 item.ImmersiveEngineering.tool.voltmeter.name=Вольтметр инженера
 item.ImmersiveEngineering.tool.manual.name=Руководство инженера
 
 item.ImmersiveEngineering.revolver.normal.name=Револьвер
-item.ImmersiveEngineering.revolver.speedloader.name=Ускоритель заряжания для револьвера
-item.ImmersiveEngineering.revolver.dev.name=♛Royal Vanquisher♚
-item.ImmersiveEngineering.revolver.sns.name=Steamroller
-item.ImmersiveEngineering.revolver.nerf.name=Nerf'd Revolver
-item.ImmersiveEngineering.revolver.oblivion.name=Oblivion
-item.ImmersiveEngineering.revolver.oathkeeper.name=Oathkeeper
-item.ImmersiveEngineering.revolver.bee.name=Beevolver
-item.ImmersiveEngineering.revolver.fenrir.name=Fenrir
-item.ImmersiveEngineering.revolver.earthshaker.name=§bEarthshaker§r
-item.ImmersiveEngineering.revolver.warlord.name=The Repulsor
-item.ImmersiveEngineering.revolver.noName.name=No Name
-item.ImmersiveEngineering.revolver.patreonBlu.name=§6Last Word§r
-item.ImmersiveEngineering.revolver.patreonHazard.name=§4Twisted Phantom§r
+item.ImmersiveEngineering.revolver.speedloader.name=Спидлоадер для револьвера
+item.ImmersiveEngineering.revolver.dev.name=♛Королевский сокрушитель♚
+item.ImmersiveEngineering.revolver.infinity.name=Катализатор
+item.ImmersiveEngineering.revolver.sns.name=Паровой каток
+item.ImmersiveEngineering.revolver.nerf.name=Револьвер «Нерф»
+item.ImmersiveEngineering.revolver.oblivion.name=Забвение
+item.ImmersiveEngineering.revolver.oathkeeper.name=Хранитель клятвы
+item.ImmersiveEngineering.revolver.bee.name=Пчеловольвер
+item.ImmersiveEngineering.revolver.fenrir.name=Фенрир
+item.ImmersiveEngineering.revolver.earthshaker.name=§bЗемлетряс§r
+item.ImmersiveEngineering.revolver.warlord.name=Отталкиватель
+item.ImmersiveEngineering.revolver.superchief.name=Супер-вождь
+item.ImmersiveEngineering.revolver.noName.name=Без имени
+item.ImmersiveEngineering.revolver.patreonBlu.name=§6Последнее слово§r
+item.ImmersiveEngineering.revolver.patreonHazard.name=§4Искривлённый призрак§r
 
-item.ImmersiveEngineering.bullet.emptyCasing.name=Пустой патрон
-item.ImmersiveEngineering.bullet.emptyShell.name=Пустая гильза
-item.ImmersiveEngineering.bullet.casull.name=.454 Casull
+item.ImmersiveEngineering.bullet.emptyCasing.name=Пустая гильза
+item.ImmersiveEngineering.bullet.emptyShell.name=Пустой патрон
+item.ImmersiveEngineering.bullet.casull.name=Патрон .454 Casull
 item.ImmersiveEngineering.bullet.armorPiercing.name=Бронебойный патрон
-item.ImmersiveEngineering.bullet.buckshot.name=Картечь
+item.ImmersiveEngineering.bullet.buckshot.name=Патрон с картечью
 item.ImmersiveEngineering.bullet.HE.name=Фугасный патрон
 item.ImmersiveEngineering.bullet.dragonsbreath.name=Патрон «Дыхание дракона»
 item.ImmersiveEngineering.bullet.homing.name=Самонаводящийся патрон
-item.ImmersiveEngineering.bullet.wolfpack.name=Wolfpack Cartridge
+item.ImmersiveEngineering.bullet.wolfpack.name=Патрон «Волчья стая»
 item.ImmersiveEngineering.bullet.silver.name=Серебряный патрон
 item.ImmersiveEngineering.bullet.potion.name=Патрон-пузырёк
+item.ImmersiveEngineering.bullet.potion.splash.name=Взрывной патрон-пузырёк
+item.ImmersiveEngineering.bullet.potion.linger.name=Туманный патрон-пузырёк
 
-item.ImmersiveEngineering.drill.diesel.name=Бур
-item.ImmersiveEngineering.drillhead.iron.name=Железный шнек бура
-item.ImmersiveEngineering.drillhead.steel.name=Стальной шнек бура
+item.ImmersiveEngineering.drill.diesel.name=Шахтёрский бур
+item.ImmersiveEngineering.drillhead.iron.name=Железная буровая головка
+item.ImmersiveEngineering.drillhead.steel.name=Стальная буровая головка
 
 item.ImmersiveEngineering.skyhook.name=Небесный крюк инженера
 
-item.ImmersiveEngineering.toolupgrade.drillWaterproof.name=Внутренний резервуар окислителя
-item.ImmersiveEngineering.toolupgrade.drillSpeed.name=Продвинутая смазочная система
+item.ImmersiveEngineering.toolupgrade.drillWaterproof.name=Баллон сжатого воздуха
+item.ImmersiveEngineering.toolupgrade.drillSpeed.name=Улучшенная система смазки
 item.ImmersiveEngineering.toolupgrade.drillDamage.name=Дополнительные шнеки
-item.ImmersiveEngineering.toolupgrade.drillCapacity.name=Большой топливный резервуар
+item.ImmersiveEngineering.toolupgrade.drillCapacity.name=Большой бак
 item.ImmersiveEngineering.toolupgrade.revolverBayonet.name=Штык
-item.ImmersiveEngineering.toolupgrade.revolverMagazine.name=Увеличенный магазин
-item.ImmersiveEngineering.toolupgrade.revolverElectro.name=Усилитель электронных трубок
+item.ImmersiveEngineering.toolupgrade.revolverMagazine.name=Расширенный магазин
+item.ImmersiveEngineering.toolupgrade.revolverElectro.name=Усиливающие электронные лампы
+item.ImmersiveEngineering.toolupgrade.chemthrowerFocus.name=Фокусирующая насадка
+item.ImmersiveEngineering.toolupgrade.railgunScope.name=Точный прицел
+item.ImmersiveEngineering.toolupgrade.railgunCapacitors.name=Дополнительные конденсаторы
 
 item.ImmersiveEngineering.blueprint.name=Чертёж инженера
 
 item.ImmersiveEngineering.graphiteElectrode.name=Графитовый электрод
 
+item.ImmersiveEngineering.shader.name=Шейдер
+item.ImmersiveEngineering.shaderBag.name=Мешок с шейдерами
+
+item.ImmersiveEngineering.jerrycan.name=Канистра
+
+item.ImmersiveEngineering.chemthrower.name=Химический распылитель
+
+item.ImmersiveEngineering.railgun.name=Рельсотрон
+
+item.ImmersiveEngineering.mold.plate.name=Форма металлического пресса: пластина
+item.ImmersiveEngineering.mold.gear.name=Форма металлического пресса: шестерня
+item.ImmersiveEngineering.mold.rod.name=Форма металлического пресса: стержень
+
+item.ImmersiveEngineering.toolbox.name=Ящик для инструментов инженера
 
 #CREATIVE
 itemGroup.ImmersiveEngineering=Immersive Engineering
@@ -229,42 +300,55 @@ itemGroup.ImmersiveEngineering=Immersive Engineering
 #DESCRIPTIONS
 description.villager.profession.immersiveengineering.villager_engineer=Инженер
 
-desc.ImmersiveEngineering.info.attachedTo=Присоединяется от %1$s, %2$s, %3$s
-desc.ImmersiveEngineering.info.attachedToDim=Присоединяется от %1$s, %2$s, %3$s в измерении %4$s
-desc.ImmersiveEngineering.info.energyStored=Накоплено энергии: %1$s RF
+desc.ImmersiveEngineering.name.blastFurnace=Доменная печь
+
+desc.ImmersiveEngineering.info.attachedTo=Соединение от %1$s, %2$s, %3$s
+desc.ImmersiveEngineering.info.attachedToDim=Соединение от %1$s, %2$s, %3$s в измерении %4$s
+desc.ImmersiveEngineering.info.energyStored=Запасено энергии: %1$s RF
+desc.ImmersiveEngineering.info.energyStoredEU=Запасено энергии: %1$s EU
 desc.ImmersiveEngineering.info.blastFuelTime=Доменное топливо: %1$s тактов
-desc.ImmersiveEngineering.info.capacitorSide.facing=Лицевая сторона:
-desc.ImmersiveEngineering.info.capacitorSide.opposite=Противоположная сторона:
-desc.ImmersiveEngineering.info.capacitorSide.-1=Нет подключения
-desc.ImmersiveEngineering.info.capacitorSide.0=Вход энергии
-desc.ImmersiveEngineering.info.capacitorSide.1=Выход энергии
 
-desc.ImmersiveEngineering.info.blockSide.UP=Верх
-desc.ImmersiveEngineering.info.blockSide.DOWN=Низ
-desc.ImmersiveEngineering.info.blockSide.NORTH=Север
-desc.ImmersiveEngineering.info.blockSide.SOUTH=Юг
-desc.ImmersiveEngineering.info.blockSide.EAST=Восток
-desc.ImmersiveEngineering.info.blockSide.WEST=Запад
+desc.ImmersiveEngineering.info.blockSide.facing=Лицевая сторона
+desc.ImmersiveEngineering.info.blockSide.opposite=Противоположная сторона
+desc.ImmersiveEngineering.info.blockSide.UP=Верхняя сторона
+desc.ImmersiveEngineering.info.blockSide.DOWN=Нижняя сторона
+desc.ImmersiveEngineering.info.blockSide.NORTH=Северная сторона
+desc.ImmersiveEngineering.info.blockSide.SOUTH=Южная сторона
+desc.ImmersiveEngineering.info.blockSide.EAST=Восточная сторона
+desc.ImmersiveEngineering.info.blockSide.WEST=Западная сторона
+desc.ImmersiveEngineering.info.blockSide.connectEnergy.-1=Нет подключения
+desc.ImmersiveEngineering.info.blockSide.connectEnergy.0=Вход энергии
+desc.ImmersiveEngineering.info.blockSide.connectEnergy.1=Выход энергии
+desc.ImmersiveEngineering.info.blockSide.connectFluid.-1=Нет подключения
+desc.ImmersiveEngineering.info.blockSide.connectFluid.0=Вход жидкости
+desc.ImmersiveEngineering.info.blockSide.connectFluid.1=Выход жидкости
 
-desc.ImmersiveEngineering.info.oreDict.off=Словарь руд: Отключен
-desc.ImmersiveEngineering.info.oreDict.on=Словарь руд: Включен
+desc.ImmersiveEngineering.info.filter.oreDict=Фильтр: OreDictionary<br>Фильтрует предметы на основе<br>их имён в OreDictionary.
+desc.ImmersiveEngineering.info.filter.nbt=Фильтр: NBT-данные<br>Фильтрует предметы<br>по их NBT-данным.
+desc.ImmersiveEngineering.info.filter.fuzzy=Фильтр: нечёткий<br>Фильтрует предметы,<br>игнорируя значение повреждения.
+
+desc.ImmersiveEngineering.info.oreDict.off=OreDictionary: отключён
+desc.ImmersiveEngineering.info.oreDict.on=OreDictionary: включён
 
 desc.ImmersiveEngineering.info.mininglvl.-1=Нет
 desc.ImmersiveEngineering.info.mininglvl.0=§7Камень
 desc.ImmersiveEngineering.info.mininglvl.1=§4Железо
-desc.ImmersiveEngineering.info.mininglvl.2=§cКрасный камень
+desc.ImmersiveEngineering.info.mininglvl.2=§cРедстоун
 desc.ImmersiveEngineering.info.mininglvl.3=§dОбсидиан
 desc.ImmersiveEngineering.info.mininglvl.4=§9Кобальт
-desc.ImmersiveEngineering.info.mininglvl.5=§5Мануллин
-desc.ImmersiveEngineering.info.mininglvl.6=§5Мануллин§d+
+desc.ImmersiveEngineering.info.mininglvl.5=§5Манюллин
+desc.ImmersiveEngineering.info.mininglvl.6=§5Манюллин§d+
 
 desc.ImmersiveEngineering.info.durability=Прочность: %1$s
+
+desc.ImmersiveEngineering.info.holdShift=§6Зажмите Shift§r
 
 desc.ImmersiveEngineering.info.mineral.Iron=Железо
 desc.ImmersiveEngineering.info.mineral.Magnetite=Магнетит
 desc.ImmersiveEngineering.info.mineral.Pyrite=Пирит
 desc.ImmersiveEngineering.info.mineral.Bauxite=Боксит
 desc.ImmersiveEngineering.info.mineral.Copper=Медь
+desc.ImmersiveEngineering.info.mineral.Cassiterite=Касситерит
 desc.ImmersiveEngineering.info.mineral.Gold=Золото
 desc.ImmersiveEngineering.info.mineral.Nickel=Никель
 desc.ImmersiveEngineering.info.mineral.Platinum=Платина
@@ -275,281 +359,644 @@ desc.ImmersiveEngineering.info.mineral.Lead=Свинец
 desc.ImmersiveEngineering.info.mineral.Silver=Серебро
 desc.ImmersiveEngineering.info.mineral.Lapis=Лазурит
 desc.ImmersiveEngineering.info.mineral.Coal=Уголь
+desc.ImmersiveEngineering.info.mineral.Wolframite=Вольфрамит
 
-desc.ImmersiveEngineering.info.reqMaterial=Требуются материалы:
+desc.ImmersiveEngineering.info.reqMaterial=Необходимые материалы:
 desc.ImmersiveEngineering.info.chance=Шанс:
 
-desc.ImmersiveEngineering.info.blueprint.creates0=Создаёт предметы: §6Зажмите Shift§r
-desc.ImmersiveEngineering.info.blueprint.creates1=Создаёт предметы:
-desc.ImmersiveEngineering.info.blueprint.bullet=Обычные патроны
-desc.ImmersiveEngineering.info.blueprint.specialBullet=Особые патроны
+desc.ImmersiveEngineering.info.blueprint.creates0=Создаваемые предметы: §6Зажмите Shift§r
+desc.ImmersiveEngineering.info.blueprint.creates1=Создаваемые предметы:
+desc.ImmersiveEngineering.info.blueprint.bullet=Обычные боеприпасы
+desc.ImmersiveEngineering.info.blueprint.specialBullet=Специальные боеприпасы
 desc.ImmersiveEngineering.info.blueprint.electrode=Электроды дуговой печи
 
 desc.ImmersiveEngineering.info.electrodeIntegrity=Целостность
 
-desc.ImmersiveEngineering.flavour.crate=Не потеряет предметы, если сломать!
-desc.ImmersiveEngineering.flavour.barrel=Не потеряет жидкость, если сломать!
-desc.ImmersiveEngineering.flavour.barrelTemp=Не может содержать горячие жидкости
-desc.ImmersiveEngineering.flavour.coil.construction0=Используется в качестве декораций
-desc.ImmersiveEngineering.flavour.coil.construction1=Не передаёт энергию
-desc.ImmersiveEngineering.flavour.revolver=Go ahead, make my day!
-desc.ImmersiveEngineering.flavour.revolver.dev=Regicide!
-desc.ImmersiveEngineering.flavour.revolver.sns=Blood, Sweat, Steam and Steel
-desc.ImmersiveEngineering.flavour.revolver.nerf=Safe for kids
-desc.ImmersiveEngineering.flavour.revolver.oblivion=Passing Memories
-desc.ImmersiveEngineering.flavour.revolver.oathkeeper=Wayfinder
-desc.ImmersiveEngineering.flavour.revolver.bee=The Pain
-desc.ImmersiveEngineering.flavour.revolver.fenrir=There's nothing I don't cherish!
-desc.ImmersiveEngineering.flavour.revolver.earthshaker=Lingering Will
-desc.ImmersiveEngineering.flavour.revolver.warlord=Don't take my toys away!
-desc.ImmersiveEngineering.flavour.revolver.rommie=Targeting AI 'Rommie' included!
-desc.ImmersiveEngineering.flavour.revolver.noName=Peering Into Darkness
-desc.ImmersiveEngineering.flavour.revolver.patreonBlu=Hunter's Choice
-desc.ImmersiveEngineering.flavour.revolver.patreonHazard=Exclusive DLC Content
+desc.ImmersiveEngineering.info.shader.applyTo=Можно применить к:
+desc.ImmersiveEngineering.info.shader.revolver=Револьвер
+desc.ImmersiveEngineering.info.shader.chemthrower=Химический распылитель
+desc.ImmersiveEngineering.info.shader.drill=Шахтёрский бур
+desc.ImmersiveEngineering.info.shader.railgun=Рельсотрон
+desc.ImmersiveEngineering.info.shader.minecart=Вагонетка
+desc.ImmersiveEngineering.info.shader.balloon=Воздушный шар
 
-desc.ImmersiveEngineering.flavour.drill.noHead=Шнек бура не выбран
-desc.ImmersiveEngineering.flavour.drill.headDamage=Состояние шнека бура:
+desc.ImmersiveEngineering.info.toolbox.food=Еда
+desc.ImmersiveEngineering.info.toolbox.tool=Инструменты
+desc.ImmersiveEngineering.info.toolbox.wire=Проводка
+desc.ImmersiveEngineering.info.toolbox.any=Что угодно
+
+desc.ImmersiveEngineering.flavour.treatedWood.0=Горизонтальные доски
+desc.ImmersiveEngineering.flavour.treatedWood.1=Вертикальные доски
+desc.ImmersiveEngineering.flavour.treatedWood.2=Упакованные доски
+desc.ImmersiveEngineering.flavour.woodenStairs=Горизонтальные доски
+desc.ImmersiveEngineering.flavour.woodenStairs1=Вертикальные доски
+desc.ImmersiveEngineering.flavour.woodenStairs2=Упакованные доски
+desc.ImmersiveEngineering.flavour.crate=При разрушении сохраняет своё содержимое!
+desc.ImmersiveEngineering.flavour.barrel=При разрушении сохраняет свою жидкость!
+desc.ImmersiveEngineering.flavour.barrelTemp=Не может хранить горячие жидкости и газы
+desc.ImmersiveEngineering.flavour.coil.construction0=Только для декоративных целей
+desc.ImmersiveEngineering.flavour.coil.construction1=Не передаёт энергию
+desc.ImmersiveEngineering.flavour.revolver=Давай, сделай мой день!
+desc.ImmersiveEngineering.flavour.revolver.dev=Цареубийство!
+desc.ImmersiveEngineering.flavour.revolver.infinity=Всё, что нужно — щепотка бесконечности
+desc.ImmersiveEngineering.flavour.revolver.sns=Кровь, пот, пар и сталь
+desc.ImmersiveEngineering.flavour.revolver.nerf=Безопасен для детей
+desc.ImmersiveEngineering.flavour.revolver.oblivion=Ускользающие воспоминания
+desc.ImmersiveEngineering.flavour.revolver.oathkeeper=Путеводный
+desc.ImmersiveEngineering.flavour.revolver.bee=Сплошная боль
+desc.ImmersiveEngineering.flavour.revolver.fenrir=Нет ничего, что я бы не ценил!
+desc.ImmersiveEngineering.flavour.revolver.earthshaker=Затаившаяся воля
+desc.ImmersiveEngineering.flavour.revolver.warlord=Не отнимай мои игрушки!
+desc.ImmersiveEngineering.flavour.revolver.superchief=ТУ-ТУ!
+desc.ImmersiveEngineering.flavour.revolver.rommie=В комплекте ИИ наведения «Ромми»!
+desc.ImmersiveEngineering.flavour.revolver.noName=Всматриваясь во тьму
+desc.ImmersiveEngineering.flavour.revolver.patreonBlu=Выбор охотника
+desc.ImmersiveEngineering.flavour.revolver.patreonHazard=Эксклюзивный контент из DLC
+
+desc.ImmersiveEngineering.flavour.drill.noHead=Буровая головка не установлена
+desc.ImmersiveEngineering.flavour.drill.headDamage=Состояние буровой головки:
 desc.ImmersiveEngineering.flavour.drill.fuel=Топливо:
 desc.ImmersiveEngineering.flavour.drill.empty=Пусто
 
-desc.ImmersiveEngineering.flavour.drillhead.size=Зона добычи: %1$sx%1$sx%2$s 
+desc.ImmersiveEngineering.flavour.drillhead.size=Область добычи: %1$sx%1$sx%2$s 
 desc.ImmersiveEngineering.flavour.drillhead.level=Уровень добычи: %1$s
 desc.ImmersiveEngineering.flavour.drillhead.speed=Скорость добычи: %1$s
-desc.ImmersiveEngineering.flavour.drillhead.damage=Урон: %1$s
+desc.ImmersiveEngineering.flavour.drillhead.damage=Урон в атаке: %1$s
 
-desc.ImmersiveEngineering.flavour.skyhook=Всё ещё в разработке!
+desc.ImmersiveEngineering.flavour.skyhook=Новый способ передвижения
 
-desc.ImmersiveEngineering.flavour.toolupgrade.drillWaterproof=Позволяет буру работать под водой
-desc.ImmersiveEngineering.flavour.toolupgrade.drillSpeed=Увеличивает скорость добычи бура
-desc.ImmersiveEngineering.flavour.toolupgrade.drillDamage=Увеличивает урон бура, складывается до 3-ёх
-desc.ImmersiveEngineering.flavour.toolupgrade.drillCapacity=Увеличивает размер внутреннего резервуара бура
-desc.ImmersiveEngineering.flavour.toolupgrade.revolverBayonet=Добавляет револьверу рукопашный урон
-desc.ImmersiveEngineering.flavour.toolupgrade.revolverMagazine=Увеличивает размер магазина револьвера
-desc.ImmersiveEngineering.flavour.toolupgrade.revolverElectro=Патроны револьвера наносят урон электричеством
+desc.ImmersiveEngineering.flavour.toolupgrade.drillWaterproof=Позволяет шахтёрскому буру работать под водой
+desc.ImmersiveEngineering.flavour.toolupgrade.drillSpeed=Увеличивает скорость бурения шахтёрского бура
+desc.ImmersiveEngineering.flavour.toolupgrade.drillDamage=Увеличивает урон в атаке шахтёрского бура, складывается до 3 раз
+desc.ImmersiveEngineering.flavour.toolupgrade.drillCapacity=Увеличивает объём внутреннего бака шахтёрского бура и химического распылителя
+desc.ImmersiveEngineering.flavour.toolupgrade.revolverBayonet=Добавляет револьверу урон в ближнем бою
+desc.ImmersiveEngineering.flavour.toolupgrade.revolverMagazine=Увеличивает ёмкость магазина револьвера
+desc.ImmersiveEngineering.flavour.toolupgrade.revolverElectro=Выстрелы револьвера наносят урон электричеством
+desc.ImmersiveEngineering.flavour.toolupgrade.chemthrowerFocus=Уменьшает разброс и увеличивает дальность химического распылителя
+desc.ImmersiveEngineering.flavour.toolupgrade.railgunScope=Позволяет рельсотрону приближать изображение
+desc.ImmersiveEngineering.flavour.toolupgrade.railgunCapacitors=Сокращает время зарядки и увеличивает запас энергии рельсотрона
 
 gui.ImmersiveEngineering.empty=Пусто
 
 #CHAT
-chat.ImmersiveEngineering.warning.wrongCable=Вы не можете прикрепить кабель здесь
-chat.ImmersiveEngineering.warning.wrongDimension=Вы в неверном измерении
-chat.ImmersiveEngineering.warning.sameConnection=Вы не можете прикрепить кабель к одинаковой точке
+chat.ImmersiveEngineering.warning.wrongCable=Здесь нельзя прикрепить этот провод
+chat.ImmersiveEngineering.warning.wrongDimension=Вы находитесь не в том измерении
+chat.ImmersiveEngineering.warning.sameConnection=Нельзя прикрепить провод к той же самой точке
 chat.ImmersiveEngineering.warning.tooFar=Вы слишком далеко от предыдущего соединения
-chat.ImmersiveEngineering.warning.cantSee=Соединение затруднено
-chat.ImmersiveEngineering.warning.connectionExists=Соединение уже существует
-chat.ImmersiveEngineering.warning.invalidPoint=Одна из точек соединения недействительна
+chat.ImmersiveEngineering.warning.cantSee=Соединение перекрыто
+chat.ImmersiveEngineering.warning.connectionExists=Такое соединение уже существует
+chat.ImmersiveEngineering.warning.invalidPoint=Одна из точек подключения недопустима
 chat.ImmersiveEngineering.info.averageLoss=Средние потери между точками: %1$s%%
-chat.ImmersiveEngineering.info.energyStorage=Накоплено энергии: %1$s/%2$s RF
-chat.ImmersiveEngineering.info.tooHot=Эта жидкость слишком горячая!
-chat.ImmersiveEngineering.info.invertedOn=Сигнал красного камня установлен на инвертированный
-chat.ImmersiveEngineering.info.invertedOff=Сигнал красного камня установлен на неинвертированный
+chat.ImmersiveEngineering.info.energyStorage=Запасено энергии: %1$s/%2$s RF
+chat.ImmersiveEngineering.info.tooHot=Эта жидкость слишком горяча для данного контейнера!
+chat.ImmersiveEngineering.info.noGasAllowed=Этот контейнер не может хранить газы!
+chat.ImmersiveEngineering.info.invertedOn=Редстоун-сигнал установлен в инвертированный режим
+chat.ImmersiveEngineering.info.invertedOff=Редстоун-сигнал выведен из инвертированного режима
 
-chat.ImmersiveEngineering.info.forChunk=§8Для чанков от %1$s до %2$s
-chat.ImmersiveEngineering.info.coreDrill.progress=Оценка породы в процессе: %1$s
-chat.ImmersiveEngineering.info.coreDrill.result.mineral=§7Горная порода оценена, найдена жила: %1$s§7
-chat.ImmersiveEngineering.info.coreDrill.result.depl=§7Целостность жилы: %1$s§7
-chat.ImmersiveEngineering.info.coreDrill.result.none=Горная порода оценена, минералы не найдены
-chat.ImmersiveEngineering.info.coreDrill.infinite=Бесконечн.
+chat.ImmersiveEngineering.info.forChunk=§8Для чанка от %1$s до %2$s
+chat.ImmersiveEngineering.info.coreDrill.progress=Идёт отбор пробы: %1$s
+chat.ImmersiveEngineering.info.coreDrill.result.mineral=§7Проба изучена, обнаружена жила %1$s§7
+chat.ImmersiveEngineering.info.coreDrill.result.depl=§7Целостность рудной жилы: %1$s§7
+chat.ImmersiveEngineering.info.coreDrill.result.none=Проба изучена, полезных ископаемых не найдено
+chat.ImmersiveEngineering.info.coreDrill.infinite=Бесконечная
+
+chat.ImmersiveEngineering.info.pump.placeCobble.true=Теперь насос будет заменять жидкости булыжником.
+chat.ImmersiveEngineering.info.pump.placeCobble.false=Насос больше не будет заменять блоки жидкостей булыжником. §6ВНИМАНИЕ:§f Это может вызвать лаги и не рекомендуется при работе с большими объёмами жидкости!
+		
+chat.ImmersiveEngineering.info.energyTransfered=Средняя переданная энергия за последние %1$s тактов: %2$s RF/т
+
+chat.ImmersiveEngineering.command.available=§6Доступные команды:§r %1$s
+chat.ImmersiveEngineering.command.help.help=§6Использование: /ie help <command> [sub-commands ...]§r<br> Позволяет узнать больше об указанной команде или, при желании, о её подкомандах
+chat.ImmersiveEngineering.command.mineral.help=§6Использование: /ie mineral <list|get|set|setDepletion>§r
+chat.ImmersiveEngineering.command.mineral.list.help=§6Использование: /ie mineral list§r<br> Выводит список всех зарегистрированных минералов
+chat.ImmersiveEngineering.command.mineral.get.help=§6Использование: /ie mineral get§r<br> Показывает минерал для данного чанка
+chat.ImmersiveEngineering.command.mineral.set.help=§6Использование: /ie mineral set [mineral]§r<br> Задаёт принудительный минерал для чанка. Не указывайте минерал, чтобы сбросить переопределение.
+chat.ImmersiveEngineering.command.mineral.setDepletion.help=§6Использование: /ie mineral setDepletion <number>§r<br> Задаёт истощение минералов в чанке. Укажите -1, чтобы сделать жилу бесконечной.
+chat.ImmersiveEngineering.command.mineral.get=Чанк содержит: %1$s, переопределение: %2$s, истощение: %3$s
+chat.ImmersiveEngineering.command.mineral.set.invalidMineral=§cНедопустимый минерал: «%1$s» не является допустимым идентификатором. Используйте «/ie mineral list», чтобы получить список всех идентификаторов.§r
+chat.ImmersiveEngineering.command.mineral.set.sucess=Принудительный минерал установлен как «%1$s»
+chat.ImmersiveEngineering.command.mineral.set.clear=Переопределение минерала (%1$s) сброшено.
+chat.ImmersiveEngineering.command.mineral.setDepletion.NFE=Ошибка: «%1$s» не является допустимым числом
+chat.ImmersiveEngineering.command.mineral.setDepletion.sucess=Истощение минералов установлено как «%1$s»
+chat.ImmersiveEngineering.command.shaders.help=§6Использование: /ie shaders <clear>§r
+chat.ImmersiveEngineering.command.shaders.clear.help=§6Использование: /ie shaders clear [player]§r<br> Сбрасывает полученные шейдеры у указанного игрока. Если игрок не указан, сбрасывает у вас.
+chat.ImmersiveEngineering.command.shaders.clear.sucess=Полученные шейдеры игрока «%1$s» сброшены
 
 #RECIPES
 recipe.ImmersiveEngineering.hammerCrushing=Дробление
 
 #DEATH
-death.attack.ieRevolver_casull=%1$s был застрелен игроком %2$s
-death.attack.ieRevolver_armorPiercing=%1$s был застрелен игроком %2$s
-death.attack.ieRevolver_buckshot=%1$s был застрелен картечью игроком %2$s
-death.attack.ieRevolver_dragonsbreath=%1$s был подожжён игроком %2$s
-death.attack.ieRevolver_homing=%1$s был застрелен самонаводящейся пулей игрока %2$s
-death.attack.ieRevolver_wolfpack=%1$s was shredded by %2$s's Wolfpack Rounds
-death.attack.ieRevolver_silver=%1$s был очищен серебряной пулей игрока %2$s
-death.attack.ieRevolver_potion=%1$s был облит зельем из пули-пузырька игрока %2$s
-death.attack.ieCrushed=%1$s был раздроблен
+death.attack.ieRevolver_casull=%1$s застрелен игроком %2$s
+death.attack.ieRevolver_armorPiercing=%1$s застрелен игроком %2$s
+death.attack.ieRevolver_buckshot=%1$s застрелен картечью игрока %2$s
+death.attack.ieRevolver_dragonsbreath=%1$s сожжён игроком %2$s
+death.attack.ieRevolver_homing=%1$s убит самонаводящейся пулей игрока %2$s
+death.attack.ieRevolver_wolfpack=%1$s изрешечён снарядами «Волчья стая» игрока %2$s
+death.attack.ieRevolver_silver=%1$s очищен серебряной пулей игрока %2$s
+death.attack.ieRevolver_potion=%1$s облит патроном-пузырьком игрока %2$s
+death.attack.ieCrushed=%1$s раздавлен
+death.attack.ieAcid=%1$s растворился в кислоте
+death.attack.ieRailgun=%1$s пронзён рельсотроном игрока %2$s
+
+#ACHIEVEMENTS
+achievement.immersiveengineering.openManual=RTFM
+achievement.immersiveengineering.openManual.desc=Откройте руководство инженера
+achievement.immersiveengineering.craftHammer=БАЦ!
+achievement.immersiveengineering.craftHammer.desc=Создайте молот инженера
+achievement.immersiveengineering.connectWire=Птицы на проводах
+achievement.immersiveengineering.connectWire.desc=Подключите провод
+achievement.immersiveengineering.blastfurnace=Действительно горячая тема
+achievement.immersiveengineering.blastfurnace.desc=Создайте доменную печь
+achievement.immersiveengineering.makeSteel=Апгрейд
+achievement.immersiveengineering.makeSteel.desc=Создайте стальной слиток
+
+achievement.immersiveengineering.placeConveyor=Дорога в никуда
+achievement.immersiveengineering.placeConveyor.desc=Установите конвейерную ленту
+achievement.immersiveengineering.placeWindmill=Ветряк для равнин
+achievement.immersiveengineering.placeWindmill.desc=Установите ветряную мельницу
+achievement.immersiveengineering.craftHeater=Поделитесь теплом
+achievement.immersiveengineering.craftHeater.desc=Создайте внешний нагреватель
+achievement.immersiveengineering.craftPump=Под давлением
+achievement.immersiveengineering.craftPump.desc=Создайте жидкостный насос
+achievement.immersiveengineering.placeFloodlight=Азиз! Света!
+achievement.immersiveengineering.placeFloodlight.desc=Установите прожектор
+achievement.immersiveengineering.craftWorkbench=Пора повозиться
+achievement.immersiveengineering.craftWorkbench.desc=Создайте верстак инженера
+achievement.immersiveengineering.craftRevolver=Сделай мой день
+achievement.immersiveengineering.craftRevolver.desc=Создайте револьвер
+achievement.immersiveengineering.upgradeRevolver=Шалашаска
+achievement.immersiveengineering.upgradeRevolver.desc=Установите на револьвер максимум улучшений
+achievement.immersiveengineering.craftWolfPack=Красота разрушения
+achievement.immersiveengineering.craftWolfPack.desc=Создайте патрон «Волчья стая»
+achievement.immersiveengineering.craftDrill=Силовая кирка
+achievement.immersiveengineering.craftDrill.desc=Создайте шахтёрский бур
+achievement.immersiveengineering.upgradeDrill=Большой папочка
+achievement.immersiveengineering.upgradeDrill.desc=Установите на шахтёрский бур максимум улучшений
+achievement.immersiveengineering.craftSkyhook=Букер, лови!
+achievement.immersiveengineering.craftSkyhook.desc=Создайте небесный крюк инженера
+achievement.immersiveengineering.skyhookPro=Мастер небесных линий
+achievement.immersiveengineering.skyhookPro.desc=Продвиньтесь на небесном крюке суммарно на 1 км
+achievement.immersiveengineering.craftChemthrower=Распыляй и молись
+achievement.immersiveengineering.craftChemthrower.desc=Создайте химический распылитель
+achievement.immersiveengineering.craftRailgun=Наследие Фортуны
+achievement.immersiveengineering.craftRailgun.desc=Создайте рельсотрон
+achievement.immersiveengineering.mbImprovedBlastFurnace=Изысканное искусство
+achievement.immersiveengineering.mbImprovedBlastFurnace.desc=Соберите улучшенную доменную печь
+achievement.immersiveengineering.mbSilo=Жестяной склад
+achievement.immersiveengineering.mbSilo.desc=Соберите бункер
+achievement.immersiveengineering.mbCrusher=Опасные механизмы
+achievement.immersiveengineering.mbCrusher.desc=Соберите дробитель
+achievement.immersiveengineering.mbDieselGen=Вредно для природы
+achievement.immersiveengineering.mbDieselGen.desc=Соберите дизельный генератор
+achievement.immersiveengineering.mbExcavator=Копай-копай ямку
+achievement.immersiveengineering.mbExcavator.desc=Соберите экскаватор
+achievement.immersiveengineering.mbArcFurnace=Самая горячая тема
+achievement.immersiveengineering.mbArcFurnace.desc=Соберите дуговую печь
+
+achievement.immersiveengineering.secret_birthdayParty=День рождения ворчуна
+achievement.immersiveengineering.secret_birthdayParty.desc=Зажгите спичку...
+achievement.immersiveengineering.secret_luckOfTheDraw=Дело случая
+achievement.immersiveengineering.secret_luckOfTheDraw.desc=Всё или ничего
+
+
+
+stat.skyhookOneCm=Расстояние на небесном крюке
+
+immersiveengineering.potion.flammable=Горючесть
+immersiveengineering.potion.slippery=Скользкость
+immersiveengineering.potion.conductive=Электропроводность
+immersiveengineering.potion.sticky=Липкость
 
 #MANUAL
 #ie.manual.entry..name=
 #ie.manual.entry..subtext=
 #ie.manual.entry.=
 
-ie.manual.category.general.name=Общие сведения и ресурсы
+ie.manual.category.update.name=НОВОСТИ ОБНОВЛЕНИЙ!
+ie.manual.entry.updateNews_0.name=Что нового в v0.6.0
+ie.manual.entry.updateNews_0.subtext=Старое, новое; чужое и Blu
+ie.manual.entry.updateNews_00=Дорогой инженер!<br><br>С тех пор, как вы в последний раз имели дело с Immersive Engineering, многое изменилось! Среди новинок: дома жителей, <link;lighting;§o§nновые §o§nфонари§r>, <link;barrel;§o§nдеревянные §o§nбочки§r>, <link;tanksilo;§o§nрезервуары§r>, <link;tanksilo;§o§nбункеры§r;1> и <link;fluidPipes;§o§nжидкостные §o§nтрубы§r>, достижения, <link;shader;§o§nшейдеры§r>, а также <link;assembler;§o§nСборщик§r> и <link;bottlingMachine;§o§nРазливочная §o§nмашина§r>!
+ie.manual.entry.updateNews_01=Но самое главное — сильно изменился способ передачи энергии. Чтобы избежать ошибок, обязательно прочитайте запись о <link;wiring;§o§nпроводке§r>, особенно страницу 5, где описано новое различие между пропускной способностью кабеля и входом/выходом коннектора.
+
+ie.manual.entry.updateNews_1.name=Что нового в v0.6.1
+ie.manual.entry.updateNews_1.subtext=Старое, новое; чужое и Blu
+ie.manual.entry.updateNews_10=Дорогой инженер!<br><br>Прошлое обновление принесло некоторые новые возможности и изменения в Immersive Engineering:<br><br><link;metalbarrel;§o§nМеталлические §o§nбочки§r> предлагают более надёжное и при этом переносное решение для хранения жидкостей, дуговая печь научилась сплавлять некоторые металлы, а также перерабатывать старые инструменты и броню, а по лесам, которыми можно закрыть <link;fluidPipes;§o§nжидкостную §o§nтрубу§r>, теперь можно лазать.
+
+ie.manual.entry.updateNews_2.name=Что нового в v0.6.2
+ie.manual.entry.updateNews_2.subtext=Старое, новое; чужое и Blu
+ie.manual.entry.updateNews_20=Дорогой инженер!<br><br>Прошлое обновление принесло некоторые новые возможности и изменения в Immersive Engineering:<br><br>Был изобретён новый вариант лесов, в котором небезопасные открытые стальные распорки сверху заменены деревянными досками. Алюминий оказался весьма полезен для декоративных целей, поэтому заборы и леса теперь доступны в вашем местном инженерном магазине.
+ie.manual.entry.updateNews_21=Был изобретён новый вид <link;breaker;§o§nрубильника§r;2>, управляемый редстоун-сигналами и принимающий высоковольтные линии. В связи с этим высоковольтные линии теперь запрещено подключать к обычным рубильникам из-за опасного для жизни напряжения. Нам не нужны проблемы с профсоюзом.
+
+ie.manual.entry.updateNews_3.name=Что нового в v0.6.3
+ie.manual.entry.updateNews_3.subtext=Старое, новое; чужое и Blu
+ie.manual.entry.updateNews_30=Дорогой инженер!<br><br>Прошлое обновление принесло некоторые новые возможности и изменения в Immersive Engineering:<br><br>После тяжёлого сотрясения мозга главный инженер Адамс набросал чертежи <link;chemthrower;§o§nхимического §o§nраспылителя§r> — устройства, позволяющего распылять любую жидкость где угодно. Оно также оснащено запальной горелкой для поджига струи жидкости. Похоже, Адамс не в своём уме.
+ie.manual.entry.updateNews_31=Ещё одно изобретение исследовательского отдела — <link;chargingStation;§o§nзарядная §o§nстанция§r>, позволяющая вкладывать энергию в предметы и заряжать их.<br>Помощник инженера «Кобра» представил своё новейшее изобретение — <link;conveyor;§o§nсбрасывающий §o§nконвейер§r;2>, который сбрасывает проходящие по нему предметы в инвентари снизу.<br>В довершение всего интерфейс <link;sorter;§o§nсортировщика §o§nпредметов§r> был переработан, чтобы поддерживать фильтрацию по OreDictionary, NBT и нечёткую фильтрацию предметов!
+ie.manual.entry.updateNews_32=Другие заметные новинки, связанные с транспортом и декором:<br>- <link;shader;§o§nшейдеры§r> можно применять к вагонеткам<br>- <link;skyhook;§o§nНебесный §o§nкрюк §o§nинженера§r> — инструмент, позволяющий проноситься вдоль линий электропередачи и обгонять эти самые вагонетки<br>- <link;balloon;§o§nвоздушные §o§nшары§r> — удобный способ подвесить коннекторы в воздухе и создать небесные линии для вышеупомянутого крюка<br>- <link;concrete;§o§nбетон§r>, который обеспечит жёсткую посадку, если вы свалитесь с небесной линии
+ie.manual.entry.updateNews_33=Наконец, финансовый отдел пристал к нам с претензиями, что мы не ведём учёт энергопотребления. После жаркого спора они представили нам чертежи <link;eMeter;§o§nтрансформатора §o§nтока§r> — устройства, способного измерять протекающую через него энергию. Нечего и говорить, что теперь они ещё меньше довольны, узнав, сколько энергии на самом деле потребляет дуговая печь.
+
+ie.manual.entry.updateNews_4.name=Что нового в v0.6.4
+ie.manual.entry.updateNews_4.subtext=Старое, новое; чужое и Blu
+ie.manual.entry.updateNews_40=Дорогой инженер!<br><br>Прошлое обновление принесло лишь небольшие изменения.<br>Передача энергии снова исправлена, а сломавший её инженер в качестве наказания окунут в холодную воду.<br><link;furnaceHeater;§o§nВнешний §o§nнагреватель§r> получил некоторые улучшения, которые теперь позволяют ему нагревать Алхимические печи из Thaumcraft или Испарители из Cutting Edge.<br><br>На этом пока всё, будем надеяться, что всё останется достаточно стабильным.
+
+ie.manual.entry.updateNews_5.name=Что нового в v0.7.0
+ie.manual.entry.updateNews_5.subtext=Старое, новое; чужое и Blu
+ie.manual.entry.updateNews_50=Дорогой инженер!<br><br>Новая версия IE, в которую вы играете, содержит ряд серьёзных изменений по сравнению с предыдущими версиями!<br>Добавлен новый компонент — <link;plates;§o§nметаллические §o§nпластины§r>. Эти пластины не полностью заменяют слитки, но необходимы для ряда рецептов. Пластины можно изготовить молотом инженера или в <link;metalPress;§o§nметаллическом §o§nпрессе§r>.
+ie.manual.entry.updateNews_51=Среди вариантов применения этих новых пластин — создание <link;improvedBlastfurnace;§o§nулучшенной §o§nдоменной §o§nпечи§r> из укреплённых доменных кирпичей. Эта новая доменная печь — гораздо более быстрый и автоматизируемый способ получения стали. «Старая» доменная печь удачно названа <link;blastfurnace;§o§nпримитивной §o§nдоменной §o§nпечью§r> и не поддаётся автоматизации. Теперь обе печи производят шлак.<br><link;arcfurnace;§o§nДуговая §o§nпечь§r> также была перебалансирована в соответствии с этим. Стоимость её постройки в стали снижена, вместо неё теперь используются укреплённые доменные кирпичи, что делает её прямым улучшением.  
+
+ie.manual.entry.updateNews_6.name=Что нового в v0.7.1
+ie.manual.entry.updateNews_6.subtext=Старое, новое; чужое и Blu
+ie.manual.entry.updateNews_60=Дорогой инженер!<br><br>Прошлое обновление принесло некоторые новые возможности и изменения в Immersive Engineering. Самое крупное из них — <link;computer.general;§o§nподдержка §o§nкомпьютеров§r> (разумеется, доступна только при использовании мода, добавляющего компьютеры).<br>Среди прочих небольших изменений — поддержка Inventory Tweaks в деревянном ящике и различные исправления ошибок.
+
+ie.manual.category.general.name=Обзор и ресурсы
+ie.manual.category.construction.name=Строительство
 ie.manual.category.energy.name=Энергия, провода, генераторы
-ie.manual.category.machines.name=Инструменты и механизмы
+ie.manual.category.machines.name=Инструменты и простые механизмы
+ie.manual.category.heavymachines.name=Тяжёлая техника
 
 ie.manual.entry.introduction.name=Введение
-ie.manual.entry.introduction.subtext=Введение в инженерное дело
-ie.manual.entry.introduction0=Здравствуйте, товарищ инженер, добро пожаловать в Immersive Engineering. Этот журнал будет служить в качестве руководства по созданию всех новых механизмов и по функциям, которые предлагает эта модификация.<br>Давайте начнём с простого: Immersive Engineering строится вокруг концепции ретрофутуристической генерации и передачи энергии. Энергией, используемой в данной модификации, является Redstone Flux, вид энергии, используемый большинством современных модификаций.
-ie.manual.entry.introduction1=Энергия передаётся между §lконнекторами§r с помощью §lпроводов§r. Провода могут преодолеть ограниченное расстояние блоков, так что вам придётся устанавливать больше коннекторов, а также §lреле§r между проводами.<br>Вы можете выбрать один из трёх доступных типов проводов, которые отличаются в скорости передачи, <config;iA;cableTransferRate;l3> RF/такт. Чтобы переключаться между разными типами проводов, вам понадобятся §lтрансформаторы§r.
-ie.manual.entry.introductionHammer=Молот инженера - это самый важный инструмент в вашем распоряжении. Он будет использоваться для формирования мультиблоков, вроде коксовой и доменной печей<config;b;crushingOreRecipe;, для дробление руд ; >или для настройки блоков вроде деревянных столбов.
+ie.manual.entry.introduction.subtext=Приобщаемся к инженерии
+ie.manual.entry.introduction0=Приветствую, коллега-инженер, и добро пожаловать в Immersive Engineering. Этот журнал послужит вам руководством по настройке всех новых машин и функций, которые предлагает этот мод.<br>Начнём с основ: Immersive Engineering построен вокруг концепции ретрофутуристической генерации и передачи энергии. Энергией в этом моде является Redstone Flux, что роднит его со многими другими доступными модами.
+ie.manual.entry.introduction1=Энергия передаётся между §lконнекторами§r с помощью §lпроводов§r. Провода могут соединять лишь ограниченное расстояние блоков, поэтому в качестве §lреле§r между проводами вам понадобятся дополнительные коннекторы.<br>У вас есть выбор из трёх типов провода, различающихся пропускной способностью, <config;iA;cableTransferRate;l3> RF/такт. Для переключения между разными типами провода вам понадобятся §lтрансформаторы§r.
+ie.manual.entry.introductionHammer=Молот инженера — важнейший инструмент в вашем распоряжении. Им формируют мультиблоки, такие как коксовая и доменная печи, дробят руды в пыль, расплющивают слитки в пластины или настраивают блоки вроде деревянных столбов.
 
 ie.manual.entry.ores.name=Руды
-ie.manual.entry.ores.subtext=Глубокая-преглубокая впадина
-ie.manual.entry.oresCopper=§lМедная руда§r встречается в мире между слоями <config;iA;ore_copper;1> и <config;iA;ore_copper;2>, для её добычи потребуется каменная кирка.<br><br>Эта руда переплавляется в медные слитки, которые используются в создании основных медных проводов, катушек и других составных частей IE архитектуры.
-ie.manual.entry.oresBauxite=§lБокситовая руда§r встречается в мире между слоями <config;iA;ore_bauxite;1> и <config;iA;ore_bauxite;2>, для её добычи потребуется каменная кирка.<br><br>Эта руда переплавляется в алюминиевые слитки, которые, вместе со сталью, используются для создания высоковольтных проводов.
-ie.manual.entry.oresLead=§lСвинцовая руда§r встречается в мире между слоями <config;iA;ore_lead;1> и <config;iA;ore_lead;2>, для её добычи потребуется железная кирка.<br><br>Эта руда переплавляется в свинцовые слитки, которые используются в создании конденсаторов.
-ie.manual.entry.oresSilver=§lСеребряная руда§r встречается в мире между слоями <config;iA;ore_silver;1> и <config;iA;ore_silver;2>, для её добычи потребуется железная кирка.<br><br>Эта руда переплавляется в серебряные слитки, которые соединяются с золотом для создания сплава электрума, гораздо более эффективного проводника.
-ie.manual.entry.oresNickel=§lНикелевая руда§r встречается в мире между слоями <config;iA;ore_nickel;1> и <config;iA;ore_nickel;2>, для её добычи потребуется железная кирка.<br><br>Эта руда переплавляется в никелевые слитки, которые соединяются с медью для создания сплава константана, термостойкого проводника, используемого в создании <link;generator;§o§nThermoelectric §o§nGenerators§r;1>.
+ie.manual.entry.ores.subtext=Копай-копай ямку
+ie.manual.entry.oresCopper=§lМедная руда§r встречается в мире между слоями <config;iA;ore_copper;1> и <config;iA;ore_copper;2> и требует каменную кирку для добычи.<br><br>Руда переплавляется в медные слитки, которые используются для создания простых медных проводов, катушек и других неотъемлемых частей архитектуры IE.
+ie.manual.entry.oresBauxite=§lБокситовая руда§r встречается в мире между слоями <config;iA;ore_bauxite;1> и <config;iA;ore_bauxite;2> и требует каменную кирку для добычи.<br><br>Руда переплавляется в алюминиевые слитки, которые вместе со сталью используются для создания высоковольтных проводов.
+ie.manual.entry.oresLead=§lСвинцовая руда§r встречается в мире между слоями <config;iA;ore_lead;1> и <config;iA;ore_lead;2> и требует железную кирку для добычи.<br><br>Руда переплавляется в свинцовые слитки, которые используются для создания конденсаторов.
+ie.manual.entry.oresSilver=§lСеребряная руда§r встречается в мире между слоями <config;iA;ore_silver;1> и <config;iA;ore_silver;2> и требует железную кирку для добычи.<br><br>Руда переплавляется в серебряные слитки, которые сплавляются с золотом в электрум — куда более эффективный проводник.
+ie.manual.entry.oresNickel=§lНикелевая руда§r встречается в мире между слоями <config;iA;ore_nickel;1> и <config;iA;ore_nickel;2> и требует железную кирку для добычи.<br><br>Руда переплавляется в никелевые слитки, которые сплавляются с медью в константан — термостойкий проводник, используемый при создании <link;generator;§o§nтермоэлектрических §o§nгенераторов§r;1>.
 
-ie.manual.entry.oreProcessing.name=Обработка руд
-ie.manual.entry.oreProcessing.subtext=
-ie.manual.entry.oreProcessing0=Обработка<config;b;crushingOreRecipe;руд и> слитков с помощью молота позволяет вам раздробить их в пыль. Пыль может быть переплавлена в слитки, но что более важно, она используется в создании сплавов.<config;b;crushingOreRecipe;<br>Дробление руд молотом даёт две пыли, удваивая количество получаемых слитков из руд.>
-ie.manual.entry.oreProcessing1=Смешав две разные пыли вы получите смесь сплава, которую затем можно переплавить в слитки. Сплав константана имеет термоэлектрические свойства и используется в создании <link;generator;§o§nthermoelectric §o§ngenerator§r;1>, а сплав электрума является отличным проводником электричества, используемого в <link;wiring;§o§nmedium-voltage §o§narchitecture§r>.
+ie.manual.entry.oreProcessing.name=Переработка руды
+ie.manual.entry.oreProcessing.subtext=Дроби, дроби, дроби
+ie.manual.entry.oreProcessing0=Обработка руд молотом инженера позволяет дробить их в пыль. Эту пыль можно переплавить в слитки, но что важнее — она используется для <link;alloys;§o§nсоздания §o§nметаллических §o§nсплавов§r>.
 
-ie.manual.entry.hemp.name=Промышленная конопля
-ie.manual.entry.hemp.subtext=530 fabric it
-ie.manual.entry.hemp0=Промышленная конопля - замечательное растение! Не только потому что её семена подходят для создания <link;biodiesel;§o§nBiodiesel§r>, конопляные волокна также имеют важное значение в создании <link;generator;§o§nImproved §o§nWindmills§r;3>. Семена могут быть получены путём скашивания высокой травы.
+ie.manual.entry.alloys.name=Сплавы
+ie.manual.entry.alloys.subtext=Всё смешаем
+ie.manual.entry.alloys0=Смешивание пыли создаёт шихту сплава, которую затем можно переплавить в слитки сплава. Константан обладает термоэлектрическими свойствами и используется при создании <link;generator;§o§nтермоэлектрического §o§nгенератора§r;1>, а электрум — превосходный электропроводник, применяемый в <link;wiring;§o§nсредневольтной §o§nархитектуре§r>.
+
+ie.manual.entry.plates.name=Металлические пластины
+ie.manual.entry.plates.subtext=Плоские, как камбала
+ie.manual.entry.plates0=Металлические пластины — это материал для крафта, необходимый для создания некоторых машин и блоков. Их получают, расплющивая слиток молотом инженера или в <link;metalPress;§o§nметаллическом §o§nпрессе§r>.
+
+ie.manual.entry.hemp.name=Техническая конопля
+ie.manual.entry.hemp.subtext=530 тканей из неё
+ie.manual.entry.hemp0=Техническая конопля — удивительное растение! Её семена полезны не только для создания <link;biodiesel;§o§nбиодизеля§r>, но и волокна конопли пригодятся для изготовления прочной ткани. Семена можно собрать, ломая высокую траву.
+ie.manual.entry.hemp1=Прочная ткань — это прочное полотно из конопляного волокна. Оно используется для создания <link;generator;§o§nулучшенных §o§nветряных §o§nмельниц§r;3>, а также <link;balloon;§o§nвоздушных §o§nшаров§r>.
 
 ie.manual.entry.cokeoven.name=Коксовая печь
-ie.manual.entry.cokeoven.subtext=Горячая штучка!
-ie.manual.entry.cokeoven0=The Coke Oven is the first important machine you will need to create in order to proceed with Immersive Engineering. It's functionality is simple, it will heat up coal or blocks of coal without supplying it with oxygen, creating Coal Coke, a carbon rich fuel. More importantly, this process creates §lCreosote Oil§r, which is used as a <link;treatedwood;§o§npreservative §o§nfor §o§nwood§r>. Similarly you can also burn wooden logs into charcoal with this oven, albeit with a smaller yield of creosote.
-ie.manual.entry.cokeovenBlock=To form a Coke Oven, arrange 27 of these blocks in a 3x3x3 cube, and rightclick one of the sides' center blocks with an Engineer's Hammer.<br>See the following page for a diagram.
+ie.manual.entry.cokeoven.subtext=Горячая тема!
+ie.manual.entry.cokeoven0=Коксовая печь — первая важная машина, которую вам понадобится создать, чтобы продвигаться по Immersive Engineering. Принцип её работы прост: она нагревает уголь или блоки угля без доступа кислорода, получая каменноугольный кокс — топливо, богатое углеродом. Что важнее, в этом процессе образуется §lкреозотовое масло§r, которое используется как <link;treatedwood;§o§nконсервант §o§nдля §o§nдревесины§r>. Подобным образом в этой печи можно пережигать древесные брёвна в древесный уголь, правда с меньшим выходом креозота.
+ie.manual.entry.cokeovenBlock=Чтобы собрать коксовую печь, расположите 27 таких блоков кубом 3x3x3 и щёлкните правой кнопкой с молотом инженера по центральному блоку одной из сторон.<br>Схема приведена на следующей странице.
 
-ie.manual.entry.treatedwood.name=Обработанное дерево
-ie.manual.entry.treatedwood.subtext=Высокая прочность
-ie.manual.entry.treatedwood0=Treated Wood is, quite simply, wooden planks covered in creosote oil. It is however, one of the most important materials you will be using in Immersive Engineering, so you'd better be prepared to create a lot of it.
-ie.manual.entry.treatedwoodPost0=Posts made from treated wood make for excellent attachment points for your Wire Connectors. They are 4 blocks high, so you won't be able to place them without the proper clearance.<br>Using the hammer on the sides of the topmost block will attach an arm to the post. 
-ie.manual.entry.treatedwoodPost1=You can also place <link;wiring;§o§ntransformers§r;3> on the pole, which makes it less obtrusive.<br>Placing blocks below the arms of the wooden post will flip the arms upside down.
+ie.manual.entry.treatedwood.name=Обработанная древесина
+ie.manual.entry.treatedwood.subtext=Очень прочная
+ie.manual.entry.treatedwood0=Обработанная древесина — это, попросту говоря, древесные доски, пропитанные креозотовым маслом. Тем не менее это один из важнейших материалов, которые вы будете использовать в Immersive Engineering, так что лучше приготовьтесь делать его очень много.
+ie.manual.entry.treatedwoodPost0=Столбы из обработанной древесины — превосходные точки крепления для ваших коннекторов проводов. Они имеют высоту в 4 блока, поэтому установить их при недостатке свободного места не получится.<br>Использование молота по бокам верхнего блока прикрепит к столбу консоль. 
+ie.manual.entry.treatedwoodPost1=На столб также можно поместить <link;wiring;§o§nтрансформаторы§r;4>, что делает его менее громоздким.<br>Если разместить блоки под консолями деревянного столба, консоли перевернутся.
+
+ie.manual.entry.concrete.name=Бетон
+ie.manual.entry.concrete.subtext=Материал для крепости
+ie.manual.entry.concrete0=Бетон — очень твёрдый и прочный композитный материал. Он дёшев в изготовлении и служит отличным применением излишкам шлака, производимого <link;arcfurnace;§o§nдуговой §o§nпечью§r>. 
+
+ie.manual.entry.balloon.name=Воздушный шар
+ie.manual.entry.balloon.subtext=...просто сделайте 99 штук
+ie.manual.entry.balloon0=Воздушные шары — это мешки из ткани с источником тепла снизу, который удерживает их в воздухе. Они также излучают свет, но, несмотря на факел, не являются источником пожара.<br>Шары можно размещать как обычные блоки или, если блок не выбран, они будут размещены в воздухе перед вами.
+ie.manual.entry.balloon1=Подобно <link;metalconstruction;§o§nструктурным §o§nконнекторам§r;5>, к шару можно прикрепить пеньковый канат и стальной трос.<br>Щелчок с зажатым Shift позволяет задать смещение по высоте, так что шар можно разместить до 5 блоков выше выбранной точки.<br>На размещённый шар можно также наносить красители; какая часть окрасится, зависит от того, куда вы нацелитесь.<br>Щелчок правой кнопкой с молотом инженера переключает узор шара между горизонтальными и вертикальными полосами.
+
+ie.manual.entry.crate.name=Деревянный ящик
+ie.manual.entry.crate.subtext=Перетаскиваем снаряжение!
+ie.manual.entry.crate0=Деревянные ящики — блоки, очень похожие на сундуки. Изготовленные из обработанной древесины, они вмещают 27 слотов, однако при разрушении сохраняют своё содержимое, позволяя переносить их вместе с грузом.<br>Как и сундуки, они выдают компараторный сигнал в зависимости от количества предметов внутри.
+
+ie.manual.entry.barrel.name=Деревянная бочка
+ie.manual.entry.barrel.subtext=Не катится
+ie.manual.entry.barrel0=Деревянные бочки — простые контейнеры для хранения жидкостей. Они вмещают до 12 вёдер, но, будучи деревянными, не могут хранить газы и горячие жидкости.<br>Щелчок правой кнопкой с молотом по верхней или нижней стороне бочки переключает режим между входом, выходом и отсутствием подключения.
+
+ie.manual.entry.jerrycan.name=Канистра
+ie.manual.entry.jerrycan.subtext=Лучше вёдер
+ie.manual.entry.jerrycan0=Канистры — простые металлические контейнеры для переноски жидкостей. Они вмещают до 10 вёдер и могут выливать эту жидкость как в мир, так и в механизмы. Забирать жидкости они не могут. Кроме того, их можно использовать для заправки других потребляющих жидкости предметов, например <link;drill;§o§nшахтёрского §o§nбура§r>, создавая их вместе.
+
+ie.manual.entry.toolbox.name=Ящик для инструментов инженера
+ie.manual.entry.toolbox.subtext=Инженерная сумочка
+ie.manual.entry.toolbox0=Ящик для инструментов — простой переносной контейнер для хранения всего самого необходимого инженеру! При наведении на соответствующие слоты показывается, что в них можно положить.<br>«Еда» и «Что угодно» говорят сами за себя, слоты «Проводка» предназначены для катушек, коннекторов и подобных предметов, а «Инструменты» вмещают любой инструмент IE, а также кирки, лопаты и топоры!
 
 ie.manual.entry.graphite.name=Графит
-ie.manual.entry.graphite.subtext=Угольные вещицы
-ie.manual.entry.graphite0=Highly Ordered Pyrolytic Graphite (HOP) is a complex, highly compressed, carbon material used in special engineering constructs.<br>HOP Graphite Dust is created by compressing eight pieces of Coke Dust in the <link;biodiesel;§o§nIndustrial §o§nSqueezer§r;1>. That dust can then be smelted into an ingot.
-ie.manual.entry.graphite1=The most common use for HOP Graphite is the creation of electrodes to be used in the <link;arcfurnace;§o§nArc §o§nFurnace§r>. These electrodes are created with an <link;blueprints;§o§nEngineer's §o§nBlueprint§r>, which you can<config;b;arcfurnace_electrodeCrafting; craft,> find in certain chests or trade with a villager.
+ie.manual.entry.graphite.subtext=Углеродная всячина
+ie.manual.entry.graphite0=Высокоупорядоченный пиролитический графит (HOP) — сложный, сильно сжатый углеродный материал, используемый в особых инженерных конструкциях.<br>Пыль HOP-графита получается сжатием восьми порций коксовой пыли в <link;biodiesel;§o§nпромышленном §o§nотжимном §o§nпрессе§r;1>. Затем эту пыль можно переплавить в слиток.
+ie.manual.entry.graphite1=Чаще всего HOP-графит используется для создания электродов к <link;arcfurnace;§o§nдуговой §o§nпечи§r>. Эти электроды создаются с помощью <link;blueprints;§o§nчертежа §o§nинженера§r>, который вы можете<config;b;arcfurnace_electrodeCrafting; изготовить,> найти в некоторых сундуках или купить у жителя.
 
-ie.manual.entry.wiring.name=Провода
-ie.manual.entry.wiring.subtext=Bzzzt!
-ie.manual.entry.wiring0=The energy-net of Immersive Engineering has four important blocks: §lCapacitors§r to store energy, §lconnectors§r as inputs and outputs for the net, §lrelays§r to connect wires together and §ltransformers§r to switch between different levels of wire.<br>In low- and medium-voltage systems (copper and electrum wires), connectors and relays are the same block, but high-voltage connectors will only ever accept one wire.
-ie.manual.entry.wiring1=To connect two blocks, simply click the first one with a wire coil, then use the same coil on the second block. The total transferrate between two points depends on the weakest type of wire between them.
-ie.manual.entry.wiring2=Note that restrictions apply based on blocks: Connectors and relays will only take wires of the same type that is already connected, transformers will only take two wires of a different type,<br>[cont]
-ie.manual.entry.wiring3=and wires can only connect to blocks that match the voltage.
-ie.manual.entry.wiringConnector=§lConnectors§r serve as in- and outputs to the IE Energy-Net. You can place them on capacitors or other RF handlers and they will transfer power through connected wires. HV Relays will still accept wires but can't in- or output, they serve as connection points between wires.
-ie.manual.entry.wiringCapacitor=§lCapacitors§r serve as energy storage units. You can use the hammer to adjust the configuration of each side, with blue designating an input, orange an output and no colour marking preventing any connection at all. Sneak while using the hammer to configure the side opposite of the one you clicked.
-ie.manual.entry.wiringTransformer0=§lTransformers§r allow you to transition between different types of wire. The weakest wire restricts the transfer rate. Note that HV Transformers can step down to LV or MV, so you do not need to chain two transformers.
-ie.manual.entry.wiringTransformer1=You can attach <link;wiring;§o§ntransformers §o§nto §o§nwooden §o§npoles§r;3> as shown on the second image on page 4, however only non-HV Transformers can be placed like this.
-ie.manual.entry.wiringCutters=The §lWire Cutters§r are used to removed all the wires connected to a block by simply rightclicking it.
-ie.manual.entry.wiringVoltmeter=The §lVoltmeter§r is used to measure connections. Rightclick a capacitor to read its current storage or sneak+rightclick two connectors to calculate the average loss between them.
+ie.manual.entry.wiring.name=Основы проводки
+ie.manual.entry.wiring.subtext=Бзззт!
+ie.manual.entry.wiring0=Энергосеть Immersive Engineering состоит из четырёх важных блоков: §lконденсаторов§r для хранения энергии, §lконнекторов§r как входов и выходов сети, §lреле§r для соединения проводов между собой и §lтрансформаторов§r для переключения между разными уровнями напряжения.<br>В низко- и средневольтных системах (медные и электрумовые провода) коннекторы и реле — один и тот же блок, но высоковольтные коннекторы принимают только один провод.
+ie.manual.entry.wiring1=Чтобы соединить два блока, просто щёлкните по первому из них катушкой провода, а затем используйте ту же катушку на втором блоке. Суммарная пропускная способность между двумя точками зависит от самого слабого типа провода между ними.
+ie.manual.entry.wiring2=Учтите, что для блоков действуют ограничения: коннекторы и реле примут только провода того же типа, что уже подключены, трансформаторы примут только два провода разных типов,<br>[продолжение]
+ie.manual.entry.wiring3=а провода можно подключать только к блокам с подходящим напряжением.
+ie.manual.entry.wiring4=В проводке есть два важных параметра:<br>У каждого коннектора есть значение входа (§o<config;iA;wireConnectorInput>§r), а у каждого провода — максимальная пропускная способность (§o<config;iA;cableTransferRate;l3>§r).<br>Коннектор ограничивает, сколько энергии может быть подано и выведено, но несколько коннекторов могут §oобъединиться§r в один провод, позволяя складывать передачу на больших расстояниях. Однако §oмаксимальную пропускную способность провода нельзя превышать, иначе провод §oперегорит§r.
+ie.manual.entry.wiring5=Провода способны передавать энергию через незагруженные чанки, не загружая их.
+ie.manual.entry.wiringConnector=§lКоннекторы§r служат входами и выходами энергосети IE. Их можно размещать на конденсаторах или других RF-устройствах, и они будут передавать энергию по подключённым проводам. Высоковольтные реле также принимают провода, но не могут быть входом или выходом — они служат точками соединения проводов.
+ie.manual.entry.wiringCapacitor=§lКонденсаторы§r служат блоками хранения энергии. Молотом можно настроить конфигурацию каждой стороны: синий цвет обозначает вход, оранжевый — выход, а отсутствие метки полностью запрещает подключение. Зажмите Shift во время использования молота, чтобы настроить сторону, противоположную той, по которой вы щёлкнули.
+ie.manual.entry.wiringTransformer0=§lТрансформаторы§r позволяют переходить между разными типами провода. Самый слабый провод ограничивает пропускную способность. Учтите, что высоковольтные трансформаторы могут понижать напряжение до низкого или среднего, поэтому два трансформатора подряд вам не понадобятся.
+ie.manual.entry.wiringTransformer1=Вы можете прикрепить <link;wiring;§o§nтрансформаторы §o§nк §o§nдеревянным §o§nстолбам§r;4>, как показано на втором изображении на странице 4, однако так можно размещать только низко- и средневольтные трансформаторы.
+ie.manual.entry.wiringCutters=§lКусачки§r используются для удаления всех проводов, подключённых к блоку, — достаточно щёлкнуть по нему правой кнопкой.
+ie.manual.entry.wiringVoltmeter=§lВольтметр§r используется для измерения соединений. Наведите его на любое хранилище энергии или щёлкните по нему правой кнопкой, чтобы узнать текущий запас. Щёлкните правой кнопкой с зажатым Shift по двум коннекторам, чтобы рассчитать средние потери между ними.
 
-ie.manual.entry.generator.name=Генерирование энергии
+ie.manual.entry.generator.name=Выработка энергии
 ie.manual.entry.generator.subtext=
-ie.manual.entry.generator0=Transferring power is quite helpful provided you have power. To actually generate RF, you can use the kinetic forces of windmills and waterwheels. Connecting these to a dynamo will generate power based on how fast they turn.
-ie.manual.entry.generatorWindmill=The Windmill is a free and easy way of generating power, albeit not a very powerful one. Its speed depends greatly on how high it is placed in the world and how obscured the space in front of it is. It will also run faster when it's raining or storming.
-ie.manual.entry.generatorWatermill=The Water Wheel is a fairly easy way of powering a dynamo. It's turning speed is based on the water flowing around it, so for optimal results, you'll want to direct the water in a semi-circle from the top down one side and along the bottom. Up to three water wheels can be placed against each other.
-ie.manual.entry.generatorWindmillImproved=The improved Windmill is an upgrade to the windmills. While it has twice the output it's also more pricey to create, requiring tough fabric made from industrial hemp. Break tall grass to aquire hemp seeds.
+ie.manual.entry.generator0=Передавать энергию очень удобно, если она у вас есть. Чтобы действительно вырабатывать RF, можно использовать кинетические силы ветряных и водяных мельниц. Подключив их к динамо, вы получите энергию в зависимости от скорости их вращения.
+ie.manual.entry.generatorWindmill=Ветряная мельница — бесплатный и простой способ выработки энергии, хотя и не слишком мощный. Её скорость сильно зависит от того, на какой высоте она размещена и насколько перекрыто пространство перед ней. Кроме того, она быстрее работает во время дождя или грозы.
+ie.manual.entry.generatorWatermill=Водяное колесо — довольно простой способ приводить в действие динамо. Скорость его вращения зависит от воды, текущей вокруг него, поэтому для оптимального результата направьте воду полукругом: сверху по одной стороне вниз и вдоль основания. Вплотную друг к другу можно установить до трёх водяных колёс.
+ie.manual.entry.generatorWindmillImproved=Улучшенная ветряная мельница — это апгрейд мельниц. Она вырабатывает вдвое больше энергии, но и стоит дороже: для её создания требуется прочная ткань из технической конопли. Ломайте высокую траву, чтобы получить семена конопли.
 
-ie.manual.entry.breaker.name=Выключатель
-ie.manual.entry.breaker.subtext=Clap on - Clap off
-ie.manual.entry.breaker0=Breaker Switches are simply switches that can stop the flow of power through wires. They can connect two wires of the same type and will only allow power to pass when activated. This can be used to seperate power-hungry machinery from the network or hook up an additional set of generators when needed!
-ie.manual.entry.breaker1=These breaker switches will emit a redstone signal when they are switched on; this behaviour can be inverted by clicking the switch with an Engineer's Hammer.
-#When lights are added, these switches have another use ;D
+ie.manual.entry.breaker.name=Рубильник
+ie.manual.entry.breaker.subtext=Хлоп — включил. Хлоп — выключил
+ie.manual.entry.breaker0=Рубильники — это просто выключатели, способные останавливать поток энергии по проводам. Они соединяют два провода одного типа и пропускают энергию только во включённом состоянии. С их помощью можно отключать от сети энергоёмкие механизмы или при необходимости подключать дополнительную группу генераторов!
+ie.manual.entry.breaker1=Из-за высокого риска эти выключатели не принимают высоковольтные провода.<br>При включении они также подают редстоун-сигнал; это поведение можно инвертировать, щёлкнув по рубильнику молотом инженера.<br>Кроме того, это отличный способ управлять вашими <link;lighting;powered lights;1>!
+ie.manual.entry.breaker2=Редстоуновый рубильник похож на обычный, но им нельзя управлять вручную. Вместо этого для разрыва соединения ему требуется редстоун-сигнал. Зато это устройство изолировано достаточно хорошо, чтобы допускать подключение высоковольтных проводов!
+
+ie.manual.entry.eMeter.name=Трансформатор тока
+ie.manual.entry.eMeter.subtext=88 RF в час!
+ie.manual.entry.eMeter0=Трансформатор тока — измерительный прибор для электрической мощности. Его можно подключить в любую линию электропередачи, и он будет отслеживать проходящую через него энергию, выдавая среднее значение RF/т при щелчке правой кнопкой.
 
 ie.manual.entry.thermoElectric.name=Термоэлектрический генератор
 ie.manual.entry.thermoElectric.subtext=Горячо и холодно
-ie.manual.entry.thermoElectric0=Thermoelectric Generators are another option of power generation and work without the use of any mechanical parts, instead they use the temperature gradients between two sources.
-ie.manual.entry.thermoElectric1=Placing a hot fluid on one side and a colder fluid on the opposing side generates energy based on the difference between the two temperatures.<br>The following list contains other, non-fluid, blocks, which can be used as sources of temperature.
+ie.manual.entry.thermoElectric0=Термоэлектрические генераторы — ещё один вариант выработки энергии; они работают без каких-либо движущихся частей, используя разницу температур между двумя источниками.
+ie.manual.entry.thermoElectric1=Размещение горячей жидкости с одной стороны и более холодной — с противоположной вырабатывает энергию в зависимости от разницы температур.<br>Следующий список содержит другие, не жидкостные блоки, которые можно использовать как источники температуры.
 
-ie.manual.entry.blastfurnace.name=Доменная печь
-ie.manual.entry.blastfurnace.subtext=Ещё более горячая штучка!
-ie.manual.entry.blastfurnace0=The Blast Furnace is used to increase the carbon contents in iron, turning it into steel. To achieve this, only pure, high-carbon fuels may be used for the furnace, specifically coal coke and charcoal.<br>The steel created in the blast furnace is an integral part of high-voltage architecture.
-ie.manual.entry.blastfurnaceBlock=To form a Blast Furnace, arrange 27 of these blocks in a 3x3x3 cube, and rightclick one of the sides' center blocks with an Engineer's Hammer.<br>See the following page for a diagram.
+ie.manual.entry.blastfurnace.name=Примитивная доменная печь
+ie.manual.entry.blastfurnace.subtext=Простая сталь
+ie.manual.entry.blastfurnace0=Примитивная доменная печь используется для повышения содержания углерода в железе и превращения его в сталь. Для этого в печи можно использовать только чистое высокоуглеродное топливо — каменноугольный кокс и древесный уголь.<br><br>Помимо стали, печь производит шлак, который необходимо удалять, иначе печь перестанет работать. Хотя формально это отходы, из шлака можно делать бетон.
+ie.manual.entry.blastfurnaceBlock=Чтобы собрать доменную печь, расположите 27 таких блоков кубом 3x3x3 и щёлкните правой кнопкой с молотом инженера по центральному блоку одной из сторон.<br>Схема приведена на следующей странице.
+ie.manual.entry.blastfurnace1=Примитивная доменная печь не поддаётся автоматизации. Все входы и выходы необходимо обслуживать вручную через её интерфейс. Если вы хотите автоматизировать производство стали, вам, вероятно, стоит подумать о создании <link;improvedBlastfurnace;§o§nулучшенной §o§nдоменной §o§nпечи§r;>.
 
-ie.manual.entry.steelconstruction.name=Стальные конструкции
-ie.manual.entry.steelconstruction.subtext=Riveting
-ie.manual.entry.steelconstruction0=Steel is not only an integral part of high-voltage architectures, it is also quite useful in, well, architecture. Steel scaffolding can be used to quickly create climbable structures, steel fencing keeps baddies at bay and structural arms make for great attachment points for your HV relays. 
-ie.manual.entry.steelconstruction1=Structural Connectors work similarly to normal connectors, but instead of transferring energy, they are purely decorative.<br>They won't accept normal wires, but Hemp Rope and Steel Cable (see next page).<br>You can also rotate them by rightclicking them with an Engineer's Hammer.
+ie.manual.entry.improvedBlastfurnace.name=Улучшенная доменная печь
+ie.manual.entry.improvedBlastfurnace.subtext=Промышленное рафинирование
+ie.manual.entry.improvedBlastfurnace0=Улучшенная доменная печь — гораздо более профессиональный способ <link;blastfurnace;§o§nполучения §o§nстали§r;>. Она не только позволяет автоматизировать входы и выходы, но и может быть оснащена подогревателями, которые ускоряют процесс рафинирования за счёт подачи горячего воздуха.<br>Печь строится из укреплённых кирпичей, поэтому первые партии стали лучше потратить именно на это улучшение.
+ie.manual.entry.improvedBlastfurnace1=Конструкция печи похожа на её примитивную предшественницу, но кирпичи укреплены, а сверху добавлена воронка для подачи материалов.
+ie.manual.entry.improvedBlastfurnace2=Сталь выводится спереди печи, шлак — сзади, и печь автоматически отправляет их в подключённые инвентари или на конвейерные ленты. Железо и каменноугольный кокс подаются сверху.
+ie.manual.entry.improvedBlastfurnace3=Подогреватели доменной печи нагревают воздух и вдувают его в печь, ускоряя процесс рафинирования железа. К каждой печи можно подключить до двух подогревателей через порты по бокам, и каждому подогревателю для работы требуется <config;i;preheater_consumption>  RF/т.
+
+ie.manual.entry.metalconstruction.name=Металлические конструкции
+ie.manual.entry.metalconstruction.subtext=Клёпка
+ie.manual.entry.metalconstruction0=Помимо обработанной древесины, обработанные металлы служат распространёнными строительными блоками. Практически любой металл можно превратить в блоки и плиты, а железные слитки — расплющить в блок листового металла.
+ie.manual.entry.metalconstruction1=Сталь — неотъемлемая часть высоковольтной архитектуры, но она также весьма полезна в, так сказать, архитектуре. Стальные леса позволяют быстро строить конструкции, по которым можно лазать, стальной забор сдерживает нечисть, а несущие консоли — отличные точки крепления для ваших высоковольтных реле. 
+ie.manual.entry.metalconstruction2=Структурные коннекторы работают подобно обычным коннекторам, но вместо передачи энергии они чисто декоративны.<br>Они не принимают обычные провода, но принимают пеньковый канат и стальной трос (см. следующую страницу).<br>Их также можно вращать, щёлкаю по ним правой кнопкой с молотом инженера.
+
+ie.manual.entry.lighting.name=Инженерное освещение
+ie.manual.entry.lighting.subtext=Освещаем Пустошь
+ie.manual.entry.lighting0=В глубине заводских цехов бывает довольно темно. Чтобы не теряться среди механизмов, вам, вероятно, стоит осветить помещение фонарями. Эти фонари дают столько же света, сколько блок светокамня.
+ie.manual.entry.lighting1=Электрические фонари — одно из первых когда-либо изобретённых применений электричества. Для их работы необходимо напрямую подключить их к вашей энергосети проводами. Они пропускают энергию через себя, так что их можно соединять в цепочку.
+ie.manual.entry.lighting2=Пока к ним подводится хоть немного энергии, они освещают окрестности как обычный фонарь, но вдобавок не позволяют враждебным мобам появляться в радиусе 32 блоков!
+ie.manual.entry.lighting3=Прожекторы — мощные источники света. Они потребляют больше энергии, чем простой электрический фонарь, но создают конус света длиной до 32 блоков. Используйте молот инженера на верхней или нижней грани блока, чтобы повернуть прожектор, или щёлкайте по его бокам, чтобы изменить наклон.
+
+ie.manual.entry.tanksilo.name=Резервуары и бункеры
+ie.manual.entry.tanksilo.subtext=Полные до краёв!
+ie.manual.entry.tanksilo0=Резервуары и бункеры из листового металла позволяют хранить большие объёмы жидкостей и предметов.<br>Резервуары вмещают до 512 вёдер любой жидкости, которую можно подавать через верхний или нижний блок. Мультиблок формируется щелчком по центральному блоку второго слоя.
+ie.manual.entry.tanksilo1=Бункеры дают место для большого количества предметов одного типа, что делает их превосходными для массового хранения семян, шлака или булыжника. Они вмещают 41472 предмета — столько же, сколько 24 сундука.
+ie.manual.entry.tanksilo2=Предметы должны подаваться через верх и извлекаться снизу. Подача редстоун-сигнала на нижний блок включит автоматический вывод. Мультиблок формируется щелчком по центральному блоку второго слоя.
+ie.manual.entry.tanksilo3=Подключение компаратора к выходному блоку заставляет его подавать редстоун-сигнал, пропорциональный заполненности резервуара/бункера. Подключение компаратора к одному из верхних 6 (для бункеров) или верхних 4 (для резервуаров) слоёв заставляет его подавать сигнал, пропорциональный заполненности соответствующей 1/6 (для бункеров) или 1/4 (для резервуаров) части хранилища. Например, компаратор, подключённый ко второму слою резервуара, не будет подавать сигнал, пока резервуар не заполнен на 1/4, и покажет силу сигнала 15, если резервуар заполнен наполовину или больше.
+
+ie.manual.entry.metalbarrel.name=Металлическая бочка
+ie.manual.entry.metalbarrel.subtext=Не катится
+ie.manual.entry.metalbarrel0=Металлические бочки работают точно так же, как <link;barrel;§o§nдеревянные§r;>. Они вмещают столько же жидкости, и их входы с выходами настраиваются так же, но в отличие от деревянной версии они могут хранить газы и горячие жидкости. 
+
+ie.manual.entry.metalPress.name=Металлический пресс
+ie.manual.entry.metalPress.subtext=Под давлением!
+ie.manual.entry.metalPress0=Металлический пресс — автоматизированный способ придания формы металлу. Он использует поршень высокого давления, который прижимает форму к слитку, превращая его в пластину, стержень или другой металлический компонент.<br>Конструкция создаётся так, как показано выше; чтобы сформировать мультиблок, щёлкните по поршню молотом инженера.
+ie.manual.entry.metalPress1=Энергия подаётся сверху, предметы — по конвейерам, очевидно, по направлению их движения.
+ie.manual.entry.metalPress2=Чтобы пресс действительно работал, к поршню нужно прикрепить форму. Формы создаются так, как показано выше, и устанавливаются в пресс щелчком правой кнопкой по мультиблоку с формой в руке.
+
+ie.manual.entry.assembler.name=Сборщик
+ie.manual.entry.assembler.subtext=Требуется некоторая сборка
+ie.manual.entry.assembler0=Сборщик — сложная машина, способная создавать предметы по аналогии с игроком.<br>Чтобы сформировать конструкцию, постройте её так, как показано выше, и используйте молот на одном из конвейеров.
+ie.manual.entry.assembler1=Конвейер, по которому вы щёлкнули, станет входной стороной — на это указывает синий маркер над ним и стрелка на боку машины.<br>Сборщик позволяет хранить до 3 рецептов, которые будут выполняться по порядку. Выход предыдущих рецептов можно использовать как вход для последующих.<br>Три сетки крафта хранят рецепты, а 18 слотов под ними — это инвентарь для материалов.
+ie.manual.entry.assembler2=Входная сторона помимо приёма предметов также имеет вход для жидкости, чтобы заполнять три внутренних бака машины. Жидкость из этих баков можно использовать вместо контейнеров с жидкостью, например вёдер воды, в рецептах.<br>Энергия подаётся в машину через верхний центральный блок.
+
+ie.manual.entry.bottlingMachine.name=Разливочная машина
+ie.manual.entry.bottlingMachine.subtext=Наполняй её!
+ie.manual.entry.bottlingMachine0=Разливочная машина наполняет жидкости в контейнеры. Конструкция создаётся так, как показано выше; направление конвейеров важно, но его можно зеркально отразить. Чтобы сформировать конструкцию, используйте молот инженера на центральном конвейере.
+ie.manual.entry.bottlingMachine1=Жидкость подаётся через центральный порт на нижнем уровне, предметы — по конвейерам, и их движение делает вход и выход довольно очевидными. Энергия подаётся сверху.<br>Как правило, разливочная машина может наполнять любой контейнер, для которого существует заполненная версия (ведро, стеклянная бутылка). Она также принимает предметы, обозначенные как контейнеры для жидкостей, например <link;drill;§o§nшахтёрский §o§nбур§r> или <link;jerrycan;§o§nканистру§r>.
+
+ie.manual.entry.chargingStation.name=Зарядная станция
+ie.manual.entry.chargingStation.subtext=
+ie.manual.entry.chargingStation0=Зарядная станция — устройство, позволяющее заряжать инструменты и другие предметы. Энергия может подаваться снизу или сзади, а предметы можно устанавливать вручную или загружать автоматически.<config;b;ic2Manual; Зарядная станция также будет работать с предметами, питающимися от EU.;>
+ie.manual.entry.chargingStation1=Электронные лампы спереди дают представление о текущем заряде предмета, но блок также выдаёт для этих же целей компараторный сигнал.
 
 ie.manual.entry.highvoltage.name=Высокое напряжение
-ie.manual.entry.highvoltage.subtext=You can't shake the shock
-ie.manual.entry.highvoltage0=High-Voltage wires have the highest available transfer rate (<config;iA;cableTransferRate;2> RF/t) and will need special connectors. Note that on High voltage connections, §oConnectors and Relays are different blocks§r, Relays will not be able to in- or output to the energy net. Furthermore, §oRelays can only be placed on the underside of the block.§r<br>To transition from HV to LV or MV connections, you will need High-Voltage Transformers, and keep in mind, the lowest tier of wire limits the transferrate of an entire connection.
+ie.manual.entry.highvoltage.subtext=Удар током не стряхнёшь
+ie.manual.entry.highvoltage0=Высоковольтные провода обладают наибольшей доступной пропускной способностью (<config;iA;cableTransferRate;2> RF/т) и требуют специальных коннекторов. Заметьте, что в высоковольтных соединениях §oконнекторы и реле — это разные блоки§r, реле не могут быть входом или выходом энергосети. Более того, §oреле можно размещать только на нижней стороне блока.§r<br>Чтобы перейти с высокого напряжения на низкое или среднее, вам понадобятся высоковольтные трансформаторы, и помните: самый низкий уровень провода ограничивает пропускную способность всего соединения.
 
 ie.manual.entry.multiblocks.name=Мультиблочные конструкции
-ie.manual.entry.multiblocks.subtext=Где мой шестигранный ключ?
-ie.manual.entry.multiblocks0=Fitting complex machinery into a single 1x1x1 cube seems to be a task unmanageable without the use of magic or possibly shrink rays. So in order to create more complex machines, you will need component blocks. The most common ones have been listed on the following pages.
+ie.manual.entry.multiblocks.subtext=Где мой шестигранник?
+ie.manual.entry.multiblocks0=Втиснуть сложную технику в один куб 1x1x1 — задача, невыполнимая без магии или, возможно, уменьшающих лучей. Поэтому для создания более сложных машин вам понадобятся блоки-компоненты. Самые распространённые из них перечислены на следующих страницах.
 
 ie.manual.entry.workbench.name=Верстак инженера
-ie.manual.entry.workbench.subtext=Overclocking
-ie.manual.entry.workbench0=Over the course of your Engineering career you may come to deal with some tools that can be optimized and modified. To apply these modifications, you should use a properly equipped Engineer's Workbench.<br>Rightclick the Workbench, insert the item into the slot and insert applicable upgrades into the new slots that appear.
+ie.manual.entry.workbench.subtext=Разгон
+ie.manual.entry.workbench0=В ходе своей инженерной карьеры вы можете столкнуться с инструментами, которые можно оптимизировать и модифицировать. Для установки этих модификаций вам понадобится должным образом оснащённый верстак инженера.<br>Щёлкните правой кнопкой по верстаку, вставьте предмет в слот и поместите подходящие улучшения в появившиеся новые слоты.
 
 ie.manual.entry.blueprints.name=Чертежи инженера
-ie.manual.entry.blueprints.subtext=ЧГИ
-ie.manual.entry.blueprints0=There are certain items which are very complex in their construction and require more than just a simple block of wood with a grid on it. These items will need to be created under the instructions of precise Blueprints on an <link;workbench;§o§nEngineer's §o§nWorkbench§r>.<br><br>Should you come across an Engineer's Blueprint (or maybe even create one yourself), you can place it in the slot of the Engineer's Workbench.
-ie.manual.entry.blueprints1=To create the items detailed in the Blueprint, you insert the required materials into the 6 slots in the middle, and retrieve the assembled results from the output slots to the right. Hovering your mouse over these output slots will inform you exactly which materials are needed for each item. 
+ie.manual.entry.blueprints.subtext=RTFM
+ie.manual.entry.blueprints0=Есть предметы, устройство которых очень сложно и требует большего, чем просто деревянный блок с сеткой. Такие предметы нужно создавать по указаниям точных чертежей на <link;workbench;§o§nверстаке §o§nинженера§r>.<br><br>Если вам попадётся чертёж инженера (или вы даже создадите его сами), вы сможете положить его в слот верстака инженера.
+ie.manual.entry.blueprints1=Чтобы создать предметы, описанные в чертеже, поместите необходимые материалы в 6 слотов посередине, а готовые результаты забирайте из выходных слотов справа. Наведение курсора на эти выходные слоты точно подскажет, какие материалы нужны для каждого предмета. 
 
 ie.manual.entry.dieselgen.name=Дизельный генератор
-ie.manual.entry.dieselgen.subtext=Лучше громкости - только больше громкости.
-ie.manual.entry.dieselgen0=High-Voltage architecture might be fascinating, but it's not very useful unless you have a generator that can actually create the required output for it.<br>The Diesel Generator is one of the few ways of generating this sort of energy. It is created as a complex multiblock structure and will run off of <link;biodiesel;§o§nBiodiesel§r> or other types of combustible fuel. Due to its high output, it will work through fuel very quickly, so make sure you have a sufficient fuel production to run it.
-ie.manual.entry.dieselgen1=The structure is built from Engine, Generator and Radiator blocks. Arrange them in the shape shown on the following side and hit either the central generator or central radiator with an Engineer's Hammer.
-ie.manual.entry.dieselgen2=Fuel is to be input at the bottom corners of the generator, whereas energy will be output to up to three connection on the top. The <config;i;dieselGen_output>RF/t the generator outputs will be split between all connected points.<br>The small terminal on the side will turn off the generator if supplied with a redstone signal.<br>You can mirror the generator by clicking the top-center of the Generator Block side with an Engineer's Hammer. 
-ie.manual.entry.dieselgen3=The following table lists all valid fuels for the Diesel Generator and for how long in seconds (ticks) they burn. 
+ie.manual.entry.dieselgen.subtext=Лучше объёма: больше объёма.
+ie.manual.entry.dieselgen0=Высоковольтная архитектура может быть очаровательной, но она не очень полезна, если у вас нет генератора, способного выдать требуемую для неё мощность.<br>Дизельный генератор — один из немногих способов получить такую энергию. Он представляет собой сложную мультиблочную конструкцию и работает на <link;biodiesel;§o§nбиодизеле§r> или других видах горючего топлива. Из-за большой мощности он очень быстро расходует топливо, поэтому позаботьтесь о достаточном его производстве.
+ie.manual.entry.dieselgen1=Конструкция строится из блоков двигателя, генератора и радиатора. Расположите их в форме, показанной выше, и ударьте молотом инженера по центральному генераторному или центральному радиаторному блоку.
+ie.manual.entry.dieselgen2=Топливо подаётся в нижние углы генератора, а энергия выводится через до трёх соединений сверху. <config;i;dieselGen_output>RF/т, которые вырабатывает генератор, распределяются между всеми подключёнными точками.<br>Небольшой терминал сбоку отключает генератор при подаче редстоун-сигнала.<br>Вы можете отразить генератор, щёлкнув молотом инженера по центру верхней стороны генераторного блока. 
+ie.manual.entry.dieselgen3=В следующей таблице перечислены все допустимые виды топлива для дизельного генератора и время их горения в секундах (тактах). 
 
 ie.manual.entry.biodiesel.name=Биодизель
-ie.manual.entry.biodiesel.subtext=Энергия зелени!
-ie.manual.entry.biodiesel0=Combustible fuels are an easy to use and efficient fuel source. But with oil being a depletable resource, something renewable would be much preferable. Biodiesel is the solution! By combining plant oil and ethanol, you can create a combustible fluid that will burn in the <link;dieselgen;§o§nDiesel §o§nGenerator§r>.
-ie.manual.entry.biodiesel1=Plant Oil is created by processing various seeds in the industrial squeezer. Create the structure pictured above and click one of the sides with an Engineer's Hammer to form it. Power is input at the top or bottom, fluids are output through any of the ports at the bottom of each side.
-ie.manual.entry.biodiesel1T=The following list shows various items that can be squeezed into plant oil, and the amount they produce.
-ie.manual.entry.biodiesel2=Ethanol is gained by fermenting sugarcane. The fermenter's structure is created in a similar manner to that of the squeezer, as such power in- and fluid outputs are identical.
-ie.manual.entry.biodiesel2T=The following list shows various items that can be fermented into ethanol, and the amount they produce.
-ie.manual.entry.biodiesel3=Lastly, in order to refine plant oil and ethanol into Biodiesel, you will need to insert both fluids into a refinery and supply it with power. The structure is created as shown above and formed by clicking the center of the front with an Engineer's Hammer.
-ie.manual.entry.biodiesel4=The front of the refinery serves as fluid output, whereas the inputs are found on the smaller sides. Energy is supplied through the connector at the back. Applying a redstone signal to the control panel on the right will halt the refinery's process.
+ie.manual.entry.biodiesel.subtext=Зелёная энергия!
+ie.manual.entry.biodiesel0=Горючее топливо — простой в использовании и эффективный источник энергии. Но поскольку нефть — исчерпаемый ресурс, что-то возобновляемое было бы куда предпочтительнее. Решение — биодизель! Смешав растительное масло и этанол, вы получите горючую жидкость, которая горит в <link;dieselgen;§o§nдизельном §o§nгенераторе§r>.
+ie.manual.entry.biodiesel1=Растительное масло получают, перерабатывая различные семена в промышленном отжимном прессе. Соберите конструкцию, изображённую выше, и щёлкните по любой из её сторон молотом инженера. Энергия подаётся сверху или снизу, жидкости выводятся через любые порты в нижней части каждой стороны.
+ie.manual.entry.biodiesel1T=Следующий список показывает различные предметы, из которых можно отжать растительное масло, и их количество.
+ie.manual.entry.biodiesel2=Этанол получают путём сбраживания сахарного тростника или других фруктов. Конструкция бродильного аппарата создаётся так же, как у отжимного пресса, поэтому входы энергии и выходы жидкостей у них одинаковы.
+ie.manual.entry.biodiesel2T=Следующий список показывает различные предметы, которые можно сбродить в этанол, и их количество.
+ie.manual.entry.biodiesel3=Наконец, чтобы переработать растительное масло и этанол в биодизель, вам нужно залить обе жидкости в рафинировочную установку и подать на неё энергию. Конструкция создаётся так, как показано выше, и формируется щелчком молотом инженера по центру передней стороны.
+ie.manual.entry.biodiesel4=Передняя сторона рафинировочной установки служит для вывода жидкости, а входы расположены на меньших сторонах. Энергия подаётся через коннектор сзади. Подача редстоун-сигнала на панель управления справа останавливает работу установки.
 
 ie.manual.entry.conveyor.name=Конвейерные ленты
-ie.manual.entry.conveyor.subtext=Кому нужны рельсы?
-ie.manual.entry.conveyor0=Conveyor Belts are an easy way of transporting all sorts of things around your base. While they are strong enough to move living creatures like cows or sheep, their true strength lies in transporting items.<br>Throwing items atop them will have the items move along the belt. Should the belt lead into an inventory, the item will be inserted.
-ie.manual.entry.conveyor1=Blocks like hoppers will be able to drop items onto the belts. Use an Engineer's Hammer to rotate the belts (rightclick) or adjust whether they should run up- or downwards (sneak + rightclick).<br>By default, conveyors face the same way the player is facing. Sneaking while placing them will instead make them face towards the player.
+ie.manual.entry.conveyor.subtext=Кому вообще нужны рельсы?
+ie.manual.entry.conveyor0=Конвейерные ленты — простой способ перемещать всевозможные вещи по вашей базе. Они достаточно прочны, чтобы двигать живые существа вроде коров или овец, но их главная сила — транспортировка предметов.<br>Брошенные на них предметы будут двигаться вдоль ленты. Если лента ведёт в инвентарь, предмет будет помещён туда.
+ie.manual.entry.conveyor1=Такие блоки, как воронки, смогут сбрасывать предметы на ленты. Используйте молот инженера, чтобы поворачивать ленты (щелчок правой кнопкой) или настраивать, должны ли они идти вверх или вниз (Shift + щелчок правой кнопкой).<br>По умолчанию конвейеры направлены так же, как смотрит игрок. Если зажать Shift при установке, они будут направлены на игрока.
+ie.manual.entry.conveyor2=Сбрасывающая конвейерная лента — это просто конвейер с люком посередине, позволяющий сбрасывать проходящие по нему предметы вниз.<br>Предметы будут помещаться в инвентари снизу или просто выпадать, если под конвейером пусто.
 
 ie.manual.entry.furnaceHeater.name=Внешний нагреватель
-ie.manual.entry.furnaceHeater.subtext=Теперь вы готовите с флаксом!
-ie.manual.entry.furnaceHeater0=The External Heater does exactly what its name implies, it generates thermal energy from RF. When placed next to a normal furnace, this thermal energy will power the furnace, allowing it to smelt without any fuel inside it.
-ie.manual.entry.furnaceHeater1=Click a side of the heater with a hammer to make it an energy acceptor, sneak to target the opposing side.<br>The heater will consume §o<config;i;heater_consumption> RF/t§r for each heat unit added. During the initial phase of the furnace, the heater will produce up to §o4§r units of heat per tick, but as soon as the furnace reaches maximum temperature, it will only require §o1§r unit of heat to keep it going.
-ie.manual.entry.furnaceHeater2=Even better, while the furnace is at maximum temperature, the heater will consume an additional §o<config;i;heater_speedupConsumption> RF/t§r to increase the furnace's processing speed.<br>The heater will only affect a furnace with a valid input and space in the output slot, in order to conserve energy. However, you can apply a redstone signal to the heater to disable that functionality and have it keep the furnace at full heat.
+ie.manual.entry.furnaceHeater.subtext=Теперь вы готовите на потоке!
+ie.manual.entry.furnaceHeater0=Внешний нагреватель делает ровно то, что подразумевает его название, — производит тепловую энергию из RF. Размещённый рядом с обычной печью, он питает её этой тепловой энергией, позволяя плавить предметы без топлива.
+ie.manual.entry.furnaceHeater1=Щёлкните молотом по боку нагревателя, чтобы сделать его приёмником энергии; зажмите Shift, чтобы нацелиться на противоположную сторону.<br>Нагреватель потребляет §o<config;i;heater_consumption> RF/т§r за каждую единицу добавленного тепла. На начальной стадии работы печи нагреватель выдаёт до §o4§r единиц тепла за такт, но как только печь достигнет максимальной температуры, для поддержания работы потребуется лишь §o1§r единица тепла.
+ie.manual.entry.furnaceHeater2=Более того, пока печь имеет максимальную температуру, нагреватель будет дополнительно потреблять §o<config;i;heater_speedupConsumption> RF/т§r, чтобы увеличить скорость работы печи.<br>Чтобы экономить энергию, нагреватель воздействует только на печь с допустимым входным предметом и свободным выходным слотом. Однако на него можно подать редстоун-сигнал, чтобы отключить эту проверку и держать печь полностью нагретой.
 
-ie.manual.entry.sorter.name=Item Router
-ie.manual.entry.sorter.subtext=Left foot yellow, right hand green
-ie.manual.entry.sorter0=The Item Router is a block which will accept and redistribute items down filtered paths. Place it down and rightclick it to open the interface, which shows six different, colour and direction coordinated filters.
-ie.manual.entry.sorter1=When an item enters the router, it will be routed to an output whose filter matches the item, or, if no matching filter is found, it routes to an unfiltered output. If the router cannot route the item in the first place, it will not allow the item to enter the router. Items also can not be output to the side it was inserted from.<br>Sneak and rightclick a side to switch its routing to respect the OreDictionary. Note that this routing is a bit more taxing on the game performance.
+ie.manual.entry.fluidPipes.name=Транспортировка жидкостей
+ie.manual.entry.fluidPipes.subtext=Профессиональный сантехник
+ie.manual.entry.fluidPipes0=Транспортировка жидкостей стала крайне важной в инженерном деле. Жидкостные трубы и жидкостные насосы делают именно это. Сами по себе жидкостные трубы довольно медленно передают жидкости, но если для подачи жидкости использовать насос, она будет двигаться гораздо быстрее.
+ie.manual.entry.fluidPipes1=Щёлкнув правой кнопкой с молотом инженера по соединительному элементу трубы, можно запретить ей подключаться к этой стороне.<br>Жидкостные трубы можно закрыть деревянными или стальными лесами. Просто щёлкните правой кнопкой по трубе элементом лесов, чтобы закрыть её. Разрушьте трубу, чтобы получить леса обратно.
+ie.manual.entry.fluidPipes2=У жидкостных насосов три важные функции. Они могут подавать жидкость в трубы под высоким давлением, чтобы передавать её гораздо быстрее, либо могут забирать жидкости из мира. Использование молота по основанию насоса переключает стороны между входом и выходом.
+ie.manual.entry.fluidPipes3=Чтобы насос забирал блоки жидкостей, ему нужен подвод энергии сверху и редстоун-сигнал. Насосы также можно использовать для извлечения из резервуаров и других контейнеров с жидкостью, не имеющих автоматического вывода. Для этого также потребуется редстоун-сигнал, но энергия расходоваться не будет.
+ie.manual.entry.fluidPipes4=<config;b;pump_infiniteWater;Блоки воды будут служить бесконечным источником жидкости для насоса, пока подключено более 3 блоков.<br><br>;><config;b;pump_placeCobble;Забранные блоки жидкостей будут заменяться булыжником, чтобы уменьшить лаги от текущих жидкостей. Это поведение можно включать и отключать с помощью кусачек на насосе.;>
 
-ie.manual.entry.drill.name=Бур
-ie.manual.entry.drill.subtext=Мой бур пробьёт коренную породу!
-ie.manual.entry.drill0=Ручной бур, работающий на дизеле - большой прогресс в шахтёрстве. Со сменными шнеками и модификаторами, его свойства практически полностью модифицируемы. Чтобы модифицировать его, положите его в <link;workbench;§o§nEngineer's §o§nWorkbench§r>.<br>Бур работает на <link;biodiesel;§o§nBiodiesel§r> и может быть заправлен прямо в очистительном заводе.
-ie.manual.entry.drill1=Шнек бура определяет базовый уровень добычи, скорость и размер, а также силу атаки. При добычи шнек теряет прочность, но его можно починить на наковальне.
-ie.manual.entry.drill2=Так как бур работает на двигателе внутреннего сгорания, он не будет работать под водой, пока вы не установите внутренний резервуар окислителя. Кроме того, с этим улучшением бур будет работать не только под водой, но и игнорировать уменьшение скорости добычи во время погружения.
-ie.manual.entry.drill3=Продвинутая смазочная система впрыскивает дополнительную смазку буру, позволяя ему работать и копать быстрее.
-ie.manual.entry.drill4=Добавив дополнительные шнеки к буру, вы увеличите его разрушительный потенциал против живых существ. Улучшения складываются до трёх и каждое добавит дополнительное очко урона.
-ie.manual.entry.drill5=Большой топливный резервуар позволяет буру содержать больше топлива, продлевая время его использования перед заправкой.
+ie.manual.entry.sorter.name=Сортировщик предметов
+ie.manual.entry.sorter.subtext=Левая нога жёлтая, правая рука зелёная
+ie.manual.entry.sorter0=Сортировщик предметов — блок, который принимает и перераспределяет предметы по отфильтрованным путям. Установите его и щёлкните правой кнопкой, чтобы открыть интерфейс с шестью фильтрами, привязанными к цветам и направлениям.
+ie.manual.entry.sorter1=Когда предмет попадает в сортировщик, он направляется на тот выход, фильтр которого подходит к предмету, а если подходящего фильтра нет — на выход без фильтра. Если сортировщик вообще не может направить предмет, он не позволит предмету войти внутрь. Кроме того, предмет не может быть выведен в ту сторону, с которой он поступил.<br>Зажмите Shift и щёлкните правой кнопкой по стороне, чтобы её маршрутизация учитывала OreDictionary. Учтите, что такая маршрутизация несколько сильнее нагружает производительность игры.
+
+ie.manual.entry.drill.name=Шахтёрский бур
+ie.manual.entry.drill.subtext=Мой бур пронзит бедрок!
+ie.manual.entry.drill0=Ручной бур на дизельном топливе — большой шаг вперёд в горном деле. Благодаря сменным буровым головкам и улучшениям его характеристики можно менять почти полностью. Для модификации поместите его в <link;workbench;§o§nверстак §o§nинженера§r>.<br>Бур работает на <link;biodiesel;§o§nбиодизеле§r>, и заправлять его можно прямо в рафинировочной установке.
+ie.manual.entry.drill1=§6Буровая головка§r определяет базовый §6уровень добычи§r, §6скорость§r и §6размер§r, а также §6урон в атаке§r. При бурении блоков головка изнашивается, но её можно починить в кузнечном столе.
+ie.manual.entry.drill2=Поскольку бур приводится в действие двигателем внутреннего сгорания, под водой он не работает, если не оснастить его улучшением «Баллон сжатого воздуха». Однако с этим улучшением он не только будет работать под водой, но и перестанет замедляться, как обычно бывает при бурении в воде.
+ie.manual.entry.drill3=§6Улучшенная система смазки§r регулярно подаёт дополнительную смазку в бур, позволяя ему работать и бурить быстрее.
+ie.manual.entry.drill4=Добавив к буру §6дополнительные шнеки§r, вы повысите его разрушительный потенциал против живых существ. Улучшение складывается до трёх раз, и каждое добавляет одну единицу урона в атаке.
+ie.manual.entry.drill5=§6Большой бак§r позволяет буру хранить больше топлива внутри, продлевая время его использования до следующей заправки.
 
 ie.manual.entry.revolver.name=Револьвер
-ie.manual.entry.revolver.subtext=Разыскивается живым или мёртвым
-ie.manual.entry.revolver0=The Revolver, a more elegant weapon from a more civilized age, is an achievement of small mechanics. Small being relative here, since this weapon is chambered for 12-gauge.<br>Similar to the Mining Drill, the Revolver will allow for modification in the <link;workbench;§o§nEngineer's §o§nWorkbench§r>, as detailed on the last pages.
-ie.manual.entry.revolver1=There are different types of ammunition the Revolver will accept. To load it, sneak+rightclick the weapon, then place cartridges into the slots.<br>A loaded Speedloader in your inventory, will be used to refill the revolver after you've fired your last shot.
-#ie.manual.entry.revolver2=Cartridges are created in the Engineer's Workbench, by the use of specific <link;blueprints;§o§nEngineer's §o§nBlueprints§r>. Blueprints for normal ammunition you can create yourself, but some more advanced types of ammunition will require you to buy adequate blueprints from someone else. 
-#ie.manual.entry.revolver3=These are common types of ammunition, created with simple, selfmade blueprints:<br><br>§lCasull:§r Simple lead projectile, capable of inflicting medium damage.<br>§lArmor-Piercing:§r Dense metal projectile, penetrates the armor by sheer kinetic force.<br>§lBuckshot:§r Collection of small projectiles, spreading in a cone shape. Effective at short range.<br>§lHigh-Explosive:§r Creates small explosion on impact.<br>§lSilver:§r Lead core in silver, effective against...werewolves?!.
-#ie.manual.entry.revolver4=These are more intricate types of ammunition, created with unique blueprints that cannot be crafted, only found or bought.<br><br>§lDragon's Breath:§r Flammable metal dust, creates a short-ranged inferno.<config;b;botaniaBullets;<br>§lHoming:§r Will home in on the closest target.<br>§lWolfpack:§r Cluster projectile, initially unguided, but splits into 6 small, target-seeking, projectiles on impact.;>
-ie.manual.entry.revolver2=By attaching a bayonet to the revolver, you outfit it with close-quarter-combat capabilities, allowing for melee damage as powerful as an Iron Sword.
-ie.manual.entry.revolver3=The Extended Magazine allows loading 6 more cartridges into the revolver. This magazine does not get refilled by a speedloader.
-ie.manual.entry.revolver4=The Amplifying Electron Tubes apply an electric shock to fired projectiles. This shock persists till it hits the target (don't ask how it works) and is passed on. The target will be stunned for a fraction of a second and all powered equipment they may be using will suffer a slight discharge.
+ie.manual.entry.revolver.subtext=Разыскивается: живым или мёртвым
+ie.manual.entry.revolver0=Револьвер — более элегантное оружие из более цивилизованной эпохи, настоящий триумф малой механики. «Малой» — здесь понятие относительное, ведь это оружие рассчитано под 12-й калибр.<br>Как и шахтёрский бур, револьвер можно модифицировать в <link;workbench;§o§nверстаке §o§nинженера§r>, как подробно описано на последних страницах.
+ie.manual.entry.revolver1=Револьвер принимает разные <link;bullets;§o§nвиды §o§nбоеприпасов§r;>. Чтобы зарядить его, зажмите Shift и щёлкните правой кнопкой по оружию, затем поместите патроны в слоты.<br>Заряженный спидлоадер в вашем инвентаре будет использован для перезарядки револьвера после того, как вы израсходуете последний патрон.
+ie.manual.entry.revolver2=Прикрепив к револьверу §6штык§r, вы оснастите его возможностями для ближнего боя, позволяя наносить урон, как железным мечом.
+ie.manual.entry.revolver3=§6Расширенный магазин§r позволяет заряжать в револьвер ещё 6 патронов. Этот магазин не наполняется спидлоадером.
+ie.manual.entry.revolver4=§6Усиливающие электронные лампы§r подают электрический разряд на выпущенные снаряды. Разряд сохраняется до попадания в цель (не спрашивайте, как это работает) и передаётся дальше. Цель будет оглушена на долю секунды, а всё используемое ею энергетическое снаряжение получит небольшую утечку.
+
+ie.manual.entry.bullets.name=Патроны для револьвера
+ie.manual.entry.bullets.subtext=
+ie.manual.entry.bullets0=Патроны создаются на верстаке инженера с помощью особых <link;blueprints;§o§nчертежей §o§nинженера§r>. Чертёж для обычных боеприпасов вы можете создать сами, но для некоторых более продвинутых типов боеприпасов вам придётся купить подходящие чертежи у кого-то другого. 
+ie.manual.entry.bullets1=§lПатроны §lCasull§r создаются по чертежу «Обычные боеприпасы». Это простой свинцовый снаряд, наносящий средний урон.
+ie.manual.entry.bullets2=§lБронебойные §lпатроны§r создаются по тому же чертежу. Они наносят такой же урон, но пробивают броню исключительно за счёт кинетической энергии.
+ie.manual.entry.bullets3=§lПатроны §lс картечью§r, созданные по вышеупомянутому чертежу, набиты множеством мелких снарядов, которые разлетаются конусом. Такой патрон очень эффективен на близкой дистанции.
+ie.manual.entry.bullets4=§lФугасные §lпатроны§r создаются по чертежу «Обычные боеприпасы». Они выпускают снаряд, взрывающийся при попадании и наносящий урон живым существам и ландшафту.
+ie.manual.entry.bullets5=§lСеребряные §lпатроны§r состоят из свинцового сердечника в серебряной оплётке, что делает их очень эффективными против... оборотней?!
+ie.manual.entry.bullets6=§lПатроны «Дыхание §lдракона»§r создаются по чертежу «Специальные боеприпасы». Как и картечь, они эффективны на близкой дистанции, но вместо мелкой металлической дроби набиты горючей металлической пылью, создавая огненный взрыв.
+ie.manual.entry.bullets7=§lПатроны-пузырьки§r также создаются по «Специальному» чертежу. Их можно наполнить любым зельем, создав их вместе в сетке крафта, и это зелье будет применено при попадании. Обычные зелья требуют прямого попадания, взрывные зелья действуют по области<config;b;etfuturumBullets;, а туманные зелья создадут временное облако зелья.;.>
+ie.manual.entry.bulletsBotania0=§lСамонаводящиеся §lпатроны§r создаются по чертежу «Специальные боеприпасы» и из магического металла «Террастали», который даёт им способность наводиться на ближайшую цель.
+ie.manual.entry.bulletsBotania1=§lПатроны «Волчья §lстая»§r — это набор из нескольких самонаводящихся зарядов в одной гильзе. Первоначальный снаряд неуправляем, но при попадании он разделяется на шесть наводящихся зарядов, которые разрывают врагов на куски.
+#ie.manual.entry.bullets1=These are common types of ammunition, created with simple, selfmade blueprints:<br><br>§lCasull:§r Simple lead projectile, capable of inflicting medium damage.<br>§lArmor-Piercing:§r Dense metal projectile, penetrates the armor by sheer kinetic force.<br>§lBuckshot:§r Collection of small projectiles, spreading in a cone shape. Effective at short range.<br>§lHigh-Explosive:§r Creates small explosion on impact.<br>§lSilver:§r Lead core in silver, effective against...werewolves?!
+#ie.manual.entry.bullets2=These are more intricate types of ammunition, created with unique blueprints that cannot be crafted, only found or bought.<br><br>§lDragon's Breath:§r Flammable metal dust, creates a short-ranged inferno.<config;b;botaniaBullets;<br>§lHoming:§r Will home in on the closest target.<br>§lWolfpack:§r Unguided cluster projectile, splits into 6 small, homing, shots.;><br>§lPhial:§r Can be crafted with any potion to create a shot that inflicts the potion effect.
+
+ie.manual.entry.chemthrower.name=Химический распылитель
+ie.manual.entry.chemthrower.subtext=
+ie.manual.entry.chemthrower0=Химический распылитель — устройство, выбрасывающее жидкости из своего внутреннего бака. Его можно заправить любой жидкостью или газом, и при щелчке правой кнопкой он распылит их.<br>У него также есть функция поджига жидкости, если она горюча. Чтобы включить или выключить запальную горелку, зажмите Shift и щёлкните правой кнопкой.
+ie.manual.entry.chemthrower1=Как и некоторые другие инструменты, химический распылитель можно модифицировать в <link;workbench;§o§nверстаке §o§nинженера§r>. Эти улучшения влияют на объём бака, дальность и разброс.<br><br>§6Большой бак§r увеличивает вместимость химического распылителя на 2000 мВ. 
+ie.manual.entry.chemthrower2=§6Фокусирующая насадка§r уменьшает разброс распыляемых жидкостей и немного увеличивает их дальность, позволяя точнее поражать удалённые цели.
+
+ie.manual.entry.skyhook.name=Небесный крюк инженера
+ie.manual.entry.skyhook.subtext=Букер, лови!
+ie.manual.entry.skyhook0=Небесный крюк инженера — это моторизованная система захвата, предназначенная для зацепа за провода, пеньковые канаты или стальные тросы.<br>С его помощью инженеры могут быстро преодолевать длину линии электропередачи, перемещаясь между подстанциями и другими установками.
+ie.manual.entry.skyhook1=Просто удерживайте правую кнопку мыши вблизи коннектора, и вы прицепитесь к проводу.<br>Отпустив кнопку в любой момент или зажав Shift, вы отцепитесь.<br>Нельзя начать движение с середины провода — цепляться нужно у коннектора.
+
+ie.manual.entry.shader.name=Шейдеры
+ie.manual.entry.shader.subtext=Синий! Нет, жёлтый!
+
+ie.manual.entry.shader0=Шейдеры — предметы, которые можно найти в мире или получить в обмен у жителей. Сами по себе они бесполезны, но их можно установить на <link;revolver;§o§nревольверы§r>, <link;drill;§o§nбур§r>, <link;chemthrower;§o§nхимические §o§nраспылители§r> или <link;railgun;§o§nрельсотроны§r> (а возможно, и на другие вещи, которые вам ещё предстоит открыть), чтобы изменить внешний вид предмета. Просто положите предмет в <link;workbench;§o§nверстак §o§nинженера§r> и установите шейдер в соответствующий слот.<br>Их также можно применить к вагонетке или <link;balloon;§o§nшару§r>, щёлкнув по ним правой кнопкой!
+ie.manual.entry.shader1=Мешки с шейдерами — предметы, содержащие случайный шейдер. Их можно найти в ящиках, получить в обмен у жителей или выбить из боссов. Редкость содержащегося шейдера равна редкости мешка или выше. При использовании мешка шанс получить ещё не имеющийся у вас шейдер выше, чем уже имеющийся.
+ie.manual.entry.shader2=Мешки с шейдерами можно скрафтить обратно в два мешка более низкого уровня, чтобы дать вам шанс попробовать снова. Сами шейдеры также можно скрафтить в один мешок более низкого уровня.
+
+ie.manual.entry.railgun.name=Рельсотрон
+ie.manual.entry.railgun.subtext=Velocitas Eradico
+ie.manual.entry.railgun0=Рельсотрон (а точнее, портативная индукционная катапульта) — чудо инженерной мысли. Он состоит из двух рельсов, по которым течёт электрический ток и разгоняет салазки, а вместе с ними и снаряд.<br>Процесс энергоёмок, но разгоняет различные снаряды до огромных скоростей.
+ie.manual.entry.railgun1=Чтобы запустить снаряд из инвентаря, нажмите и удерживайте кнопку использования, пока уровень заряда не достигнет 99, затем отпустите.<br><br>Подходящими снарядами являются, например, §6железные§r и §6стальные стержни§r<config;b;literalRailGun;, §6арматура§r и почти §6любые рельсы§r из Railcraft;>, а также §6графитовые электроды§r.
+ie.manual.entry.railgun2=Как и другие инструменты IE, рельсотрон можно модифицировать в <link;workbench;§o§nверстаке §o§nинженера§r> и украсить с помощью <link;shader;§o§nшейдеров§r>.<br><br>§6Дополнительные конденсаторы§r увеличивают запас энергии рельсотрона и значительно сокращают время его зарядки.
+ie.manual.entry.railgun3=§6Точный прицел§r позволяет приближать изображение с помощью рельсотрона. Зажмите Shift, чтобы воспользоваться прицелом, и используйте колесо мыши для переключения между уровнями увеличения.
 
 ie.manual.entry.crusher.name=Дробитель
-ie.manual.entry.crusher.subtext=Берегите руки!
-ie.manual.entry.crusher0=Crushing an ore is an effective way of increasing their yield, for each ore creates two dusts which you can then smelt. This industrial-size crusher is a quick way of doing so. The machine will consume up to <config;i;crusher_consumption> RF/t, and its processing speed depends on the power supplied.
-ie.manual.entry.crusher1=However, it is not only used for crushing ores. Every living being to fall into the machine will take grave damage and the crusher will output the relevant drops. Likewise, all items that cannot be processed will be destroyed.<br>Applying a redstone signal to the control panel at the front will halt the crushers process.<br>The structure is formed by right clicking the central block of the front. The front is the wide side of the structure which has a light engineering block at the bottom.
+ie.manual.entry.crusher.subtext=Держите руки подальше!
+ie.manual.entry.crusher0=Дробление руды — эффективный способ повысить её выход: из каждой руды получается две пылинки, которые затем можно переплавить. Этот дробитель промышленного размера — быстрый способ сделать это. Машина потребляет до <config;i;crusher_consumption> RF/т, а скорость её работы зависит от поданной мощности.
+ie.manual.entry.crusher1=Однако он используется не только для дробления руды. Любое живое существо, попавшее в машину, получит тяжёлые повреждения, а дробитель выдаст соответствующий дроп. Равным образом все предметы, которые не могут быть переработаны, будут уничтожены.<br>Подача редстоун-сигнала на панель управления спереди остановит работу дробителя.<br>Конструкция формируется щелчком правой кнопкой по центральному блоку передней стороны. Передняя сторона — это широкая сторона конструкции, внизу которой находится лёгкий инженерный блок.
 
 ie.manual.entry.lightningrod.name=Громоотвод
-ie.manual.entry.lightningrod.subtext=Ошеломлённый!
-ie.manual.entry.lightningrod0=Lightning is a phenomenon of nature. It contains a huge amount of raw power, and this lightning rod is able to harness that power.<br>By stacking a lot of steel fences on this multiblock, you increase the chance of a lightning bolt striking it during rain or thunderstorms.
-ie.manual.entry.lightningrod1=When the steel pole is struck, the huge amounts of energy created are stored in the base of the lightning rod and is then slowly distributed to energy connections at the sides.<br><br>The structure is created as shown above, and formed by clicking the central block with an Engineer's Hammer.
-ie.manual.entry.lightningrod2=You can improve the chances of the Lightning Rod getting struck by creating a "net" of steel fences connected to the topmost fence.
+ie.manual.entry.lightningrod.subtext=Оглушён громом!
+ie.manual.entry.lightningrod0=Молния — явление природы. Она несёт огромное количество чистой энергии, и этот громоотвод способен её использовать.<br>Нагромоздив на этом мультиблоке множество стальных заборов, вы повышаете шанс, что в него ударит молния во время дождя или грозы.
+ie.manual.entry.lightningrod1=Когда в стальной столб ударяет молния, огромное количество созданной энергии запасается в основании громоотвода, а затем постепенно распределяется по энергетическим подключениям по бокам.<br><br>Конструкция создаётся так, как показано выше, и формируется щелчком молотом инженера по центральному блоку.
+ie.manual.entry.lightningrod2=Вы можете увеличить шансы на то, что в громоотвод ударит молния, создав «сеть» из стальных заборов, соединённую с самым верхним забором.
 
 ie.manual.entry.minerals.name=Месторождения минералов
-ie.manual.entry.minerals.subtext=Разные руды
-ie.manual.entry.minerals0=The deposits of Ore found around your world are nothing new to you. What have so far left out of consideration though are mineral veins, which contain a mix of different ores. Due to their wide and thin spread, the average miner can't find them, but a <link;excavator;§o§nspecial §o§nmachine§r> might be able to assist with that.
-ie.manual.entry.minerals1=To find and determine minerals in the world, you will want to craft a Core Sample Drill. This machine, when powered, will drill into the chunk and determine which mineral can be found there. The Drill consumes <config;i;coredrill_consumption> RF/t and takes <config;i;coredrill_time> ticks to fully retrieve and analyze a sample.
-ie.manual.entry.minerals2=The following pages list every type of vein and the ores that can be retrieved from them.
+ie.manual.entry.minerals.subtext=Рудно!
+ie.manual.entry.minerals0=Залежи руды, встречающиеся в вашем мире, для вас не новость. Чего вы до сих пор не учитывали, так это рудных жил, содержащих смесь различных руд. Из-за их широкого и тонкого распространения обычный шахтёр их не найдёт, но <link;excavator;§o§nособая §o§nмашина§r> может с этим помочь.
+ie.manual.entry.minerals1=Чтобы найти и определить минералы в мире, вам понадобится колонковый бур. Эта машина, будучи запитанной, пробуривает чанк и определяет, какой минерал в нём можно найти. Бур потребляет <config;i;coredrill_consumption> RF/т и затрачивает <config;i;coredrill_time> тактов, чтобы полностью извлечь и проанализировать пробу.
+ie.manual.entry.minerals2=На следующих страницах перечислены все типы жил и руды, которые из них можно добыть.
+ie.manual.entry.minerals3=%1$s<br>Она состоит из: %2$s.
+ie.manual.entry.mineralsDimValid=§l%1$s§r — это рудная жила, которую можно найти в измерении «%2$s».
+ie.manual.entry.mineralsDimInvalid=§l%1$s§r — это рудная жила, которую можно найти где угодно, кроме измерения «%2$s».
+ie.manual.entry.mineralsDimAny=§l%1$s§r — это рудная жила, которую можно найти в любом измерении.
 
 ie.manual.entry.arcfurnace.name=Дуговая печь
-ie.manual.entry.arcfurnace.subtext=Не реактор
-ie.manual.entry.arcfurnace0=The Arc Furnace is a massive structure used to quickly smelt metals. It consists of a steel vat topped by electrodes which heat up the metal.
-ie.manual.entry.arcfurnace1=The furnace excels at smelting ores and creating steel due to its high speed and its abiltiy to process multiple items at the same time, but it is also complex in its workings and will require maintenance in order to coninue functioning.<br>Slag must be removed from the machine or it will cease to function, and degrading electrodes need to be replaced over time.
-ie.manual.entry.arcfurnace2=To form the structure, assemble it as shown on the first page, then click the cauldron with an Engineer's Hammer.<br><br>Energy is input through the three connectors at the back, and supplying the controlpanel at the front with a redstone signal will turn off the machine. Right-clicking the panel, 'bucket' or vat will open the interface.
-ie.manual.entry.arcfurnace3=§lInterface:§r<br>The interface may look confusing upon first seeing it, but it's quite straight forward.<br><br>The three slots at the top are for the <link;graphite;§o§nGraphite §o§nElectrodes§r;1>.<br>Electrodes can be inserted into the furnace through the top-center block of the structre.<br>The twelve slots on the left are the input slots for metals and ores. Each slot has a temperature bar next to it, representing the progress of smelting.
-ie.manual.entry.arcfurnace4=The four slots on the right are for "additives", different materials added to the molten metal during the crafting process. An example of these would be adding Coke Dust to melting Iron in order to create Steel.<br>Inputs and additives are inserted through the two hatches at the top of the structure, to the left and right of the electrodes.
-ie.manual.entry.arcfurnace5=The seven slots at the bottom are six output slots and a slot for slag. Outputs are retrieved from the 'bucket' at the front of the structure, slag through the port at the back of the machine. The Arc Furance will automatically push output and slag to connected inventories (this includes Conveyor Belts).
+ie.manual.entry.arcfurnace.subtext=Не реактор 
+ie.manual.entry.arcfurnace0=Дуговая печь — массивная конструкция для быстрой плавки металлов. Она состоит из стального чана, над которым расположены электроды, нагревающие металл.
+ie.manual.entry.arcfurnace1=Печь превосходно плавит руды и создаёт сталь благодаря высокой скорости и способности обрабатывать несколько предметов одновременно, но её работа сложна и требует обслуживания для продолжения функционирования.<br>Шлак необходимо удалять из машины, иначе она перестанет работать, а изнашивающиеся электроды со временем нужно заменять.
+ie.manual.entry.arcfurnace2=Чтобы сформировать конструкцию, соберите её так, как показано на первой странице, затем щёлкните молотом инженера по котлу.<br><br>Энергия подаётся через три коннектора сзади, а подача редстоун-сигнала на панель управления спереди отключает машину. Щелчок правой кнопкой по панели, «ведру» или чану откроет интерфейс.
+ie.manual.entry.arcfurnace3=§lИнтерфейс:§r<br>На первый взгляд интерфейс может показаться запутанным, но на самом деле всё довольно просто.<br><br>Три слота сверху предназначены для <link;graphite;§o§nграфитовых §o§nэлектродов§r;1>.<br>Двенадцать слотов слева — это входные слоты для металлов и руд. Рядом с каждым слотом есть шкала температуры, отображающая прогресс плавки.
+ie.manual.entry.arcfurnace4=Четыре слота справа предназначены для «добавок» — различных материалов, добавляемых к расплавленному металлу в процессе создания. Примером может служить добавление коксовой пыли к плавящемуся железу для получения стали.<br>Входные материалы и добавки загружаются через два люка в верхней части конструкции, слева и справа от электродов.
+ie.manual.entry.arcfurnace5=Семь слотов внизу — это шесть выходных слотов и слот для шлака. Готовая продукция забирается из «ведра» на передней стороне конструкции, шлак — через порт в задней части машины. Дуговая печь автоматически отправляет продукцию и шлак в подключённые инвентари (включая конвейерные ленты).
 
 ie.manual.entry.excavator.name=Экскаватор
-ie.manual.entry.excavator.subtext=Лучше чем гномы
-ie.manual.entry.excavator0=The Excavator is one of the pinnacles of modern engineering. It is able to dig up <link;minerals;§o§nminerals§r;0> from veins inaccessible by normal mining. In return however, the excavator is a complex structure which requires <config;i;excavator_consumption> RF/t in order to operate.
-ie.manual.entry.excavator1=The structure is comprised of two pieces: The engine shown on the first page and the bucket wheel displayed on the second, which fits into the 'braces' of the engine as displayed on the previous page. The energy input for the engine is on its side, the back features a redstone control panel and the item output.<br>As the excavator digs up ores, the yield of the vein slowly decreases, but a vein of minerals can last for <config;i;excavator_depletion_days> days of consecutive digging.
+ie.manual.entry.excavator.subtext=Лучше гномов
+ie.manual.entry.excavator0=Экскаватор — одно из вершин современной инженерии. Он способен добывать <link;minerals;§o§nминералы§r;0> из жил, недоступных для обычной добычи. Взамен экскаватор представляет собой сложную конструкцию, для работы которой требуется <config;i;excavator_consumption> RF/т.
+ie.manual.entry.excavator1=Конструкция состоит из двух частей: двигателя, показанного на первой странице, и ковшового колеса со второй страницы, которое крепится в «скобы» двигателя, как показано на предыдущей странице. Вход энергии для двигателя находится сбоку, сзади расположены панель управления с редстоуном и выход предметов.<br>По мере добычи руды выход жилы постепенно снижается, но жилы минералов может хватить на <config;i;excavator_depletion_days> дней непрерывной добычи.
+
+ie.manual.category.computers.name=Поддержка компьютеров
+
+ie.manual.entry.computer.general.name=Общие сведения (компьютеры)
+ie.manual.entry.computer.general.subtext=Всё ещё нуждаюсь в идее для этого
+ie.manual.entry.computer.general0=Многими машинами, описанными в этом руководстве, можно управлять с помощью компьютеров из OpenComputers или ComputerCraft. При использовании OpenComputers для подключения машины к сети необходим адаптер. Если машина является мультиблоком с редстоун-портом, то именно туда и можно подключить компьютер. В противном случае смотрите описание конкретной машины в этой главе. На следующих страницах описаны некоторые часто используемые возвращаемые типы.
+ie.manual.entry.computer.general1=§lСтаки предметов§r — очень распространённый возвращаемый тип. Они состоят из таблицы со следующими записями:<br>§lname§r: внутреннее имя предмета, например "minecraft:cobblestone" для булыжника<br>§lsize§r: размер стака предметов<br>§lnameUnlocalized§r: нелокализованное имя предмета, например "tile.stonebrick" для булыжника. Доступно только в ComputerCraft<br>§llabel§r: название стака. Меняется при переименовании стака в кузнечном столе.
+ie.manual.entry.computer.general2=§ldamage§r: повреждение (или, в большинстве случаев, метаданные) стака предметов<br>§lmaxDamage§r: максимальное повреждение, которое может иметь предмет до поломки<br>§lmaxSize§r: максимальный размер стака для этого предмета. В большинстве случаев 64<br>§lhasTag§r: имеет ли стак NBT-тег
+ie.manual.entry.computer.general3=§lСтаки жидкостей§r: стак жидкости представляет собой некоторое количество конкретной жидкости, не обязательно находящейся в резервуаре. В возвращаемой таблице доступны следующие записи:<br>§lname§r: нелокализованное имя жидкости<br>§lamount§r: количество жидкости в милливёдрах<br>§lhasTag§r: имеет ли жидкость NBT-тег
+ie.manual.entry.computer.general4=§lРезервуары с жидкостью§r похожи на стаки жидкостей, с той разницей, что эта жидкость находится внутри резервуара. Возвращаемая таблица содержит те же записи, что и таблица стака жидкости. Дополнительно вместимость резервуара, в котором находится жидкость, хранится в записи §lcapacity§r
+
+ie.manual.entry.computer.arcfurnace.name=Дуговая печь (компьютеры)
+ie.manual.entry.computer.arcfurnace.subtext=Не реактор 
+ie.manual.entry.computer.arcFurnace0=§lsetEnabled(boolean active)§r: разрешает или запрещает работу дуговой печи, как если бы на панель управления был подан редстоун-сигнал<br>§lisActive()§r: возвращает логическое значение, истинное, если дуговая печь сейчас что-то обрабатывает, и ложное в противном случае<br>§lgetInputStack(int slot)§r: возвращает стак в указанном входном слоте (1-12). Таблица дополнительно содержит ключи §lprogress§r и §lmaxProgress§r для хранения текущего прогресса и прогресса, при котором обработка завершится для
+ie.manual.entry.computer.arcFurnace1=указанного слота (оба значения в тактах)<br>§lgetOutputStack(int slot)§r: возвращает стак в указанном выходном слоте (1-6)<br>§lgetAdditiveStack(int slot)§r: возвращает стак в указанном слоте добавок (1-4)<br>§lgetSlagStack()§r: возвращает стак в слоте шлака<br>§lhasElectrodes()§r: возвращает логическое значение, указывающее, действительны ли все 3 электрода в дуговой печи<br>§lgetElectrode(int slot)§r: возвращает стак указанного электрода (1-4)
+ie.manual.entry.computer.arcFurnace2=§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, которое может храниться в этой дуговой печи<br>§lgetEnergyStored()§r: возвращает количество энергии, хранящееся в этой дуговой печи в данный момент
+
+ie.manual.entry.computer.sampleDrill.name=Колонковый бур (компьютеры)
+ie.manual.entry.computer.sampleDrill.subtext=На это идей тоже нет
+ie.manual.entry.computer.sampleDrill0=Колонковый бур можно подключить к компьютеру на его нижнем блоке.<br>§lgetSampleProgress()§r: возвращает текущий прогресс отбора пробы; 1 означает, что отбор завершён, 0 — что он ещё не начат<br>§lisSamplingFinished()§r: возвращает true, если бур завершил отбор пробы, иначе false<br>§lgetVeinUnlocalizedName()§r: возвращает нелокализованное имя найденной жилы
+ie.manual.entry.computer.sampleDrill1=§lgetVeinLocalizedName()§r: возвращает локализованное имя найденной жилы<br>§lgetVeinIntegrity()§r: возвращает целостность жилы; 1 — полная жила, 0 — пустая жила, -1 — бесконечная жила<br>§lgetEnergyStored()§r: возвращает количество энергии, хранящееся в буре<br>§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, которое хранится в этом буре
+
+ie.manual.entry.computer.crusher.name=Дробитель (компьютеры)
+ie.manual.entry.computer.crusher.subtext=Держите руки подальше!
+ie.manual.entry.computer.crusher0=§lgetQueueLength()§r: количество стаков, ожидающих обработки<br>§lsetEnabled(boolean active)§r: разрешает или запрещает работу дробителя, как если бы на панель управления был подан редстоун-сигнал<br>§lisActive()§r: возвращает, дробит ли дробитель предметы в данный момент<br>§lgetInputStack(int pos)§r: возвращает стак в указанной позиции очереди (очередь начинается с 1)<br>§lgetCurrentMaxProgress()§r и §lgetCurrentProgress()§r
+ie.manual.entry.computer.crusher1=предназначены для совместного использования: они возвращают количество RF, необходимое для дробления текущего входного предмета, и энергию, уже затраченную на обработку текущего входного предмета<br>§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, хранящееся в этом дробителе<br>§lgetEnergyStored()§r: возвращает количество энергии, хранящееся в этом дробителе
+
+ie.manual.entry.computer.dieselgen.name=Дизельный генератор (компьютеры)
+ie.manual.entry.computer.dieselgen.subtext=Лучше объёма: больше объёма.
+ie.manual.entry.computer.dieselgen0=§lsetEnabled(boolean active)§r: разрешает или запрещает работу дизельного генератора<br>§lisActive()§r: возвращает, работает ли генератор<br>§lgetTankInfo()§r: возвращает внутренний дизельный бак
+
+ie.manual.entry.computer.energymeter.name=Трансформатор тока (компьютеры)
+ie.manual.entry.computer.energymeter.subtext=88 RF в час!
+ie.manual.entry.computer.energymeter0=Нижний блок трансформатора тока можно подключить к компьютеру. Он предоставит единственный метод §lgetAvgEnergy()§r, который возвращает среднее количество энергии за такт, прошедшее через трансформатор за последние 20 тактов.
+
+ie.manual.entry.computer.excavator.name=Экскаватор (компьютеры)
+ie.manual.entry.computer.excavator.subtext=Лучше гномов
+ie.manual.entry.computer.excavator0=§lisActive()§r: возвращает, работает ли экскаватор. Это ничего не говорит о наличии рудной жилы<br>§lsetEnabled(boolean active)§r: разрешает или запрещает работу экскаватора<br>§lgetEnergyStored()§r: возвращает количество энергии, хранящееся в этом экскаваторе в данный момент<br>§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, которое может храниться в этом экскаваторе
+
+ie.manual.entry.computer.squeezerAndFermenter.name=Бродильный аппарат и отжимной пресс
+ie.manual.entry.computer.squeezerAndFermenter.subtext=Двойной пост
+ie.manual.entry.computer.squeezerAndFermenter0=Компьютерная поддержка бродильных аппаратов и отжимных прессов практически одинакова. Компьютер можно подключить в любом месте мультиблока.<br>§lgetRecipe(int slot)§r: возвращает 3 таблицы и 1 целое число, описывающие рецепт, для которого предмет в указанном входном слоте (1-9) является входом. Первая таблица — входной стак, вторая — выходной предмет, третья — выходная жидкость, а целое число — время обработки этого рецепта. Если рецепт не найден, будет возвращена только строка "No recipe
+ie.manual.entry.computer.squeezerAndFermenter1=found".<br>§lgetInputStack(int slot)§r: возвращает стак в указанном входном слоте (1-9)<br>§lgetOutputStack()§r: возвращает стак в выходном слоте предметов<br>§lgetFluid()§r: возвращает выходной бак для жидкости<br>§lgetEmptyCannisters§r: возвращает стак пустых канистр в правом верхнем слоте<br>§lgetFilledCannisters()§r: возвращает стак заполненных канистр справа снизу<br>§lgetEnergyStored§r: возвращает количество энергии, хранящееся в этой машине
+ie.manual.entry.computer.squeezerAndFermenter2=§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, которое может храниться в этой машине
+
+ie.manual.entry.computer.floodlight.name=Прожектор (компьютеры)
+ie.manual.entry.computer.floodlight.subtext=БЕЗ ПОНЯТИЯ
+ie.manual.entry.computer.floodlight0=Далее предполагается, что прожектор установлен на земле. Прожектор можно подключить к компьютеру на его нижней грани. После поворота прожектора с помощью компьютера придётся подождать одну секунду, прежде чем его снова можно будет повернуть.<br>§lturnAroundXZ(boolean dir)§r: изменяет наклон прожектора<br>§lturnAroundY(boolean dir)§r: поворачивает прожектор, как если бы по его верхней или нижней стороне щёлкнули правой кнопкой<br>§lcanTurn()§r: возвращает, может ли прожектор уже снова поворачиваться
+ie.manual.entry.computer.floodlight1=§lwaitForTimeout()§r: ждёт, пока прожектор снова сможет поворачиваться. Доступно только при использовании ComputerCraft<br>§lsetEnabled(boolean on)§r: включает или выключает прожектор<br>§lisActive()§r: возвращает, активен ли прожектор в данный момент<br>§lgetEnergyStored()§r: возвращает количество энергии, хранящееся в прожекторе<br>§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, которое может храниться в прожекторе
+
+ie.manual.entry.computer.refinery.name=Рафинировочная установка (компьютеры)
+ie.manual.entry.computer.refinery.subtext=ХВАТИТ СПРАШИВАТЬ
+ie.manual.entry.computer.refinery0=§lgetInputFluidTanks()§r: возвращает таблицу с входными баками под ключами "input1" и "input2"<br>§lgetOutputTank()§r: возвращает выходной бак<br>§lgetRecipe()§r: возвращает таблицу, содержащую входные жидкости под ключами "input1" и "input2" и выходную жидкость под ключом "output"<br>§lsetEnabled(boolean on)§r: разрешает или запрещает работу рафинировочной установки<br>§lisValidRecipe()§r: возвращает, существует ли рецепт с текущими входными жидкостями
+ie.manual.entry.computer.refinery1=§lgetEmptyCannisters()§r: возвращает таблицу, содержащую стаки пустых канистр, ключи "input1" и "input2" для входных баков и ключ "output" для выходного бака<br>§lgetMaxEnergyStored()§r: возвращает максимум энергии, который может храниться в этой рафинировочной установке<br>§lgetEnergyStored()§r: возвращает количество энергии, хранящееся в рафинировочной установке
+
+ie.manual.entry.computer.assembler.name=Сборщик (компьютеры)
+ie.manual.entry.computer.assembler.subtext=Требуется некоторая сборка
+ie.manual.entry.computer.assembler0=Нижний ряд сборщика можно подключить к компьютеру.<br>§lhasIngredients(int recipe)§r: возвращает, доступны ли ингредиенты для указанного рецепта (1-3)<br>§lsetEnabled(int slot, boolean on)§r: включает или отключает указанный рецепт (1-3). Если рецепт отключён, он не будет выполняться, даже если материалы доступны.<br>§lgetRecipe(int recipe)l§r: возвращает таблицу, содержащую указанный рецепт (0-2). Ключи "in1", "in2", ..., "in9" хранят входы рецепта, а ключ "out"
+ie.manual.entry.computer.assembler1=хранит выход<br>§lgetTank(int tank)§r: возвращает указанный бак (1-3)<br>§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, которое может храниться в сборщике<br>§lgetEnergyStored()§r: возвращает количество энергии, хранящееся в сборщике<br>§lgetStackInSlot(int slot)§r: возвращает стак в указанном входном слоте (1-18).<br>§lgetBufferStack(recipe:int)§r: возвращает выходной буферный слот для указанного рецепта (1-3)
+
+ie.manual.entry.computer.bottlingMachine.name=Разливочная машина (компьютеры)
+ie.manual.entry.computer.bottlingMachine.subtext=Наполняй её!
+ie.manual.entry.computer.bottlingMachine0=К компьютеру можно подключить блок в нижней середине передней стороны разливочной машины и нижний ряд сзади. Канистра считается заполненной, если она прошла через чёрный ящик на конвейере.<br>§lgetFluid()§r: возвращает внутренний бак для жидкости разливочной машины<br>§lgetEmptyCannister(int n)§r: возвращает n-ю пустую канистру, начиная от места, где канистры попадают в машину. Таблица содержит текущий прогресс заполнения в тактах под ключом "process". Бутылка заполняется
+ie.manual.entry.computer.bottlingMachine1=при прогрессе 72 и выводится при прогрессе 120.<br>§lgetEmptyCannisterCount()§r: возвращает количество пустых канистр в разливочной машине<br>§lgetFilledCannister(int n)§r: возвращает n-ю заполненную канистру, начиная от чёрного ящика. Возвращаемая таблица содержит прогресс заполнения под ключом "process".<br>§lgetFilledCannisterCount()§r: возвращает количество заполненных канистр в разливочной машине<br>§lgetEnergyStored()§r: возвращает
+ie.manual.entry.computer.bottlingMachine2=количество энергии, хранящееся в разливочной машине<br>§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, хранящееся в этой разливочной машине<br>§lsetEnabled(boolean on)§r: включает или выключает разливочную машину
+
+ie.manual.entry.computer.capacitor.name=Конденсаторы (компьютеры)
+ie.manual.entry.computer.capacitor.subtext=Много фарадов при множестве вольт
+ie.manual.entry.computer.capacitor0=Любой конденсатор можно подключить к компьютеру с любой стороны.<br>§lgetEnergyStored()§r: возвращает количество хранящейся энергии<br>§lgetMaxEnergyStored()§r: возвращает максимальное количество энергии, которое можно хранить
