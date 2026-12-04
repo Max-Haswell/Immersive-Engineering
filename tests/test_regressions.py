@@ -70,6 +70,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('implements IEnergyContainerItem', source)
         self.assertIn('if (world.isRemote) return;', source)
         self.assertIn('target == pack', source)
+        self.assertIn('target.stackSize != 1', source)
         self.assertIn('if (!simulate && accepted > 0)', source)
         self.assertIn('if (!simulate && extracted > 0)', source)
         self.assertIn('ItemPowerpack.register()', (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text())
@@ -81,6 +82,21 @@ class RegressionChecks(unittest.TestCase):
             data = (ROOT / 'src/main/resources/assets/immersiveengineering' / path).read_bytes()
             self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
             self.assertEqual(struct.unpack('>II', data[16:24]), size)
+
+    def test_earmuffs_machine_sound_scope(self):
+        import struct
+        sound = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/IESound.java').read_text()
+        self.assertIn('player.getCurrentArmor(3)', sound)
+        self.assertIn('ItemEarmuffs.instance ? 0.4f : 1.0f', sound)
+        self.assertIn('return volume*volumeAjustment*earmuffs;', sound)
+        for name, size in [('textures/items/earmuffs.png', (16, 16)), ('textures/models/armor/earmuffs_layer_1.png', (64, 32))]:
+            data = (ROOT / 'src/main/resources/assets/immersiveengineering' / name).read_bytes()
+            self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(struct.unpack('>II', data[16:24]), size)
+        for lang in ('en_US', 'ru_RU'):
+            text = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text()
+            self.assertIn('item.ImmersiveEngineering.earmuffs.name=', text)
+            self.assertIn('desc.ImmersiveEngineering.earmuffs.scope=', text)
 
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()

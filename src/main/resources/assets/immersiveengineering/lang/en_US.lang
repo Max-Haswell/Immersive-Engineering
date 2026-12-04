@@ -1016,3 +1016,6 @@ item.ImmersiveEngineering.steelLeggings.name=Steel Leggings
 item.ImmersiveEngineering.steelBoots.name=Steel Boots
 
 item.ImmersiveEngineering.powerpack.name=Capacitor Backpack
+
+item.ImmersiveEngineering.earmuffs.name=Ear Defenders
+desc.ImmersiveEngineering.earmuffs.scope=Reduces Immersive Engineering machine sounds

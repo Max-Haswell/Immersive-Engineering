@@ -49,7 +49,7 @@ public final class ItemPowerpack extends ItemArmor implements IEnergyContainerIt
 		for (int slot = 0; slot < 5 && energy > 0; slot++)
 		{
 			ItemStack target = player.getEquipmentInSlot(slot);
-			if (target == null || target == pack || !(target.getItem() instanceof IEnergyContainerItem)) continue;
+			if (target == null || target == pack || target.stackSize != 1 || !(target.getItem() instanceof IEnergyContainerItem)) continue;
 			int offer = Math.min(PER_ITEM, energy);
 			int accepted = ((IEnergyContainerItem)target.getItem()).receiveEnergy(target, offer, false);
 			energy -= Math.max(0, Math.min(offer, accepted));

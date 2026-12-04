@@ -1016,3 +1016,6 @@ item.ImmersiveEngineering.steelLeggings.name=Стальные поножи
 item.ImmersiveEngineering.steelBoots.name=Стальные ботинки
 
 item.ImmersiveEngineering.powerpack.name=Аккумуляторный рюкзак
+
+item.ImmersiveEngineering.earmuffs.name=Защитные наушники
+desc.ImmersiveEngineering.earmuffs.scope=Уменьшают громкость механизмов Immersive Engineering

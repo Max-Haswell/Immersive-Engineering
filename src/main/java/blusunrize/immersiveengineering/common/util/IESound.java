@@ -50,7 +50,11 @@ public class IESound implements ITickableSound
 	@Override
 	public float getVolume()
 	{
-		return volume*volumeAjustment;
+		// Keep the original sound object: replacing tickable sounds breaks stop/restart tracking.
+		net.minecraft.entity.player.EntityPlayer player = ClientUtils.mc().thePlayer;
+		net.minecraft.item.ItemStack head = player == null ? null : player.getCurrentArmor(3);
+		float earmuffs = head != null && head.getItem() == blusunrize.immersiveengineering.common.items.ItemEarmuffs.instance ? 0.4f : 1.0f;
+		return volume*volumeAjustment*earmuffs;
 	}
 	@Override
 	public float getPitch()
