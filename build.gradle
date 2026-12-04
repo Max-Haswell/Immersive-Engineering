@@ -3,7 +3,7 @@ buildscript {
         mavenCentral()
         maven {
             name = "forge"
-            url = "http://files.minecraftforge.net/maven"
+            url = "https://maven.minecraftforge.net"
         }
         maven {
             name = "sonatype"
@@ -11,28 +11,62 @@ buildscript {
         }
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:1.2-SNAPSHOT'
+        classpath 'com.anatawa12.forge:ForgeGradle:1.2-1.1.0'
     }
 }
 
 apply plugin: 'forge'
 
-version = "0.7.7"
+version = "0.7.8"
+def serverBuild = project.findProperty('distribution') == 'server'
+if (project.hasProperty('distribution') && !(project.property('distribution') in ['client', 'server']))
+    throw new GradleException('distribution must be client or server')
 group= "blusunrize"
 archivesBaseName = "ImmersiveEngineering"
+jar.archiveName = "ImmersiveEngineering-v${version}-${serverBuild ? 'server' : 'client'}.jar"
 
 apply plugin: 'java'
-sourceCompatibility = 1.7
-targetCompatibility = 1.7
+sourceCompatibility = 1.8
+targetCompatibility = 1.8
+[compileJava, compileTestJava]*.options*.encoding = 'UTF-8'
 
 minecraft {
-    version = "1.7.10-10.13.4.1566-1.7.10"
+    version = "1.7.10-10.13.4.1614-1.7.10"
 	replace '${version}', project.version
+    replace '@IE_SERVER_BUILD@', serverBuild.toString()
+    replace '@IE_EVENTHELPER_DEP@', serverBuild ? 'required-after:EventHelper' : 'after:EventHelper'
     runDir = "eclipse"
 }
 
+repositories {
+    maven { url 'https://nexus.gtnewhorizons.com/repository/public/' }
+    maven { url 'https://maven.ic2.player.to/' }
+    maven { url 'https://gregtech.overminddl1.com/' }
+}
+
 dependencies {
-	compile fileTree(dir: 'externalLibs', include: '*.jar')
+    // APIs for optional integrations are required for compilation, not bundled in the mod.
+    compileOnly('com.github.GTNewHorizons:NotEnoughItems:2.9.12-GTNH:dev') { transitive = false }
+    // The GTNH CodeChickenCore dev artifact includes codechicken.lib.
+    compileOnly('com.github.GTNewHorizons:CodeChickenCore:1.4.22:dev') { transitive = false }
+    compileOnly('net.industrial-craft:industrialcraft-2:2.2.828-experimental:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:GT5-Unofficial:5.09.55.54:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:GTNHLib:0.12.12:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:ForestryMC:4.12.1:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:Botania:1.14.1-GTNH:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:OpenComputers:1.13.1-GTNH:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:waila:1.20.1:dev') { transitive = false }
+    compileOnly('com.github.GTNewHorizons:CraftTweaker:3.5.0:dev') { transitive = false }
+    compileOnly('thaumcraft:Thaumcraft:1.7.10-4.2.3.5:dev') { transitive = false }
+    compileOnly('dan200.computercraft:ComputerCraft:1.75') { transitive = false }
+    compileOnly('com.pahimar.ee3:EquivalentExchange3:1.7.10-0.3.0.0:dev') { transitive = false }
+    compileOnly('k4unl:HydCraft:1.7.10-2.1.253:deobf') { transitive = false }
+    compileOnly('cofh:CoFHLib:1.7.10R3.0.3:dev') { transitive = false }
+    compileOnly('powercrystals:MineFactoryReloaded:[1.7.10]2.8.2B1-201:dev') { transitive = false }
+    compileOnly files('.ci-eventhelper/build/libs/EventHelper-v1.13.8-dev.jar')
+    // API supplied with the author's 1.7.10 fixes; compile-time only.
+    compileOnly files('gradle/libs/AquaTweaks-1.7.10-1.0-dev.jar')
+    compileOnly fileTree(dir: 'externalLibs', include: '*.jar')
 }
 
 jar {
