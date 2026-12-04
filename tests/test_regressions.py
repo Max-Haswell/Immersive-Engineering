@@ -130,6 +130,19 @@ class RegressionChecks(unittest.TestCase):
         self.assertEqual(image[:8], b'\x89PNG\r\n\x1a\n')
         self.assertEqual(struct.unpack('>II', image[16:24]), (16, 16))
 
+    def test_garden_cloche_rules(self):
+        source = METAL / 'GardenClocheLogic.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source),
+                            str(ROOT / 'tests/GardenClocheLogicTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheLogicTest'], check=True)
+        code = (METAL / 'TileEntityGardenCloche.java').read_text()
+        self.assertIn('worldObj.isRemote', code)
+        self.assertIn('GardenClocheLogic.canFit', code)
+        self.assertIn('water.drain(1, true)', code)
+        self.assertIn('energy.extractEnergy(8, false)', code)
+        self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/garden_cloche.png').is_file())
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

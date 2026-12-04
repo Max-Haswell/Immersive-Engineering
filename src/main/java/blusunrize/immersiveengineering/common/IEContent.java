@@ -192,6 +192,7 @@ public class IEContent
 	public static Block blockConcreteStair;
 	public static Block blockConcreteTileStair;
 	public static Block blockCrop;
+	public static Block blockGardenCloche;
 	public static Block blockFakeLight;
 	public static BlockIEBase blockClothDevice;
 	public static ItemIEBase itemMetal;
@@ -246,6 +247,7 @@ public class IEContent
 		blockStoneDecoration = new BlockStoneDecoration();
 		blockConcreteStair = new BlockIEStairs("concreteStairs",blockStoneDecoration,4);
 		blockConcreteTileStair = new BlockIEStairs("concreteTileStairs",blockStoneDecoration,5);
+		blockGardenCloche = new blusunrize.immersiveengineering.common.blocks.metal.BlockGardenCloche();
 		blockCrop = new BlockIECrop("hemp", "0B","1B","2B","3B","4B","0T");
 		blockFakeLight = new BlockFakeLight();
 		blockClothDevice = new BlockClothDevices();
@@ -474,6 +476,7 @@ public class IEContent
 		registerTile(TileEntityCapacitorCreative.class);
 		registerTile(TileEntityRedstoneBreaker.class);
 		registerTile(TileEntityChargingStation.class);
+		registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche.class);
 		registerTile(TileEntityBlastFurnacePreheater.class);
 
 		registerTile(TileEntityFakeLight.class);

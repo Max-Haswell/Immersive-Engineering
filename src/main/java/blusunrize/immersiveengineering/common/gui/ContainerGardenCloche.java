@@ -1,0 +1,79 @@
+package blusunrize.immersiveengineering.common.gui;
+
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.Container;
+import net.minecraft.inventory.ICrafting;
+import net.minecraft.inventory.Slot;
+import net.minecraft.item.ItemStack;
+
+public final class ContainerGardenCloche extends Container
+{
+	private final TileEntityGardenCloche tile;
+	private int lastProgress = -1, lastEnergy = -1, lastWater = -1;
+	public ContainerGardenCloche(InventoryPlayer player, final TileEntityGardenCloche tile)
+	{
+		this.tile = tile;
+		for (int i = 0; i < 3; i++)
+		{
+			final int index = i;
+			addSlotToContainer(new Slot(tile, i, 35 + i * 24, 35) {
+				@Override public boolean isItemValid(ItemStack item) { return tile.isItemValidForSlot(index, item); }
+			});
+		}
+		addSlotToContainer(new IESlot.Output(this, tile, 3, 125, 35));
+		for (int row = 0; row < 3; row++) for (int col = 0; col < 9; col++)
+			addSlotToContainer(new Slot(player, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+		for (int col = 0; col < 9; col++) addSlotToContainer(new Slot(player, col, 8 + col * 18, 142));
+	}
+	@Override public boolean canInteractWith(EntityPlayer player) { return tile.isUseableByPlayer(player); }
+	@Override public ItemStack transferStackInSlot(EntityPlayer player, int index)
+	{
+		if (index < 0 || index >= inventorySlots.size()) return null;
+		Slot slot = (Slot)inventorySlots.get(index);
+		if (slot == null || !slot.getHasStack()) return null;
+		ItemStack original = slot.getStack(), copy = original.copy();
+		if (index < 4)
+		{
+			if (!mergeItemStack(original, 4, 40, true)) return null;
+		}
+		else
+		{
+			boolean moved = false;
+			for (int i = 0; i < 3; i++)
+				if (tile.isItemValidForSlot(i, original) && mergeItemStack(original, i, i + 1, false)) { moved = true; break; }
+			if (!moved) return null;
+		}
+		if (original.stackSize == 0) slot.putStack(null); else slot.onSlotChanged();
+		if (original.stackSize == copy.stackSize) return null;
+		slot.onPickupFromSlot(player, original);
+		return copy;
+	}
+	@Override public void addCraftingToCrafters(ICrafting crafter)
+	{
+		super.addCraftingToCrafters(crafter);
+		crafter.sendProgressBarUpdate(this, 0, tile.getProgress());
+		crafter.sendProgressBarUpdate(this, 1, tile.getEnergy());
+		crafter.sendProgressBarUpdate(this, 2, tile.getWater());
+	}
+	@Override public void detectAndSendChanges()
+	{
+		super.detectAndSendChanges();
+		int progress = tile.getProgress(), energy = tile.getEnergy(), water = tile.getWater();
+		for (Object value : crafters)
+		{
+			ICrafting crafter = (ICrafting)value;
+			if (progress != lastProgress) crafter.sendProgressBarUpdate(this, 0, progress);
+			if (energy != lastEnergy) crafter.sendProgressBarUpdate(this, 1, energy);
+			if (water != lastWater) crafter.sendProgressBarUpdate(this, 2, water);
+		}
+		lastProgress = progress; lastEnergy = energy; lastWater = water;
+	}
+	@Override public void updateProgressBar(int id, int value)
+	{
+		if (id == 0) tile.setClientProgress(value);
+		if (id == 1) tile.setClientEnergy(value);
+		if (id == 2) tile.setClientWater(value);
+	}
+}
