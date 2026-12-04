@@ -64,6 +64,24 @@ class RegressionChecks(unittest.TestCase):
             self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
             self.assertEqual(struct.unpack('>II', data[16:24]), (64, 32))
 
+    def test_powerpack_registration_and_resources(self):
+        import struct
+        source = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/items/ItemPowerpack.java').read_text()
+        self.assertIn('implements IEnergyContainerItem', source)
+        self.assertIn('if (world.isRemote) return;', source)
+        self.assertIn('target == pack', source)
+        self.assertIn('if (!simulate && accepted > 0)', source)
+        self.assertIn('if (!simulate && extracted > 0)', source)
+        self.assertIn('ItemPowerpack.register()', (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text())
+        self.assertIn('ItemPowerpack.instance', (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IERecipes.java').read_text())
+        for lang in ('en_US', 'ru_RU'):
+            text = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text()
+            self.assertIn('item.ImmersiveEngineering.powerpack.name=', text)
+        for path, size in [('textures/items/powerpack.png', (16, 16)), ('textures/models/armor/powerpack_layer_1.png', (64, 32))]:
+            data = (ROOT / 'src/main/resources/assets/immersiveengineering' / path).read_bytes()
+            self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(struct.unpack('>II', data[16:24]), size)
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

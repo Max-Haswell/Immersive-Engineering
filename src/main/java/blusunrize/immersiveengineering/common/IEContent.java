@@ -270,6 +270,7 @@ public class IEContent
 		itemTool = new ItemIETool();
 		blusunrize.immersiveengineering.common.items.SteelTools.register();
 		blusunrize.immersiveengineering.common.items.SteelArmor.register();
+		blusunrize.immersiveengineering.common.items.ItemPowerpack.register();
 		itemToolbox = new ItemToolbox();
 		itemRevolver = new ItemRevolver();
 		itemBullet = new ItemBullet();

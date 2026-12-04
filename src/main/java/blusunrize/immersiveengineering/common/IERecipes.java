@@ -53,6 +53,8 @@ public class IERecipes
 		String[] metals = {"Iron","Copper","Aluminum","Lead","Silver","Nickel","Constantan","Electrum","Steel"};
 
 
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemPowerpack.instance), "LBL", "WCW", 'L', Items.leather, 'B', new ItemStack(IEContent.blockMetalDevice, 1, BlockMetalDevices.META_capacitorLV), 'C', new ItemStack(IEContent.blockMetalDevice, 1, BlockMetalDevices.META_connectorLV), 'W', new ItemStack(IEContent.itemWireCoil, 1, 0));
+
 		// Steel armor uses standard armor shapes and Ore Dictionary steel.
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelArmor.helmet), "III", "I I", 'I', "ingotSteel");
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.SteelArmor.chestplate), "I I", "III", "III", 'I', "ingotSteel");
