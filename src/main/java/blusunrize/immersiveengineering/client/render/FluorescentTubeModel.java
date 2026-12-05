@@ -8,12 +8,15 @@ final class FluorescentTubeModel
 {
 	private static final WavefrontObject MODEL = ClientUtils.getModel("immersiveengineering:models/fluorescent_tube.obj");
 	private FluorescentTubeModel() {}
-	static void render(int color)
+	static void render(int color) { render(color,false); }
+	static void render(int color,boolean active)
 	{
 		GL11.glDisable(GL11.GL_TEXTURE_2D);
 		GL11.glColor4f(.067f, .067f, .067f, 1);
 		MODEL.renderOnly("ends");
-		GL11.glColor4f(((color >> 16) & 255) / 255f * .3f, ((color >> 8) & 255) / 255f * .3f, (color & 255) / 255f * .3f, 1);
+		if(active) GL11.glDisable(GL11.GL_LIGHTING);
+		float brightness=active ? 1f : .3f;
+		GL11.glColor4f(((color >> 16) & 255) / 255f * brightness, ((color >> 8) & 255) / 255f * brightness, (color & 255) / 255f * brightness, 1);
 		MODEL.renderOnly("tube");
 	}
 }

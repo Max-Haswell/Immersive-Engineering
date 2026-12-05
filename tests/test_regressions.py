@@ -419,6 +419,23 @@ class RegressionChecks(unittest.TestCase):
         for lang in ('en_US', 'ru_RU'):
             self.assertIn('item.ImmersiveEngineering.engineersShield.name=', (assets / ('lang/' + lang + '.lang')).read_text())
 
+    def test_fluorescent_tube_tesla_pulse(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java'))
+        sources = [root / 'cofh/api/energy/IEnergyStorage.java', root / 'cofh/api/energy/EnergyStorage.java',
+                   root / 'blusunrize/immersiveengineering/common/entities/FluorescentTubeCharge.java', ROOT / 'tests/FluorescentTubeChargeTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'FluorescentTubeChargeTest'], check=True)
+        entity = (root / 'blusunrize/immersiveengineering/common/entities/EntityFluorescentTube.java').read_text()
+        for value in ('implements ITeslaEntity', 'worldObj.isRemote', 'source.getWorldObj()!=worldObj',
+                      'worldObj.getTileEntity(source.xCoord,source.yCoord,source.zCoord)!=source', 'charge.pulse(',
+                      'dataWatcher.updateObject(ACTIVE, Byte.valueOf((byte)1))', 'charge.clear()'):
+            self.assertIn(value, entity)
+        model = (root / 'blusunrize/immersiveengineering/client/render/FluorescentTubeModel.java').read_text()
+        self.assertIn('if(active) GL11.glDisable(GL11.GL_LIGHTING)', model)
+        self.assertIn('float brightness=active ? 1f : .3f;', model)
+
     def test_fluorescent_tube_color_controls(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         with tempfile.TemporaryDirectory() as output:

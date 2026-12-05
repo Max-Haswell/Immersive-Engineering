@@ -19,7 +19,7 @@ public final class EntityRenderFluorescentTube extends Render
 		GL11.glRotatef(tube.getTubeAngle(), 1, 0, 0);
 		GL11.glScalef(1, 1.5f, 1);
 		GL11.glTranslatef(-.5f, -.5f, -.5f);
-		FluorescentTubeModel.render(tube.getColor());
+		FluorescentTubeModel.render(tube.getColor(), tube.isTubeActive());
 		GL11.glPopAttrib(); GL11.glPopMatrix();
 	}
 }

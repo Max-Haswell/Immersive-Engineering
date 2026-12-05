@@ -2,6 +2,9 @@
 package blusunrize.immersiveengineering.common.entities;
 
 import blusunrize.immersiveengineering.common.items.ItemFluorescentTube;
+import blusunrize.immersiveengineering.api.tool.ITeslaEntity;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityTeslaCoil;
+import net.minecraft.tileentity.TileEntity;
 import blusunrize.immersiveengineering.common.util.Utils;
 import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.entity.Entity;
@@ -13,18 +16,25 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
-public final class EntityFluorescentTube extends Entity
+public final class EntityFluorescentTube extends Entity implements ITeslaEntity
 {
-	private static final int COLOR = 20, ANGLE = 21;
+	private static final int COLOR = 20, ANGLE = 21, ACTIVE = 22;
+	private final FluorescentTubeCharge charge = new FluorescentTubeCharge();
 	public EntityFluorescentTube(World world) { super(world); setSize(.75f, 1.75f); }
-	@Override protected void entityInit() { dataWatcher.addObject(COLOR, Integer.valueOf(0xffffff)); dataWatcher.addObject(ANGLE, Float.valueOf(0)); }
+	@Override protected void entityInit() { dataWatcher.addObject(COLOR, Integer.valueOf(0xffffff)); dataWatcher.addObject(ANGLE, Float.valueOf(0)); dataWatcher.addObject(ACTIVE, Byte.valueOf((byte)0)); }
 	public int getColor() { return dataWatcher.getWatchableObjectInt(COLOR); }
 	public void setColor(int color) { dataWatcher.updateObject(COLOR, Integer.valueOf(color & 0xffffff)); }
+	public boolean isTubeActive() { return dataWatcher.getWatchableObjectByte(ACTIVE) != 0; }
 	public float getTubeAngle() { return dataWatcher.getWatchableObjectFloat(ANGLE); }
 	@Override public boolean canBeCollidedWith() { return !isDead; }
 	@Override public void onUpdate()
 	{
 		super.onUpdate();
+		if (!worldObj.isRemote && charge.isActive())
+		{
+			charge.tick();
+			if (!charge.isActive()) dataWatcher.updateObject(ACTIVE, Byte.valueOf((byte)0));
+		}
 		motionY -= .04;
 		moveEntity(motionX, motionY, motionZ);
 		motionX *= .98; motionY *= .98; motionZ *= .98;
@@ -32,11 +42,24 @@ public final class EntityFluorescentTube extends Entity
 	}
 	@Override protected void readEntityFromNBT(NBTTagCompound nbt)
 	{
+		charge.clear(); dataWatcher.updateObject(ACTIVE, Byte.valueOf((byte)0));
 		setColor(nbt.hasKey("color") ? nbt.getInteger("color") : 0xffffff);
 		float angle = nbt.getFloat("tubeAngle");
 		dataWatcher.updateObject(ANGLE, Float.valueOf(Float.isNaN(angle) || Float.isInfinite(angle) ? 0 : angle % 360));
 	}
 	@Override protected void writeEntityToNBT(NBTTagCompound nbt) { nbt.setInteger("color", getColor()); nbt.setFloat("tubeAngle", getTubeAngle()); }
+	/** Tesla field sources must validate their own owner and permissions before calling. */
+	@Override public void onHit(TileEntity source, boolean lowPower)
+	{
+		if (worldObj==null || worldObj.isRemote || isDead || !(source instanceof TileEntityTeslaCoil)
+				|| source.getWorldObj()!=worldObj || !worldObj.blockExists(source.xCoord,source.yCoord,source.zCoord)
+				|| worldObj.getTileEntity(source.xCoord,source.yCoord,source.zCoord)!=source) return;
+		TileEntityTeslaCoil coil=(TileEntityTeslaCoil)source;
+		if (charge.pulse(coil.energyStorage,posX-(source.xCoord+.5),posY-(source.yCoord+.5),posZ-(source.zCoord+.5),lowPower))
+		{
+			coil.markDirty(); dataWatcher.updateObject(ACTIVE, Byte.valueOf((byte)1));
+		}
+	}
 	@Override public boolean interactFirst(EntityPlayer player)
 	{
 		if (!Utils.isHammer(player.getHeldItem())) return false;
