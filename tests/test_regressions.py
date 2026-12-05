@@ -11,6 +11,23 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_fluorescent_tube_registration_and_resources(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        content = (base / 'common/IEContent.java').read_text()
+        item = (base / 'common/items/ItemFluorescentTube.java').read_text()
+        entity = (base / 'common/entities/EntityFluorescentTube.java').read_text()
+        model = (ROOT / 'src/main/resources/assets/immersiveengineering/models/fluorescent_tube.obj').read_text()
+        self.assertIn('ItemFluorescentTube.register()', content)
+        self.assertIn('EntityFluorescentTube.class, "fluorescentTube", 7', content)
+        self.assertIn('Protection.cantInteract', item)
+        self.assertIn('Protection.cantDamage', entity)
+        self.assertIn('getCollidingBoundingBoxes', item)
+        self.assertIn('o ends', model)
+        self.assertIn('o tube', model)
+        self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/items/fluorescentTube.png').read_bytes().startswith(b'\x89PNG'))
+        for lang in ('en_US', 'ru_RU'):
+            self.assertIn('item.ImmersiveEngineering.fluorescentTube.name=', (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text())
+
     def test_fuel_math(self):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output,

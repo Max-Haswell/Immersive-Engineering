@@ -53,6 +53,7 @@ public class IERecipes
 		String[] metals = {"Iron","Copper","Aluminum","Lead","Silver","Nickel","Constantan","Electrum","Steel"};
 
 
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemFluorescentTube.instance), "GEG", "GgG", "GgG", 'G', "blockGlass", 'E', new ItemStack(IEContent.itemGraphiteElectrode), 'g', "dustGlowstone");
 		addOredictRecipe(new ItemStack(IEContent.blockGardenCloche), "GGG", "GFG", "ICI", 'G', "blockGlass", 'F', "fabricHemp", 'I', "ingotIron", 'C', componentIron);
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemMaintenanceKit.instance), "RW ", "HHH", 'R', "stickIron", 'W', new ItemStack(IEContent.itemTool, 1, 1), 'H', "fabricHemp");
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemEarmuffs.instance), " S ", "S S", "W W", 'S', "stickIron", 'W', new ItemStack(Blocks.wool, 1, OreDictionary.WILDCARD_VALUE));

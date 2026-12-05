@@ -276,6 +276,7 @@ public class IEContent
 		blusunrize.immersiveengineering.common.items.ItemEarmuffs.register();
 		blusunrize.immersiveengineering.common.items.ItemFaradaySuit.register();
 		blusunrize.immersiveengineering.common.items.ItemMaintenanceKit.register();
+		blusunrize.immersiveengineering.common.items.ItemFluorescentTube.register();
 		itemToolbox = new ItemToolbox();
 		itemRevolver = new ItemRevolver();
 		itemBullet = new ItemBullet();
@@ -495,6 +496,7 @@ public class IEContent
 		EntityRegistry.registerModEntity(EntityWolfpackShot.class, "revolverShotWolfpack", 4, ImmersiveEngineering.instance, 64, 1, true);		
 		EntityRegistry.registerModEntity(EntityChemthrowerShot.class, "chemthrowerShot", 5, ImmersiveEngineering.instance, 64, 1, true);
 		EntityRegistry.registerModEntity(EntityRailgunShot.class, "railgunShot", 6, ImmersiveEngineering.instance, 64, 5, true);
+		EntityRegistry.registerModEntity(blusunrize.immersiveengineering.common.entities.EntityFluorescentTube.class, "fluorescentTube", 7, ImmersiveEngineering.instance, 64, 1, true);
 		int villagerId = Config.getInt("villager_engineer");
 		VillagerRegistry.instance().registerVillagerId(villagerId);
 		if (Config.getBoolean("buildVillage"))

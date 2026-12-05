@@ -267,6 +267,8 @@ public class ClientProxy extends CommonProxy
 		revolverTextureMap = new TextureMap(Config.getInt("revolverSheetID"), "textures/revolvers");
 		ClientUtils.mc().renderEngine.loadTextureMap(revolverTextureResource, revolverTextureMap);
 		MinecraftForgeClient.registerItemRenderer(IEContent.itemRevolver, new ItemRenderRevolver());
+		MinecraftForgeClient.registerItemRenderer(blusunrize.immersiveengineering.common.items.ItemFluorescentTube.instance, new blusunrize.immersiveengineering.client.render.ItemRenderFluorescentTube());
+		RenderingRegistry.registerEntityRenderingHandler(blusunrize.immersiveengineering.common.entities.EntityFluorescentTube.class, new blusunrize.immersiveengineering.client.render.EntityRenderFluorescentTube());
 		MinecraftForgeClient.registerItemRenderer(net.minecraft.item.Item.getItemFromBlock(IEContent.blockGardenCloche), new blusunrize.immersiveengineering.client.render.ItemRenderGardenCloche());
 		RenderingRegistry.registerEntityRenderingHandler(EntityRevolvershot.class, new EntityRenderRevolvershot());
 		//DRILL
