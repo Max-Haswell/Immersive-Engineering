@@ -1053,3 +1053,5 @@ desc.ImmersiveEngineering.mixerFluidTop=Вывод: только верхняя 
 desc.ImmersiveEngineering.mixerFluidAll=Вывод: доступны все слои для извлечения
 
 desc.ImmersiveEngineering.mixerChargeHeld=Зарядить выбранный предмет на панели до 256 RF (режим возврата)
+
+desc.ImmersiveEngineering.autoWorkbench.select=Выбор рецепта чертежа; X отключает обработку

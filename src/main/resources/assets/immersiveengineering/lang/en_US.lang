@@ -1053,3 +1053,5 @@ desc.ImmersiveEngineering.mixerFluidTop=Output: top fluid only; click to allow a
 desc.ImmersiveEngineering.mixerFluidAll=Output: all layers available to fluid extractors
 
 desc.ImmersiveEngineering.mixerChargeHeld=Charge the selected hotbar item by up to 256 RF (recovery mode)
+
+desc.ImmersiveEngineering.autoWorkbench.select=Select a blueprint recipe; X disables processing

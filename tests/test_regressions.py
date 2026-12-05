@@ -83,6 +83,15 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if (!m.energyExport) return false;', tile)
         self.assertIn('player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack)', tile)
 
+    def test_auto_workbench_gui_contract(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        container = (root / 'common/gui/ContainerAutoWorkbench.java').read_text()
+        gui = (root / 'client/gui/GuiAutoWorkbench.java').read_text()
+        for text in ('player.openContainer!=this', 'tile.cycleRecipe(player,-1)', 'tile.cycleRecipe(player,1)', 'tile.selectRecipe(player,-1)', 'new IESlot.Output'):
+            self.assertIn(text, container)
+        self.assertIn('sendEnchantPacket(inventorySlots.windowId,button.id)', gui)
+        self.assertIn('tile.setClientRecipe(value-1)', container)
+
     def test_auto_workbench_tile_contract(self):
         tile = (METAL / 'TileEntityAutoWorkbench.java').read_text()
         for text in ('!hasIntactStructure()', 'AutoWorkbenchRecipeSelection.tick(process,inventory[0],selectedRecipe',

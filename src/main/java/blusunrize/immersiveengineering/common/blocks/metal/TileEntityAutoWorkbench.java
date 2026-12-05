@@ -24,6 +24,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private static final int[] OUTPUT = {17}, NONE = {};
 	public int facing = 2;
 	private int selectedRecipe = -1;
+	private int clientProgress;
 	private ItemStack[] inventory = new ItemStack[18];
 	private final EnergyStorage energy = new EnergyStorage(32000, 256, 256);
 	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
@@ -79,8 +80,31 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		if (result==AutoWorkbenchProcess.Result.RESET || result==AutoWorkbenchProcess.Result.PROGRESSED || result==AutoWorkbenchProcess.Result.COMPLETED) markDirty();
 	}
 	public int getSelectedRecipe() { TileEntityAutoWorkbench m=controller(); return m==null ? -1 : m.selectedRecipe; }
-	public int getProgress() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.process.getProgress(); }
+	public int getProgress() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.worldObj.isRemote ? m.clientProgress : m.process.getProgress(); }
 	public int getStoredEnergy() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.energy.getEnergyStored(); }
+	public void setClientProgress(int value) { TileEntityAutoWorkbench m=controller(); if(m!=null && m.worldObj.isRemote) m.clientProgress=Math.max(0,Math.min(AutoWorkbenchProcess.DURATION,value)); }
+	public void setClientEnergy(int value) { TileEntityAutoWorkbench m=controller(); if(m!=null && m.worldObj.isRemote) m.energy.setEnergyStored(Math.max(0,Math.min(32000,value))); }
+	public void setClientRecipe(int value) { TileEntityAutoWorkbench m=controller(); if(m!=null && m.worldObj.isRemote) m.selectedRecipe=Math.max(-1,value); }
+	private BlueprintCraftingRecipe[] recipes()
+	{
+		TileEntityAutoWorkbench m=controller(); ItemStack blueprint=m==null ? null : m.inventory[0];
+		if (blueprint==null || blueprint.stackSize!=1 || blueprint.getItem()!=IEContent.itemBlueprint || !(blueprint.getItem() instanceof ItemEngineersBlueprint)) return new BlueprintCraftingRecipe[0];
+		String[] names=((ItemEngineersBlueprint)blueprint.getItem()).getSubNames(); int meta=blueprint.getItemDamage();
+		return names==null || meta<0 || meta>=names.length || names[meta]==null ? new BlueprintCraftingRecipe[0] : BlueprintCraftingRecipe.findRecipes(names[meta]);
+	}
+	public int getRecipeCount() { return Math.min(32766,recipes().length); }
+	public ItemStack getSelectedOutput()
+	{
+		BlueprintCraftingRecipe[] recipes=recipes(); int index=getSelectedRecipe();
+		return index<0 || index>=recipes.length || recipes[index]==null || recipes[index].output==null ? null : recipes[index].output.copy();
+	}
+	public boolean cycleRecipe(EntityPlayer player, int direction)
+	{
+		int count=getRecipeCount(); if ((direction!=1 && direction!=-1) || count==0) return false;
+		int current=getSelectedRecipe();
+		int next=current<0 || current>=count ? (direction>0 ? 0 : count-1) : (current+direction+count)%count;
+		return selectRecipe(player,next);
+	}
 	/** GUI selection must be made by a nearby player with interaction rights, not an arbitrary packet. */
 	public boolean selectRecipe(EntityPlayer player, int index)
 	{
@@ -91,10 +115,8 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		if (index < -1) return false;
 		if (index >= 0)
 		{
-			ItemStack blueprint=m.inventory[0];
-			if (blueprint==null || blueprint.stackSize!=1 || blueprint.getItem()!=IEContent.itemBlueprint || !(blueprint.getItem() instanceof ItemEngineersBlueprint)) return false;
-			String[] names=((ItemEngineersBlueprint)blueprint.getItem()).getSubNames(); int meta=blueprint.getItemDamage();
-			if (meta<0 || meta>=names.length || names[meta]==null || index>=BlueprintCraftingRecipe.findRecipes(names[meta]).length) return false;
+			BlueprintCraftingRecipe[] available=m.recipes();
+			if (index>=m.getRecipeCount() || available[index]==null || available[index].output==null) return false;
 		}
 		if (m.selectedRecipe!=index) { m.selectedRecipe=index; m.markDirty(); m.worldObj.markBlockForUpdate(m.xCoord,m.yCoord,m.zCoord); }
 		return true;
@@ -103,7 +125,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	{
 		super.readCustomNBT(nbt,descPacket); facing=nbt.getInteger("facing"); if(facing<2 || facing>5) facing=2;
 		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
-		if (selectedRecipe < -1) selectedRecipe=-1;
+		if (selectedRecipe < -1 || selectedRecipe >= 32766) selectedRecipe=-1;
 		energy.readFromNBT(nbt); inventory=Utils.readInventory(nbt.getTagList("inventory",10),18);
 		if (!descPacket) process.readFromNBT(nbt.getCompoundTag("workbenchProcess"));
 	}

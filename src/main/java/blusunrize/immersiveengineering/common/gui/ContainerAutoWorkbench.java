@@ -1,0 +1,73 @@
+package blusunrize.immersiveengineering.common.gui;
+
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.InventoryPlayer;
+import net.minecraft.inventory.Container;
+import net.minecraft.inventory.ICrafting;
+import net.minecraft.inventory.Slot;
+import net.minecraft.item.ItemStack;
+
+/** Prepared GUI container; the machine and its GUI are not registered yet. */
+public final class ContainerAutoWorkbench extends Container
+{
+	private final TileEntityAutoWorkbench tile;
+	private int lastEnergy=-1, lastProgress=-1, lastRecipe=-2;
+	public ContainerAutoWorkbench(InventoryPlayer player, final TileEntityAutoWorkbench tile)
+	{
+		this.tile=tile;
+		addSlotToContainer(new Slot(tile,0,102,69) {
+			@Override public boolean isItemValid(ItemStack stack) { return tile.isItemValidForSlot(0,stack); }
+			@Override public int getSlotStackLimit() { return 1; }
+		});
+		for(int i=0;i<16;i++) addSlotToContainer(new Slot(tile,1+i,7+i%4*18,24+i/4*18));
+		addSlotToContainer(new IESlot.Output(this,tile,17,151,69));
+		for(int row=0;row<3;row++) for(int col=0;col<9;col++) addSlotToContainer(new Slot(player,col+row*9+9,8+col*18,103+row*18));
+		for(int col=0;col<9;col++) addSlotToContainer(new Slot(player,col,8+col*18,161));
+	}
+	@Override public boolean canInteractWith(EntityPlayer player) { return tile.isUseableByPlayer(player); }
+	@Override public boolean enchantItem(EntityPlayer player,int button)
+	{
+		if(player==null || player.openContainer!=this || !canInteractWith(player)) return false;
+		if(button==0) return tile.cycleRecipe(player,-1);
+		if(button==1) return tile.cycleRecipe(player,1);
+		return button==2 && tile.selectRecipe(player,-1);
+	}
+	@Override public ItemStack transferStackInSlot(EntityPlayer player,int index)
+	{
+		if(index<0 || index>=inventorySlots.size()) return null;
+		Slot slot=(Slot)inventorySlots.get(index); if(slot==null || !slot.getHasStack()) return null;
+		ItemStack stack=slot.getStack(), original=stack.copy();
+		if(index<18) { if(!mergeItemStack(stack,18,54,true)) return null; }
+		else if(tile.isItemValidForSlot(0,stack)) { if(!mergeItemStack(stack,0,1,false)) return null; }
+		else if(!mergeItemStack(stack,1,17,false)) return null;
+		if(stack.stackSize==0) slot.putStack(null); else slot.onSlotChanged();
+		if(stack.stackSize==original.stackSize) return null;
+		slot.onPickupFromSlot(player,stack); return original;
+	}
+	@Override public void addCraftingToCrafters(ICrafting crafter)
+	{
+		super.addCraftingToCrafters(crafter);
+		crafter.sendProgressBarUpdate(this,0,tile.getStoredEnergy());
+		crafter.sendProgressBarUpdate(this,1,tile.getProgress());
+		crafter.sendProgressBarUpdate(this,2,tile.getSelectedRecipe()+1);
+	}
+	@Override public void detectAndSendChanges()
+	{
+		super.detectAndSendChanges(); int energy=tile.getStoredEnergy(), progress=tile.getProgress(), recipe=tile.getSelectedRecipe();
+		for(Object value:crafters)
+		{
+			ICrafting crafter=(ICrafting)value;
+			if(energy!=lastEnergy) crafter.sendProgressBarUpdate(this,0,energy);
+			if(progress!=lastProgress) crafter.sendProgressBarUpdate(this,1,progress);
+			if(recipe!=lastRecipe) crafter.sendProgressBarUpdate(this,2,recipe+1);
+		}
+		lastEnergy=energy; lastProgress=progress; lastRecipe=recipe;
+	}
+	@Override public void updateProgressBar(int id,int value)
+	{
+		if(id==0) tile.setClientEnergy(value);
+		else if(id==1) tile.setClientProgress(value);
+		else if(id==2) tile.setClientRecipe(value-1);
+	}
+}
