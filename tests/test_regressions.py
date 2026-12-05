@@ -262,6 +262,20 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('FakePlayerContainerTileEntity', protection)
         self.assertIn('fake.getProfile() != null', protection)
 
+    def test_cloche_recipe_extension(self):
+        stubs = ROOT / 'tests/cloche_recipe_stubs/net'
+        with tempfile.TemporaryDirectory() as output:
+            sources = [stubs / 'minecraft/item/ItemStack.java', stubs / 'minecraft/block/Block.java',
+                       stubs / 'minecraftforge/oredict/OreDictionary.java',
+                       ROOT / 'src/main/java/blusunrize/immersiveengineering/api/crafting/GardenClocheRecipe.java',
+                       ROOT / 'tests/GardenClocheRecipeTest.java']
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in sources], check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheRecipeTest'], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        self.assertIn('GardenClocheRecipe.find(seed, soil)', tile)
+        self.assertIn('GardenClocheRecipe.isSeed(stack)', tile)
+        self.assertIn('GardenClocheRecipe.isSoil(stack)', tile)
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

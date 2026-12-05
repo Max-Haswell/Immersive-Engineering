@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.EnergyStorage;
@@ -99,7 +100,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			if (isSeed(seed, Blocks.red_mushroom)) return new ItemStack[]{new ItemStack(Blocks.red_mushroom, 2)};
 			if (isSeed(seed, Blocks.brown_mushroom)) return new ItemStack[]{new ItemStack(Blocks.brown_mushroom, 2)};
 		}
-		return null;
+		GardenClocheRecipe extra = GardenClocheRecipe.find(seed, soil);
+		return extra == null ? null : extra.getOutputs();
 	}
 
 	private static final ClocheOutputPlanner.StackOps<ItemStack> STACK_OPS = new ClocheOutputPlanner.StackOps<ItemStack>()
@@ -244,10 +246,10 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
 		if (isDummy() || stack == null) return false;
-		if (slot == 0) return isSoil(stack, Blocks.dirt) || isSoil(stack, Blocks.sand) || isSoil(stack, Blocks.soul_sand) || isSoil(stack, Blocks.mycelium);
+		if (slot == 0) return isSoil(stack, Blocks.dirt) || isSoil(stack, Blocks.sand) || isSoil(stack, Blocks.soul_sand) || isSoil(stack, Blocks.mycelium) || GardenClocheRecipe.isSoil(stack);
 		if (slot == 1) return stack.getItem() == Items.wheat_seeds || stack.getItem() == Items.carrot || stack.getItem() == Items.potato || stack.getItem() == IEContent.itemSeeds
 				|| stack.getItem() == Items.pumpkin_seeds || stack.getItem() == Items.melon_seeds || stack.getItem() == Items.nether_wart || stack.getItem() == Items.reeds
-				|| isSeed(stack, Blocks.cactus) || isSeed(stack, Blocks.red_mushroom) || isSeed(stack, Blocks.brown_mushroom);
+				|| isSeed(stack, Blocks.cactus) || isSeed(stack, Blocks.red_mushroom) || isSeed(stack, Blocks.brown_mushroom) || GardenClocheRecipe.isSeed(stack);
 		if (slot == 2) return stack.getItem() == Items.dye && stack.getItemDamage() == 15;
 		return false;
 	}

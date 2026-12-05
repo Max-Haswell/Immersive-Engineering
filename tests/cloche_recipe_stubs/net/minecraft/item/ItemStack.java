@@ -1,0 +1,13 @@
+package net.minecraft.item;
+public class ItemStack {
+    private final Object item;
+    private final int damage;
+    private final String tag;
+    public int stackSize;
+    public ItemStack(Object item, int count, int damage, String tag) { this.item=item; this.stackSize=count; this.damage=damage; this.tag=tag; }
+    public Object getItem() { return item; }
+    public int getItemDamage() { return damage; }
+    public int getMaxStackSize() { return 64; }
+    public ItemStack copy() { return new ItemStack(item,stackSize,damage,tag); }
+    public static boolean areItemStackTagsEqual(ItemStack a, ItemStack b) { return java.util.Objects.equals(a.tag,b.tag); }
+}

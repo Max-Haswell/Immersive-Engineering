@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.client.render;
 
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -65,6 +66,11 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		else if (item == Item.getItemFromBlock(Blocks.cactus)) { plant = Blocks.cactus; stage = 0; }
 		else if (item == Item.getItemFromBlock(Blocks.red_mushroom)) { plant = Blocks.red_mushroom; stage = 0; }
 		else if (item == Item.getItemFromBlock(Blocks.brown_mushroom)) { plant = Blocks.brown_mushroom; stage = 0; }
+		if (plant == null)
+		{
+			GardenClocheRecipe recipe = GardenClocheRecipe.find(seed, soil);
+			if (recipe != null) { plant = recipe.getRenderBlock(); stage = Math.round(growth * recipe.getMaxStage()); }
+		}
 		if (plant == null) return;
 		ClientUtils.bindAtlas(0);
 		GL11.glDisable(GL11.GL_LIGHTING);
