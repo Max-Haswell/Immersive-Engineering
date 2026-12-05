@@ -14,7 +14,8 @@ public class World {
     public static String key(int x,int y,int z) { return x+","+y+","+z; }
     public int getActualHeight() { return 256; }
     public boolean blockExists(int x,int y,int z) { return !unloaded.contains(key(x,y,z)); }
-    public void putTile(int x,int y,int z,Block block,TileEntity tile) { tile.worldObj=this; tile.xCoord=x; tile.yCoord=y; tile.zCoord=z; blocks.put(key(x,y,z),new State(block,0,tile)); }
+    public void putTile(int x,int y,int z,Block block,TileEntity tile) { putTile(x,y,z,block,0,tile); }
+    public void putTile(int x,int y,int z,Block block,int meta,TileEntity tile) { tile.worldObj=this; tile.xCoord=x; tile.yCoord=y; tile.zCoord=z; blocks.put(key(x,y,z),new State(block,meta,tile)); }
     public void remove(int x,int y,int z) { blocks.remove(key(x,y,z)); }
     public Block getBlock(int x,int y,int z) { State s=blocks.get(key(x,y,z)); return s==null?null:s.b; }
     public int getBlockMetadata(int x,int y,int z) { State s=blocks.get(key(x,y,z)); return s==null?0:s.m; }

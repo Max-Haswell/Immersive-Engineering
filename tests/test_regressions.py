@@ -111,6 +111,15 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if (!m.energyExport) return false;', tile)
         self.assertIn('player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack)', tile)
 
+    def test_auto_workbench_structure_preflight(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
+        stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_structure_stubs').rglob('*.java'))
+        sources = [root / name for name in ('MixerLayout.java', 'AutoWorkbenchLayout.java', 'AutoWorkbenchStructureCheck.java')]
+        sources.append(ROOT / 'tests/AutoWorkbenchStructureCheckTest.java')
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'AutoWorkbenchStructureCheckTest'], check=True)
+
     def test_auto_workbench_mock_world(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java')) + list((ROOT / 'tests/autoworkbench_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_tile_stubs').rglob('*.java'))
