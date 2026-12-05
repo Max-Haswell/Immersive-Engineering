@@ -34,7 +34,9 @@ public class AutoWorkbenchTileTest {
         for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
             World w=new World(); TileEntityAutoWorkbench[] parts=create(w,facing,mirror); TileEntityAutoWorkbench m=parts[13];
             EntityPlayer player=new EntityPlayer(); player.worldObj=w;
-            check(m.hasIntactStructure() && parts[9].master()==m && m.master()==null);
+            check(m.hasIntactStructure() && parts[9].master()==m && m.master()==null && m.canAccessContainer(player));
+            Protection.deny=true; check(!m.canAccessContainer(player)); Protection.deny=false;
+            player.edit=false; check(!m.canAccessContainer(player)); player.edit=true;
             m.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint)); m.setInventorySlotContents(1,new ItemStack(ingredient,2));
             check(!m.selectRecipe(player,1) && m.selectRecipe(player,0));
             check(parts[9].canInsertItem(1,new ItemStack(ingredient),0) && !parts[9].canInsertItem(0,new ItemStack(ingredient),0));
@@ -60,6 +62,8 @@ public class AutoWorkbenchTileTest {
             player.distance=100; check(!restored.chargeHeldItem(player));
             player.distance=0; check(restored.chargeHeldItem(player) && restored.getStoredEnergy()==0 && player.getHeldItem().energy==200);
             check(player.inventory.dirty>0 && !restored.chargeHeldItem(player));
+            NBTTagCompound invalid=new NBTTagCompound(); restored.writeCustomNBT(invalid,false); invalid.setInteger("Energy",-400);
+            restored.readCustomNBT(invalid,false); check(restored.getStoredEnergy()==0);
         }
     }
 }

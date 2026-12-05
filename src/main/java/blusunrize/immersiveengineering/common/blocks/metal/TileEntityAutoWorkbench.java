@@ -142,7 +142,8 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		super.readCustomNBT(nbt,descPacket); facing=nbt.getInteger("facing"); if(facing<2 || facing>5) facing=2;
 		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
 		if (selectedRecipe < -1 || selectedRecipe >= 32766) selectedRecipe=-1;
-		energy.readFromNBT(nbt); inventory=Utils.readInventory(nbt.getTagList("inventory",10),18);
+		energy.readFromNBT(nbt); energy.setEnergyStored(energy.getEnergyStored());
+		inventory=Utils.readInventory(nbt.getTagList("inventory",10),18);
 		if (!descPacket) process.readFromNBT(nbt.getCompoundTag("workbenchProcess"));
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
@@ -176,6 +177,15 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		TileEntityAutoWorkbench m=controller(); return m!=null && player!=null && player.worldObj==worldObj
 				&& worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this
 				&& player.getDistanceSq(m.xCoord+.5,m.yCoord+.5,m.zCoord+.5)<=64;
+	}
+	/** Containers must re-check protection while open, including after a region changes. */
+	public boolean canAccessContainer(EntityPlayer player)
+	{
+		TileEntityAutoWorkbench m=controller();
+		if (m==null || !isUseableByPlayer(player)) return false;
+		if (m.worldObj.isRemote) return true;
+		return m.hasIntactStructure() && player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
+				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing);
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}

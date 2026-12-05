@@ -103,6 +103,7 @@ class RegressionChecks(unittest.TestCase):
             self.assertIn(text, container)
         self.assertIn('sendEnchantPacket(inventorySlots.windowId,button.id)', gui)
         self.assertIn('tile.setClientRecipe(value-1)', container)
+        self.assertIn('tile.canAccessContainer(player)', container)
 
     def test_auto_workbench_tile_contract(self):
         tile = (METAL / 'TileEntityAutoWorkbench.java').read_text()
