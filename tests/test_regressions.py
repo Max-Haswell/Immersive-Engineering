@@ -114,7 +114,7 @@ class RegressionChecks(unittest.TestCase):
     def test_auto_workbench_formation(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
         stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_structure_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_formation_stubs').rglob('*.java'))
-        sources = [root / name for name in ('MixerLayout.java', 'MixerFormationTransaction.java', 'AutoWorkbenchLayout.java', 'AutoWorkbenchStructureCheck.java', 'AutoWorkbenchFormation.java')]
+        sources = [root / name for name in ('MixerLayout.java', 'MixerFormationTransaction.java', 'AutoWorkbenchLayout.java', 'AutoWorkbenchStructureCheck.java', 'AutoWorkbenchFormation.java', 'AutoWorkbenchDisassembly.java')]
         sources.append(ROOT / 'tests/AutoWorkbenchFormationTest.java')
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)

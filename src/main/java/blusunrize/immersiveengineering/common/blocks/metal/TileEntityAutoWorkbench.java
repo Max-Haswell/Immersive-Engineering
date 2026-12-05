@@ -86,6 +86,14 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	public int getSelectedRecipe() { TileEntityAutoWorkbench m=controller(); return m==null ? -1 : m.selectedRecipe; }
 	public int getProgress() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.worldObj.isRemote ? m.clientProgress : m.process.getProgress(); }
 	public int getStoredEnergy() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.energy.getEnergyStored(); }
+	/** Do not discard inventory, output, blueprint or stored RF during dismantling. */
+	public boolean isEmptyForDismantling()
+	{
+		TileEntityAutoWorkbench m=controller();
+		if(m==null || m.energy.getEnergyStored()!=0) return false;
+		for(ItemStack stack:m.inventory) if(stack!=null) return false;
+		return true;
+	}
 	public void setClientProgress(int value) { TileEntityAutoWorkbench m=controller(); if(m!=null && m.worldObj.isRemote) m.clientProgress=Math.max(0,Math.min(AutoWorkbenchProcess.DURATION,value)); }
 	public void setClientEnergy(int value) { TileEntityAutoWorkbench m=controller(); if(m!=null && m.worldObj.isRemote) m.energy.setEnergyStored(Math.max(0,Math.min(32000,value))); }
 	public void setClientRecipe(int value) { TileEntityAutoWorkbench m=controller(); if(m!=null && m.worldObj.isRemote) m.selectedRecipe=Math.max(-1,value); }

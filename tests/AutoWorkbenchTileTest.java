@@ -35,9 +35,11 @@ public class AutoWorkbenchTileTest {
             World w=new World(); TileEntityAutoWorkbench[] parts=create(w,facing,mirror); TileEntityAutoWorkbench m=parts[13];
             EntityPlayer player=new EntityPlayer(); player.worldObj=w;
             check(m.hasIntactStructure() && parts[9].master()==m && m.master()==null && m.canAccessContainer(player));
+            check(m.isEmptyForDismantling());
             Protection.deny=true; check(!m.canAccessContainer(player)); Protection.deny=false;
             player.edit=false; check(!m.canAccessContainer(player)); player.edit=true;
             m.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint)); m.setInventorySlotContents(1,new ItemStack(ingredient,2));
+            check(!m.isEmptyForDismantling());
             check(!m.selectRecipe(player,1) && m.selectRecipe(player,0));
             check(parts[9].canInsertItem(1,new ItemStack(ingredient),0) && !parts[9].canInsertItem(0,new ItemStack(ingredient),0));
             check(parts[14].canExtractItem(17,null,0) && !parts[14].canExtractItem(1,null,0));
