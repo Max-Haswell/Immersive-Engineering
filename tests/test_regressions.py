@@ -71,6 +71,18 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('player.openContainer == this', container)
         self.assertIn('tile.toggleEnergyExport(player)', container)
 
+    def test_mixer_fluid_output(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [root / 'blusunrize/immersiveengineering/common/util/inventory/MultiFluidTank.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerFluidOutput.java', ROOT / 'tests/MixerFluidOutputTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerFluidOutputTest'], check=True)
+        tile = (root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
+        self.assertIn('MixerFluidOutput.drain(m.tank, fluid, m.outputAllFluids, execute)', tile)
+        self.assertIn('canSwitchMode(player, -1, -1, 0)', tile)
+        self.assertIn('nbt.setBoolean("outputAllFluids", outputAllFluids)', tile)
+
     def test_mixer_processing(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))

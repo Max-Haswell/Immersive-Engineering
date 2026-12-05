@@ -1049,3 +1049,5 @@ desc.ImmersiveEngineering.flavour.toolupgrade.shieldMagnet=Switches the shield i
 key.ImmersiveEngineering.shieldMagnet=Switch magnetic shield
 desc.ImmersiveEngineering.mixerEnergyInput=RF input; click to enable recovery output
 desc.ImmersiveEngineering.mixerEnergyOutput=RF recovery active; input and mixing paused
+desc.ImmersiveEngineering.mixerFluidTop=Output: top fluid only; click to allow all layers
+desc.ImmersiveEngineering.mixerFluidAll=Output: all layers available to fluid extractors

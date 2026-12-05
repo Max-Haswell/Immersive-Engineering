@@ -1049,3 +1049,5 @@ desc.ImmersiveEngineering.flavour.toolupgrade.shieldMagnet=Переключае�
 key.ImmersiveEngineering.shieldMagnet=Переключить магнитный щит
 desc.ImmersiveEngineering.mixerEnergyInput=Приём RF; нажмите для вывода остатка
 desc.ImmersiveEngineering.mixerEnergyOutput=Вывод RF включён; приём и смешивание остановлены
+desc.ImmersiveEngineering.mixerFluidTop=Вывод: только верхняя жидкость; нажмите для всех слоёв
+desc.ImmersiveEngineering.mixerFluidAll=Вывод: доступны все слои для извлечения

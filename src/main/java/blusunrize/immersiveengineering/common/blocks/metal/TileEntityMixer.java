@@ -34,21 +34,32 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private int clientProgress;
 	// Recovery is deliberately not persisted: reloading must never enable RF output unexpectedly.
 	private boolean energyExport;
+	private boolean outputAllFluids;
+	public boolean isOutputAllFluids() { TileEntityMixer m = controller(); return m != null && m.outputAllFluids; }
+	public void setClientOutputAllFluids(boolean value) { TileEntityMixer m = controller(); if (m != null && m.worldObj.isRemote) m.outputAllFluids = value; }
 	public boolean isEnergyExport() { TileEntityMixer m = controller(); return m != null && m.energyExport; }
 	public void setClientEnergyExport(boolean value) { TileEntityMixer m = controller(); if (m != null && m.worldObj.isRemote) m.energyExport = value; }
-	public boolean toggleEnergyExport(EntityPlayer player)
+	private boolean canSwitchMode(EntityPlayer player, int h, int l, int w)
 	{
 		TileEntityMixer m = controller();
 		if (m == null || m.worldObj == null || m.worldObj.isRemote || player == null || player.worldObj != m.worldObj
 				|| !isUseableByPlayer(player) || !m.hasIntactStructure()) return false;
-		int[] port = MixerLayout.offset(1, 0, 0, m.facing, m.mirrored);
+		int[] port = MixerLayout.offset(h, l, w, m.facing, m.mirrored);
 		int px = m.xCoord+port[0], py = m.yCoord+port[1], pz = m.zCoord+port[2];
-		if (!player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
-				|| !player.canPlayerEdit(px,py,pz,m.facing,player.getHeldItem())
-				|| Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)
-				|| Protection.cantInteract(player,player.getHeldItem(),px,py,pz,m.facing)) return false;
-		m.energyExport = !m.energyExport; m.markDirty();
-		return true;
+		return player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
+				&& player.canPlayerEdit(px,py,pz,m.facing,player.getHeldItem())
+				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)
+				&& !Protection.cantInteract(player,player.getHeldItem(),px,py,pz,m.facing);
+	}
+	public boolean toggleEnergyExport(EntityPlayer player)
+	{
+		if (!canSwitchMode(player, 1, 0, 0)) return false;
+		TileEntityMixer m = controller(); m.energyExport = !m.energyExport; m.markDirty(); return true;
+	}
+	public boolean toggleOutputAllFluids(EntityPlayer player)
+	{
+		if (!canSwitchMode(player, -1, -1, 0)) return false;
+		TileEntityMixer m = controller(); m.outputAllFluids = !m.outputAllFluids; m.syncTank(); return true;
 	}
 	private NBTTagCompound originalTileData;
 	/** Preserve component data privately; callers cannot mutate the stored snapshot. */
@@ -148,15 +159,21 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		super.readCustomNBT(nbt, descPacket);
 		facing = nbt.getInteger("facing"); if (facing < 2 || facing > 5) facing = 2;
 		setOriginalTileData(nbt.hasKey("mixerOriginalTile", 10) ? nbt.getCompoundTag("mixerOriginalTile") : null);
+		outputAllFluids = nbt.getBoolean("outputAllFluids");
 		energy.readFromNBT(nbt); tank.readFromNBT(nbt.getCompoundTag("tank"));
 		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 8);
-		process.reset();
-		if (!descPacket) energyExport = false;
+		if (!descPacket)
+		{
+			process.readFromNBT(nbt.getCompoundTag("mixerProcess"));
+			energyExport = false;
+		}
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.writeCustomNBT(nbt, descPacket); nbt.setInteger("facing", facing);
+		nbt.setBoolean("outputAllFluids", outputAllFluids);
 		if (originalTileData != null) nbt.setTag("mixerOriginalTile", originalTileData.copy());
+		if (!descPacket) nbt.setTag("mixerProcess", process.writeToNBT());
 		energy.writeToNBT(nbt); nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
 		nbt.setTag("inventory", Utils.writeInventory(inventory));
 	}
@@ -239,8 +256,8 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	@Override public FluidStack drain(ForgeDirection from, FluidStack fluid, boolean execute)
 	{
 		TileEntityMixer m = controller(); if (m == null || pos != FLUID_OUTPUT || !fluidOutputSide(from) || fluid == null) return null;
-		FluidStack top = m.tank.getFluid(); if (top == null || !top.isFluidEqual(fluid)) return null;
-		FluidStack result = m.tank.drain(fluid, execute); if (execute && result != null) m.syncTank(); return result;
+		FluidStack result = MixerFluidOutput.drain(m.tank, fluid, m.outputAllFluids, execute);
+		if (execute && result != null) m.syncTank(); return result;
 	}
 	@Override public FluidStack drain(ForgeDirection from, int amount, boolean execute)
 	{
@@ -252,6 +269,13 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	@Override public FluidTankInfo[] getTankInfo(ForgeDirection from)
 	{
 		TileEntityMixer m = controller();
-		return m != null && ((pos == FLUID_INPUT && fluidInputSide(from)) || (pos == FLUID_OUTPUT && fluidOutputSide(from))) ? new FluidTankInfo[]{m.tank.getInfo()} : new FluidTankInfo[0];
+		if (m == null || !((pos == FLUID_INPUT && fluidInputSide(from)) || (pos == FLUID_OUTPUT && fluidOutputSide(from)))) return new FluidTankInfo[0];
+		if (pos != FLUID_OUTPUT || !m.outputAllFluids) return new FluidTankInfo[]{m.tank.getInfo()};
+		java.util.List<FluidStack> layers = m.tank.getFluids();
+		if (layers.isEmpty()) return new FluidTankInfo[]{m.tank.getInfo()};
+		FluidTankInfo[] result = new FluidTankInfo[layers.size()];
+		for (int i = 0; i < result.length; i++)
+			result[i] = new FluidTankInfo(layers.get(i), m.tank.getCapacity()-m.tank.getFluidAmount()+layers.get(i).amount);
+		return result;
 	}
 }

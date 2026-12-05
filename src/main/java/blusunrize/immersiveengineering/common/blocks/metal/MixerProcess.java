@@ -5,6 +5,7 @@ import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
 import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
 import cofh.api.energy.IEnergyStorage;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
 
 /** Server-side processing logic. The owning tile must call this only on its server tick. */
@@ -15,11 +16,42 @@ public final class MixerProcess
 	private FluidStack input;
 	private int[] plan;
 	private int progress;
+	private NBTTagCompound pending;
 
 	public int getProgress() { return progress; }
 	public int getDuration() { return recipe == null ? 0 : recipe.getProcessTime(); }
-	/** Unload/reset loses progress rather than allowing partially paid work to be duplicated. */
-	public void reset() { recipe = null; input = null; plan = null; progress = 0; }
+	public void reset() { recipe = null; input = null; plan = null; progress = 0; pending = null; }
+	/** Persist paid progress with a recipe fingerprint; restoration is validated against live inputs. */
+	public NBTTagCompound writeToNBT()
+	{
+		if (pending != null) return (NBTTagCompound)pending.copy();
+		NBTTagCompound saved = new NBTTagCompound();
+		if (recipe == null || progress <= 0 || plan == null || input == null) return saved;
+		saved.setInteger("progress", progress);
+		saved.setInteger("energy", recipe.getEnergy());
+		saved.setIntArray("plan", plan);
+		saved.setTag("input", input.writeToNBT(new NBTTagCompound()));
+		saved.setTag("output", recipe.getFluidOutput().writeToNBT(new NBTTagCompound()));
+		return saved;
+	}
+	public void readFromNBT(NBTTagCompound saved)
+	{
+		reset();
+		if (saved != null && saved.getInteger("progress") > 0) pending = (NBTTagCompound)saved.copy();
+	}
+	private boolean matchesPending(MixerRecipe candidate, FluidStack fluid, int[] consumption)
+	{
+		if (pending == null) return false;
+		FluidStack savedInput = FluidStack.loadFluidStackFromNBT(pending.getCompoundTag("input"));
+		FluidStack savedOutput = FluidStack.loadFluidStackFromNBT(pending.getCompoundTag("output"));
+		FluidStack output = candidate.getFluidOutput();
+		int savedProgress = pending.getInteger("progress");
+		return savedProgress > 0 && savedProgress < candidate.getProcessTime()
+				&& pending.getInteger("energy") == candidate.getEnergy()
+				&& savedInput != null && savedInput.amount == fluid.amount && savedInput.isFluidEqual(fluid)
+				&& savedOutput != null && savedOutput.amount == output.amount && savedOutput.isFluidEqual(output)
+				&& Arrays.equals(pending.getIntArray("plan"), consumption);
+	}
 
 	/** The caller must mark the tile dirty after PROGRESSED or COMPLETED and sync as needed. */
 	public Result tick(MultiFluidTank tank, IEnergyStorage energy, ItemStack[] inventory, boolean enabled)
@@ -41,7 +73,8 @@ public final class MixerProcess
 		if (selected == null) { reset(); return Result.IDLE; }
 		if (selected != recipe || input == null || !input.isFluidEqual(selectedInput) || !Arrays.equals(plan, selectedPlan))
 		{
-			recipe = selected; input = selectedInput; plan = selectedPlan; progress = 0;
+			int restoredProgress = matchesPending(selected, selectedInput, selectedPlan) ? pending.getInteger("progress") : 0;
+			recipe = selected; input = selectedInput; plan = selectedPlan; progress = restoredProgress; pending = null;
 		}
 		int duration = recipe.getProcessTime();
 		int totalEnergy = recipe.getEnergy();

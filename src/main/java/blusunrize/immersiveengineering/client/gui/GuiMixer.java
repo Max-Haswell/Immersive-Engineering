@@ -17,7 +17,7 @@ import org.lwjgl.opengl.GL11;
 public final class GuiMixer extends GuiContainer
 {
 	private final TileEntityMixer tile;
-	private GuiButton energyMode;
+	private GuiButton energyMode, fluidMode;
 	public GuiMixer(InventoryPlayer inventory, TileEntityMixer tile)
 	{
 		super(new ContainerMixer(inventory, tile)); this.tile = tile; ySize = 167;
@@ -27,10 +27,12 @@ public final class GuiMixer extends GuiContainer
 		super.initGui();
 		energyMode = new GuiButton(0, guiLeft+134, guiTop+62, 23, 18, "RF");
 		buttonList.add(energyMode);
+		fluidMode = new GuiButton(1, guiLeft+134, guiTop+40, 23, 18, "1");
+		buttonList.add(fluidMode);
 	}
 	@Override protected void actionPerformed(GuiButton button)
 	{
-		if (button.id == 0) mc.playerController.sendEnchantPacket(inventorySlots.windowId, 0);
+		if (button.id == 0 || button.id == 1) mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id);
 	}
 	@Override protected void drawGuiContainerBackgroundLayer(float partial, int mouseX, int mouseY)
 	{
@@ -52,10 +54,13 @@ public final class GuiMixer extends GuiContainer
 	@Override public void drawScreen(int x, int y, float partial)
 	{
 		if (energyMode != null) energyMode.displayString = tile.isEnergyExport() ? "RF>" : "RF<";
+		if (fluidMode != null) fluidMode.displayString = tile.isOutputAllFluids() ? "*" : "1";
 		super.drawScreen(x, y, partial);
 		ArrayList<String> tooltip = new ArrayList<String>();
 		if (x >= guiLeft+134 && x < guiLeft+157 && y >= guiTop+62 && y < guiTop+80)
 			tooltip.add(StatCollector.translateToLocal(tile.isEnergyExport() ? "desc.ImmersiveEngineering.mixerEnergyOutput" : "desc.ImmersiveEngineering.mixerEnergyInput"));
+		if (x >= guiLeft+134 && x < guiLeft+157 && y >= guiTop+40 && y < guiTop+58)
+			tooltip.add(StatCollector.translateToLocal(tile.isOutputAllFluids() ? "desc.ImmersiveEngineering.mixerFluidAll" : "desc.ImmersiveEngineering.mixerFluidTop"));
 		if (x >= guiLeft+76 && x < guiLeft+134 && y >= guiTop+11 && y < guiTop+58)
 		{
 			List<FluidStack> layers = tile.getFluidLayers(); int sum = 0;

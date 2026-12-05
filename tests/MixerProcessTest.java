@@ -5,6 +5,7 @@ import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
 import cofh.api.energy.IEnergyStorage;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
 
 public class MixerProcessTest {
@@ -51,5 +52,25 @@ public class MixerProcessTest {
         check(process.tick(tank, energy, items, true) == Result.PROGRESSED);
         check(process.tick(tank, energy, items, true) == Result.COMPLETED);
         check(tank.getFluidAmount() == 6 && tank.getFluid().isFluidEqual(f("small", 1)));
+
+        MultiFluidTank reloadTank = new MultiFluidTank(8); reloadTank.fill(f("water",4),true);
+        ItemStack[] reloadItems = {new ItemStack(clay,2)}; Energy reloadEnergy = new Energy(5);
+        MixerProcess before = new MixerProcess();
+        check(before.tick(reloadTank,reloadEnergy,reloadItems,true)==Result.PROGRESSED && reloadEnergy.value==4);
+        NBTTagCompound saved=before.writeToNBT(); MixerProcess after = new MixerProcess(); after.readFromNBT(saved);
+        check(after.tick(reloadTank,reloadEnergy,reloadItems,false)==Result.PAUSED);
+        NBTTagCompound paused=after.writeToNBT(); after=new MixerProcess(); after.readFromNBT(paused);
+        check(after.tick(reloadTank,reloadEnergy,reloadItems,true)==Result.PROGRESSED && after.getProgress()==2);
+        check(after.tick(reloadTank,reloadEnergy,reloadItems,true)==Result.PROGRESSED);
+        check(after.tick(reloadTank,reloadEnergy,reloadItems,true)==Result.COMPLETED && reloadEnergy.value==0);
+        check(reloadItems[0]==null && reloadTank.getFluid().isFluidEqual(f("output",1)));
+
+        MultiFluidTank changed = new MultiFluidTank(8); changed.fill(f("water",4),true);
+        ItemStack[] changedItems={new ItemStack(clay,1),new ItemStack(clay,1)};
+        MixerProcess invalid = new MixerProcess(); invalid.readFromNBT(saved); Energy fresh=new Energy(5);
+        check(invalid.tick(changed,fresh,changedItems,true)==Result.PROGRESSED && invalid.getProgress()==1 && fresh.value==4);
+        NBTTagCompound corrupt=saved.copy(); corrupt.setInteger("progress",100);
+        MixerProcess bad=new MixerProcess(); bad.readFromNBT(corrupt); fresh.value=5;
+        check(bad.tick(changed,fresh,changedItems,true)==Result.PROGRESSED && bad.getProgress()==1);
     }
 }
