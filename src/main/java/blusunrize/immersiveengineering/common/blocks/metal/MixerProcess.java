@@ -31,10 +31,9 @@ public final class MixerProcess
 		int[] selectedPlan = null;
 		for (FluidStack candidate : tank.getFluids())
 		{
-			MixerRecipe possible = MixerRecipe.findRecipe(candidate, inventory);
+			MixerRecipe possible = MixerRecipe.findRecipeThatFits(candidate, inventory, tank.getFluidAmount(), tank.getCapacity());
 			if (possible == null) continue;
-			FluidStack needed = possible.getFluidInput(), result = possible.getFluidOutput();
-			if ((long)tank.getFluidAmount() - needed.amount + result.amount > tank.getCapacity()) continue;
+			FluidStack needed = possible.getFluidInput();
 			int[] consumption = possible.plan(candidate, inventory);
 			if (consumption == null) continue;
 			selected = possible; selectedInput = needed; selectedPlan = consumption; break;

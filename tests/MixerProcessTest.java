@@ -44,5 +44,12 @@ public class MixerProcessTest {
         // Insufficient space for a recipe producing more than it consumes.
         MixerRecipe.addRecipe(f("large", 5), f("other", 4), new Object[]{}, 1);
         check(process.tick(tank, energy, items, true) == Result.IDLE);
+        // A too-large earlier recipe must not hide a later matching recipe that fits.
+        MixerRecipe fitting = MixerRecipe.addRecipe(f("small", 2), f("other", 4), new Object[]{}, 1);
+        check(MixerRecipe.findRecipeThatFits(f("other", 4), items, 8, 8) == fitting);
+        check(MixerRecipe.findRecipeThatFits(f("other", 4), items, 9, 8) == null);
+        check(process.tick(tank, energy, items, true) == Result.PROGRESSED);
+        check(process.tick(tank, energy, items, true) == Result.COMPLETED);
+        check(tank.getFluidAmount() == 6 && tank.getFluid().isFluidEqual(f("small", 1)));
     }
 }

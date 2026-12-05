@@ -55,6 +55,15 @@ public final class MixerRecipe
 		for (MixerRecipe recipe : RECIPES) if (recipe.plan(fluid, slots) != null) return recipe;
 		return null;
 	}
+	/** Finds the first matching recipe whose result fits the shared tank after input is consumed. */
+	public static synchronized MixerRecipe findRecipeThatFits(FluidStack fluid, ItemStack[] slots, int totalFluid, int capacity)
+	{
+		if (totalFluid < 0 || capacity < 0 || totalFluid > capacity) return null;
+		for (MixerRecipe recipe : RECIPES)
+			if ((long)totalFluid - recipe.input.amount + recipe.output.amount <= capacity && recipe.plan(fluid, slots) != null)
+				return recipe;
+		return null;
+	}
 	/** Returns per-slot consumption without changing the input; null means the recipe cannot run. */
 	public int[] plan(FluidStack fluid, ItemStack[] slots)
 	{
