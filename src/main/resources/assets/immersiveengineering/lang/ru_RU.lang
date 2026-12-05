@@ -1047,3 +1047,5 @@ desc.ImmersiveEngineering.info.shader.shield=Инженерный щит
 item.ImmersiveEngineering.toolupgrade.shieldMagnet.name=Магнит щита
 desc.ImmersiveEngineering.flavour.toolupgrade.shieldMagnet=Переключает щит в основную руку
 key.ImmersiveEngineering.shieldMagnet=Переключить магнитный щит
+desc.ImmersiveEngineering.mixerEnergyInput=Приём RF; нажмите для вывода остатка
+desc.ImmersiveEngineering.mixerEnergyOutput=Вывод RF включён; приём и смешивание остановлены

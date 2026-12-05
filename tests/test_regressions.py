@@ -58,6 +58,19 @@ class RegressionChecks(unittest.TestCase):
         for text in ('mixer_mirrored.obj', 'mixer_agitator.obj', 'metal_multiblock_mixer.png'):
             self.assertIn(text, renderer)
 
+    def test_mixer_energy_recovery(self):
+        base = ROOT / 'src/main/java'
+        with tempfile.TemporaryDirectory() as output:
+            sources = [base / 'cofh/api/energy/IEnergyStorage.java', base / 'blusunrize/immersiveengineering/common/blocks/metal/MixerEnergyAccess.java', ROOT / 'tests/MixerEnergyAccessTest.java']
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in sources], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerEnergyAccessTest'], check=True)
+        tile = (base / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
+        container = (base / 'blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
+        for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'if (!descPacket) energyExport = false', '|| energyExport) return;'):
+            self.assertIn(text, tile)
+        self.assertIn('player.openContainer == this', container)
+        self.assertIn('tile.toggleEnergyExport(player)', container)
+
     def test_mixer_processing(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))

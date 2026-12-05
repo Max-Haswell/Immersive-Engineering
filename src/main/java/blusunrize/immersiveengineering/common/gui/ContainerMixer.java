@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 public final class ContainerMixer extends Container
 {
 	private final TileEntityMixer tile;
-	private int lastEnergy = -1, lastProgress = -1;
+	private int lastEnergy = -1, lastProgress = -1, lastEnergyExport = -1;
 	public ContainerMixer(InventoryPlayer player, TileEntityMixer tile)
 	{
 		this.tile = tile;
@@ -22,6 +22,10 @@ public final class ContainerMixer extends Container
 		for (int col = 0; col < 9; col++) addSlotToContainer(new Slot(player, col, 8 + col*18, 144));
 	}
 	@Override public boolean canInteractWith(EntityPlayer player) { return tile.isUseableByPlayer(player); }
+	@Override public boolean enchantItem(EntityPlayer player, int button)
+	{
+		return button == 0 && player != null && player.openContainer == this && canInteractWith(player) && tile.toggleEnergyExport(player);
+	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player, int index)
 	{
 		if (index < 0 || index >= inventorySlots.size()) return null;
@@ -38,22 +42,25 @@ public final class ContainerMixer extends Container
 		super.addCraftingToCrafters(crafter);
 		crafter.sendProgressBarUpdate(this, 0, tile.getStoredEnergy());
 		crafter.sendProgressBarUpdate(this, 1, tile.getDisplayProgress());
+		crafter.sendProgressBarUpdate(this, 2, tile.isEnergyExport() ? 1 : 0);
 	}
 	@Override public void detectAndSendChanges()
 	{
 		super.detectAndSendChanges();
-		int energy = tile.getStoredEnergy(), progress = tile.getDisplayProgress();
+		int energy = tile.getStoredEnergy(), progress = tile.getDisplayProgress(), energyExport = tile.isEnergyExport() ? 1 : 0;
 		for (Object value : crafters)
 		{
 			ICrafting crafter = (ICrafting)value;
 			if (energy != lastEnergy) crafter.sendProgressBarUpdate(this, 0, energy);
 			if (progress != lastProgress) crafter.sendProgressBarUpdate(this, 1, progress);
+			if (energyExport != lastEnergyExport) crafter.sendProgressBarUpdate(this, 2, energyExport);
 		}
-		lastEnergy = energy; lastProgress = progress;
+		lastEnergy = energy; lastProgress = progress; lastEnergyExport = energyExport;
 	}
 	@Override public void updateProgressBar(int id, int value)
 	{
 		if (id == 0) tile.setClientEnergy(value);
 		else if (id == 1) tile.setClientProgress(value);
+		else if (id == 2) tile.setClientEnergyExport(value == 1);
 	}
 }

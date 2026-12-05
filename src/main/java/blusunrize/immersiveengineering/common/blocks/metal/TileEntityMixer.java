@@ -6,7 +6,8 @@ import blusunrize.immersiveengineering.common.blocks.multiblocks.MixerLayout;
 import blusunrize.immersiveengineering.common.util.Utils;
 import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
 import cofh.api.energy.EnergyStorage;
-import cofh.api.energy.IEnergyReceiver;
+import cofh.api.energy.IEnergyHandler;
+import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.inventory.ISidedInventory;
@@ -20,7 +21,7 @@ import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
 
 /** Mixer storage and server tick. Registration and multiblock formation are not yet enabled. */
-public final class TileEntityMixer extends TileEntityMultiblockPart implements ISidedInventory, IEnergyReceiver, IFluidHandler
+public final class TileEntityMixer extends TileEntityMultiblockPart implements ISidedInventory, IEnergyHandler, IFluidHandler
 {
 	public static final int MASTER = 13, ITEM_PORT = 16, FLUID_INPUT = 3, FLUID_OUTPUT = 1, ENERGY_PORT = 22, REDSTONE_PORT = 11;
 	private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7};
@@ -31,6 +32,24 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private final EnergyStorage energy = new EnergyStorage(16000, 256, 16000);
 	private final MixerProcess process = new MixerProcess();
 	private int clientProgress;
+	// Recovery is deliberately not persisted: reloading must never enable RF output unexpectedly.
+	private boolean energyExport;
+	public boolean isEnergyExport() { TileEntityMixer m = controller(); return m != null && m.energyExport; }
+	public void setClientEnergyExport(boolean value) { TileEntityMixer m = controller(); if (m != null && m.worldObj.isRemote) m.energyExport = value; }
+	public boolean toggleEnergyExport(EntityPlayer player)
+	{
+		TileEntityMixer m = controller();
+		if (m == null || m.worldObj == null || m.worldObj.isRemote || player == null || player.worldObj != m.worldObj
+				|| !isUseableByPlayer(player) || !m.hasIntactStructure()) return false;
+		int[] port = MixerLayout.offset(1, 0, 0, m.facing, m.mirrored);
+		int px = m.xCoord+port[0], py = m.yCoord+port[1], pz = m.zCoord+port[2];
+		if (!player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
+				|| !player.canPlayerEdit(px,py,pz,m.facing,player.getHeldItem())
+				|| Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)
+				|| Protection.cantInteract(player,player.getHeldItem(),px,py,pz,m.facing)) return false;
+		m.energyExport = !m.energyExport; m.markDirty();
+		return true;
+	}
 	private NBTTagCompound originalTileData;
 	/** Preserve component data privately; callers cannot mutate the stored snapshot. */
 	public void setOriginalTileData(NBTTagCompound data) { originalTileData = data == null ? null : (NBTTagCompound)data.copy(); }
@@ -52,7 +71,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		return m == null || m.process.getDuration() == 0 ? 0 : (int)((long)m.process.getProgress()*1000/m.process.getDuration());
 	}
 	public void setClientProgress(int progress) { clientProgress = Math.max(0, Math.min(1000, progress)); }
-	public void setClientEnergy(int value) { energy.setEnergyStored(Math.max(0, Math.min(16000, value))); }
+	public void setClientEnergy(int value) { TileEntityMixer m = controller(); if (m != null && m.worldObj.isRemote) m.energy.setEnergyStored(Math.max(0, Math.min(16000, value))); }
 	private void syncTank()
 	{
 		markDirty();
@@ -116,7 +135,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	}
 	@Override public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || controller() != this || !hasIntactStructure()) return;
+		if (worldObj == null || worldObj.isRemote || controller() != this || !hasIntactStructure() || energyExport) return;
 		int[] redstone = MixerLayout.offset(0, -1, 1, facing, mirrored);
 		int x = xCoord+redstone[0], y = yCoord+redstone[1], z = zCoord+redstone[2];
 		if (!worldObj.blockExists(x, y, z)) return;
@@ -132,6 +151,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		energy.readFromNBT(nbt); tank.readFromNBT(nbt.getCompoundTag("tank"));
 		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 8);
 		process.reset();
+		if (!descPacket) energyExport = false;
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
@@ -175,7 +195,11 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	@Override public boolean isUseableByPlayer(EntityPlayer player)
 	{
 		TileEntityMixer master = controller();
-		return master != null && player.getDistanceSq(master.xCoord+.5, master.yCoord+.5, master.zCoord+.5) <= 64;
+		return master != null && player != null && player.worldObj == master.worldObj
+				&& worldObj.blockExists(xCoord, yCoord, zCoord) && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
+				&& master.worldObj.blockExists(master.xCoord, master.yCoord, master.zCoord)
+				&& master.worldObj.getTileEntity(master.xCoord, master.yCoord, master.zCoord) == master
+				&& player.getDistanceSq(master.xCoord+.5, master.yCoord+.5, master.zCoord+.5) <= 64;
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}
@@ -187,7 +211,17 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	@Override public int receiveEnergy(ForgeDirection from, int amount, boolean simulate)
 	{
 		TileEntityMixer master = controller(); if (pos != ENERGY_PORT || master == null || amount <= 0) return 0;
-		int result = master.energy.receiveEnergy(amount, simulate); if (!simulate && result > 0) master.markDirty(); return result;
+		int result = MixerEnergyAccess.receive(master.energy, master.energyExport, true, amount, simulate);
+		if (!simulate && result > 0) master.markDirty(); return result;
+	}
+	@Override public int extractEnergy(ForgeDirection from, int amount, boolean simulate)
+	{
+		TileEntityMixer master = controller();
+		if (pos != ENERGY_PORT || master == null || master.worldObj.isRemote || from == null || from == ForgeDirection.UNKNOWN
+				|| !master.energyExport || !master.hasIntactStructure()) return 0;
+		int result = MixerEnergyAccess.extract(master.energy, true, true, amount, simulate);
+		if (!simulate && result > 0) master.markDirty();
+		return result;
 	}
 	@Override public int getEnergyStored(ForgeDirection from) { TileEntityMixer m = controller(); return m == null ? 0 : m.energy.getEnergyStored(); }
 	@Override public int getMaxEnergyStored(ForgeDirection from) { return controller() == null ? 0 : 16000; }

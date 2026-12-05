@@ -1047,3 +1047,5 @@ desc.ImmersiveEngineering.info.shader.shield=Engineers Shield
 item.ImmersiveEngineering.toolupgrade.shieldMagnet.name=Shield Magnet
 desc.ImmersiveEngineering.flavour.toolupgrade.shieldMagnet=Switches the shield into the main hand
 key.ImmersiveEngineering.shieldMagnet=Switch magnetic shield
+desc.ImmersiveEngineering.mixerEnergyInput=RF input; click to enable recovery output
+desc.ImmersiveEngineering.mixerEnergyOutput=RF recovery active; input and mixing paused
