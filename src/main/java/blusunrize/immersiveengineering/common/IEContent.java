@@ -277,6 +277,8 @@ public class IEContent
 		blusunrize.immersiveengineering.common.items.ItemFaradaySuit.register();
 		blusunrize.immersiveengineering.common.items.ItemMaintenanceKit.register();
 		blusunrize.immersiveengineering.common.items.ItemFluorescentTube.register();
+		blusunrize.immersiveengineering.common.items.ItemEngineersShield.register();
+		MinecraftForge.EVENT_BUS.register(blusunrize.immersiveengineering.common.items.ItemEngineersShield.instance);
 		itemToolbox = new ItemToolbox();
 		itemRevolver = new ItemRevolver();
 		itemBullet = new ItemBullet();

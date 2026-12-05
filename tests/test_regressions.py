@@ -11,6 +11,24 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_engineers_shield(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(base / 'common/items/ShieldBlockRules.java'), str(ROOT / 'tests/ShieldBlockRulesTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'ShieldBlockRulesTest'], check=True)
+        shield = (base / 'common/items/ItemEngineersShield.java').read_text()
+        self.assertIn('event.source.isUnblockable()', shield)
+        self.assertIn('player.getItemInUse() != held', shield)
+        self.assertIn('!ShieldBlockRules.facesAttack', shield)
+        self.assertIn('held.damageItem(wear, player)', shield)
+        content = (base / 'common/IEContent.java').read_text()
+        self.assertIn('MinecraftForge.EVENT_BUS.register(blusunrize.immersiveengineering.common.items.ItemEngineersShield.instance)', content)
+        assets = ROOT / 'src/main/resources/assets/immersiveengineering'
+        self.assertIn('o shield', (assets / 'models/shield_legacy.obj').read_text())
+        self.assertTrue((assets / 'textures/items/shield.png').read_bytes().startswith(b'\x89PNG'))
+        for lang in ('en_US', 'ru_RU'):
+            self.assertIn('item.ImmersiveEngineering.engineersShield.name=', (assets / ('lang/' + lang + '.lang')).read_text())
+
     def test_fluorescent_tube_color_controls(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         with tempfile.TemporaryDirectory() as output:

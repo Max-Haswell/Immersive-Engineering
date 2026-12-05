@@ -54,6 +54,8 @@ public class IERecipes
 
 
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemFluorescentTube.instance), "GEG", "GgG", "GgG", 'G', "blockGlass", 'E', new ItemStack(IEContent.itemGraphiteElectrode), 'g', "dustGlowstone");
+		// 1.7.10 has no vanilla shield: replace it with an iron ingot.
+		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemEngineersShield.instance), "PTP", "PIP", "PTP", 'P', "plateSteel", 'T', "plankTreatedWood", 'I', "ingotIron");
 		addOredictRecipe(new ItemStack(IEContent.blockGardenCloche), "GGG", "GFG", "ICI", 'G', "blockGlass", 'F', "fabricHemp", 'I', "ingotIron", 'C', componentIron);
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemMaintenanceKit.instance), "RW ", "HHH", 'R', "stickIron", 'W', new ItemStack(IEContent.itemTool, 1, 1), 'H', "fabricHemp");
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemEarmuffs.instance), " S ", "S S", "W W", 'S', "stickIron", 'W', new ItemStack(Blocks.wool, 1, OreDictionary.WILDCARD_VALUE));
