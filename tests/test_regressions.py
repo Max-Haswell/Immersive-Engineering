@@ -23,6 +23,9 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('player.inventory.getItemStack() != null', handler)
         self.assertIn('player.getItemInUseCount() > 0', handler)
         self.assertIn('ShieldMagnetRules.destination', handler)
+        # A manually moved shield may still carry a return slot from an earlier swap.
+        self.assertIn('candidates[i] = isMagnetic(candidate);', handler)
+        self.assertIn('shield.getTagCompound().setInteger(RETURN_SLOT, other)', handler)
         self.assertNotIn('readInt', packet)
         self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/items/toolupgrade_shieldMagnet.png').is_file())
 

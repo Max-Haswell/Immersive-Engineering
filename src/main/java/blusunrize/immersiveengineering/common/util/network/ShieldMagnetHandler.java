@@ -48,7 +48,9 @@ public final class ShieldMagnetHandler
 			for (int i = 0; i < 36; i++)
 			{
 				ItemStack candidate = player.inventory.mainInventory[i];
-				candidates[i] = isMagnetic(candidate) && (!candidate.hasTagCompound() || !candidate.getTagCompound().hasKey(RETURN_SLOT));
+				// A player may have moved the shield manually after summoning it. Its old
+				// return slot is stale in that case and must not prevent summoning it again.
+				candidates[i] = isMagnetic(candidate);
 			}
 		int other = ShieldMagnetRules.destination(selected, shieldInHand, magnetic, saved, candidates);
 		if (other < 0) return;
