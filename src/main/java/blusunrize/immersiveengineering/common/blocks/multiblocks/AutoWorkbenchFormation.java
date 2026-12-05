@@ -63,7 +63,9 @@ public final class AutoWorkbenchFormation
 				if(!(current instanceof TileEntityAutoWorkbench)) return false;
 				TileEntityAutoWorkbench part=(TileEntityAutoWorkbench)current;
 				part.pos=cell.position; part.offset=cell.offset.clone(); part.facing=facing; part.mirrored=mirrored;
-				part.setOriginalTileData(cell.tileData); return true;
+				part.setOriginalTileData(cell.tileData);
+				if(cell.position==TileEntityAutoWorkbench.MASTER) part.setOwner(player);
+				return true;
 			}
 			public void restore(int index)
 			{

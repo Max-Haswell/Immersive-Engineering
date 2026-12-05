@@ -1,0 +1,42 @@
+import blusunrize.immersiveengineering.common.blocks.metal.AutoWorkbenchItemOutput;
+import net.minecraft.inventory.ISidedInventory;
+import net.minecraft.item.ItemStack;
+
+public class AutoWorkbenchItemOutputTest {
+ static void check(boolean v) { if(!v)throw new AssertionError(); }
+ static ItemStack stack(int n,String tag) { return new ItemStack("gear",n,64,tag); }
+ static class Source implements AutoWorkbenchItemOutput.Source {
+  ItemStack stack=stack(20,"a"); boolean allowed=true; int checks;
+  public ItemStack peek(){return stack;}
+  public boolean allowed(ItemStack s){checks++; return allowed;}
+  public boolean reserve(ItemStack expected,int n){
+   if(stack==null || stack.stackSize!=expected.stackSize || !stack.isItemEqual(expected) || !ItemStack.areItemStackTagsEqual(stack,expected))return false;
+   stack.stackSize-=n; if(stack.stackSize==0)stack=null; return true;
+  }
+ }
+ static class Target implements ISidedInventory {
+  ItemStack[] slots=new ItemStack[2]; boolean fail,deny; Source source; boolean revoke,changeSource; int side=-1,dirty;
+  public int getSizeInventory(){return 2;} public ItemStack getStackInSlot(int i){return slots[i];}
+  public int getInventoryStackLimit(){return 64;}
+  public boolean isItemValidForSlot(int i,ItemStack s){ if(revoke)source.allowed=false; if(changeSource)source.stack.stackSize--; return !deny; }
+  public boolean canInsertItem(int i,ItemStack s,int side){this.side=side;return side==2;}
+  public int[] getAccessibleSlotsFromSide(int side){return new int[]{-1,0,1,99};}
+  public void setInventorySlotContents(int i,ItemStack s){slots[i]=s;if(fail)throw new RuntimeException("after write");}
+  public void markDirty(){dirty++;}
+ }
+ public static void main(String[] args){
+  Source source=new Source(); Target target=new Target();target.source=source;target.slots[0]=stack(60,"a");
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,16)==4);check(source.stack.stackSize==16 && target.slots[0].stackSize==64 && target.side==2 && target.dirty==1);
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,16)==16);check(source.stack==null && target.slots[1].stackSize==16);
+  source=new Source();target=new Target();target.source=source;target.slots[0]=stack(1,"b");
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==8 && target.slots[0].stackSize==1 && target.slots[1].stackSize==8);
+  source=new Source();target=new Target();target.source=source;target.revoke=true;
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==20 && target.slots[0]==null);
+  source=new Source();target=new Target();target.source=source;target.changeSource=true;
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && target.slots[0]==null);
+  source=new Source();target=new Target();target.source=source;target.fail=true;
+  try {AutoWorkbenchItemOutput.transfer(source,target,2,8);throw new AssertionError();} catch(RuntimeException expected){}
+  check(source.stack.stackSize==12 && target.slots[0].stackSize==8);
+  source=new Source();target=new Target();target.source=source;check(AutoWorkbenchItemOutput.transfer(source,target,3,8)==0 && source.stack.stackSize==20);
+ }
+}

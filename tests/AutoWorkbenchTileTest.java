@@ -35,7 +35,8 @@ public class AutoWorkbenchTileTest {
             World w=new World(); TileEntityAutoWorkbench[] parts=create(w,facing,mirror); TileEntityAutoWorkbench m=parts[13];
             EntityPlayer player=new EntityPlayer(); player.worldObj=w;
             check(m.hasIntactStructure() && parts[9].master()==m && m.master()==null && m.canAccessContainer(player));
-            check(m.isEmptyForDismantling());
+            check(m.isEmptyForDismantling() && !m.hasOwner());
+            m.setOwner(player); check(m.hasOwner() && parts[9].hasOwner());
             Protection.deny=true; check(!m.canAccessContainer(player)); Protection.deny=false;
             player.edit=false; check(!m.canAccessContainer(player)); player.edit=true;
             m.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint)); m.setInventorySlotContents(1,new ItemStack(ingredient,2));
@@ -51,7 +52,7 @@ public class AutoWorkbenchTileTest {
             source.setInteger("beltFacing",3); check(m.getOriginalTileData().getInteger("beltFacing")==5);
             NBTTagCompound saved=new NBTTagCompound(); m.writeCustomNBT(saved,false);
             World reload=new World(); TileEntityAutoWorkbench[] newParts=create(reload,facing,mirror); TileEntityAutoWorkbench restored=newParts[13]; restored.readCustomNBT(saved,false);
-            check(restored.hasIntactStructure() && restored.getProgress()==10);
+            check(restored.hasIntactStructure() && restored.getProgress()==10 && restored.hasOwner());
             NBTTagCompound copy=restored.getOriginalTileData(); copy.setInteger("beltFacing",2);
             check(restored.getOriginalTileData().getInteger("beltFacing")==5);
             int[] missing=TileEntityAutoWorkbench.partOffset(0,facing,mirror); reload.unloaded.add(World.key(10+missing[0],50+missing[1],10+missing[2]));

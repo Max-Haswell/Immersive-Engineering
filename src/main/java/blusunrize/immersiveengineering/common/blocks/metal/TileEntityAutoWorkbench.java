@@ -28,6 +28,10 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private ItemStack[] inventory = new ItemStack[18];
 	private final EnergyStorage energy = new EnergyStorage(32000, 256, 256);
 	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
+	private final Protection.TileOwner owner = new Protection.TileOwner(this);
+	/** Called only after formation has captured and checked all components. */
+	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
+	public boolean hasOwner() { TileEntityAutoWorkbench m=controller(); return m!=null && m.owner.hasOwner(); }
 	private NBTTagCompound originalTileData;
 	/** Saved component state is copied on input and output to prevent aliasing. */
 	public void setOriginalTileData(NBTTagCompound data) { originalTileData=data==null ? null : (NBTTagCompound)data.copy(); }
@@ -156,14 +160,22 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		if (selectedRecipe < -1 || selectedRecipe >= 32766) selectedRecipe=-1;
 		energy.readFromNBT(nbt); energy.setEnergyStored(energy.getEnergyStored());
 		inventory=Utils.readInventory(nbt.getTagList("inventory",10),18);
-		if (!descPacket) process.readFromNBT(nbt.getCompoundTag("workbenchProcess"));
+		if (!descPacket)
+		{
+			owner.readFromNBT(nbt.getCompoundTag("workbenchOwner"));
+			process.readFromNBT(nbt.getCompoundTag("workbenchProcess"));
+		}
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.writeCustomNBT(nbt,descPacket); nbt.setInteger("facing",facing); nbt.setInteger("selectedRecipe",selectedRecipe);
 		if (originalTileData!=null) nbt.setTag("workbenchOriginalTile",originalTileData.copy());
 		energy.writeToNBT(nbt); nbt.setTag("inventory",Utils.writeInventory(inventory));
-		if (!descPacket) nbt.setTag("workbenchProcess",process.writeToNBT());
+		if (!descPacket)
+		{
+			nbt.setTag("workbenchProcess",process.writeToNBT());
+			NBTTagCompound ownerTag=new NBTTagCompound(); owner.writeToNBT(ownerTag); nbt.setTag("workbenchOwner",ownerTag);
+		}
 	}
 	@Override public int getSizeInventory() { return controller()==null ? 0 : 18; }
 	@Override public ItemStack getStackInSlot(int slot) { TileEntityAutoWorkbench m=controller(); return m!=null && slot>=0 && slot<18 ? m.inventory[slot] : null; }

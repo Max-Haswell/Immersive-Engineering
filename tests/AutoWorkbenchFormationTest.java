@@ -47,7 +47,7 @@ public class AutoWorkbenchFormationTest {
     AutoWorkbenchLayout.Part p=AutoWorkbenchLayout.part(i/9-1,i%9/3,i%3-1);
     check(p==AutoWorkbenchLayout.Part.CONVEYOR ? t.getOriginalTileData().getInteger("extra")==42 : t.getOriginalTileData()==null);
    }
-   TileEntityAutoWorkbench master=(TileEntityAutoWorkbench)w.getTileEntity(X,Y,Z);
+   TileEntityAutoWorkbench master=(TileEntityAutoWorkbench)w.getTileEntity(X,Y,Z); check(master.owner);
    master.empty=false; check(!AutoWorkbenchDisassembly.dismantle(w,master,player)); master.empty=true;
    int[] port=AutoWorkbenchLayout.partOffset(14,f,m); TileEntityAutoWorkbench selected=(TileEntityAutoWorkbench)w.getTileEntity(X+port[0],Y+port[1],Z+port[2]);
    check(AutoWorkbenchDisassembly.dismantle(w,selected,player)); originals(w,f,m);
