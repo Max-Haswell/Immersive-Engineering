@@ -3,6 +3,15 @@ import java.util.HashMap;
 import java.util.Map;
 public class NBTTagCompound {
     private final Map<String,Object> values = new HashMap<String,Object>();
+    public boolean hasKey(String key, int type) { return values.containsKey(key); }
+    public boolean equals(Object o) {
+        if (!(o instanceof NBTTagCompound)) return false;
+        Map<String,Object> other=((NBTTagCompound)o).values;
+        if (!values.keySet().equals(other.keySet())) return false;
+        for (String key:values.keySet()) { Object a=values.get(key), b=other.get(key); if (a instanceof int[] && b instanceof int[]) { if (!java.util.Arrays.equals((int[])a,(int[])b)) return false; } else if (!a.equals(b)) return false; }
+        return true;
+    }
+    public int hashCode() { return 0; }
     public void setTag(String key, NBTTagList value) { values.put(key, value); }
     public void setTag(String key, NBTTagCompound value) { values.put(key, value); }
     public NBTTagCompound getCompoundTag(String key) { Object v=values.get(key); return v instanceof NBTTagCompound ? (NBTTagCompound)v : new NBTTagCompound(); }
