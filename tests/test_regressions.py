@@ -11,6 +11,12 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_mixer_tile_wiring(self):
+        tile = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
+        for text in ('process.tick(tank, energy, inventory', 'worldObj.isRemote', 'worldObj.blockExists', 'Utils.writeInventory(inventory)', 'tank.writeToNBT', 'pos == ITEM_PORT', 'pos == ENERGY_PORT', 'pos != FLUID_INPUT', 'pos != FLUID_OUTPUT'):
+            self.assertIn(text, tile)
+        self.assertIn('if (!formed || offset == null || offset.length != 3', tile)
+
     def test_mixer_processing(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))

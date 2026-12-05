@@ -1,0 +1,168 @@
+/* Mixer tile adapted from Immersive Engineering 1.12.2 by BluSunrize. */
+package blusunrize.immersiveengineering.common.blocks.metal;
+
+import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.blocks.multiblocks.MixerLayout;
+import blusunrize.immersiveengineering.common.util.Utils;
+import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
+import cofh.api.energy.EnergyStorage;
+import cofh.api.energy.IEnergyReceiver;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.inventory.ISidedInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidTankInfo;
+import net.minecraftforge.fluids.IFluidHandler;
+
+/** Mixer storage and server tick. Registration and multiblock formation are not yet enabled. */
+public final class TileEntityMixer extends TileEntityMultiblockPart implements ISidedInventory, IEnergyReceiver, IFluidHandler
+{
+	public static final int MASTER = 13, ITEM_PORT = 16, FLUID_INPUT = 3, FLUID_OUTPUT = 1, ENERGY_PORT = 22, REDSTONE_PORT = 11;
+	private static final int[] SLOTS = {0, 1, 2, 3, 4, 5, 6, 7};
+	private static final int[] NONE = {};
+	public int facing = 2;
+	private ItemStack[] inventory = new ItemStack[8];
+	private final MultiFluidTank tank = new MultiFluidTank(8000);
+	private final EnergyStorage energy = new EnergyStorage(16000, 256, 16000);
+	private final MixerProcess process = new MixerProcess();
+
+	/** Returns this for the master and null for an unloaded, missing or unformed master. */
+	private TileEntityMixer controller()
+	{
+		if (!formed || offset == null || offset.length != 3 || worldObj == null) return null;
+		if (pos == MASTER && offset[0] == 0 && offset[1] == 0 && offset[2] == 0) return this;
+		if (Math.abs(offset[0]) > 1 || Math.abs(offset[1]) > 1 || Math.abs(offset[2]) > 1) return null;
+		int x = xCoord-offset[0], y = yCoord-offset[1], z = zCoord-offset[2];
+		if (!worldObj.blockExists(x, y, z)) return null;
+		TileEntity tile = worldObj.getTileEntity(x, y, z);
+		if (!(tile instanceof TileEntityMixer)) return null;
+		TileEntityMixer master = (TileEntityMixer)tile;
+		return master.formed && master.pos == MASTER && master.facing == facing && master.mirrored == mirrored ? master : null;
+	}
+	@Override public TileEntityMixer master() { TileEntityMixer result = controller(); return result == this ? null : result; }
+	@Override public float[] getBlockBounds() { return new float[]{0, 0, 0, 1, 1, 1}; }
+	@Override public ItemStack getOriginalBlock()
+	{
+		if (pos < 0 || pos >= 27) return null;
+		MixerLayout.Part part = MixerLayout.part(pos/9-1, pos%9/3-1, pos%3-1);
+		switch (part)
+		{
+			case LIGHT_ENGINEERING: return new ItemStack(IEContent.blockMetalDecoration, 1, BlockMetalDecoration.META_lightEngineering);
+			case REDSTONE_ENGINEERING: return new ItemStack(Blocks.redstone_block);
+			case PIPE: return new ItemStack(IEContent.blockMetalDevice2, 1, BlockMetalDevices2.META_fluidPipe);
+			case SCAFFOLDING: return new ItemStack(IEContent.blockMetalDecoration, 1, BlockMetalDecoration.META_scaffolding);
+			case SHEET_METAL: return new ItemStack(IEContent.blockMetalDecoration, 1, BlockMetalDecoration.META_sheetMetal);
+			case STEEL_FENCE: return new ItemStack(IEContent.blockMetalDecoration, 1, BlockMetalDecoration.META_fence);
+			default: return null;
+		}
+	}
+	@Override public void updateEntity()
+	{
+		if (worldObj == null || worldObj.isRemote || controller() != this) return;
+		int[] redstone = MixerLayout.offset(0, -1, 1, facing, mirrored);
+		int x = xCoord+redstone[0], y = yCoord+redstone[1], z = zCoord+redstone[2];
+		if (!worldObj.blockExists(x, y, z)) return;
+		MixerProcess.Result result = process.tick(tank, energy, inventory, !worldObj.isBlockIndirectlyGettingPowered(x, y, z));
+		if (result == MixerProcess.Result.PROGRESSED || result == MixerProcess.Result.COMPLETED) markDirty();
+		if (result == MixerProcess.Result.COMPLETED) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+	}
+	@Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
+	{
+		super.readCustomNBT(nbt, descPacket);
+		facing = nbt.getInteger("facing"); if (facing < 2 || facing > 5) facing = 2;
+		energy.readFromNBT(nbt); tank.readFromNBT(nbt.getCompoundTag("tank"));
+		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 8);
+		process.reset();
+	}
+	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
+	{
+		super.writeCustomNBT(nbt, descPacket); nbt.setInteger("facing", facing);
+		energy.writeToNBT(nbt); nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
+		nbt.setTag("inventory", Utils.writeInventory(inventory));
+	}
+	@Override public int getSizeInventory() { return controller() == null ? 0 : 8; }
+	@Override public ItemStack getStackInSlot(int slot)
+	{
+		TileEntityMixer master = controller();
+		return master != null && slot >= 0 && slot < 8 ? master.inventory[slot] : null;
+	}
+	@Override public ItemStack decrStackSize(int slot, int count)
+	{
+		TileEntityMixer master = controller(); ItemStack stack = getStackInSlot(slot);
+		if (master == null || stack == null || count <= 0) return null;
+		ItemStack result;
+		if (count >= stack.stackSize) { result = stack; master.inventory[slot] = null; }
+		else result = stack.splitStack(count);
+		master.markDirty(); return result;
+	}
+	@Override public ItemStack getStackInSlotOnClosing(int slot)
+	{
+		TileEntityMixer master = controller(); ItemStack stack = getStackInSlot(slot);
+		if (master != null && stack != null) { master.inventory[slot] = null; master.markDirty(); }
+		return stack;
+	}
+	@Override public void setInventorySlotContents(int slot, ItemStack stack)
+	{
+		TileEntityMixer master = controller();
+		if (master == null || slot < 0 || slot >= 8) return;
+		master.inventory[slot] = stack;
+		if (stack != null && stack.stackSize > 64) stack.stackSize = 64;
+		master.markDirty();
+	}
+	@Override public String getInventoryName() { return "container.ImmersiveEngineering.mixer"; }
+	@Override public boolean hasCustomInventoryName() { return false; }
+	@Override public int getInventoryStackLimit() { return 64; }
+	@Override public boolean isUseableByPlayer(EntityPlayer player)
+	{
+		TileEntityMixer master = controller();
+		return master != null && player.getDistanceSq(master.xCoord+.5, master.yCoord+.5, master.zCoord+.5) <= 64;
+	}
+	@Override public void openInventory() {}
+	@Override public void closeInventory() {}
+	@Override public boolean isItemValidForSlot(int slot, ItemStack stack) { return controller() != null && slot >= 0 && slot < 8 && stack != null; }
+	@Override public int[] getAccessibleSlotsFromSide(int side) { return pos == ITEM_PORT && controller() != null ? SLOTS.clone() : NONE.clone(); }
+	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return pos == ITEM_PORT && isItemValidForSlot(slot, stack); }
+	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return false; }
+	@Override public boolean canConnectEnergy(ForgeDirection from) { return pos == ENERGY_PORT && controller() != null; }
+	@Override public int receiveEnergy(ForgeDirection from, int amount, boolean simulate)
+	{
+		TileEntityMixer master = controller(); if (pos != ENERGY_PORT || master == null || amount <= 0) return 0;
+		int result = master.energy.receiveEnergy(amount, simulate); if (!simulate && result > 0) master.markDirty(); return result;
+	}
+	@Override public int getEnergyStored(ForgeDirection from) { TileEntityMixer m = controller(); return m == null ? 0 : m.energy.getEnergyStored(); }
+	@Override public int getMaxEnergyStored(ForgeDirection from) { return controller() == null ? 0 : 16000; }
+	private boolean fluidInputSide(ForgeDirection from)
+	{
+		int[] dir = MixerLayout.offset(0, 0, -1, facing, mirrored);
+		return from != null && from.offsetX == dir[0] && from.offsetY == 0 && from.offsetZ == dir[2];
+	}
+	private boolean fluidOutputSide(ForgeDirection from) { return from != null && from == ForgeDirection.getOrientation(facing).getOpposite(); }
+	@Override public int fill(ForgeDirection from, FluidStack fluid, boolean execute)
+	{
+		TileEntityMixer m = controller(); if (m == null || pos != FLUID_INPUT || !fluidInputSide(from)) return 0;
+		int result = m.tank.fill(fluid, execute); if (execute && result > 0) m.markDirty(); return result;
+	}
+	@Override public FluidStack drain(ForgeDirection from, FluidStack fluid, boolean execute)
+	{
+		TileEntityMixer m = controller(); if (m == null || pos != FLUID_OUTPUT || !fluidOutputSide(from) || fluid == null) return null;
+		FluidStack top = m.tank.getFluid(); if (top == null || !top.isFluidEqual(fluid)) return null;
+		FluidStack result = m.tank.drain(fluid, execute); if (execute && result != null) m.markDirty(); return result;
+	}
+	@Override public FluidStack drain(ForgeDirection from, int amount, boolean execute)
+	{
+		TileEntityMixer m = controller(); if (m == null || pos != FLUID_OUTPUT || !fluidOutputSide(from)) return null;
+		FluidStack result = m.tank.drain(amount, execute); if (execute && result != null) m.markDirty(); return result;
+	}
+	@Override public boolean canFill(ForgeDirection from, Fluid fluid) { return fluid != null && controller() != null && pos == FLUID_INPUT && fluidInputSide(from); }
+	@Override public boolean canDrain(ForgeDirection from, Fluid fluid) { return controller() != null && pos == FLUID_OUTPUT && fluidOutputSide(from); }
+	@Override public FluidTankInfo[] getTankInfo(ForgeDirection from)
+	{
+		TileEntityMixer m = controller();
+		return m != null && ((pos == FLUID_INPUT && fluidInputSide(from)) || (pos == FLUID_OUTPUT && fluidOutputSide(from))) ? new FluidTankInfo[]{m.tank.getInfo()} : new FluidTankInfo[0];
+	}
+}
