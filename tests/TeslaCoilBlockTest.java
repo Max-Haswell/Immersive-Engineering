@@ -15,6 +15,9 @@ public class TeslaCoilBlockTest {
   check(!b.onBlockActivated(w,10,20,30,p,1,0,0,0)); p.sneaking=true;p.held=new ItemStack(b,0);
   check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.toggles==1);
   w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.toggles==1);w.isRemote=false;
+  // Stale client RF must not prevent sending the break attempt to the server.
+  World client=new World();client.isRemote=true;TileEntityTeslaCoil stale=new TileEntityTeslaCoil();stale.empty=false;client.putTile(10,20,30,b,stale);
+  check(b.removedByPlayer(client,p,10,20,30,true));
   c.empty=true;Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
   p.distance=65;check(!b.removedByPlayer(w,p,10,20,30,true));p.distance=0;

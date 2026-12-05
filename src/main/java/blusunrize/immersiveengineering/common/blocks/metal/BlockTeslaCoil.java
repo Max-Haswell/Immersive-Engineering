@@ -22,6 +22,8 @@ public final class BlockTeslaCoil extends BlockContainer
 	@Override public int getMobilityFlag() { return 2; }
 	@Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean willHarvest)
 	{
+		// The client may have stale RF or tile data; only the server decides whether removal is allowed.
+		if(world.isRemote) return super.removedByPlayer(world,player,x,y,z,willHarvest);
 		TileEntity tile=world.getTileEntity(x,y,z);
 		if(!(tile instanceof TileEntityTeslaCoil) || !((TileEntityTeslaCoil)tile).isEmptyForRemoval() || player==null) return false;
 		if(!world.isRemote && (player.worldObj!=world || player.getDistanceSq(x+.5,y+.5,z+.5)>64
