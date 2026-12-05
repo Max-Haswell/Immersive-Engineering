@@ -209,6 +209,23 @@ class RegressionChecks(unittest.TestCase):
         lang = (ROOT / 'src/main/resources/assets/immersiveengineering/lang/ru_RU.lang').read_text()
         self.assertIn('item.ImmersiveEngineering.seed.hemp.name=Семена технической конопли', lang)
 
+    def test_cloche_original_item_model_assets(self):
+        import hashlib
+        root = ROOT / 'src/main/resources/assets/immersiveengineering'
+        expected = {
+            'models/belljar_legacy.obj': '34a92a90da9c627ced37da4d91621e688e2c07f3d33376586253681ac8099226',
+            'textures/models/belljar.png': '5140e22a94f4eae96ab4567cdafcd92c39eaf0e1120923f6a1fb5e4a6e1a3ca8',
+            'textures/models/belljar_wood.png': 'c42e76c84a779c5a6b147a9f0fe5db1902276cf70071b97da2d98494d2b3b726',
+        }
+        for name, digest in expected.items():
+            self.assertEqual(hashlib.sha256((root / name).read_bytes()).hexdigest(), digest)
+        model = (root / 'models/belljar_legacy.obj').read_text()
+        for group in ('glass', 'base_a', 'base_b', 'farmland'):
+            self.assertIn('o ' + group + '\n', model)
+        self.assertNotIn('usemtl', model)
+        proxy = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/ClientProxy.java').read_text()
+        self.assertIn('new blusunrize.immersiveengineering.client.render.ItemRenderGardenCloche()', proxy)
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
