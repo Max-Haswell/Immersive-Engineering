@@ -30,6 +30,22 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private final MultiFluidTank tank = new MultiFluidTank(8000);
 	private final EnergyStorage energy = new EnergyStorage(16000, 256, 16000);
 	private final MixerProcess process = new MixerProcess();
+	private int clientProgress;
+	public int getStoredEnergy() { TileEntityMixer m = controller(); return m == null ? 0 : m.energy.getEnergyStored(); }
+	public java.util.List<FluidStack> getFluidLayers() { TileEntityMixer m = controller(); return m == null ? java.util.Collections.<FluidStack>emptyList() : m.tank.getFluids(); }
+	public int getDisplayProgress()
+	{
+		if (worldObj != null && worldObj.isRemote) return clientProgress;
+		TileEntityMixer m = controller();
+		return m == null || m.process.getDuration() == 0 ? 0 : (int)((long)m.process.getProgress()*1000/m.process.getDuration());
+	}
+	public void setClientProgress(int progress) { clientProgress = Math.max(0, Math.min(1000, progress)); }
+	public void setClientEnergy(int value) { energy.setEnergyStored(Math.max(0, Math.min(16000, value))); }
+	private void syncTank()
+	{
+		markDirty();
+		if (worldObj != null && !worldObj.isRemote) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+	}
 
 	/** Returns this for the master and null for an unloaded, missing or unformed master. */
 	private TileEntityMixer controller()
@@ -145,18 +161,18 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	@Override public int fill(ForgeDirection from, FluidStack fluid, boolean execute)
 	{
 		TileEntityMixer m = controller(); if (m == null || pos != FLUID_INPUT || !fluidInputSide(from)) return 0;
-		int result = m.tank.fill(fluid, execute); if (execute && result > 0) m.markDirty(); return result;
+		int result = m.tank.fill(fluid, execute); if (execute && result > 0) m.syncTank(); return result;
 	}
 	@Override public FluidStack drain(ForgeDirection from, FluidStack fluid, boolean execute)
 	{
 		TileEntityMixer m = controller(); if (m == null || pos != FLUID_OUTPUT || !fluidOutputSide(from) || fluid == null) return null;
 		FluidStack top = m.tank.getFluid(); if (top == null || !top.isFluidEqual(fluid)) return null;
-		FluidStack result = m.tank.drain(fluid, execute); if (execute && result != null) m.markDirty(); return result;
+		FluidStack result = m.tank.drain(fluid, execute); if (execute && result != null) m.syncTank(); return result;
 	}
 	@Override public FluidStack drain(ForgeDirection from, int amount, boolean execute)
 	{
 		TileEntityMixer m = controller(); if (m == null || pos != FLUID_OUTPUT || !fluidOutputSide(from)) return null;
-		FluidStack result = m.tank.drain(amount, execute); if (execute && result != null) m.markDirty(); return result;
+		FluidStack result = m.tank.drain(amount, execute); if (execute && result != null) m.syncTank(); return result;
 	}
 	@Override public boolean canFill(ForgeDirection from, Fluid fluid) { return fluid != null && controller() != null && pos == FLUID_INPUT && fluidInputSide(from); }
 	@Override public boolean canDrain(ForgeDirection from, Fluid fluid) { return controller() != null && pos == FLUID_OUTPUT && fluidOutputSide(from); }

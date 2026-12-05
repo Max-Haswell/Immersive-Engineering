@@ -16,6 +16,12 @@ class RegressionChecks(unittest.TestCase):
         for text in ('process.tick(tank, energy, inventory', 'worldObj.isRemote', 'worldObj.blockExists', 'Utils.writeInventory(inventory)', 'tank.writeToNBT', 'pos == ITEM_PORT', 'pos == ENERGY_PORT', 'pos != FLUID_INPUT', 'pos != FLUID_OUTPUT'):
             self.assertIn(text, tile)
         self.assertIn('if (!formed || offset == null || offset.length != 3', tile)
+        gui = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/gui/GuiMixer.java').read_text()
+        container = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
+        self.assertIn('textures/gui/mixer.png', gui)
+        self.assertIn('tile.getFluidLayers()', gui)
+        self.assertIn('tile.isUseableByPlayer(player)', container)
+        self.assertIn('mergeItemStack(stack, 8, 44, true)', container)
 
     def test_mixer_processing(self):
         root = ROOT / 'src/main/java'
