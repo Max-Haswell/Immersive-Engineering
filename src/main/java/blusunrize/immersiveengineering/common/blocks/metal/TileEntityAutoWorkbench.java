@@ -1,0 +1,164 @@
+package blusunrize.immersiveengineering.common.blocks.metal;
+
+import java.util.Arrays;
+import blusunrize.immersiveengineering.api.crafting.BlueprintCraftingRecipe;
+import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.blocks.multiblocks.AutoWorkbenchLayout;
+import blusunrize.immersiveengineering.common.items.ItemEngineersBlueprint;
+import blusunrize.immersiveengineering.common.util.Utils;
+import cofh.api.energy.EnergyStorage;
+import cofh.api.energy.IEnergyHandler;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.ISidedInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.common.util.ForgeDirection;
+
+/** Unregistered 1.7.10 workbench controller. Formation, GUI and dismantling are not yet connected. */
+public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart implements ISidedInventory, IEnergyHandler
+{
+	public static final int MASTER = 13, INPUT_PORT = 9, OUTPUT_PORT = 14, ENERGY_PORT = 9, REDSTONE_PORT = 1;
+	private static final int[] INPUTS = {1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16};
+	private static final int[] OUTPUT = {17}, NONE = {};
+	public int facing = 2;
+	private int selectedRecipe = -1;
+	private ItemStack[] inventory = new ItemStack[18];
+	private final EnergyStorage energy = new EnergyStorage(32000, 256, 256);
+	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
+
+	/** Position relative to the master, rather than the upper-front structure origin. */
+	public static int[] partOffset(int position, int facing, boolean mirrored)
+	{
+		return AutoWorkbenchLayout.partOffset(position, facing, mirrored);
+	}
+	private TileEntityAutoWorkbench controller()
+	{
+		if (!formed || worldObj == null || facing < 2 || facing > 5 || pos < 0 || pos >= 18
+				|| offset == null || !Arrays.equals(offset, partOffset(pos, facing, mirrored))) return null;
+		int x=xCoord-offset[0], y=yCoord-offset[1], z=zCoord-offset[2];
+		if (!worldObj.blockExists(x,y,z)) return null;
+		TileEntity te = worldObj.getTileEntity(x,y,z);
+		if (!(te instanceof TileEntityAutoWorkbench)) return null;
+		TileEntityAutoWorkbench m = (TileEntityAutoWorkbench)te;
+		return m.formed && m.pos == MASTER && m.facing == facing && m.mirrored == mirrored
+				&& Arrays.equals(m.offset, new int[]{0,0,0}) ? m : null;
+	}
+	@Override public TileEntityAutoWorkbench master() { TileEntityAutoWorkbench m=controller(); return m==this ? null : m; }
+	@Override public float[] getBlockBounds() { return new float[]{0,0,0,1,1,1}; }
+	// Component snapshots and restoration must be implemented before formation is enabled.
+	@Override public ItemStack getOriginalBlock() { return null; }
+	public boolean hasIntactStructure()
+	{
+		if (controller() != this) return false;
+		for (int i=0; i<18; i++)
+		{
+			int[] d=partOffset(i,facing,mirrored); int x=xCoord+d[0], y=yCoord+d[1], z=zCoord+d[2];
+			if (!worldObj.blockExists(x,y,z) || worldObj.getBlock(x,y,z)!=getBlockType()
+					|| worldObj.getBlockMetadata(x,y,z)!=getBlockMetadata()) return false;
+			TileEntity te=worldObj.getTileEntity(x,y,z);
+			if (!(te instanceof TileEntityAutoWorkbench)) return false;
+			TileEntityAutoWorkbench part=(TileEntityAutoWorkbench)te;
+			if (!part.formed || part.pos!=i || part.facing!=facing || part.mirrored!=mirrored || !Arrays.equals(part.offset,d)) return false;
+		}
+		return true;
+	}
+	@Override public void updateEntity()
+	{
+		if (worldObj == null || worldObj.isRemote || controller()!=this || !hasIntactStructure()) return;
+		int[] redstone=partOffset(REDSTONE_PORT,facing,mirrored);
+		ItemStack[] inputs=Arrays.copyOfRange(inventory,1,17), out={inventory[17]};
+		AutoWorkbenchProcess.Result result=AutoWorkbenchRecipeSelection.tick(process,inventory[0],selectedRecipe,inputs,out,energy,
+				!worldObj.isBlockIndirectlyGettingPowered(xCoord+redstone[0],yCoord+redstone[1],zCoord+redstone[2]));
+		if (result==AutoWorkbenchProcess.Result.COMPLETED)
+		{
+			System.arraycopy(inputs,0,inventory,1,16); inventory[17]=out[0];
+			worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
+		}
+		if (result==AutoWorkbenchProcess.Result.RESET || result==AutoWorkbenchProcess.Result.PROGRESSED || result==AutoWorkbenchProcess.Result.COMPLETED) markDirty();
+	}
+	public int getSelectedRecipe() { TileEntityAutoWorkbench m=controller(); return m==null ? -1 : m.selectedRecipe; }
+	public int getProgress() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.process.getProgress(); }
+	public int getStoredEnergy() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.energy.getEnergyStored(); }
+	/** GUI selection must be made by a nearby player with interaction rights, not an arbitrary packet. */
+	public boolean selectRecipe(EntityPlayer player, int index)
+	{
+		TileEntityAutoWorkbench m=controller();
+		if (m==null || m.worldObj.isRemote || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()
+				|| !player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
+				|| Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)) return false;
+		if (index < -1) return false;
+		if (index >= 0)
+		{
+			ItemStack blueprint=m.inventory[0];
+			if (blueprint==null || blueprint.stackSize!=1 || blueprint.getItem()!=IEContent.itemBlueprint || !(blueprint.getItem() instanceof ItemEngineersBlueprint)) return false;
+			String[] names=((ItemEngineersBlueprint)blueprint.getItem()).getSubNames(); int meta=blueprint.getItemDamage();
+			if (meta<0 || meta>=names.length || names[meta]==null || index>=BlueprintCraftingRecipe.findRecipes(names[meta]).length) return false;
+		}
+		if (m.selectedRecipe!=index) { m.selectedRecipe=index; m.markDirty(); m.worldObj.markBlockForUpdate(m.xCoord,m.yCoord,m.zCoord); }
+		return true;
+	}
+	@Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
+	{
+		super.readCustomNBT(nbt,descPacket); facing=nbt.getInteger("facing"); if(facing<2 || facing>5) facing=2;
+		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
+		if (selectedRecipe < -1) selectedRecipe=-1;
+		energy.readFromNBT(nbt); inventory=Utils.readInventory(nbt.getTagList("inventory",10),18);
+		if (!descPacket) process.readFromNBT(nbt.getCompoundTag("workbenchProcess"));
+	}
+	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
+	{
+		super.writeCustomNBT(nbt,descPacket); nbt.setInteger("facing",facing); nbt.setInteger("selectedRecipe",selectedRecipe);
+		energy.writeToNBT(nbt); nbt.setTag("inventory",Utils.writeInventory(inventory));
+		if (!descPacket) nbt.setTag("workbenchProcess",process.writeToNBT());
+	}
+	@Override public int getSizeInventory() { return controller()==null ? 0 : 18; }
+	@Override public ItemStack getStackInSlot(int slot) { TileEntityAutoWorkbench m=controller(); return m!=null && slot>=0 && slot<18 ? m.inventory[slot] : null; }
+	@Override public ItemStack decrStackSize(int slot, int count)
+	{
+		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || stack==null || count<=0) return null;
+		ItemStack result; if(count>=stack.stackSize) { result=stack; m.inventory[slot]=null; } else result=stack.splitStack(count);
+		m.markDirty(); return result;
+	}
+	@Override public ItemStack getStackInSlotOnClosing(int slot)
+	{
+		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m!=null && stack!=null) { m.inventory[slot]=null; m.markDirty(); } return stack;
+	}
+	@Override public void setInventorySlotContents(int slot, ItemStack stack)
+	{
+		TileEntityAutoWorkbench m=controller(); if(m==null || slot<0 || slot>=18) return;
+		m.inventory[slot]=stack; if(stack!=null && stack.stackSize>64) stack.stackSize=64; m.markDirty();
+	}
+	@Override public String getInventoryName() { return "container.ImmersiveEngineering.autoWorkbench"; }
+	@Override public boolean hasCustomInventoryName() { return false; }
+	@Override public int getInventoryStackLimit() { return 64; }
+	@Override public boolean isUseableByPlayer(EntityPlayer player)
+	{
+		TileEntityAutoWorkbench m=controller(); return m!=null && player!=null && player.worldObj==worldObj
+				&& worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this
+				&& player.getDistanceSq(m.xCoord+.5,m.yCoord+.5,m.zCoord+.5)<=64;
+	}
+	@Override public void openInventory() {}
+	@Override public void closeInventory() {}
+	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
+	{
+		return controller()!=null && stack!=null && stack.stackSize>0 && (slot==0 ? stack.getItem()==IEContent.itemBlueprint : slot>=1 && slot<=16);
+	}
+	@Override public int[] getAccessibleSlotsFromSide(int side)
+	{
+		if(controller()==null) return NONE.clone();
+		return pos==INPUT_PORT ? INPUTS.clone() : pos==OUTPUT_PORT ? OUTPUT.clone() : NONE.clone();
+	}
+	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return pos==INPUT_PORT && slot>=1 && slot<=16 && isItemValidForSlot(slot,stack); }
+	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return controller()!=null && pos==OUTPUT_PORT && slot==17; }
+	@Override public boolean canConnectEnergy(ForgeDirection side) { return side!=null && side!=ForgeDirection.UNKNOWN && pos==ENERGY_PORT && controller()!=null; }
+	@Override public int receiveEnergy(ForgeDirection side, int amount, boolean simulate)
+	{
+		TileEntityAutoWorkbench m=controller(); if (m==null || m.worldObj.isRemote || !canConnectEnergy(side) || amount<=0 || !m.hasIntactStructure()) return 0;
+		int accepted=m.energy.receiveEnergy(amount,simulate); if(!simulate && accepted>0) m.markDirty(); return accepted;
+	}
+	@Override public int extractEnergy(ForgeDirection side,int amount,boolean simulate) { return 0; }
+	@Override public int getEnergyStored(ForgeDirection side) { return getStoredEnergy(); }
+	@Override public int getMaxEnergyStored(ForgeDirection side) { return controller()==null ? 0 : 32000; }
+}

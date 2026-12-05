@@ -83,6 +83,14 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if (!m.energyExport) return false;', tile)
         self.assertIn('player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack)', tile)
 
+    def test_auto_workbench_tile_contract(self):
+        tile = (METAL / 'TileEntityAutoWorkbench.java').read_text()
+        for text in ('!hasIntactStructure()', 'AutoWorkbenchRecipeSelection.tick(process,inventory[0],selectedRecipe',
+                     'worldObj.isRemote', 'm.hasIntactStructure()', 'Protection.cantInteract',
+                     'process.readFromNBT', 'process.writeToNBT()', 'pos==INPUT_PORT', 'pos==OUTPUT_PORT'):
+            self.assertIn(text, tile)
+        self.assertIn('getOriginalBlock() { return null; }', tile)
+
     def test_auto_workbench_recipe_selection(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java')) + list((ROOT / 'tests/autoworkbench_stubs').rglob('*.java'))

@@ -15,6 +15,14 @@ public final class AutoWorkbenchLayout
 		if (h == -1) return Part.SCAFFOLDING;
 		return l == 0 ? Part.TREATED_SLAB : Part.CONVEYOR;
 	}
+	/** Position 13 is the master in the middle of the upper layer. */
+	public static int[] partOffset(int position, int facing, boolean mirrored)
+	{
+		if (position < 0 || position >= 18) throw new IllegalArgumentException("Invalid position");
+		int[] part = offset(position/9-1, position%9/3, position%3-1, facing, mirrored);
+		int[] centre = offset(0, 1, 0, facing, mirrored);
+		return new int[]{part[0]-centre[0], part[1]-centre[1], part[2]-centre[2]};
+	}
 	/** Four Forge horizontal directions; width is mirrored around the centre. */
 	public static int[] offset(int h, int l, int w, int facing, boolean mirrored)
 	{

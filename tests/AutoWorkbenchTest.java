@@ -19,6 +19,10 @@ public class AutoWorkbenchTest {
                 int[] p=AutoWorkbenchLayout.offset(h,l,w,facing,mirror); cells.add(p[0]+","+p[1]+","+p[2]);
             }
             check(cells.size()==18);
+            check(java.util.Arrays.equals(AutoWorkbenchLayout.partOffset(13,facing,mirror),new int[]{0,0,0}));
+            HashSet<String> relative=new HashSet<String>();
+            for(int p=0;p<18;p++) { int[] d=AutoWorkbenchLayout.partOffset(p,facing,mirror); relative.add(d[0]+","+d[1]+","+d[2]); }
+            check(relative.size()==18);
         }
         Item a=new Item(), b=new Item(); ArrayList<ItemStack> either=new ArrayList<ItemStack>();
         either.add(new ItemStack(a)); either.add(new ItemStack(b));
