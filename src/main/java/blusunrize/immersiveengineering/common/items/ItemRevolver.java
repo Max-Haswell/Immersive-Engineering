@@ -1,11 +1,13 @@
 package blusunrize.immersiveengineering.common.items;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
@@ -23,6 +25,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.IIcon;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import blusunrize.immersiveengineering.ImmersiveEngineering;
@@ -56,8 +59,10 @@ public class ItemRevolver extends ItemUpgradeableTool implements IShaderEquipabl
 
 	public HashMap<String, IIcon> revolverIcons = new HashMap();
 	public IIcon revolverDefaultTexture;
+	@SideOnly(Side.CLIENT)
 	public void stichRevolverTextures(IIconRegister ir)
 	{
+		revolverIcons.clear();
 		revolverDefaultTexture = ir.registerIcon("immersiveengineering:revolver");
 		for(String key : specialRevolversByTag.keySet())
 			if(!key.isEmpty() && !specialRevolversByTag.get(key).tag.isEmpty())
@@ -65,7 +70,18 @@ public class ItemRevolver extends ItemUpgradeableTool implements IShaderEquipabl
 				int split = key.lastIndexOf("_");
 				if(split<0)
 					split = key.length();
-				revolverIcons.put(key, ir.registerIcon("immersiveengineering:revolver_"+key.substring(0,split)));
+				String texture = "revolver_"+key.substring(0,split);
+				try
+				{
+					// The online contributor list may refer to textures not shipped by this version.
+					Minecraft.getMinecraft().getResourceManager().getResource(
+							new ResourceLocation("immersiveengineering", "textures/revolvers/"+texture+".png")).getInputStream().close();
+					revolverIcons.put(key, ir.registerIcon("immersiveengineering:"+texture));
+				}
+				catch(IOException missingTexture)
+				{
+					revolverIcons.put(key, revolverDefaultTexture);
+				}
 			}
 	}
 
@@ -310,10 +326,8 @@ public class ItemRevolver extends ItemUpgradeableTool implements IShaderEquipabl
 	public IIcon getRevolverIcon(ItemStack revolver)
 	{
 		String tag = ItemNBTHelper.getString(revolver, "elite");
-		if(!tag.isEmpty())
-			return this.revolverIcons.get(tag);
-		else
-			return this.revolverDefaultTexture;
+		IIcon special = tag.isEmpty() ? null : this.revolverIcons.get(tag);
+		return special != null ? special : this.revolverDefaultTexture;
 	}
 
 	public String[] compileRender(ItemStack revolver)

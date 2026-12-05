@@ -167,6 +167,21 @@ class RegressionChecks(unittest.TestCase):
             self.assertIn('getArmorModel(EntityLivingBase entity, ItemStack stack, int armorSlot)', code)
             self.assertIn('@SideOnly(Side.CLIENT)', code)
 
+    def test_special_revolver_texture_fallback(self):
+        import hashlib
+        assets = ROOT / 'src/main/resources/assets/immersiveengineering/textures/revolvers'
+        expected = {
+            'revolver_rose.png': 'f71d28fbdf2a0e8c13a1c90188d4ecfe4a0558a9206fb1153f07d10d674860d1',
+            'revolver_tesla.png': '3c0020c0e0d25dabbe8c0b435fe94f8f97e345d53a7fe24a1b5a5c0b14689c4b',
+        }
+        for name, digest in expected.items():
+            self.assertEqual(hashlib.sha256((assets / name).read_bytes()).hexdigest(), digest)
+        code = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/items/ItemRevolver.java').read_text()
+        self.assertIn('catch(IOException missingTexture)', code)
+        self.assertIn('revolverIcons.put(key, revolverDefaultTexture)', code)
+        self.assertIn('return special != null ? special : this.revolverDefaultTexture;', code)
+        self.assertIn('revolverIcons.clear()', code)
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
