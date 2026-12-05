@@ -6,6 +6,8 @@ import ic2.api.energy.tile.IEnergySink;
 import ic2.api.energy.tile.IEnergyTile;
 import ic2.api.item.ElectricItem;
 import ic2.api.item.IElectricItem;
+import ic2.api.item.IC2Items;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.MinecraftForge;
@@ -81,5 +83,8 @@ public class IC2Helper extends IECompatModule
 	@Override
 	public void postInit() 
 	{
+		ItemStack fertilizer = IC2Items.getItem("fertilizer");
+		if (fertilizer != null && fertilizer.getItem() != null && fertilizer.stackSize > 0)
+			GardenClocheFertilizer.register(fertilizer, 1.25f);
 	}
 }

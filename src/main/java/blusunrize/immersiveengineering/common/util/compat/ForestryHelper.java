@@ -5,6 +5,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import blusunrize.immersiveengineering.api.energy.DieselHandler;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler;
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler.ChemthrowerEffect_Potion;
 import blusunrize.immersiveengineering.common.IEContent;
@@ -29,6 +30,10 @@ public class ForestryHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		// Forestry 1.7.10 registers the compound fertilizer under this name.
+		ItemStack fertilizer = GameRegistry.findItemStack("Forestry", "fertilizerCompound", 1);
+		if (fertilizer != null && fertilizer.getItem() != null && fertilizer.stackSize > 0)
+			GardenClocheFertilizer.register(fertilizer, 1.5f);
 		ItemStack propolis = GameRegistry.findItemStack("Forestry", "propolis", 1);
 		Fluid fluidHoney = FluidRegistry.getFluid("for.honey");
 		if(fluidHoney!=null)

@@ -289,6 +289,15 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('FakePlayerContainerTileEntity', protection)
         self.assertIn('fake.getProfile() != null', protection)
 
+    def test_cloche_mod_fertilizer_integration(self):
+        compat = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat'
+        forestry = (compat / 'ForestryHelper.java').read_text()
+        ic2 = (compat / 'IC2Helper.java').read_text()
+        self.assertIn('GameRegistry.findItemStack("Forestry", "fertilizerCompound", 1)', forestry)
+        self.assertIn('GardenClocheFertilizer.register(fertilizer, 1.5f)', forestry)
+        self.assertIn('IC2Items.getItem("fertilizer")', ic2)
+        self.assertIn('GardenClocheFertilizer.register(fertilizer, 1.25f)', ic2)
+
     def test_cloche_fertilizer_extension(self):
         stubs = ROOT / 'tests/cloche_recipe_stubs/net'
         api = ROOT / 'src/main/java/blusunrize/immersiveengineering/api/crafting/GardenClocheFertilizer.java'
