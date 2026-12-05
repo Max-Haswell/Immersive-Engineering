@@ -165,7 +165,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		int x = xCoord+redstone[0], y = yCoord+redstone[1], z = zCoord+redstone[2];
 		if (!worldObj.blockExists(x, y, z)) return;
 		MixerProcess.Result result = process.tick(tank, energy, inventory, !worldObj.isBlockIndirectlyGettingPowered(x, y, z));
-		if (result == MixerProcess.Result.PROGRESSED || result == MixerProcess.Result.COMPLETED) markDirty();
+		if (result == MixerProcess.Result.RESET || result == MixerProcess.Result.PROGRESSED || result == MixerProcess.Result.COMPLETED) markDirty();
 		if (result == MixerProcess.Result.COMPLETED) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 		if (outputAllFluids && !worldObj.isBlockIndirectlyGettingPowered(x, y, z)) pushFluids();
 	}

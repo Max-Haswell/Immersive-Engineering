@@ -11,7 +11,7 @@ import net.minecraftforge.fluids.FluidStack;
 /** Server-side processing logic. The owning tile must call this only on its server tick. */
 public final class MixerProcess
 {
-	public enum Result { IDLE, PAUSED, PROGRESSED, COMPLETED }
+	public enum Result { IDLE, PAUSED, RESET, PROGRESSED, COMPLETED }
 	private MixerRecipe recipe;
 	private FluidStack input;
 	private int[] plan;
@@ -21,6 +21,7 @@ public final class MixerProcess
 	public int getProgress() { return progress; }
 	public int getDuration() { return recipe == null ? 0 : recipe.getProcessTime(); }
 	public void reset() { recipe = null; input = null; plan = null; progress = 0; pending = null; }
+	private boolean hasPaidProgress() { return progress > 0 || pending != null; }
 	/** Persist paid progress with a recipe fingerprint; restoration is validated against live inputs. */
 	public NBTTagCompound writeToNBT()
 	{
@@ -56,7 +57,7 @@ public final class MixerProcess
 	/** The caller must mark the tile dirty after PROGRESSED or COMPLETED and sync as needed. */
 	public Result tick(MultiFluidTank tank, IEnergyStorage energy, ItemStack[] inventory, boolean enabled)
 	{
-		if (tank == null || energy == null || inventory == null) { reset(); return Result.IDLE; }
+		if (tank == null || energy == null || inventory == null) { boolean changed = hasPaidProgress(); reset(); return changed ? Result.RESET : Result.IDLE; }
 		if (!enabled) return Result.PAUSED;
 		MixerRecipe selected = null;
 		FluidStack selectedInput = null;
@@ -70,17 +71,20 @@ public final class MixerProcess
 			if (consumption == null) continue;
 			selected = possible; selectedInput = needed; selectedPlan = consumption; break;
 		}
-		if (selected == null) { reset(); return Result.IDLE; }
+		if (selected == null) { boolean changed = hasPaidProgress(); reset(); return changed ? Result.RESET : Result.IDLE; }
+		boolean lostProgress = false;
 		if (selected != recipe || input == null || !input.isFluidEqual(selectedInput) || !Arrays.equals(plan, selectedPlan))
 		{
 			int restoredProgress = matchesPending(selected, selectedInput, selectedPlan) ? pending.getInteger("progress") : 0;
+			lostProgress = hasPaidProgress() && restoredProgress == 0;
 			recipe = selected; input = selectedInput; plan = selectedPlan; progress = restoredProgress; pending = null;
 		}
 		int duration = recipe.getProcessTime();
 		int totalEnergy = recipe.getEnergy();
 		int cost = (int)(((long)totalEnergy*(progress+1))/duration - ((long)totalEnergy*progress)/duration);
-		if (cost > 0 && energy.extractEnergy(cost, true) != cost) return Result.PAUSED;
-		if (cost > 0) energy.extractEnergy(cost, false);
+		if (cost > 0 && energy.extractEnergy(cost, true) != cost) return lostProgress ? Result.RESET : Result.PAUSED;
+		// A storage that violates the simulation contract must never grant unpaid progress.
+		if (cost > 0 && energy.extractEnergy(cost, false) != cost) { reset(); return Result.RESET; }
 		progress++;
 		if (progress < duration) return Result.PROGRESSED;
 

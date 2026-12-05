@@ -40,7 +40,7 @@ public class MixerProcessTest {
         items[0] = new ItemStack(clay, 1); energy.value = 10;
         check(process.tick(tank, energy, items, true) == Result.PROGRESSED);
         items[0] = null; // insufficient ingredients invalidates the pending process
-        check(process.tick(tank, energy, items, true) == Result.IDLE && process.getProgress() == 0);
+        check(process.tick(tank, energy, items, true) == Result.RESET && process.getProgress() == 0);
         check(tank.getFluidAmount() == 8 && items[1].stackSize == 1);
         // Insufficient space for a recipe producing more than it consumes.
         MixerRecipe.addRecipe(f("large", 5), f("other", 4), new Object[]{}, 1);
@@ -52,6 +52,20 @@ public class MixerProcessTest {
         check(process.tick(tank, energy, items, true) == Result.PROGRESSED);
         check(process.tick(tank, energy, items, true) == Result.COMPLETED);
         check(tank.getFluidAmount() == 6 && tank.getFluid().isFluidEqual(f("small", 1)));
+
+        // Failed actual extraction cannot produce unpaid progress, even if simulation succeeded.
+        IEnergyStorage broken = new Energy(5) {
+            public int extractEnergy(int amount, boolean simulate) { return simulate ? amount : 0; }
+        };
+        MultiFluidTank safeTank = new MultiFluidTank(8); safeTank.fill(f("water",4),true);
+        ItemStack[] safeItems = {new ItemStack(clay,2)}; MixerProcess safe = new MixerProcess();
+        check(safe.tick(safeTank,broken,safeItems,true)==Result.RESET && safe.getProgress()==0);
+        check(safeTank.getFluidAmount()==4 && safeItems[0].stackSize==2);
+        Energy paid = new Energy(5);
+        check(safe.tick(safeTank,paid,safeItems,true)==Result.PROGRESSED);
+        safeItems[0]=null;
+        check(safe.tick(safeTank,paid,safeItems,true)==Result.RESET && safe.getProgress()==0);
+        check(safe.writeToNBT().getInteger("progress")==0);
 
         MultiFluidTank reloadTank = new MultiFluidTank(8); reloadTank.fill(f("water",4),true);
         ItemStack[] reloadItems = {new ItemStack(clay,2)}; Energy reloadEnergy = new Energy(5);
