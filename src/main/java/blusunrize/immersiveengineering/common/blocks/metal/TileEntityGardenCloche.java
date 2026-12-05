@@ -28,6 +28,13 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private final FluidTank water = new FluidTank(4000);
 	private ItemStack[] inventory = new ItemStack[7];
 	private int progress;
+	boolean dismantling;
+	public boolean isDummy() { return getBlockMetadata() == 1 || getBlockMetadata() == 2; }
+	public boolean isFullCloche() { return getBlockMetadata() == BlockGardenCloche.BASE; }
+	@Override public net.minecraft.util.AxisAlignedBB getRenderBoundingBox()
+	{
+		return net.minecraft.util.AxisAlignedBB.getBoundingBox(xCoord, yCoord, zCoord, xCoord+1, yCoord+(isFullCloche() ? 3 : 1), zCoord+1);
+	}
 	private static final int[] INPUT = {0, 1, 2};
 	private static final int[] OUTPUT = {3, 4, 5, 6};
 
@@ -95,7 +102,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override
 	public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote) return;
+		if (worldObj == null || worldObj.isRemote || isDummy()) return;
 		ItemStack result = harvest();
 		if (result == null)
 		{
@@ -134,8 +141,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		nbt.setTag("inventory", Utils.writeInventory(inventory));
 		nbt.setInteger("progress", progress);
 	}
-	@Override public int getSizeInventory() { return inventory.length; }
-	@Override public ItemStack getStackInSlot(int slot) { return slot >= 0 && slot < inventory.length ? inventory[slot] : null; }
+	@Override public int getSizeInventory() { return isDummy() ? 0 : inventory.length; }
+	@Override public ItemStack getStackInSlot(int slot) { return !isDummy() && slot >= 0 && slot < inventory.length ? inventory[slot] : null; }
 	@Override public ItemStack decrStackSize(int slot, int amount)
 	{
 		ItemStack stack = getStackInSlot(slot);
@@ -152,7 +159,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public void setInventorySlotContents(int slot, ItemStack stack)
 	{
-		if (slot < 0 || slot >= inventory.length) return;
+		if (isDummy() || slot < 0 || slot >= inventory.length) return;
 		if ((slot == 0 || slot == 1) && !ItemStack.areItemStacksEqual(inventory[slot], stack)) progress = 0;
 		inventory[slot] = stack;
 		if (stack != null && stack.stackSize > getInventoryStackLimit()) stack.stackSize = getInventoryStackLimit();
@@ -169,7 +176,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override public void closeInventory() {}
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
-		if (stack == null) return false;
+		if (isDummy() || stack == null) return false;
 		if (slot == 0) return isSoil(stack, Blocks.dirt) || isSoil(stack, Blocks.sand) || isSoil(stack, Blocks.soul_sand) || isSoil(stack, Blocks.mycelium);
 		if (slot == 1) return stack.getItem() == Items.wheat_seeds || stack.getItem() == Items.carrot || stack.getItem() == Items.potato || stack.getItem() == IEContent.itemSeeds
 				|| stack.getItem() == Items.pumpkin_seeds || stack.getItem() == Items.melon_seeds || stack.getItem() == Items.nether_wart || stack.getItem() == Items.reeds
@@ -177,24 +184,25 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (slot == 2) return stack.getItem() == Items.dye && stack.getItemDamage() == 15;
 		return false;
 	}
-	@Override public int[] getAccessibleSlotsFromSide(int side) { return side == 0 ? OUTPUT.clone() : INPUT.clone(); }
+	@Override public int[] getAccessibleSlotsFromSide(int side) { return isDummy() ? new int[0] : side == 0 ? OUTPUT.clone() : INPUT.clone(); }
 	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return side != 0 && isItemValidForSlot(slot, stack); }
-	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return side == 0 && slot >= 3 && slot < 7; }
+	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return !isDummy() && side == 0 && slot >= 3 && slot < 7; }
 	@Override public int receiveEnergy(ForgeDirection from, int amount, boolean simulate)
 	{
+		if (isDummy()) return 0;
 		int received = energy.receiveEnergy(Math.max(0, amount), simulate); if (!simulate && received > 0) markDirty(); return received;
 	}
 	@Override public int getEnergyStored(ForgeDirection from) { return getEnergy(); }
 	@Override public int getMaxEnergyStored(ForgeDirection from) { return 16000; }
-	@Override public boolean canConnectEnergy(ForgeDirection from) { return true; }
+	@Override public boolean canConnectEnergy(ForgeDirection from) { return !isDummy(); }
 	@Override public int fill(ForgeDirection from, FluidStack fluid, boolean doFill)
 	{
-		if (fluid == null || fluid.getFluid() != FluidRegistry.WATER || fluid.amount <= 0) return 0;
+		if (isDummy() || fluid == null || fluid.getFluid() != FluidRegistry.WATER || fluid.amount <= 0) return 0;
 		int received = water.fill(fluid, doFill); if (doFill && received > 0) markDirty(); return received;
 	}
 	@Override public FluidStack drain(ForgeDirection from, FluidStack fluid, boolean doDrain) { return null; }
 	@Override public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain) { return null; }
-	@Override public boolean canFill(ForgeDirection from, Fluid fluid) { return fluid == FluidRegistry.WATER; }
+	@Override public boolean canFill(ForgeDirection from, Fluid fluid) { return !isDummy() && fluid == FluidRegistry.WATER; }
 	@Override public boolean canDrain(ForgeDirection from, Fluid fluid) { return false; }
-	@Override public FluidTankInfo[] getTankInfo(ForgeDirection from) { return new FluidTankInfo[]{water.getInfo()}; }
+	@Override public FluidTankInfo[] getTankInfo(ForgeDirection from) { return isDummy() ? new FluidTankInfo[0] : new FluidTankInfo[]{water.getInfo()}; }
 }

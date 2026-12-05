@@ -30,6 +30,10 @@ public final class Protection {
         return enabled() && EventHelperBridge.cantBreak(player, x, y, z);
     }
 
+    public static boolean cantInteract(EntityPlayer player, net.minecraft.item.ItemStack stack, int x, int y, int z, int side) {
+        return enabled() && EventHelperBridge.cantInteract(player, stack, x, y, z, side);
+    }
+
     public static boolean cantDamage(Entity player, Entity target) {
         return enabled() && EventHelperBridge.cantDamage(player, target);
     }
@@ -60,6 +64,9 @@ public final class Protection {
     private static final class EventHelperBridge {
         static Configuration getConfig(String name) { return com.gamerforea.eventhelper.config.ConfigUtils.getConfig(name); }
         static boolean cantBreak(EntityPlayer player, int x, int y, int z) { return EventUtils.cantBreak(player, x, y, z); }
+        static boolean cantInteract(EntityPlayer player, net.minecraft.item.ItemStack stack, int x, int y, int z, int side) {
+            return EventUtils.cantInteract(player, stack, x, y, z, net.minecraftforge.common.util.ForgeDirection.getOrientation(side));
+        }
         static boolean cantDamage(Entity player, Entity target) { return EventUtils.cantDamage(player, target); }
         static Backend owner(GameProfile profile, Entity entity) {
             final FakePlayerContainer fake = new FakePlayerContainerEntity(profile, entity);

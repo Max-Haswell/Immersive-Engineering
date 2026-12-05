@@ -226,6 +226,24 @@ class RegressionChecks(unittest.TestCase):
         proxy = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/ClientProxy.java').read_text()
         self.assertIn('new blusunrize.immersiveengineering.client.render.ItemRenderGardenCloche()', proxy)
 
+    def test_cloche_multiblock_guards(self):
+        block = (METAL / 'BlockGardenCloche.java').read_text()
+        item = (METAL / 'ItemBlockGardenCloche.java').read_text()
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        renderer = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGardenCloche.java').read_text()
+        self.assertIn('LEGACY = 0, BASE = 3', block)
+        self.assertIn('world.restoringBlockSnapshots', block)
+        self.assertIn('Protection.cantBreak(player, x, py, z)', block)
+        self.assertIn('Protection.cantInteract', block)
+        self.assertIn('world.isAirBlock(x, py, z)', item)
+        self.assertIn('world.checkNoEntityCollision', item)
+        self.assertIn('Protection.cantBreak(player, x, py, z)', item)
+        self.assertIn('Protection.cantInteract(player, stack, x, py, z, side)', item)
+        self.assertIn('BlockGardenCloche.BASE', item)
+        self.assertIn('isDummy() ? new int[0]', tile)
+        self.assertIn('if (!cloche.isFullCloche()) return;', renderer)
+        self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/garden_cloche_blank.png').is_file())
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

@@ -4,6 +4,8 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 public final class GardenClocheLogic
 {
 	private GardenClocheLogic() {}
+	/** Metadata 1 and 2 are upper sections; 0 and 3 are standalone/base. */
+	public static int partOffset(int metadata) { return metadata == 1 || metadata == 2 ? metadata : 0; }
 	public static int advance(int progress, boolean fertilized, int required)
 	{
 		if (required <= 0) return 0;
