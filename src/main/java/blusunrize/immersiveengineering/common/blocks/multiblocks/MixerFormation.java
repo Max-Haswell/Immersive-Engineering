@@ -26,7 +26,9 @@ public final class MixerFormation
 	public static boolean form(final World world, final int x, final int y, final int z, final int facing,
 			final boolean mirrored, final EntityPlayer player, final Block formedBlock, final int formedMeta)
 	{
-		if (world == null || world.isRemote || player == null || facing < 2 || facing > 5 || formedBlock == null || formedMeta < 0 || formedMeta > 15) return false;
+		if (world == null || world.isRemote || player == null || player.worldObj != world
+				|| player.getDistanceSq(x+.5,y+.5,z+.5) > 64 || facing < 2 || facing > 5
+				|| formedBlock == null || formedMeta < 0 || formedMeta > 15) return false;
 		final List<Cell> cells = new ArrayList<Cell>();
 		for (int h = -1; h <= 1; h++) for (int l = -1; l <= 1; l++) for (int w = -1; w <= 1; w++)
 		{
@@ -54,7 +56,8 @@ public final class MixerFormation
 			public boolean replace(int index)
 			{
 				Cell cell = cells.get(index);
-				if (!world.blockExists(cell.x,cell.y,cell.z) || world.getBlock(cell.x,cell.y,cell.z) != cell.block
+				if (player.worldObj != world || player.getDistanceSq(x+.5,y+.5,z+.5) > 64
+						|| !world.blockExists(cell.x,cell.y,cell.z) || world.getBlock(cell.x,cell.y,cell.z) != cell.block
 						|| world.getBlockMetadata(cell.x,cell.y,cell.z) != cell.metadata
 						|| !player.canPlayerEdit(cell.x,cell.y,cell.z,facing,player.getHeldItem())
 						|| Protection.cantBreak(player,cell.x,cell.y,cell.z)

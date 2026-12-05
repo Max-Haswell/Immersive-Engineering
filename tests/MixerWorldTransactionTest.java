@@ -13,8 +13,9 @@ import net.minecraft.world.World;
 public class MixerWorldTransactionTest {
     static void check(boolean value) { if (!value) throw new AssertionError(); }
     static final int X=10,Y=20,Z=30;
+    static final EntityPlayer player=new EntityPlayer();
     static World prepared(int facing, boolean mirror) {
-        World world=new World();
+        World world=new World(); player.worldObj=world; player.distance=0;
         for(int h=-1;h<=1;h++) for(int l=-1;l<=1;l++) for(int w=-1;w<=1;w++) {
             ItemStack s=TileEntityMixer.getComponent((h+1)*9+(l+1)*3+w+1); if(s==null) continue;
             int[] d=MixerLayout.offset(h,l,w,facing,mirror);
@@ -39,7 +40,6 @@ public class MixerWorldTransactionTest {
         }
     }
     public static void main(String[] args) {
-        EntityPlayer player=new EntityPlayer();
         for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
             World world=prepared(facing,mirror);
             int[] pipeOffset=MixerLayout.offset(-1,-1,0,facing,mirror);
@@ -54,6 +54,18 @@ public class MixerWorldTransactionTest {
             center.empty=true; check(MixerDisassembly.dismantle(world,center,player)); originals(world,facing,mirror);
             check(((TileEntityFluidPipe)world.getTileEntity(X+pipeOffset[0],Y+pipeOffset[1],Z+pipeOffset[2])).extra==42);
         }
+        World remote=prepared(2,false); player.distance=65;
+        check(!MixerFormation.form(remote,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(remote,2,false);
+        player.distance=0; player.worldObj=new World();
+        check(!MixerFormation.form(remote,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(remote,2,false);
+        player.worldObj=remote;
+        check(MixerFormation.form(remote,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14));
+        TileEntityMixer remoteCenter=(TileEntityMixer)remote.getTileEntity(X,Y,Z);
+        player.distance=65; check(!MixerDisassembly.dismantle(remote,remoteCenter,player)); formed(remote,2,false);
+        player.distance=0; player.worldObj=new World(); check(!MixerDisassembly.dismantle(remote,remoteCenter,player)); formed(remote,2,false);
+        final World moving=prepared(2,false); moving.hookOnSet=1;
+        moving.onSet=new Runnable() { public void run() { player.distance=65; }};
+        check(!MixerFormation.form(moving,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(moving,2,false);
         World denied=prepared(2,false); Protection.blockedX=X; Protection.blockedY=Y; Protection.blockedZ=Z;
         check(!MixerFormation.form(denied,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(denied,2,false);
         Protection.blockedX=999; Protection.blockedY=999; Protection.blockedZ=999;

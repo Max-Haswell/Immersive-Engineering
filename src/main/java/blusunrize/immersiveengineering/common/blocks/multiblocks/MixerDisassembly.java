@@ -29,7 +29,8 @@ public final class MixerDisassembly
 	/** Reverts all parts, or attempts rollback on failure. The caller must not also break a part. */
 	public static boolean dismantle(final World world, final TileEntityMixer selected, final EntityPlayer player)
 	{
-		if (world == null || world.isRemote || selected == null || player == null || selected.getWorldObj() != world
+		if (world == null || world.isRemote || selected == null || player == null || player.worldObj != world
+				|| player.getDistanceSq(selected.xCoord+.5,selected.yCoord+.5,selected.zCoord+.5) > 64 || selected.getWorldObj() != world
 				|| !world.blockExists(selected.xCoord, selected.yCoord, selected.zCoord)
 				|| world.getTileEntity(selected.xCoord, selected.yCoord, selected.zCoord) != selected || !selected.formed
 				|| selected.offset == null || selected.offset.length != 3 || selected.facing < 2 || selected.facing > 5
@@ -75,7 +76,8 @@ public final class MixerDisassembly
 			public boolean replace(int i)
 			{
 				Cell cell = cells.get(i);
-				if (!world.blockExists(cell.x,cell.y,cell.z) || world.getBlock(cell.x,cell.y,cell.z) != machine
+				if (player.worldObj != world || player.getDistanceSq(selected.xCoord+.5,selected.yCoord+.5,selected.zCoord+.5) > 64
+						|| !world.blockExists(cell.x,cell.y,cell.z) || world.getBlock(cell.x,cell.y,cell.z) != machine
 						|| world.getBlockMetadata(cell.x,cell.y,cell.z) != metadata
 						|| !player.canPlayerEdit(cell.x,cell.y,cell.z,facing,player.getHeldItem())
 						|| Protection.cantBreak(player,cell.x,cell.y,cell.z)
