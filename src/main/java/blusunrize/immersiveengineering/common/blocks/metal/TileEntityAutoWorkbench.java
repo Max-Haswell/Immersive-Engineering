@@ -17,7 +17,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.common.util.ForgeDirection;
 
-/** Unregistered 1.7.10 workbench controller. Formation, GUI and dismantling are not yet connected. */
+/** 1.7.10 workbench controller, with a single sequential recipe process. */
 public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart implements ISidedInventory, IEnergyHandler
 {
 	public static final int MASTER = 13, INPUT_PORT = 9, OUTPUT_PORT = 14, ENERGY_PORT = 9, REDSTONE_PORT = 1;
@@ -62,7 +62,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	{
 		return net.minecraft.util.AxisAlignedBB.getBoundingBox(xCoord-2,yCoord-1,zCoord-2,xCoord+3,yCoord+2,zCoord+3);
 	}
-	// Component snapshots and restoration must be implemented before formation is enabled.
+	// Restoration is handled by the all-parts dismantling transaction.
 	@Override public ItemStack getOriginalBlock() { return null; }
 	public boolean hasIntactStructure()
 	{

@@ -10,7 +10,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-/** Prepared all-parts dismantling transaction. Not connected to player actions yet. */
+/** Permission-checked, all-parts dismantling transaction. */
 public final class AutoWorkbenchDisassembly
 {
 	private AutoWorkbenchDisassembly() {}

@@ -111,6 +111,18 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if (!m.energyExport) return false;', tile)
         self.assertIn('player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack)', tile)
 
+    def test_auto_workbench_registration(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        content = (root / 'common/IEContent.java').read_text()
+        client = (root / 'client/ClientProxy.java').read_text()
+        common = (root / 'common/CommonProxy.java').read_text()
+        for value in ('GameRegistry.registerBlock(blockAutoWorkbench, "autoWorkbenchPart")',
+                      'registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench.class)',
+                      'MultiblockAutoWorkbench(blockAutoWorkbench)'):
+            self.assertIn(value, content)
+        self.assertIn('new blusunrize.immersiveengineering.client.render.TileRenderAutoWorkbench()', client)
+        self.assertIn('((TileEntityAutoWorkbench)te).canAccessContainer(player)', common)
+
     def test_auto_workbench_renderer_assets(self):
         import importlib.util
         import struct

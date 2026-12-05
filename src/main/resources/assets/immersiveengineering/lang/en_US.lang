@@ -1057,3 +1057,6 @@ desc.ImmersiveEngineering.mixerChargeHeld=Charge the selected hotbar item by up 
 desc.ImmersiveEngineering.autoWorkbench.select=Select a blueprint recipe; X disables processing
 
 desc.ImmersiveEngineering.autoWorkbench.charge=Charge the selected hotbar item with up to 256 RF
+
+container.ImmersiveEngineering.autoWorkbench=Automatic Engineer's Workbench
+tile.ImmersiveEngineering.autoWorkbenchPart.name=Automatic Engineer's Workbench

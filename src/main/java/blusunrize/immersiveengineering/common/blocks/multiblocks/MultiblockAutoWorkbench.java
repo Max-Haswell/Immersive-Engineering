@@ -10,7 +10,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-/** Prepared hammer adapter; tries both treated slabs and both mirror configurations. */
+/** Hammer adapter; tries both treated slabs and both mirror configurations. */
 public final class MultiblockAutoWorkbench implements IMultiblock
 {
 	private final Block formedBlock;

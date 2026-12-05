@@ -194,6 +194,7 @@ public class IEContent
 	public static Block blockCrop;
 	public static Block blockGardenCloche;
 	public static Block blockMixer;
+	public static Block blockAutoWorkbench;
 	public static Block blockFakeLight;
 	public static BlockIEBase blockClothDevice;
 	public static ItemIEBase itemMetal;
@@ -251,6 +252,8 @@ public class IEContent
 		blockGardenCloche = new blusunrize.immersiveengineering.common.blocks.metal.BlockGardenCloche();
 		blockMixer = new blusunrize.immersiveengineering.common.blocks.metal.BlockMixer();
 		GameRegistry.registerBlock(blockMixer, "mixerPart");
+		blockAutoWorkbench = new blusunrize.immersiveengineering.common.blocks.metal.BlockAutoWorkbench();
+		GameRegistry.registerBlock(blockAutoWorkbench, "autoWorkbenchPart");
 		blockCrop = new BlockIECrop("hemp", "0B","1B","2B","3B","4B","0T");
 		blockFakeLight = new BlockFakeLight();
 		blockClothDevice = new BlockClothDevices();
@@ -484,6 +487,7 @@ public class IEContent
 		registerTile(TileEntityChargingStation.class);
 		registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche.class);
 		registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer.class);
+		registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench.class);
 		registerTile(TileEntityBlastFurnacePreheater.class);
 
 		registerTile(TileEntityFakeLight.class);
@@ -652,6 +656,7 @@ public class IEContent
 		MultiblockHandler.registerMultiblock(MultiblockBottlingMachine.instance);
 		MultiblockHandler.registerMultiblock(MultiblockMetalPress.instance);
 		MultiblockHandler.registerMultiblock(new blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockMixer(blockMixer));
+		MultiblockHandler.registerMultiblock(new blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockAutoWorkbench(blockAutoWorkbench));
 
 		IEAchievements.init();
 

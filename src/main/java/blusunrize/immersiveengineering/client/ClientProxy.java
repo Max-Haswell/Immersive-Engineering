@@ -239,6 +239,7 @@ public class ClientProxy extends CommonProxy
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityBlastFurnacePreheater.class, new TileRenderBlastFurnacePreheater());
 		ClientRegistry.bindTileEntitySpecialRenderer(blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche.class, new blusunrize.immersiveengineering.client.render.TileRenderGardenCloche());
 		ClientRegistry.bindTileEntitySpecialRenderer(blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer.class, new blusunrize.immersiveengineering.client.render.TileRenderMixer());
+		ClientRegistry.bindTileEntitySpecialRenderer(blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench.class, new blusunrize.immersiveengineering.client.render.TileRenderAutoWorkbench());
 		// MULTIBLOCKS
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityDieselGenerator.class, new TileRenderDieselGenerator());
 		ClientRegistry.bindTileEntitySpecialRenderer(TileEntityRefinery.class, new TileRenderRefinery());

@@ -1057,3 +1057,6 @@ desc.ImmersiveEngineering.mixerChargeHeld=Зарядить выбранный п
 desc.ImmersiveEngineering.autoWorkbench.select=Выбор рецепта чертежа; X отключает обработку
 
 desc.ImmersiveEngineering.autoWorkbench.charge=Зарядить выбранный предмет на панели до 256 RF
+
+container.ImmersiveEngineering.autoWorkbench=Автоматический инженерный верстак
+tile.ImmersiveEngineering.autoWorkbenchPart.name=Автоматический инженерный верстак

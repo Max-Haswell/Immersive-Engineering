@@ -13,7 +13,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 
-/** Prepared formed parts; registration awaits rendering and in-game testing. */
+/** Formed parts; normal removal is replaced with checked dismantling. */
 public final class BlockAutoWorkbench extends BlockContainer
 {
 	public BlockAutoWorkbench()

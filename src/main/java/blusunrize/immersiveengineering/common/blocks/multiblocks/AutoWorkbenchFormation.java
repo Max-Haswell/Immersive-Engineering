@@ -8,7 +8,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-/** Prepared formation transaction; intentionally not wired to a registered block yet. */
+/** Permission-checked formation with component snapshots and rollback. */
 public final class AutoWorkbenchFormation
 {
 	private AutoWorkbenchFormation() {}
