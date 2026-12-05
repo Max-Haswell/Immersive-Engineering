@@ -32,6 +32,14 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private final MixerProcess process = new MixerProcess();
 	private int clientProgress;
 	public int getStoredEnergy() { TileEntityMixer m = controller(); return m == null ? 0 : m.energy.getEnergyStored(); }
+	/** Conservative disassembly guard: nothing stored may be silently discarded. */
+	public boolean isEmptyForDismantling()
+	{
+		TileEntityMixer m = controller();
+		if (m == null || m.tank.getFluidAmount() != 0 || m.energy.getEnergyStored() != 0) return false;
+		for (ItemStack stack : m.inventory) if (stack != null && stack.stackSize > 0) return false;
+		return true;
+	}
 	public java.util.List<FluidStack> getFluidLayers() { TileEntityMixer m = controller(); return m == null ? java.util.Collections.<FluidStack>emptyList() : m.tank.getFluids(); }
 	public int getDisplayProgress()
 	{

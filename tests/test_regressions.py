@@ -48,6 +48,9 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('world.restoringBlockSnapshots = true', formation)
         self.assertIn('restored.readFromNBT(cell.tileData)', formation)
         self.assertIn('tile.formed = true', formation)
+        dismantle = (base / 'MixerDisassembly.java').read_text()
+        for text in ('selected.isEmptyForDismantling()', 'Protection.cantBreak', 'Protection.cantInteract', 'Arrays.equals(part.offset, cell.offset)', 'restored.readFromNBT(cell.tileData)', 'world.blockExists'):
+            self.assertIn(text, dismantle)
 
     def test_mixer_layout_and_assets(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
