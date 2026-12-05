@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.common.blocks.multiblocks;
 import java.util.ArrayList;
 import java.util.List;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer;
+import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -20,6 +21,7 @@ public final class MixerFormation
 		Block block;
 		int metadata;
 		NBTTagCompound tileData;
+		boolean attempted;
 	}
 	public static boolean form(final World world, final int x, final int y, final int z, final int facing,
 			final boolean mirrored, final EntityPlayer player, final Block formedBlock, final int formedMeta)
@@ -52,7 +54,19 @@ public final class MixerFormation
 			public boolean replace(int index)
 			{
 				Cell cell = cells.get(index);
-				if (world.getBlock(cell.x,cell.y,cell.z) != cell.block || world.getBlockMetadata(cell.x,cell.y,cell.z) != cell.metadata) return false;
+				if (!world.blockExists(cell.x,cell.y,cell.z) || world.getBlock(cell.x,cell.y,cell.z) != cell.block
+						|| world.getBlockMetadata(cell.x,cell.y,cell.z) != cell.metadata
+						|| !player.canPlayerEdit(cell.x,cell.y,cell.z,facing,player.getHeldItem())
+						|| Protection.cantBreak(player,cell.x,cell.y,cell.z)
+						|| Protection.cantInteract(player,player.getHeldItem(),cell.x,cell.y,cell.z,facing)) return false;
+				TileEntity previousTile = world.getTileEntity(cell.x,cell.y,cell.z);
+				if (cell.tileData == null ? previousTile != null : previousTile == null) return false;
+				if (previousTile != null)
+				{
+					NBTTagCompound currentData = new NBTTagCompound(); previousTile.writeToNBT(currentData);
+					if (!cell.tileData.equals(currentData)) return false;
+				}
+				cell.attempted = true;
 				if (!world.setBlock(cell.x, cell.y, cell.z, formedBlock, formedMeta, 2)) return false;
 				TileEntity current = world.getTileEntity(cell.x, cell.y, cell.z);
 				if (!(current instanceof TileEntityMixer)) return false;
@@ -63,6 +77,7 @@ public final class MixerFormation
 			public void restore(int index)
 			{
 				Cell cell = cells.get(index);
+				if (!cell.attempted) return;
 				if (world.getBlock(cell.x, cell.y, cell.z) != formedBlock || world.getBlockMetadata(cell.x,cell.y,cell.z) != formedMeta) return;
 				TileEntity before = world.getTileEntity(cell.x,cell.y,cell.z);
 				if (before instanceof TileEntityMixer) ((TileEntityMixer)before).formed = false;

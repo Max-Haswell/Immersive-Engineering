@@ -22,6 +22,7 @@ public final class MixerDisassembly
 		int[] offset;
 		ItemStack original;
 		NBTTagCompound tileData;
+		boolean attempted;
 	}
 	/** Reverts all parts, or attempts rollback on failure. The caller must not also break a part. */
 	public static boolean dismantle(final World world, final TileEntityMixer selected, final EntityPlayer player)
@@ -68,15 +69,25 @@ public final class MixerDisassembly
 			}
 			public boolean replace(int i)
 			{
-				Cell cell = cells.get(i); TileEntity current = world.getTileEntity(cell.x,cell.y,cell.z);
-				if (world.getBlock(cell.x,cell.y,cell.z) != machine || world.getBlockMetadata(cell.x,cell.y,cell.z) != metadata
-						|| !(current instanceof TileEntityMixer) || ((TileEntityMixer)current).pos != cell.position) return false;
+				Cell cell = cells.get(i);
+				if (!world.blockExists(cell.x,cell.y,cell.z) || world.getBlock(cell.x,cell.y,cell.z) != machine
+						|| world.getBlockMetadata(cell.x,cell.y,cell.z) != metadata
+						|| !player.canPlayerEdit(cell.x,cell.y,cell.z,facing,player.getHeldItem())
+						|| Protection.cantBreak(player,cell.x,cell.y,cell.z)
+						|| Protection.cantInteract(player,player.getHeldItem(),cell.x,cell.y,cell.z,facing)) return false;
+				TileEntity current = world.getTileEntity(cell.x,cell.y,cell.z);
+				if (!(current instanceof TileEntityMixer)) return false;
+				NBTTagCompound currentData = new NBTTagCompound(); current.writeToNBT(currentData);
+				if (!cell.tileData.equals(currentData)) return false;
+				cell.attempted = true;
 				((TileEntityMixer)current).formed = false;
 				return world.setBlock(cell.x,cell.y,cell.z,Block.getBlockFromItem(cell.original.getItem()),cell.original.getItemDamage(),2);
 			}
 			public void restore(int i)
 			{
-				Cell cell = cells.get(i); Block block = world.getBlock(cell.x,cell.y,cell.z);
+				Cell cell = cells.get(i);
+				if (!cell.attempted) return;
+				Block block = world.getBlock(cell.x,cell.y,cell.z);
 				boolean isMachine = block == machine && world.getBlockMetadata(cell.x,cell.y,cell.z) == metadata;
 				if (!isMachine && (block != Block.getBlockFromItem(cell.original.getItem()) || world.getBlockMetadata(cell.x,cell.y,cell.z) != cell.original.getItemDamage()))
 					throw new IllegalStateException("Mixer rollback encountered a modified block");

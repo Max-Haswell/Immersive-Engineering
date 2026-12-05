@@ -52,6 +52,17 @@ public class MixerWorldTransactionTest {
         World pipe=prepared(2,false); int[] p=MixerLayout.offset(-1,-1,0,2,false);
         ((TileEntityFluidPipe)pipe.getTileEntity(X+p[0],Y+p[1],Z+p[2])).sideConfig[0]=1;
         check(!MixerFormation.form(pipe,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(pipe,2,false);
+        // A callback changes a pipe after preflight; the transaction must not erase that change.
+        final World pipeRace=prepared(2,false); final int[] pipePos=MixerLayout.offset(-1,-1,0,2,false);
+        pipeRace.hookOnSet=1; pipeRace.onSet=new Runnable() { public void run() {
+            ((TileEntityFluidPipe)pipeRace.getTileEntity(X+pipePos[0],Y+pipePos[1],Z+pipePos[2])).sideConfig[0]=1;
+        }};
+        check(!MixerFormation.form(pipeRace,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(pipeRace,2,false);
+        check(((TileEntityFluidPipe)pipeRace.getTileEntity(X+pipePos[0],Y+pipePos[1],Z+pipePos[2])).sideConfig[0]==1);
+        final World permissionRace=prepared(2,false); permissionRace.hookOnSet=1;
+        permissionRace.onSet=new Runnable() { public void run() { Protection.blockedX=X; Protection.blockedY=Y; Protection.blockedZ=Z; }};
+        check(!MixerFormation.form(permissionRace,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(permissionRace,2,false);
+        Protection.blockedX=999; Protection.blockedY=999; Protection.blockedZ=999;
         World failure=prepared(2,false); failure.failOnSet=5;
         check(!MixerFormation.form(failure,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(failure,2,false);
         World unload=prepared(2,false); unload.unloaded.add(World.key(X,Y,Z));
@@ -60,6 +71,13 @@ public class MixerWorldTransactionTest {
         TileEntityMixer center=(TileEntityMixer)broken.getTileEntity(X,Y,Z); broken.setCalls=0; broken.failOnSet=6;
         check(!MixerDisassembly.dismantle(broken,center,player)); formed(broken,2,false);
         center=(TileEntityMixer)broken.getTileEntity(X,Y,Z); broken.failOnSet=-1;
+        final World dismantleRace=prepared(2,false);
+        check(MixerFormation.form(dismantleRace,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14));
+        final TileEntityMixer changedCenter=(TileEntityMixer)dismantleRace.getTileEntity(X,Y,Z);
+        dismantleRace.setCalls=0; dismantleRace.hookOnSet=1;
+        dismantleRace.onSet=new Runnable() { public void run() { changedCenter.empty=false; }};
+        check(!MixerDisassembly.dismantle(dismantleRace,changedCenter,player)); formed(dismantleRace,2,false);
+        check(!changedCenter.empty); // The failed position was never touched, so do not restore stale NBT.
         Protection.blockedX=X; Protection.blockedY=Y; Protection.blockedZ=Z;
         check(!MixerDisassembly.dismantle(broken,center,player)); formed(broken,2,false);
     }
