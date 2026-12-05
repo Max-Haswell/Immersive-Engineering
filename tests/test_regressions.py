@@ -143,6 +143,30 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('energy.extractEnergy(8, false)', code)
         self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/garden_cloche.png').is_file())
 
+    def test_imported_visual_assets_and_missing_sprite(self):
+        import hashlib
+        base = ROOT / 'src/main/resources/assets/immersiveengineering/textures'
+        # SHA-256 of the original 1.12.2 resources, copied without resampling.
+        expected = {
+            'items/steelPickaxe.png': '8ca7b221aa8a4d2db9a3931d46720f2116c4cadded349c716a63b22644d8db7f',
+            'items/steelChestplate.png': '172496837e93be01c5f7b218d33d77fbc36e7bf9b92b520993e619d0d2c142e7',
+            'items/faradayHelmet.png': 'e463c28168c10ed7ebd91fe054e8713643ebc4640cdf9250d397a924b5872281',
+            'items/powerpack.png': '82815018b94ba5ca63bbf15d108edf65b904652fdc014729f8fcde4502aa6030',
+            'items/maintenanceKit.png': '5940a030a7f6c421cac6c3163a3040c4c294fcf3a88fd290c506ebec72b45a40',
+            'models/armor/steel_layer_1.png': 'fb45820d36f3cda7e18212e98bf6393f5b387f8b263aae776897d1e3ca95c568',
+            'models/armor/steel_layer_2.png': 'e4f0a2aed2ec118899227a686390c6e33866b6e950abff6deed5e92f6cb32383',
+            'models/armor/faraday_layer_1.png': 'b9095ee065bef4ed237a55b9120a6e6968f7534b35170f6127641b65369f5cd5',
+            'models/armor/faraday_layer_2.png': '67546d35cea583944957f7f6fdeed30df9d3d6a7f80887f6b15f7352a0a1b813',
+            'models/armor/powerpack_layer_1.png': '9cd8c5e04c9187ae4e5c2656e7919ee349f709b0fda359dfac4e64d955421d4f',
+        }
+        for name, digest in expected.items():
+            self.assertEqual(hashlib.sha256((base / name).read_bytes()).hexdigest(), digest, name)
+        self.assertTrue((base / 'blocks/metal2_skycrateDispenser.png').is_file())
+        for item in ('Earmuffs', 'Powerpack'):
+            code = (ROOT / ('src/main/java/blusunrize/immersiveengineering/common/items/Item' + item + '.java')).read_text()
+            self.assertIn('getArmorModel(EntityLivingBase entity, ItemStack stack, int armorSlot)', code)
+            self.assertIn('@SideOnly(Side.CLIENT)', code)
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

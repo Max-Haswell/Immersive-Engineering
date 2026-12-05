@@ -5,6 +5,11 @@ import blusunrize.immersiveengineering.ImmersiveEngineering;
 import cofh.api.energy.IEnergyContainerItem;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.client.model.ModelBiped;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import blusunrize.immersiveengineering.client.models.ModelPowerpack;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
@@ -33,6 +38,17 @@ public final class ItemPowerpack extends ItemArmor implements IEnergyContainerIt
 	}
 
 	public static void register() { instance = new ItemPowerpack(); }
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public ModelBiped getArmorModel(EntityLivingBase entity, ItemStack stack, int armorSlot)
+	{
+		ModelPowerpack model = new ModelPowerpack(.0625f, 0, 64, 32);
+		model.isChild = entity.isChild();
+		model.isSneak = entity.isSneaking();
+		model.isRiding = entity.isRiding();
+		return model;
+	}
 
 	@Override
 	public String getArmorTexture(ItemStack stack, Entity entity, int slot, String type)

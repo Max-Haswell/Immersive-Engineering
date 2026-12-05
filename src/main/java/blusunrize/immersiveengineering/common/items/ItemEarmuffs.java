@@ -4,6 +4,11 @@ import java.util.List;
 import blusunrize.immersiveengineering.ImmersiveEngineering;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.client.model.ModelBiped;
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
+import blusunrize.immersiveengineering.client.models.ModelEarmuffs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.util.StatCollector;
 import net.minecraft.item.ItemArmor;
@@ -33,6 +38,17 @@ public final class ItemEarmuffs extends ItemArmor
 	public void addInformation(ItemStack stack, EntityPlayer player, List lines, boolean advanced)
 	{
 		lines.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.earmuffs.scope"));
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public ModelBiped getArmorModel(EntityLivingBase entity, ItemStack stack, int armorSlot)
+	{
+		ModelEarmuffs model = new ModelEarmuffs(.0625f, 0, 64, 32);
+		model.isChild = entity.isChild();
+		model.isSneak = entity.isSneaking();
+		model.isRiding = entity.isRiding();
+		return model;
 	}
 
 	@Override
