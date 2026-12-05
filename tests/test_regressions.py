@@ -48,7 +48,7 @@ class RegressionChecks(unittest.TestCase):
         container = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
         self.assertIn('textures/gui/mixer.png', gui)
         self.assertIn('tile.getFluidLayers()', gui)
-        self.assertIn('tile.isUseableByPlayer(player)', container)
+        self.assertIn('tile.canAccessContainer(player)', container)
         self.assertIn('mergeItemStack(stack, 8, 44, true)', container)
         check = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks/MixerStructureCheck.java').read_text()
         for text in ('world.blockExists', 'Protection.cantBreak', 'Protection.cantInteract', 'player.canPlayerEdit', 'pipe.scaffoldCovering', 'pipe.sideConfig'):
@@ -57,6 +57,16 @@ class RegressionChecks(unittest.TestCase):
         renderer = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderMixer.java').read_text()
         for text in ('mixer_mirrored.obj', 'mixer_agitator.obj', 'metal_multiblock_mixer.png'):
             self.assertIn(text, renderer)
+
+    def test_mixer_block_lifecycle(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java'))
+        sources = [root / 'common/blocks/multiblocks/MixerLayout.java', root / 'common/blocks/metal/BlockMixer.java', ROOT / 'tests/MixerBlockTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerBlockTest'], check=True)
+        container = (root / 'common/gui/ContainerMixer.java').read_text()
+        self.assertIn('tile.canAccessContainer(player)', container)
 
     def test_mixer_energy_recovery(self):
         base = ROOT / 'src/main/java'

@@ -9,6 +9,8 @@ public class TileEntityMixer extends TileEntity {
     public static final int MASTER=13;
     public boolean formed,mirrored,empty=true; public int pos=-1,facing=2; public int[] offset={0,0,0};
     public void setOwner(net.minecraft.entity.player.EntityPlayer player) {}
+    public boolean canAccessContainer(net.minecraft.entity.player.EntityPlayer player) { return player.edit; }
+    public TileEntityMixer master() { TileEntity t=worldObj.getTileEntity(xCoord-offset[0],yCoord-offset[1],zCoord-offset[2]); return t instanceof TileEntityMixer && t!=this ? (TileEntityMixer)t : null; }
     private NBTTagCompound originalTileData;
     public void setOriginalTileData(NBTTagCompound data) { originalTileData=data==null?null:data.copy(); }
     public NBTTagCompound getOriginalTileData() { return originalTileData==null?null:originalTileData.copy(); }

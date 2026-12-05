@@ -5,6 +5,9 @@ public class EntityPlayer {
     public net.minecraft.world.World worldObj;
     public double distance;
     public double getDistanceSq(double x,double y,double z) { return distance; }
-    public ItemStack getHeldItem() { return null; }
+    public ItemStack held; public boolean sneaking; public int guiOpens;
+    public ItemStack getHeldItem() { return held; }
+    public boolean isSneaking() { return sneaking; }
+    public void openGui(Object mod,int id,net.minecraft.world.World world,int x,int y,int z) { guiOpens++; }
     public boolean canPlayerEdit(int x,int y,int z,int side,ItemStack held) { return edit; }
 }

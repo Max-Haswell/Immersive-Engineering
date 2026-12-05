@@ -269,6 +269,15 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 				&& master.worldObj.getTileEntity(master.xCoord, master.yCoord, master.zCoord) == master
 				&& player.getDistanceSq(master.xCoord+.5, master.yCoord+.5, master.zCoord+.5) <= 64;
 	}
+	/** Recheck access while the GUI is open, including changes to the region or structure. */
+	public boolean canAccessContainer(EntityPlayer player)
+	{
+		TileEntityMixer m = controller();
+		if (m == null || !isUseableByPlayer(player)) return false;
+		if (m.worldObj.isRemote) return true;
+		return m.hasIntactStructure() && player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
+				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing);
+	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack) { return controller() != null && slot >= 0 && slot < 8 && stack != null; }

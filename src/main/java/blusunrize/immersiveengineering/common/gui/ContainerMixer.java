@@ -21,7 +21,7 @@ public final class ContainerMixer extends Container
 			addSlotToContainer(new Slot(player, col + row*9 + 9, 8 + col*18, 86 + row*18));
 		for (int col = 0; col < 9; col++) addSlotToContainer(new Slot(player, col, 8 + col*18, 144));
 	}
-	@Override public boolean canInteractWith(EntityPlayer player) { return tile.isUseableByPlayer(player); }
+	@Override public boolean canInteractWith(EntityPlayer player) { return tile.canAccessContainer(player); }
 	@Override public boolean enchantItem(EntityPlayer player, int button)
 	{
 		if (player == null || player.openContainer != this || !canInteractWith(player)) return false;
