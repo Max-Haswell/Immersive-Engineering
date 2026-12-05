@@ -16,6 +16,8 @@ class RegressionChecks(unittest.TestCase):
         for text in ('process.tick(tank, energy, inventory', 'worldObj.isRemote', 'worldObj.blockExists', 'Utils.writeInventory(inventory)', 'tank.writeToNBT', 'pos == ITEM_PORT', 'pos == ENERGY_PORT', 'pos != FLUID_INPUT', 'pos != FLUID_OUTPUT'):
             self.assertIn(text, tile)
         self.assertIn('if (!formed || offset == null || offset.length != 3', tile)
+        self.assertIn('controller() != this || !hasIntactStructure()', tile)
+        self.assertIn('!java.util.Arrays.equals(part.offset, shift)', tile)
         gui = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/gui/GuiMixer.java').read_text()
         container = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
         self.assertIn('textures/gui/mixer.png', gui)
@@ -37,6 +39,14 @@ class RegressionChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'MixerProcessTest'], check=True)
+
+    def test_mixer_world_transactions(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
+        stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java'))
+        sources = [base / name for name in ('MixerLayout.java', 'MixerFormationTransaction.java', 'MixerStructureCheck.java', 'MixerFormation.java', 'MixerDisassembly.java')]
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources] + [str(ROOT / 'tests/MixerWorldTransactionTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerWorldTransactionTest'], check=True)
 
     def test_mixer_formation_transaction(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'

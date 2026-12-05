@@ -90,9 +90,29 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 			default: return null;
 		}
 	}
+	/** Never process when any part is missing, belongs to another machine, or is in an unloaded chunk. */
+	public boolean hasIntactStructure()
+	{
+		if (worldObj == null || controller() != this || facing < 2 || facing > 5) return false;
+		for (int h = -1; h <= 1; h++) for (int l = -1; l <= 1; l++) for (int w = -1; w <= 1; w++)
+		{
+			int position = (h+1)*9+(l+1)*3+w+1;
+			if (MixerLayout.part(h,l,w) == MixerLayout.Part.EMPTY) continue;
+			int[] shift = MixerLayout.offset(h,l,w,facing,mirrored);
+			int x = xCoord+shift[0], y = yCoord+shift[1], z = zCoord+shift[2];
+			if (!worldObj.blockExists(x,y,z) || worldObj.getBlock(x,y,z) != getBlockType()
+					|| worldObj.getBlockMetadata(x,y,z) != getBlockMetadata()) return false;
+			TileEntity current = worldObj.getTileEntity(x,y,z);
+			if (!(current instanceof TileEntityMixer)) return false;
+			TileEntityMixer part = (TileEntityMixer)current;
+			if (!part.formed || part.pos != position || part.facing != facing || part.mirrored != mirrored
+					|| !java.util.Arrays.equals(part.offset, shift)) return false;
+		}
+		return true;
+	}
 	@Override public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || controller() != this) return;
+		if (worldObj == null || worldObj.isRemote || controller() != this || !hasIntactStructure()) return;
 		int[] redstone = MixerLayout.offset(0, -1, 1, facing, mirrored);
 		int x = xCoord+redstone[0], y = yCoord+redstone[1], z = zCoord+redstone[2];
 		if (!worldObj.blockExists(x, y, z)) return;
