@@ -13,7 +13,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 
-/** Lifecycle for the future formed mixer. Deliberately not registered until all integration is ready. */
+/** Formed mixer parts: use the checked dismantling transaction instead of normal mining. */
 public final class BlockMixer extends BlockContainer
 {
 	public BlockMixer()

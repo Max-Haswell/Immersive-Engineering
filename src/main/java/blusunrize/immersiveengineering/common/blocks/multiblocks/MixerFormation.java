@@ -10,7 +10,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-/** Formation transaction. Not registered as a multiblock until safe dismantling is implemented. */
+/** Permission-checked formation transaction with rollback of attempted replacements. */
 public final class MixerFormation
 {
 	private MixerFormation() {}

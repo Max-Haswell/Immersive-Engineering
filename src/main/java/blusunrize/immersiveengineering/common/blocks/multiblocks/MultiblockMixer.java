@@ -13,7 +13,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
-/** Hammer-triggered mixer formation adapter. Not registered until the whole machine is ready. */
+/** Hammer-triggered mixer formation adapter. */
 public final class MultiblockMixer implements IMultiblock
 {
 	private final Block formedBlock;

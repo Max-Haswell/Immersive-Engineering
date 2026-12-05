@@ -37,6 +37,16 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('synchronized(ItemRevolver.specialRevolvers)', botania)
         self.assertLess(downloader.index('activeThread = this;'), downloader.index('start();', downloader.index('activeThread = this;')))
 
+    def test_mixer_registration(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        content = (root / 'common/IEContent.java').read_text()
+        client = (root / 'client/ClientProxy.java').read_text()
+        common = (root / 'common/CommonProxy.java').read_text()
+        for text in ('GameRegistry.registerBlock(blockMixer, "mixerPart")', 'registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer.class)', 'MultiblockMixer(blockMixer)'):
+            self.assertIn(text, content)
+        self.assertIn('new blusunrize.immersiveengineering.client.render.TileRenderMixer()', client)
+        self.assertIn('((TileEntityMixer)te).canAccessContainer(player)', common)
+
     def test_mixer_tile_wiring(self):
         tile = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
         for text in ('process.tick(tank, energy, inventory', 'worldObj.isRemote', 'worldObj.blockExists', 'Utils.writeInventory(inventory)', 'tank.writeToNBT', 'pos == ITEM_PORT', 'pos == ENERGY_PORT', 'pos != FLUID_INPUT', 'pos != FLUID_OUTPUT'):

@@ -20,7 +20,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTankInfo;
 import net.minecraftforge.fluids.IFluidHandler;
 
-/** Mixer storage and server tick. Registration and multiblock formation are not yet enabled. */
+/** Mixer storage and server tick for the formed multiblock. */
 public final class TileEntityMixer extends TileEntityMultiblockPart implements ISidedInventory, IEnergyHandler, IFluidHandler
 {
 	public static final int MASTER = 13, ITEM_PORT = 16, FLUID_INPUT = 3, FLUID_OUTPUT = 1, ENERGY_PORT = 22, REDSTONE_PORT = 11;
