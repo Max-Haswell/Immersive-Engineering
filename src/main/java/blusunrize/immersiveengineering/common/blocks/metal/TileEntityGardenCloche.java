@@ -39,14 +39,41 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	public void setClientEnergy(int value) { energy.setEnergyStored(value); }
 	public void setClientWater(int value) { water.setFluid(value > 0 ? new FluidStack(FluidRegistry.WATER, value) : null); }
 
+	private static boolean isSoil(ItemStack stack, net.minecraft.block.Block block)
+	{
+		return stack != null && stack.getItem() == Item.getItemFromBlock(block);
+	}
+
+	private static boolean isSeed(ItemStack stack, net.minecraft.block.Block block)
+	{
+		return stack != null && stack.getItem() == Item.getItemFromBlock(block);
+	}
+
 	private ItemStack harvest()
 	{
 		ItemStack soil = inventory[0], seed = inventory[1];
-		if (soil == null || soil.getItem() != Item.getItemFromBlock(Blocks.dirt) || seed == null) return null;
-		if (seed.getItem() == Items.wheat_seeds) return new ItemStack(Items.wheat, 1);
-		if (seed.getItem() == Items.carrot) return new ItemStack(Items.carrot, 2);
-		if (seed.getItem() == Items.potato) return new ItemStack(Items.potato, 2);
-		if (seed.getItem() == IEContent.itemSeeds) return new ItemStack(IEContent.itemMaterial, 1, 3);
+		if (soil == null || seed == null) return null;
+		Item item = seed.getItem();
+		if (isSoil(soil, Blocks.dirt))
+		{
+			if (item == Items.wheat_seeds) return new ItemStack(Items.wheat, 1);
+			if (item == Items.carrot) return new ItemStack(Items.carrot, 2);
+			if (item == Items.potato) return new ItemStack(Items.potato, 2);
+			if (item == IEContent.itemSeeds) return new ItemStack(IEContent.itemMaterial, 1, 3);
+			if (item == Items.pumpkin_seeds) return new ItemStack(Blocks.pumpkin, 1);
+			if (item == Items.melon_seeds) return new ItemStack(Blocks.melon_block, 1);
+		}
+		if (isSoil(soil, Blocks.soul_sand) && item == Items.nether_wart) return new ItemStack(Items.nether_wart, 2);
+		if (isSoil(soil, Blocks.sand))
+		{
+			if (item == Items.reeds) return new ItemStack(Items.reeds, 2);
+			if (isSeed(seed, Blocks.cactus)) return new ItemStack(Blocks.cactus, 2);
+		}
+		if (isSoil(soil, Blocks.mycelium) || (isSoil(soil, Blocks.dirt) && soil.getItemDamage() == 2))
+		{
+			if (isSeed(seed, Blocks.red_mushroom)) return new ItemStack(Blocks.red_mushroom, 2);
+			if (isSeed(seed, Blocks.brown_mushroom)) return new ItemStack(Blocks.brown_mushroom, 2);
+		}
 		return null;
 	}
 
@@ -143,8 +170,10 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
 		if (stack == null) return false;
-		if (slot == 0) return stack.getItem() == Item.getItemFromBlock(Blocks.dirt);
-		if (slot == 1) return stack.getItem() == Items.wheat_seeds || stack.getItem() == Items.carrot || stack.getItem() == Items.potato || stack.getItem() == IEContent.itemSeeds;
+		if (slot == 0) return isSoil(stack, Blocks.dirt) || isSoil(stack, Blocks.sand) || isSoil(stack, Blocks.soul_sand) || isSoil(stack, Blocks.mycelium);
+		if (slot == 1) return stack.getItem() == Items.wheat_seeds || stack.getItem() == Items.carrot || stack.getItem() == Items.potato || stack.getItem() == IEContent.itemSeeds
+				|| stack.getItem() == Items.pumpkin_seeds || stack.getItem() == Items.melon_seeds || stack.getItem() == Items.nether_wart || stack.getItem() == Items.reeds
+				|| isSeed(stack, Blocks.cactus) || isSeed(stack, Blocks.red_mushroom) || isSeed(stack, Blocks.brown_mushroom);
 		if (slot == 2) return stack.getItem() == Items.dye && stack.getItemDamage() == 15;
 		return false;
 	}
