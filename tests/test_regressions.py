@@ -38,6 +38,17 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'MixerProcessTest'], check=True)
 
+    def test_mixer_formation_transaction(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(base / 'MixerFormationTransaction.java'), str(ROOT / 'tests/MixerFormationTransactionTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerFormationTransactionTest'], check=True)
+        formation = (base / 'MixerFormation.java').read_text()
+        self.assertIn('MixerStructureCheck.canForm', formation)
+        self.assertIn('world.restoringBlockSnapshots = true', formation)
+        self.assertIn('restored.readFromNBT(cell.tileData)', formation)
+        self.assertIn('tile.formed = true', formation)
+
     def test_mixer_layout_and_assets(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
         with tempfile.TemporaryDirectory() as output:
