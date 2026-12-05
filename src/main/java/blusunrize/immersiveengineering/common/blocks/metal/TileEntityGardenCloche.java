@@ -145,10 +145,25 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			}
 		}
 	}
+	/** Do not grow or export when a linked part is absent or its chunk is unloaded. */
+	public boolean hasIntactStructure()
+	{
+		if (worldObj == null || !worldObj.blockExists(xCoord, yCoord, zCoord) || worldObj.getTileEntity(xCoord, yCoord, zCoord) != this) return false;
+		return GardenClocheIntegrity.isIntact(getBlockMetadata(), yCoord, worldObj.getActualHeight(), new GardenClocheIntegrity.PartProbe()
+		{
+			public boolean isPart(int offset, int meta)
+			{
+				int y = yCoord + offset;
+				return worldObj.blockExists(xCoord, y, zCoord) && worldObj.getBlock(xCoord, y, zCoord) == IEContent.blockGardenCloche
+						&& worldObj.getBlockMetadata(xCoord, y, zCoord) == meta
+						&& worldObj.getTileEntity(xCoord, y, zCoord) instanceof TileEntityGardenCloche;
+			}
+		});
+	}
 	@Override
 	public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || isDummy()) return;
+		if (worldObj == null || worldObj.isRemote || isDummy() || !hasIntactStructure()) return;
 		exportOutput();
 		if (worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) return;
 		ItemStack[] results = harvest();

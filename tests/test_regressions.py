@@ -350,6 +350,15 @@ class RegressionChecks(unittest.TestCase):
         self.assertEqual(image[:8], b'\x89PNG\r\n\x1a\n')
         self.assertEqual(struct.unpack('>II', image[16:24]), (16, 16))
 
+    def test_garden_cloche_integrity(self):
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(METAL / 'GardenClocheIntegrity.java'), str(ROOT / 'tests/GardenClocheIntegrityTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheIntegrityTest'], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        self.assertIn('isDummy() || !hasIntactStructure()) return;', tile)
+        self.assertIn('worldObj.blockExists(xCoord, y, zCoord)', tile)
+        self.assertLess(tile.index('!hasIntactStructure()) return;'), tile.index('exportOutput();'))
+
     def test_garden_cloche_rules(self):
         source = METAL / 'GardenClocheLogic.java'
         with tempfile.TemporaryDirectory() as output:
@@ -546,6 +555,16 @@ class RegressionChecks(unittest.TestCase):
             self.assertIn('EventHelper', notes)
             self.assertIn('Immersive.Engineering-v0.7.11-client.jar', notes)
             self.assertIn('Immersive.Engineering-v0.7.11-server.jar', notes)
+            self.assertIn('## Внесённые изменения\n\n- ', notes)
+            custom = Path(tmp) / 'changes'; custom.mkdir()
+            (custom / '0.7.11.md').write_text('- Первое изменение.\n- Второе изменение.\n', encoding='utf-8')
+            env['RELEASE_NOTES_DIR'] = str(custom)
+            subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')], cwd=tmp, env=env, check=True, capture_output=True)
+            curated = (release / 'RELEASE_NOTES.md').read_text()
+            self.assertIn('- Первое изменение.\n- Второе изменение.', curated)
+            (custom / '0.7.11.md').write_text('Не список', encoding='utf-8')
+            invalid = subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')], cwd=tmp, env=env, capture_output=True)
+            self.assertNotEqual(invalid.returncode, 0)
             (release / 'Immersive.Engineering-v0.7.11-client.jar').rename(release / 'ImmersiveXEngineering-v0.7.11-client.jar')
             rejected = subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')],
                                       cwd=tmp, env=env, capture_output=True)

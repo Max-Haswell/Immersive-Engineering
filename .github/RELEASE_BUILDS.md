@@ -11,7 +11,11 @@ The build uses Java 8 and compiles against a pinned checkout of the EventHelper
 1.13.8 source tree, producing its development JAR locally. Other optional mod
 APIs are compile-only dependencies; they are not bundled into the release JAR.
 The workflow verifies the variant metadata and only publishes if both builds
-succeed. Each release uses a unique tag containing the Minecraft version, run
+succeed. For a detailed Russian change list, add a UTF-8 Markdown bullet list at
+`.github/release-notes/<version>.md` for the version in `build.gradle`. The
+release generator validates and uses that file; if absent, it uses bullet points
+from the release commit message or, as a last resort, its subject. Keep notes
+accurate about incomplete features and verify them before publishing. Each release uses a unique tag containing the Minecraft version, run
 ID and attempt, and is not marked as the repository's "latest" release.
 
 Push workflows must exist in the branch being pushed. The workflow is maintained on `arena/7b85b4be-immersive-engineering`; separately copy the workflow and `.github/scripts/release_notes.py` into `master` to enable both branches.
