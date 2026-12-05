@@ -58,6 +58,10 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	@Override public TileEntityAutoWorkbench master() { TileEntityAutoWorkbench m=controller(); return m==this ? null : m; }
 	@Override public float[] getBlockBounds() { return new float[]{0,0,0,1,1,1}; }
+	@Override public net.minecraft.util.AxisAlignedBB getRenderBoundingBox()
+	{
+		return net.minecraft.util.AxisAlignedBB.getBoundingBox(xCoord-2,yCoord-1,zCoord-2,xCoord+3,yCoord+2,zCoord+3);
+	}
 	// Component snapshots and restoration must be implemented before formation is enabled.
 	@Override public ItemStack getOriginalBlock() { return null; }
 	public boolean hasIntactStructure()

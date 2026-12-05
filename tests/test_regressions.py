@@ -111,6 +111,40 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if (!m.energyExport) return false;', tile)
         self.assertIn('player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack)', tile)
 
+    def test_auto_workbench_renderer_assets(self):
+        import importlib.util
+        import struct
+        source = ROOT / 'tools/prepare_autoworkbench_models.py'
+        spec = importlib.util.spec_from_file_location('auto_model', source)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        models = ROOT / 'src/main/resources/assets/immersiveengineering/models/auto_workbench'
+        for name in ('auto_workbench', 'auto_workbench_mirrored'):
+            original = (models / (name + '.obj')).read_text()
+            converted = (models / (name + '_legacy.obj')).read_text()
+            self.assertEqual(converted, module.convert(original))
+            for group in ('workbench', 'assembler', 'conveyor'):
+                self.assertIn('o ' + group + '_quads\n', converted)
+            groups = {}
+            current = None
+            for line in converted.splitlines():
+                if line.startswith('o '):
+                    current = line[2:]
+                    groups[current] = set()
+                elif line.startswith('f '):
+                    groups[current].add(len(line.split()) - 1)
+            self.assertTrue(all(len(sizes) == 1 for sizes in groups.values()))
+            self.assertNotIn('usemtl ', converted)
+            self.assertNotIn('mtllib ', converted)
+            self.assertEqual(sum(line.startswith('f ') for line in original.splitlines()), sum(line.startswith('f ') for line in converted.splitlines()))
+        texture = ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/auto_workbench_conveyor_static.png'
+        self.assertEqual(struct.unpack('>II', texture.read_bytes()[16:24]), (16,16))
+        renderer = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderAutoWorkbench.java').read_text()
+        for group in ('workbench', 'assembler', 'conveyor'):
+            self.assertIn('renderOnly("' + group + '_triangles","' + group + '_quads")', renderer)
+        self.assertIn('workbench.pos!=TileEntityAutoWorkbench.MASTER', renderer)
+        self.assertIn('finally { GL11.glPopAttrib(); GL11.glPopMatrix(); }', renderer)
+
     def test_auto_workbench_block_lifecycle(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_formation_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_block_stubs').rglob('*.java'))
