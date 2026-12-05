@@ -295,6 +295,13 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('item == Items.pumpkin_seeds || item == Items.melon_seeds) && growth > .5f', renderer)
         self.assertIn('double bottom = 1.065 + (growth-1)*section', renderer)
 
+    def test_cloche_et_futurum_beetroot(self):
+        helper = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat/EtFuturumHelper.java').read_text()
+        self.assertIn('findItemStack("etfuturum", "beetroot_seeds", 1)', helper)
+        self.assertIn('findItemStack("etfuturum", "beetroot", 2)', helper)
+        self.assertIn('findBlock("etfuturum", "beetroots")', helper)
+        self.assertIn('GardenClocheRecipe.register(seed, new ItemStack(Blocks.dirt), new ItemStack[]{beetroot, seed}, crop, 7)', helper)
+
     def test_cloche_mod_fertilizer_integration(self):
         compat = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat'
         forestry = (compat / 'ForestryHelper.java').read_text()

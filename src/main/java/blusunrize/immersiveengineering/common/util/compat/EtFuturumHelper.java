@@ -2,6 +2,11 @@ package blusunrize.immersiveengineering.common.util.compat;
 
 import java.lang.reflect.Field;
 
+import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import cpw.mods.fml.common.registry.GameRegistry;
+import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.item.ItemStack;
@@ -55,5 +60,12 @@ public class EtFuturumHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		// EFR registers these only when beetroot is enabled. Older Et Futurum
+		// variants lacking any component simply skip this optional recipe.
+		ItemStack seed = GameRegistry.findItemStack("etfuturum", "beetroot_seeds", 1);
+		ItemStack beetroot = GameRegistry.findItemStack("etfuturum", "beetroot", 2);
+		Block crop = GameRegistry.findBlock("etfuturum", "beetroots");
+		if (seed != null && seed.getItem() != null && beetroot != null && beetroot.getItem() != null && crop != null)
+			GardenClocheRecipe.register(seed, new ItemStack(Blocks.dirt), new ItemStack[]{beetroot, seed}, crop, 7);
 	}
 }
