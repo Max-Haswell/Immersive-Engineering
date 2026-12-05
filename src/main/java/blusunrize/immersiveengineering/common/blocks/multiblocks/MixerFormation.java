@@ -73,6 +73,7 @@ public final class MixerFormation
 				TileEntityMixer tile = (TileEntityMixer)current;
 				tile.pos = cell.position; tile.offset = cell.offset.clone(); tile.facing = facing; tile.mirrored = mirrored;
 				tile.setOriginalTileData(cell.tileData);
+				if (cell.position == TileEntityMixer.MASTER) tile.setOwner(player);
 				return true;
 			}
 			public void restore(int index)

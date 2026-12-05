@@ -1,0 +1,27 @@
+import blusunrize.immersiveengineering.common.blocks.metal.MixerActiveFluidOutput;
+import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
+import net.minecraftforge.fluids.FluidStack;
+
+public class MixerActiveFluidOutputTest {
+    static void check(boolean v) { if(!v) throw new AssertionError(); }
+    static class Receiver implements MixerActiveFluidOutput.Receiver {
+        int received, calls; boolean secondOnly, shortCommit;
+        public int fill(FluidStack s, boolean execute) {
+            if (secondOnly && s.isFluidEqual(new FluidStack("a",1,""))) return 0;
+            int n=Math.min(s.amount,shortCommit && execute ? 10 : 100);
+            if(execute) { received+=n; calls++; }
+            return n;
+        }
+    }
+    public static void main(String[] args) {
+        MultiFluidTank tank = new MultiFluidTank(8000);
+        tank.fill(new FluidStack("a",50,""),true); tank.fill(new FluidStack("b",100,""),true);
+        Receiver r=new Receiver();
+        check(MixerActiveFluidOutput.transfer(tank,r,80)==80 && r.received==80 && r.calls==2 && tank.getFluidAmount()==70);
+        check(MixerActiveFluidOutput.transfer(tank,r,0)==0 && tank.getFluidAmount()==70);
+        tank.fill(new FluidStack("a",20,""),true); r.secondOnly=true; r.shortCommit=true;
+        check(MixerActiveFluidOutput.transfer(tank,r,80)==10 && tank.getFluidAmount()==80);
+        check(tank.drain(new FluidStack("a",99,""),false).amount==20);
+        check(tank.drain(new FluidStack("b",99,""),false).amount==60);
+    }
+}

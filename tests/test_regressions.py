@@ -83,6 +83,19 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if (!m.energyExport) return false;', tile)
         self.assertIn('player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack)', tile)
 
+    def test_mixer_active_fluid_output(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [root / 'blusunrize/immersiveengineering/common/util/inventory/MultiFluidTank.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerActiveFluidOutput.java', ROOT / 'tests/MixerActiveFluidOutputTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerActiveFluidOutputTest'], check=True)
+        tile = (root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
+        self.assertIn('owner.canInteract(null, tx, ty, tz', tile)
+        self.assertIn('worldObj.getTileEntity(tx, ty, tz) != target', tile)
+        self.assertIn('m.transferringFluid', tile)
+        self.assertIn('owner.readFromNBT(nbt.getCompoundTag("mixerOwner"))', tile)
+
     def test_mixer_fluid_output(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))

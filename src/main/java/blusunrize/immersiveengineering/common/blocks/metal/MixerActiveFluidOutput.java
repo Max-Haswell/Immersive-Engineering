@@ -1,0 +1,38 @@
+package blusunrize.immersiveengineering.common.blocks.metal;
+
+import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
+import net.minecraftforge.fluids.FluidStack;
+
+/** Bounded, per-layer transfer. The caller is responsible for permissions and reentrancy. */
+public final class MixerActiveFluidOutput
+{
+	public interface Receiver { int fill(FluidStack stack, boolean execute); }
+	private MixerActiveFluidOutput() {}
+	public static int transfer(MultiFluidTank tank, Receiver receiver, int limit)
+	{
+		if (tank == null || receiver == null || limit <= 0) return 0;
+		int total = 0;
+		for (FluidStack layer : tank.getFluids())
+		{
+			int offer = Math.min(layer.amount, limit-total);
+			if (offer <= 0) break;
+			FluidStack request = layer.copy(); request.amount = offer;
+			int simulated = Math.max(0, Math.min(offer, receiver.fill(request.copy(), false)));
+			if (simulated <= 0) continue;
+			request.amount = simulated;
+			FluidStack removed = tank.drain(request, true);
+			if (removed == null) continue;
+			int accepted = 0;
+			try { accepted = Math.max(0, Math.min(removed.amount, receiver.fill(removed.copy(), true))); }
+			finally
+			{
+				if (accepted < removed.amount)
+				{
+					FluidStack remainder = removed.copy(); remainder.amount -= accepted; tank.fill(remainder, true);
+				}
+			}
+			total += accepted;
+		}
+		return total;
+	}
+}

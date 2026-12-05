@@ -6,7 +6,9 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.nbt.NBTTagCompound;
 public class TileEntityMixer extends TileEntity {
     public static final Block LIGHT=new Block("light"), REDSTONE=new Block("redstone"), PIPE=new Block("pipe"), SCAFFOLD=new Block("scaffold"), SHEET=new Block("sheet"), FENCE=new Block("fence"), MACHINE=new Block("machine");
+    public static final int MASTER=13;
     public boolean formed,mirrored,empty=true; public int pos=-1,facing=2; public int[] offset={0,0,0};
+    public void setOwner(net.minecraft.entity.player.EntityPlayer player) {}
     private NBTTagCompound originalTileData;
     public void setOriginalTileData(NBTTagCompound data) { originalTileData=data==null?null:data.copy(); }
     public NBTTagCompound getOriginalTileData() { return originalTileData==null?null:originalTileData.copy(); }
