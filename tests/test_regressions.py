@@ -182,6 +182,24 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('return special != null ? special : this.revolverDefaultTexture;', code)
         self.assertIn('revolverIcons.clear()', code)
 
+    def test_cloche_original_gui_and_expanded_inventory(self):
+        import hashlib
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        tile = (base / 'common/blocks/metal/TileEntityGardenCloche.java').read_text()
+        container = (base / 'common/gui/ContainerGardenCloche.java').read_text()
+        gui = (base / 'client/gui/GuiGardenCloche.java').read_text()
+        image = (ROOT / 'src/main/resources/assets/immersiveengineering/textures/gui/belljar.png').read_bytes()
+        self.assertEqual(hashlib.sha256(image).hexdigest(), '179a5df16df30ae8a8004efbe9d9ae258bbb80c1b7feb157d704fab366a47897')
+        self.assertIn('Utils.readInventory(nbt.getTagList("inventory", 10), 7)', tile)
+        self.assertIn('private static final int[] OUTPUT = {3, 4, 5, 6}', tile)
+        self.assertIn('slot >= 3 && slot < 7', tile)
+        self.assertIn('ItemStack.areItemStackTagsEqual(current, result)', tile)
+        self.assertIn('int outputSlot = findOutputSlot(result)', tile)
+        self.assertIn('mergeItemStack(original, 7, 43, true)', container)
+        self.assertIn('3 + i, 116 + i % 2 * 18, 34 + i / 2 * 18', container)
+        self.assertIn('tile.getProgress()', gui)
+        self.assertIn('tile.getWaterTank()', gui)
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

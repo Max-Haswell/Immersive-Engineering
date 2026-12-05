@@ -1031,3 +1031,5 @@ item.ImmersiveEngineering.maintenanceKit.name=Maintenance Kit
 
 tile.ImmersiveEngineering.gardenCloche.name=Garden Cloche
 container.ImmersiveEngineering.gardenCloche=Garden Cloche
+
+desc.ImmersiveEngineering.gardenCloche.progress=Growth

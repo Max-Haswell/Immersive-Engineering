@@ -1,38 +1,49 @@
 package blusunrize.immersiveengineering.client.gui;
 
+import java.util.ArrayList;
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
 import blusunrize.immersiveengineering.common.gui.ContainerGardenCloche;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.StatCollector;
 import org.lwjgl.opengl.GL11;
 
+/** The original 1.12.2 belljar GUI texture, adapted to the 1.7.10 machine. */
 public final class GuiGardenCloche extends GuiContainer
 {
+	private static final String TEXTURE = "immersiveengineering:textures/gui/belljar.png";
 	private final TileEntityGardenCloche tile;
 	public GuiGardenCloche(InventoryPlayer inventory, TileEntityGardenCloche tile)
 	{
 		super(new ContainerGardenCloche(inventory, tile));
 		this.tile = tile;
 	}
-	@Override protected void drawGuiContainerForegroundLayer(int x, int y)
+	@Override public void drawScreen(int mx, int my, float partial)
 	{
-		fontRendererObj.drawString(StatCollector.translateToLocal("container.ImmersiveEngineering.gardenCloche"), 8, 6, 0x404040);
-		fontRendererObj.drawString(tile.getEnergy() + " / 16000 RF", 8, 57, 0x404040);
-		fontRendererObj.drawString(tile.getWater() + " / 4000 mB", 8, 68, 0x404040);
-		fontRendererObj.drawString((tile.getProgress() * 100 / TileEntityGardenCloche.MAX_PROGRESS) + "%", 130, 57, 0x404040);
+		super.drawScreen(mx, my, partial);
+		ArrayList<String> tooltip = new ArrayList<String>();
+		ClientUtils.handleGuiTank(tile.getWaterTank(), guiLeft+8, guiTop+8, 16, 47, 176, 30, 20, 51, mx, my, TEXTURE, tooltip);
+		if (mx >= guiLeft+30 && mx < guiLeft+37 && my >= guiTop+22 && my < guiTop+68)
+			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.progress") + ": " + tile.getProgress()*100/TileEntityGardenCloche.MAX_PROGRESS + "%");
+		if (mx >= guiLeft+158 && mx < guiLeft+165 && my >= guiTop+22 && my < guiTop+68)
+			tooltip.add(tile.getEnergy()+" / 16000 RF");
+		if (!tooltip.isEmpty())
+		{
+			ClientUtils.drawHoveringText(tooltip, mx, my, fontRendererObj, guiLeft+xSize, -1);
+			RenderHelper.enableGUIStandardItemLighting();
+		}
 	}
 	@Override protected void drawGuiContainerBackgroundLayer(float partialTicks, int mouseX, int mouseY)
 	{
 		GL11.glColor4f(1, 1, 1, 1);
-		ClientUtils.bindTexture("immersiveengineering:textures/gui/workbench.png");
+		ClientUtils.bindTexture(TEXTURE);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
-		for (Object value : inventorySlots.inventorySlots)
-		{
-			net.minecraft.inventory.Slot slot = (net.minecraft.inventory.Slot)value;
-			if (slot.inventory == tile)
-				drawRect(guiLeft + slot.xDisplayPosition - 1, guiTop + slot.yDisplayPosition - 1, guiLeft + slot.xDisplayPosition + 17, guiTop + slot.yDisplayPosition + 17, 0xff777777);
-		}
+		ClientUtils.handleGuiTank(tile.getWaterTank(), guiLeft+8, guiTop+8, 16, 47, 176, 30, 20, 51, mouseX, mouseY, TEXTURE, null);
+		int growth = 46 * tile.getProgress() / TileEntityGardenCloche.MAX_PROGRESS;
+		int energy = 46 * tile.getEnergy() / 16000;
+		ClientUtils.drawGradientRect(guiLeft+30, guiTop+68-growth, guiLeft+37, guiTop+68, 0xff95ed00, 0xff8a5a00);
+		ClientUtils.drawGradientRect(guiLeft+158, guiTop+68-energy, guiLeft+165, guiTop+68, 0xffb51500, 0xff600b00);
 	}
 }

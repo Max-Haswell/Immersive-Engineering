@@ -1031,3 +1031,5 @@ item.ImmersiveEngineering.maintenanceKit.name=Набор для обслужив
 
 tile.ImmersiveEngineering.gardenCloche.name=Садовый клош
 container.ImmersiveEngineering.gardenCloche=Садовый клош
+
+desc.ImmersiveEngineering.gardenCloche.progress=Рост

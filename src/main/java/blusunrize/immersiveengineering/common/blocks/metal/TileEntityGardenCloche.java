@@ -26,13 +26,14 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	public static final int MAX_PROGRESS = 200;
 	private final EnergyStorage energy = new EnergyStorage(16000, 256);
 	private final FluidTank water = new FluidTank(4000);
-	private ItemStack[] inventory = new ItemStack[4];
+	private ItemStack[] inventory = new ItemStack[7];
 	private int progress;
 	private static final int[] INPUT = {0, 1, 2};
-	private static final int[] OUTPUT = {3};
+	private static final int[] OUTPUT = {3, 4, 5, 6};
 
 	public int getProgress() { return progress; }
 	public int getWater() { return water.getFluidAmount(); }
+	public FluidTank getWaterTank() { return water; }
 	public int getEnergy() { return energy.getEnergyStored(); }
 	public void setClientProgress(int value) { progress = value; }
 	public void setClientEnergy(int value) { energy.setEnergyStored(value); }
@@ -49,6 +50,21 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		return null;
 	}
 
+	/** Prefer a matching stack; old saves keep their original output in slot 3. */
+	private int findOutputSlot(ItemStack result)
+	{
+		int empty = -1;
+		for (int slot = 3; slot < inventory.length; slot++)
+		{
+			ItemStack current = inventory[slot];
+			if (current == null) { if (empty < 0) empty = slot; }
+			else if (current.isItemEqual(result) && ItemStack.areItemStackTagsEqual(current, result)
+					&& GardenClocheLogic.canFit(current.stackSize, result.stackSize, Math.min(getInventoryStackLimit(), result.getMaxStackSize())))
+				return slot;
+		}
+		return empty >= 0 && GardenClocheLogic.canFit(0, result.stackSize, Math.min(getInventoryStackLimit(), result.getMaxStackSize())) ? empty : -1;
+	}
+
 	@Override
 	public void updateEntity()
 	{
@@ -59,10 +75,9 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			if (progress != 0) { progress = 0; markDirty(); }
 			return;
 		}
-		ItemStack output = inventory[3];
-		int present = output == null ? 0 : output.stackSize;
-		if ((output != null && (!output.isItemEqual(result) || !ItemStack.areItemStackTagsEqual(output, result)))
-				|| !GardenClocheLogic.canFit(present, result.stackSize, result.getMaxStackSize())) return;
+		int outputSlot = findOutputSlot(result);
+		if (outputSlot < 0) return;
+		ItemStack output = inventory[outputSlot];
 		if (energy.getEnergyStored() < 8 || water.getFluidAmount() < 1 || water.getFluid() == null || water.getFluid().getFluid() != FluidRegistry.WATER) return;
 		energy.extractEnergy(8, false);
 		water.drain(1, true);
@@ -70,7 +85,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		progress = GardenClocheLogic.advance(progress, fertilized, MAX_PROGRESS);
 		if (progress >= MAX_PROGRESS)
 		{
-			if (output == null) inventory[3] = result;
+			if (output == null) inventory[outputSlot] = result;
 			else output.stackSize += result.stackSize;
 			if (fertilized && --inventory[2].stackSize <= 0) inventory[2] = null;
 			progress = 0;
@@ -82,7 +97,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	{
 		energy.readFromNBT(nbt);
 		water.readFromNBT(nbt.getCompoundTag("water"));
-		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 4);
+		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 7);
 		progress = Math.max(0, Math.min(MAX_PROGRESS, nbt.getInteger("progress")));
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
@@ -135,7 +150,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public int[] getAccessibleSlotsFromSide(int side) { return side == 0 ? OUTPUT.clone() : INPUT.clone(); }
 	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return side != 0 && isItemValidForSlot(slot, stack); }
-	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return side == 0 && slot == 3; }
+	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return side == 0 && slot >= 3 && slot < 7; }
 	@Override public int receiveEnergy(ForgeDirection from, int amount, boolean simulate)
 	{
 		int received = energy.receiveEnergy(Math.max(0, amount), simulate); if (!simulate && received > 0) markDirty(); return received;
