@@ -476,6 +476,13 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('tile.markDirty()', container)
         self.assertIn('detectAndSendChanges()', container)
 
+    def test_fluorescent_tube_placement(self):
+        source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/items/ItemFluorescentTube.java'
+        stubs = list((ROOT / 'tests/tube_placement_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + [source, ROOT / 'tests/FluorescentTubePlacementTest.java']], check=True)
+            subprocess.run(['java', '-cp', output, 'FluorescentTubePlacementTest'], check=True)
+
     def test_fluorescent_tube_registration_and_resources(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         content = (base / 'common/IEContent.java').read_text()
