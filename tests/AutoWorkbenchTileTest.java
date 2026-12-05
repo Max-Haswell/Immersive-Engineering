@@ -45,9 +45,13 @@ public class AutoWorkbenchTileTest {
             for(int i=0;i<90;i++) check(parts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
             w.powered=true; m.updateEntity(); check(m.getProgress()==0 && m.getStoredEnergy()==23040);
             w.powered=false; for(int i=0;i<10;i++) m.updateEntity(); check(m.getProgress()==10 && m.getStoredEnergy()==21760);
+            NBTTagCompound source=new NBTTagCompound(); source.setInteger("beltFacing",5); m.setOriginalTileData(source);
+            source.setInteger("beltFacing",3); check(m.getOriginalTileData().getInteger("beltFacing")==5);
             NBTTagCompound saved=new NBTTagCompound(); m.writeCustomNBT(saved,false);
             World reload=new World(); TileEntityAutoWorkbench[] newParts=create(reload,facing,mirror); TileEntityAutoWorkbench restored=newParts[13]; restored.readCustomNBT(saved,false);
             check(restored.hasIntactStructure() && restored.getProgress()==10);
+            NBTTagCompound copy=restored.getOriginalTileData(); copy.setInteger("beltFacing",2);
+            check(restored.getOriginalTileData().getInteger("beltFacing")==5);
             int[] missing=TileEntityAutoWorkbench.partOffset(0,facing,mirror); reload.unloaded.add(World.key(10+missing[0],50+missing[1],10+missing[2]));
             restored.updateEntity(); check(restored.getProgress()==10 && restored.getStoredEnergy()==21760);
             reload.unloaded.clear(); for(int i=10;i<180;i++) restored.updateEntity();

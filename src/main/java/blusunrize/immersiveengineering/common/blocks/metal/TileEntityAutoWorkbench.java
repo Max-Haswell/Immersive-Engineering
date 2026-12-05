@@ -28,6 +28,10 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private ItemStack[] inventory = new ItemStack[18];
 	private final EnergyStorage energy = new EnergyStorage(32000, 256, 256);
 	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
+	private NBTTagCompound originalTileData;
+	/** Saved component state is copied on input and output to prevent aliasing. */
+	public void setOriginalTileData(NBTTagCompound data) { originalTileData=data==null ? null : (NBTTagCompound)data.copy(); }
+	public NBTTagCompound getOriginalTileData() { return originalTileData==null ? null : (NBTTagCompound)originalTileData.copy(); }
 
 	/** Position relative to the master, rather than the upper-front structure origin. */
 	public static int[] partOffset(int position, int facing, boolean mirrored)
@@ -139,7 +143,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	@Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
-		super.readCustomNBT(nbt,descPacket); facing=nbt.getInteger("facing"); if(facing<2 || facing>5) facing=2;
+		super.readCustomNBT(nbt,descPacket); setOriginalTileData(nbt.hasKey("workbenchOriginalTile",10) ? nbt.getCompoundTag("workbenchOriginalTile") : null); facing=nbt.getInteger("facing"); if(facing<2 || facing>5) facing=2;
 		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
 		if (selectedRecipe < -1 || selectedRecipe >= 32766) selectedRecipe=-1;
 		energy.readFromNBT(nbt); energy.setEnergyStored(energy.getEnergyStored());
@@ -149,6 +153,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.writeCustomNBT(nbt,descPacket); nbt.setInteger("facing",facing); nbt.setInteger("selectedRecipe",selectedRecipe);
+		if (originalTileData!=null) nbt.setTag("workbenchOriginalTile",originalTileData.copy());
 		energy.writeToNBT(nbt); nbt.setTag("inventory",Utils.writeInventory(inventory));
 		if (!descPacket) nbt.setTag("workbenchProcess",process.writeToNBT());
 	}
