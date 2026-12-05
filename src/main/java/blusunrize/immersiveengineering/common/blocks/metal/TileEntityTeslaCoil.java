@@ -4,7 +4,7 @@ import java.util.List;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.entities.EntityFluorescentTube;
 import cofh.api.energy.EnergyStorage;
-import cofh.api.energy.IEnergyReceiver;
+import cofh.api.energy.IEnergyHandler;
 import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
@@ -13,18 +13,30 @@ import net.minecraft.util.MathHelper;
 import net.minecraftforge.common.util.ForgeDirection;
 
 /** Unregistered prototype: emits only non-damaging pulses to permitted fluorescent tubes. */
-public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyReceiver
+public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHandler
 {
 	public final EnergyStorage energyStorage=new EnergyStorage(48000,256,48000);
 	private final Protection.TileOwner owner=new Protection.TileOwner(this);
-	private boolean lowPower,emitting;
+	private boolean lowPower,emitting,energyExport;
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
 	public boolean hasOwner() { return owner.hasOwner(); }
+	public void markEnergyChanged() { markDirty(); if(worldObj!=null && !worldObj.isRemote) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord); }
 	public boolean isLowPower() { return lowPower; }
+	/** Do not discard energy or remove the tile while a field callback is in progress. */
+	public boolean isEmptyForRemoval() { return !emitting && energyStorage.getEnergyStored()==0; }
+	public boolean toggleEnergyExport(EntityPlayer player)
+	{
+		if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj || emitting
+				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
+				|| player.getDistanceSq(xCoord+.5,yCoord+.5,zCoord+.5)>64
+				|| !player.canPlayerEdit(xCoord,yCoord,zCoord,1,player.getHeldItem())
+				|| Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,1)) return false;
+		energyExport=!energyExport; markEnergyChanged(); return true;
+	}
 	/** Called by the receiving tube as well as the scanner; never load a chunk. */
 	public boolean canActivate(EntityFluorescentTube tube,boolean pulseLowPower)
 	{
-		if(worldObj==null || worldObj.isRemote || !owner.hasOwner() || tube==null || tube.isDead || tube.worldObj!=worldObj
+		if(worldObj==null || worldObj.isRemote || energyExport || !owner.hasOwner() || tube==null || tube.isDead || tube.worldObj!=worldObj
 				|| pulseLowPower!=lowPower || !worldObj.blockExists(xCoord,yCoord,zCoord)
 				|| worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this || !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)
 				|| energyStorage.getEnergyStored()<1) return false;
@@ -45,7 +57,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyRece
 	}
 	@Override public void updateEntity()
 	{
-		if(worldObj==null || worldObj.isRemote || emitting || !owner.hasOwner() || energyStorage.getEnergyStored()<1
+		if(worldObj==null || worldObj.isRemote || energyExport || emitting || !owner.hasOwner() || energyStorage.getEnergyStored()<1
 				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
 				|| !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)
 				|| (worldObj.getTotalWorldTime()&31)!=((xCoord^zCoord)&31)) return;
@@ -70,15 +82,20 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyRece
 	@Override public boolean canConnectEnergy(ForgeDirection from) { return from!=null && from!=ForgeDirection.UNKNOWN; }
 	@Override public int receiveEnergy(ForgeDirection from,int amount,boolean simulate)
 	{
-		if(worldObj==null || worldObj.isRemote || !canConnectEnergy(from) || amount<=0) return 0;
-		int accepted=energyStorage.receiveEnergy(amount,simulate); if(!simulate && accepted>0) markDirty(); return accepted;
+		if(worldObj==null || worldObj.isRemote || !canConnectEnergy(from) || energyExport || amount<=0) return 0;
+		int accepted=energyStorage.receiveEnergy(amount,simulate); if(!simulate && accepted>0) markEnergyChanged(); return accepted;
+	}
+	@Override public int extractEnergy(ForgeDirection from,int amount,boolean simulate)
+	{
+		if(worldObj==null || worldObj.isRemote || !canConnectEnergy(from) || !energyExport || emitting || amount<=0) return 0;
+		int extracted=energyStorage.extractEnergy(Math.min(256,amount),simulate); if(!simulate && extracted>0) markEnergyChanged(); return extracted;
 	}
 	@Override public int getEnergyStored(ForgeDirection from) { return energyStorage.getEnergyStored(); }
 	@Override public int getMaxEnergyStored(ForgeDirection from) { return energyStorage.getMaxEnergyStored(); }
 	@Override public void readCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{
 		energyStorage.readFromNBT(nbt); energyStorage.setEnergyStored(energyStorage.getEnergyStored()); lowPower=nbt.getBoolean("lowPower");
-		if(!descPacket) owner.readFromNBT(nbt.getCompoundTag("teslaOwner"));
+		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; }
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{

@@ -1,0 +1,44 @@
+package blusunrize.immersiveengineering.common.blocks.metal;
+
+import blusunrize.immersiveengineering.ImmersiveEngineering;
+import blusunrize.immersiveengineering.common.util.Utils;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.block.BlockContainer;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.Explosion;
+import net.minecraft.world.World;
+
+/** Unregistered, single-block prototype. The upstream two-block model is not yet implemented. */
+public final class BlockTeslaCoil extends BlockContainer
+{
+	public BlockTeslaCoil()
+	{
+		super(Material.iron); setBlockName(ImmersiveEngineering.MODID+".teslaCoil");
+		setBlockTextureName("immersiveengineering:metal_device1_teslacoil"); setHardness(3f); setResistance(15f);
+	}
+	@Override public TileEntity createNewTileEntity(World world,int meta) { return new TileEntityTeslaCoil(); }
+	@Override public int getMobilityFlag() { return 2; }
+	@Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean willHarvest)
+	{
+		TileEntity tile=world.getTileEntity(x,y,z);
+		if(!(tile instanceof TileEntityTeslaCoil) || !((TileEntityTeslaCoil)tile).isEmptyForRemoval() || player==null) return false;
+		if(!world.isRemote && (player.worldObj!=world || player.getDistanceSq(x+.5,y+.5,z+.5)>64
+				|| !player.canPlayerEdit(x,y,z,1,player.getHeldItem()) || Protection.cantBreak(player,x,y,z)
+				|| Protection.cantInteract(player,player.getHeldItem(),x,y,z,1))) return false;
+		return super.removedByPlayer(world,player,x,y,z,willHarvest);
+	}
+	@Override public void onBlockExploded(World world,int x,int y,int z,Explosion explosion)
+	{
+		TileEntity tile=world.getTileEntity(x,y,z);
+		if(tile instanceof TileEntityTeslaCoil && ((TileEntityTeslaCoil)tile).isEmptyForRemoval()) super.onBlockExploded(world,x,y,z,explosion);
+	}
+	@Override public boolean onBlockActivated(World world,int x,int y,int z,EntityPlayer player,int side,float hx,float hy,float hz)
+	{
+		if(player==null || !player.isSneaking() || !Utils.isHammer(player.getHeldItem())) return false;
+		TileEntity tile=world.getTileEntity(x,y,z); if(!(tile instanceof TileEntityTeslaCoil)) return false;
+		if(!world.isRemote) ((TileEntityTeslaCoil)tile).toggleEnergyExport(player);
+		return true;
+	}
+}

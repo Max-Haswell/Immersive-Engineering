@@ -26,5 +26,14 @@ public class TeslaCoilPrototypeTest {
   t.recursive=false;restored.updateEntity();check(t.pulses==2 && restored.getEnergyStored(ForgeDirection.UP)==254);
   saved.setInteger("Energy",-1);restored.readCustomNBT(saved,false);check(restored.getEnergyStored(ForgeDirection.UP)==0);
   check(restored.receiveEnergy(ForgeDirection.UNKNOWN,10,false)==0);
+  check(restored.isEmptyForRemoval()); restored.receiveEnergy(ForgeDirection.UP,200,false); check(!restored.isEmptyForRemoval());
+  EntityPlayer actor=new EntityPlayer(); actor.worldObj=w; actor.distance=65; check(!restored.toggleEnergyExport(actor)); actor.distance=0;
+  Protection.deny=true; check(!restored.toggleEnergyExport(actor)); Protection.deny=false;
+  check(restored.toggleEnergyExport(actor)); check(restored.receiveEnergy(ForgeDirection.UP,10,false)==0);
+  w.time=0;restored.updateEntity();check(t.pulses==2);
+  check(restored.extractEnergy(ForgeDirection.UP,1000,true)==200 && restored.getEnergyStored(ForgeDirection.UP)==200);
+  check(restored.extractEnergy(ForgeDirection.UP,1000,false)==200 && restored.isEmptyForRemoval());
+  restored.writeCustomNBT(saved,false); restored.readCustomNBT(saved,false);
+  check(restored.extractEnergy(ForgeDirection.UP,1,false)==0 && restored.receiveEnergy(ForgeDirection.UP,1,false)==1);
  }
 }

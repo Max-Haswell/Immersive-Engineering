@@ -419,10 +419,22 @@ class RegressionChecks(unittest.TestCase):
         for lang in ('en_US', 'ru_RU'):
             self.assertIn('item.ImmersiveEngineering.engineersShield.name=', (assets / ('lang/' + lang + '.lang')).read_text())
 
+    def test_tesla_block_prototype(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java')) + list((ROOT / 'tests/tesla_block_stubs').rglob('*.java'))
+        sources = [root / 'common/blocks/multiblocks/MixerLayout.java', root / 'common/blocks/metal/BlockTeslaCoil.java', root / 'common/blocks/metal/ItemBlockTeslaCoil.java', ROOT / 'tests/TeslaCoilBlockTest.java', ROOT / 'tests/TeslaCoilPlacementTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'TeslaCoilBlockTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'TeslaCoilPlacementTest'], check=True)
+        item = (root / 'common/blocks/metal/ItemBlockTeslaCoil.java').read_text()
+        for value in ('player.worldObj!=world', 'player.canPlayerEdit', 'Protection.cantBreak', 'Protection.cantInteract', '.setOwner(player)'):
+            self.assertIn(value, item)
+
     def test_tesla_coil_prototype(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/tesla_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java'))
-        sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java')]
+        sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java')]
         sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TeslaCoilPrototypeTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)

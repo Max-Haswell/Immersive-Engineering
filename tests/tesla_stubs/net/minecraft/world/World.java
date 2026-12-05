@@ -10,6 +10,7 @@ public class World {
  public TileEntity getTileEntity(int x,int y,int z){return tile!=null && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z ? tile : null;}
  public boolean isBlockIndirectlyGettingPowered(int x,int y,int z){return powered;}
  public long getTotalWorldTime(){return time;}
+ public void markBlockForUpdate(int x,int y,int z){}
  public List<Entity> getEntitiesWithinAABB(Class<?> type,AxisAlignedBB box){
   queries++; List<Entity> out=new ArrayList<Entity>(); for(Entity e:entities) if(type.isInstance(e) && e.posX>=box.a && e.posX<=box.d && e.posY>=box.b && e.posY<=box.e && e.posZ>=box.c && e.posZ<=box.f)out.add(e); return out;
  }

@@ -8,7 +8,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.Explosion;
 public abstract class BlockContainer extends Block {
  public BlockContainer(Material material) { super("container"); }
- public void setBlockName(String n) {} public void setHardness(float h) {} public void setResistance(float r) {}
+ public void setBlockTextureName(String n) {} public void setBlockName(String n) {} public void setHardness(float h) {} public void setResistance(float r) {}
  public abstract TileEntity createNewTileEntity(World w,int m);
  public int getRenderType(){return 0;} public boolean isOpaqueCube(){return true;} public boolean renderAsNormalBlock(){return true;} public int getMobilityFlag(){return 0;}
  public ArrayList<ItemStack> getDrops(World w,int x,int y,int z,int m,int f){return new ArrayList<ItemStack>();}

@@ -4,6 +4,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 public class Protection {
  public static boolean deny,denyDamage;
+ public static boolean cantInteract(EntityPlayer p,Object stack,int x,int y,int z,int side){return deny;}
  public static final class TileOwner {
   boolean owned; public TileOwner(net.minecraft.tileentity.TileEntity tile){}
   public void setRealPlayer(EntityPlayer p){if(p!=null)owned=true;} public boolean hasOwner(){return owned;}

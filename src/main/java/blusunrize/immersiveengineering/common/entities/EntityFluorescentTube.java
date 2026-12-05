@@ -57,7 +57,7 @@ public final class EntityFluorescentTube extends Entity implements ITeslaEntity
 		TileEntityTeslaCoil coil=(TileEntityTeslaCoil)source;
 		if (coil.canActivate(this,lowPower) && charge.pulse(coil.energyStorage,posX-(source.xCoord+.5),posY-(source.yCoord+.5),posZ-(source.zCoord+.5),lowPower))
 		{
-			coil.markDirty(); dataWatcher.updateObject(ACTIVE, Byte.valueOf((byte)1));
+			coil.markEnergyChanged(); dataWatcher.updateObject(ACTIVE, Byte.valueOf((byte)1));
 		}
 	}
 	@Override public boolean interactFirst(EntityPlayer player)

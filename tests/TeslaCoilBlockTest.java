@@ -1,0 +1,23 @@
+import blusunrize.immersiveengineering.common.blocks.metal.BlockTeslaCoil;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityTeslaCoil;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.Explosion;
+import net.minecraft.world.World;
+public class TeslaCoilBlockTest {
+ static void check(boolean ok){if(!ok)throw new AssertionError();}
+ public static void main(String[] args){
+  BlockTeslaCoil b=new BlockTeslaCoil();World w=new World();EntityPlayer p=new EntityPlayer();p.worldObj=w;
+  TileEntityTeslaCoil c=new TileEntityTeslaCoil();w.putTile(10,20,30,b,c);
+  check(b.createNewTileEntity(w,0) instanceof TileEntityTeslaCoil && b.getMobilityFlag()==2);
+  c.empty=false;check(!b.removedByPlayer(w,p,10,20,30,true)); b.onBlockExploded(w,10,20,30,new Explosion());check(w.getTileEntity(10,20,30)==c);
+  check(!b.onBlockActivated(w,10,20,30,p,1,0,0,0)); p.sneaking=true;p.held=new ItemStack(b,0);
+  check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.toggles==1);
+  w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.toggles==1);w.isRemote=false;
+  c.empty=true;Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
+  check(!b.removedByPlayer(w,p,10,20,30,true));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
+  p.distance=65;check(!b.removedByPlayer(w,p,10,20,30,true));p.distance=0;
+  check(b.removedByPlayer(w,p,10,20,30,true) && w.getTileEntity(10,20,30)==null);
+ }
+}
