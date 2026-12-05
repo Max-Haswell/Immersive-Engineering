@@ -419,6 +419,18 @@ class RegressionChecks(unittest.TestCase):
         for lang in ('en_US', 'ru_RU'):
             self.assertIn('item.ImmersiveEngineering.engineersShield.name=', (assets / ('lang/' + lang + '.lang')).read_text())
 
+    def test_tesla_coil_prototype(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/tesla_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java'))
+        sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java')]
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TeslaCoilPrototypeTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'TeslaCoilPrototypeTest'], check=True)
+        protection = (root / 'com/gamerforea/immersiveengineering/Protection.java').read_text()
+        self.assertIn('backend.canDamage(target)', protection)
+        self.assertIn('!fake.cantDamage(target)', protection)
+
     def test_fluorescent_tube_tesla_pulse(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java'))

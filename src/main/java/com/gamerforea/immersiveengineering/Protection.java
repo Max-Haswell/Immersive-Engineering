@@ -69,6 +69,9 @@ public final class Protection {
         public boolean canInteract(net.minecraft.item.ItemStack stack, int x, int y, int z, int side) {
             return hasOwner() && (backend == null || backend.canInteract(stack, x, y, z, side));
         }
+        public boolean canDamage(Entity target) {
+            return target != null && hasOwner() && (backend == null || backend.canDamage(target));
+        }
         public void writeToNBT(NBTTagCompound nbt) {
             if (hasOwner()) { nbt.setString("ownerName", name); nbt.setString("ownerUUID", uuid); }
         }
@@ -82,6 +85,7 @@ public final class Protection {
     private interface TileBackend {
         void setRealPlayer(EntityPlayer player);
         boolean canInteract(net.minecraft.item.ItemStack stack, int x, int y, int z, int side);
+        boolean canDamage(Entity target);
         void readFromNBT(NBTTagCompound nbt);
     }
 
@@ -108,6 +112,9 @@ public final class Protection {
                 public void setRealPlayer(EntityPlayer player) { fake.setRealPlayer(player); }
                 public boolean canInteract(net.minecraft.item.ItemStack stack, int x, int y, int z, int side) {
                     return fake.getProfile() != null && !EventUtils.cantInteract(fake.get(), stack, x, y, z, net.minecraftforge.common.util.ForgeDirection.getOrientation(side));
+                }
+                public boolean canDamage(Entity target) {
+                    return fake.getProfile() != null && !fake.cantDamage(target);
                 }
                 public void readFromNBT(NBTTagCompound nbt) { fake.readFromNBT(nbt); }
             };

@@ -1,0 +1,30 @@
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityTeslaCoil;
+import blusunrize.immersiveengineering.common.entities.EntityFluorescentTube;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
+public class TeslaCoilPrototypeTest {
+ static void check(boolean b){if(!b)throw new AssertionError();}
+ public static void main(String[] args){
+  World w=new World(); TileEntityTeslaCoil c=new TileEntityTeslaCoil();c.worldObj=w;c.xCoord=16;c.yCoord=64;c.zCoord=16;w.tile=c;
+  EntityFluorescentTube t=new EntityFluorescentTube();t.worldObj=w;t.posX=17;t.posY=64;t.posZ=16;w.entities.add(t);
+  check(c.receiveEnergy(ForgeDirection.UP,300,true)==256 && c.getEnergyStored(ForgeDirection.UP)==0);
+  check(c.receiveEnergy(ForgeDirection.UP,300,false)==256);c.updateEntity();check(t.pulses==0);
+  c.setOwner(new EntityPlayer()); w.time=1;c.updateEntity();check(t.pulses==0);
+  w.time=0;w.powered=false;c.updateEntity();check(t.pulses==0);w.powered=true;
+  Protection.deny=true;c.updateEntity();check(t.pulses==0);Protection.deny=false;
+  Protection.denyDamage=true;c.updateEntity();check(t.pulses==0);Protection.denyDamage=false;
+  w.loaded=false;c.updateEntity();check(t.pulses==0);w.loaded=true;
+  t.posX=26;c.updateEntity();check(t.pulses==0);t.posX=17;
+  t.recursive=true;c.updateEntity();check(t.pulses==1 && w.queries==3 && c.getEnergyStored(ForgeDirection.UP)==255);
+  w.isRemote=true;c.updateEntity();check(t.pulses==1 && c.receiveEnergy(ForgeDirection.UP,1,false)==0);w.isRemote=false;
+  NBTTagCompound saved=new NBTTagCompound();c.writeCustomNBT(saved,false);
+  TileEntityTeslaCoil restored=new TileEntityTeslaCoil();restored.worldObj=w;restored.xCoord=16;restored.yCoord=64;restored.zCoord=16;restored.readCustomNBT(saved,false);w.tile=restored;
+  check(restored.hasOwner() && restored.getEnergyStored(ForgeDirection.UP)==255);
+  t.recursive=false;restored.updateEntity();check(t.pulses==2 && restored.getEnergyStored(ForgeDirection.UP)==254);
+  saved.setInteger("Energy",-1);restored.readCustomNBT(saved,false);check(restored.getEnergyStored(ForgeDirection.UP)==0);
+  check(restored.receiveEnergy(ForgeDirection.UNKNOWN,10,false)==0);
+ }
+}
