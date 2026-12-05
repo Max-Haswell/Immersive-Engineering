@@ -1060,3 +1060,12 @@ desc.ImmersiveEngineering.autoWorkbench.charge=Charge the selected hotbar item w
 
 container.ImmersiveEngineering.autoWorkbench=Automatic Engineer's Workbench
 tile.ImmersiveEngineering.autoWorkbenchPart.name=Automatic Engineer's Workbench
+
+ie.manual.entry.autoWorkbench.name=Automatic Engineer's Workbench
+ie.manual.entry.autoWorkbench.subtext=Blueprint automation
+ie.manual.entry.autoWorkbench0=Build the structure shown above, then use an engineer's hammer on either treated wood slab. Use standard flat conveyors and a redstone block for the control component.
+ie.manual.entry.autoWorkbench1=Insert a blueprint and choose a recipe. Supply ingredients and RF; redstone stops crafting. To dismantle, empty all items and RF, then sneak and use the hammer on any part.
+ie.manual.entry.mixer.name=Mixer
+ie.manual.entry.mixer.subtext=Mixing liquids and solids
+ie.manual.entry.mixer0=Build the structure above and use an engineer's hammer on any of the sheet metal blocks. The redstone block substitutes for the redstone engineering block.
+ie.manual.entry.mixer1=The mixer uses RF, liquids and solid ingredients. This port has no built-in recipes yet. To dismantle, empty items, fluids and RF, then sneak and use the hammer on any part.

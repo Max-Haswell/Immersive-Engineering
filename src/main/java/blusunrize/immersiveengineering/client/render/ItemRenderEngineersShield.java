@@ -34,14 +34,23 @@ public final class ItemRenderEngineersShield implements IItemRenderer
 			if (RenderItem.renderInFrame) GL11.glRotatef(90, 1, 0, 0);
 			GL11.glScalef(.6f, .6f, .6f);
 		}
+		else if (type == ItemRenderType.EQUIPPED_FIRST_PERSON)
+		{
+			// The old hand transform leaves most of the shield at the bottom edge and
+			// shows it almost edge-on. Move it up and inward, and show more of its face.
+			GL11.glTranslatef(.38f, .70f, .5f);
+			GL11.glRotatef(60, 0, 1, 0);
+			if (data.length > 1 && data[1] instanceof EntityPlayer && ((EntityPlayer)data[1]).getItemInUseCount() > 0)
+				GL11.glRotatef(-25, 0, 1, 0);
+			GL11.glScalef(1.45f, 1.45f, 1.45f);
+		}
 		else
 		{
+			// Keep the existing third-person placement independent of the first-person view.
 			GL11.glTranslatef(.5f, .55f, .5f);
 			GL11.glRotatef(90, 0, 1, 0);
 			if (data.length > 1 && data[1] instanceof EntityPlayer && ((EntityPlayer)data[1]).getItemInUseCount() > 0)
 				GL11.glRotatef(-25, 0, 1, 0);
-			// The original 1.12 model is rendered at unit scale in both hand views.
-			// 1.7.10 applies different parent hand transforms, so placement is adapted.
 		}
 		GL11.glColor4f(1, 1, 1, 1);
 		ItemEngineersShield item = (ItemEngineersShield)stack.getItem();

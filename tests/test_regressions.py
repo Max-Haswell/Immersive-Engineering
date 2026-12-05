@@ -24,6 +24,11 @@ class RegressionChecks(unittest.TestCase):
         self.assertNotIn('GL11.glScalef(.8f, .8f, .8f)', renderer)
         self.assertIn('GL11.glScalef(.62f, .62f, .62f)', renderer)
         self.assertIn('GL11.glScalef(.6f, .6f, .6f)', renderer)
+        first = renderer.split('else if (type == ItemRenderType.EQUIPPED_FIRST_PERSON)', 1)[1].split('\n\t\telse\n', 1)[0]
+        self.assertIn('GL11.glScalef(1.45f, 1.45f, 1.45f)', first)
+        self.assertIn('GL11.glRotatef(60, 0, 1, 0)', first)
+        self.assertIn('GL11.glTranslatef(.38f, .70f, .5f)', first)
+        self.assertIn('getItemInUseCount() > 0', first)
 
     def test_contributor_registry_thread_safety(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
@@ -36,6 +41,15 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('synchronized(ItemRevolver.specialRevolvers)', downloader)
         self.assertIn('synchronized(ItemRevolver.specialRevolvers)', botania)
         self.assertLess(downloader.index('activeThread = this;'), downloader.index('start();', downloader.index('activeThread = this;')))
+
+    def test_machine_manual_entries(self):
+        client = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/ClientProxy.java').read_text()
+        for entry in ('autoWorkbench', 'mixer'):
+            self.assertIn('ManualHelper.addEntry("' + entry + '"', client)
+            for language in ('en_US', 'ru_RU'):
+                text = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + language + '.lang')).read_text()
+                for suffix in ('.name', '.subtext', '0', '1'):
+                    self.assertIn('ie.manual.entry.' + entry + suffix + '=', text)
 
     def test_mixer_registration(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'

@@ -551,6 +551,12 @@ public class ClientProxy extends CommonProxy
 				new ManualPageMultiblock(ManualHelper.getManual(), "metalPress0", MultiblockMetalPress.instance),
 				new ManualPages.Text(ManualHelper.getManual(), "metalPress1"),
 				new ManualPages.CraftingMulti(ManualHelper.getManual(), "metalPress2", (Object[])stacks.toArray(new ItemStack[stacks.size()])));
+		ManualHelper.addEntry("autoWorkbench", ManualHelper.CAT_HEAVYMACHINES,
+				new ManualPageMultiblock(ManualHelper.getManual(), "autoWorkbench0", new blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockAutoWorkbench(IEContent.blockAutoWorkbench)),
+				new ManualPages.Text(ManualHelper.getManual(), "autoWorkbench1"));
+		ManualHelper.addEntry("mixer", ManualHelper.CAT_HEAVYMACHINES,
+				new ManualPageMultiblock(ManualHelper.getManual(), "mixer0", new blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockMixer(IEContent.blockMixer)),
+				new ManualPages.Text(ManualHelper.getManual(), "mixer1"));
 		ManualHelper.addEntry("assembler", ManualHelper.CAT_HEAVYMACHINES,
 				new ManualPageMultiblock(ManualHelper.getManual(), "assembler0", MultiblockAssembler.instance),
 				new ManualPages.Text(ManualHelper.getManual(), "assembler1"),
