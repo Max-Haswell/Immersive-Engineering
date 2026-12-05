@@ -1,5 +1,8 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.util.Utils;
@@ -23,7 +26,10 @@ import net.minecraftforge.fluids.IFluidHandler;
 /** Basic 1.7.10 garden cloche, using RF and water without modifying the world. */
 public final class TileEntityGardenCloche extends TileEntityIEBase implements ISidedInventory, IEnergyReceiver, IFluidHandler
 {
-	public static final int MAX_PROGRESS = 200;
+	public static final int MAX_PROGRESS = 2560;
+	public static final int FERTILIZER_DURATION = 6000;
+	private int fertilizerTicks;
+	private boolean fertilizerBoost;
 	private final EnergyStorage energy = new EnergyStorage(16000, 256);
 	private final FluidTank water = new FluidTank(4000);
 	private ItemStack[] inventory = new ItemStack[7];
@@ -39,6 +45,9 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private static final int[] OUTPUT = {3, 4, 5, 6};
 
 	public int getProgress() { return progress; }
+	public int getFertilizerTicks() { return fertilizerTicks; }
+	public void setClientFertilizerTicks(int value) { fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, value)); }
+	public boolean hasValidPlant() { return harvest() != null; }
 	public int getWater() { return water.getFluidAmount(); }
 	public FluidTank getWaterTank() { return water; }
 	public int getEnergy() { return energy.getEnergyStored(); }
@@ -56,75 +65,87 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		return stack != null && stack.getItem() == Item.getItemFromBlock(block);
 	}
 
-	private ItemStack harvest()
+	private ItemStack[] harvest()
 	{
 		ItemStack soil = inventory[0], seed = inventory[1];
 		if (soil == null || seed == null) return null;
 		Item item = seed.getItem();
 		if (isSoil(soil, Blocks.dirt))
 		{
-			if (item == Items.wheat_seeds) return new ItemStack(Items.wheat, 1);
-			if (item == Items.carrot) return new ItemStack(Items.carrot, 2);
-			if (item == Items.potato) return new ItemStack(Items.potato, 2);
-			if (item == IEContent.itemSeeds) return new ItemStack(IEContent.itemMaterial, 1, 3);
-			if (item == Items.pumpkin_seeds) return new ItemStack(Blocks.pumpkin, 1);
-			if (item == Items.melon_seeds) return new ItemStack(Blocks.melon_block, 1);
+			if (item == Items.wheat_seeds) return new ItemStack[]{new ItemStack(Items.wheat, 2), new ItemStack(Items.wheat_seeds, 1)};
+			if (item == Items.carrot) return new ItemStack[]{new ItemStack(Items.carrot, 2)};
+			if (item == Items.potato) return new ItemStack[]{new ItemStack(Items.potato, 2)};
+			if (item == IEContent.itemSeeds) return new ItemStack[]{new ItemStack(IEContent.itemMaterial, 4, 3), new ItemStack(IEContent.itemSeeds, 2)};
+			if (item == Items.pumpkin_seeds) return new ItemStack[]{new ItemStack(Blocks.pumpkin, 1)};
+			if (item == Items.melon_seeds) return new ItemStack[]{new ItemStack(Blocks.melon_block, 1)};
 		}
-		if (isSoil(soil, Blocks.soul_sand) && item == Items.nether_wart) return new ItemStack(Items.nether_wart, 2);
+		if (isSoil(soil, Blocks.soul_sand) && item == Items.nether_wart) return new ItemStack[]{new ItemStack(Items.nether_wart, 2)};
 		if (isSoil(soil, Blocks.sand))
 		{
-			if (item == Items.reeds) return new ItemStack(Items.reeds, 2);
-			if (isSeed(seed, Blocks.cactus)) return new ItemStack(Blocks.cactus, 2);
+			if (item == Items.reeds) return new ItemStack[]{new ItemStack(Items.reeds, 2)};
+			if (isSeed(seed, Blocks.cactus)) return new ItemStack[]{new ItemStack(Blocks.cactus, 2)};
 		}
 		if (isSoil(soil, Blocks.mycelium) || (isSoil(soil, Blocks.dirt) && soil.getItemDamage() == 2))
 		{
-			if (isSeed(seed, Blocks.red_mushroom)) return new ItemStack(Blocks.red_mushroom, 2);
-			if (isSeed(seed, Blocks.brown_mushroom)) return new ItemStack(Blocks.brown_mushroom, 2);
+			if (isSeed(seed, Blocks.red_mushroom)) return new ItemStack[]{new ItemStack(Blocks.red_mushroom, 2)};
+			if (isSeed(seed, Blocks.brown_mushroom)) return new ItemStack[]{new ItemStack(Blocks.brown_mushroom, 2)};
 		}
 		return null;
 	}
 
-	/** Prefer a matching stack; old saves keep their original output in slot 3. */
-	private int findOutputSlot(ItemStack result)
+	private static final ClocheOutputPlanner.StackOps<ItemStack> STACK_OPS = new ClocheOutputPlanner.StackOps<ItemStack>()
 	{
-		int empty = -1;
-		for (int slot = 3; slot < inventory.length; slot++)
-		{
-			ItemStack current = inventory[slot];
-			if (current == null) { if (empty < 0) empty = slot; }
-			else if (current.isItemEqual(result) && ItemStack.areItemStackTagsEqual(current, result)
-					&& GardenClocheLogic.canFit(current.stackSize, result.stackSize, Math.min(getInventoryStackLimit(), result.getMaxStackSize())))
-				return slot;
-		}
-		return empty >= 0 && GardenClocheLogic.canFit(0, result.stackSize, Math.min(getInventoryStackLimit(), result.getMaxStackSize())) ? empty : -1;
+		public ItemStack copy(ItemStack stack) { return stack.copy(); }
+		public boolean matches(ItemStack a, ItemStack b) { return a.isItemEqual(b) && ItemStack.areItemStackTagsEqual(a, b); }
+		public int size(ItemStack stack) { return stack.stackSize; }
+		public int limit(ItemStack stack) { return Math.min(64, stack.getMaxStackSize()); }
+		public void add(ItemStack stack, int amount) { stack.stackSize += amount; }
+	};
+	private List<ItemStack> planOutput(ItemStack[] results)
+	{
+		List<ItemStack> slots = new ArrayList<ItemStack>();
+		for (int slot = 3; slot < 7; slot++) slots.add(inventory[slot]);
+		return ClocheOutputPlanner.plan(slots, Arrays.asList(results), STACK_OPS);
 	}
-
+	private void syncAppearance()
+	{
+		if (worldObj != null && !worldObj.isRemote && isFullCloche()) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+	}
 	@Override
 	public void updateEntity()
 	{
 		if (worldObj == null || worldObj.isRemote || isDummy()) return;
-		ItemStack result = harvest();
-		if (result == null)
+		if (worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) return;
+		ItemStack[] results = harvest();
+		if (results == null)
 		{
-			if (progress != 0) { progress = 0; markDirty(); }
+			if (progress != 0) { progress = 0; markDirty(); syncAppearance(); }
 			return;
 		}
-		int outputSlot = findOutputSlot(result);
-		if (outputSlot < 0) return;
-		ItemStack output = inventory[outputSlot];
-		if (energy.getEnergyStored() < 8 || water.getFluidAmount() < 1 || water.getFluid() == null || water.getFluid().getFluid() != FluidRegistry.WATER) return;
-		energy.extractEnergy(8, false);
-		water.drain(1, true);
-		boolean fertilized = inventory[2] != null;
-		progress = GardenClocheLogic.advance(progress, fertilized, MAX_PROGRESS);
-		if (progress >= MAX_PROGRESS)
+		if (energy.getEnergyStored() < 8) return;
+		if (fertilizerTicks <= 0 && (water.getFluidAmount() < 250 || water.getFluid() == null || water.getFluid().getFluid() != FluidRegistry.WATER)) return;
+		boolean boosted = fertilizerTicks > 0 ? fertilizerBoost : isItemValidForSlot(2, inventory[2]);
+		boolean stem = inventory[1].getItem() == Items.pumpkin_seeds || inventory[1].getItem() == Items.melon_seeds;
+		int nextProgress = GardenClocheLogic.grow(progress, stem, boosted, MAX_PROGRESS);
+		List<ItemStack> planned = nextProgress >= MAX_PROGRESS ? planOutput(results) : null;
+		if (nextProgress >= MAX_PROGRESS && planned == null) return;
+		if (fertilizerTicks <= 0)
 		{
-			if (output == null) inventory[outputSlot] = result;
-			else output.stackSize += result.stackSize;
-			if (fertilized && --inventory[2].stackSize <= 0) inventory[2] = null;
-			progress = 0;
+			water.drain(250, true);
+			fertilizerTicks = FERTILIZER_DURATION;
+			fertilizerBoost = boosted;
+			if (fertilizerBoost && --inventory[2].stackSize <= 0) inventory[2] = null;
+		}
+		energy.extractEnergy(8, false);
+		fertilizerTicks--;
+		progress = nextProgress;
+		if (planned != null)
+		{
+			for (int i = 0; i < planned.size(); i++) inventory[3+i] = planned.get(i);
+			progress = stem ? MAX_PROGRESS / 2 : 0;
 		}
 		markDirty();
+		if (worldObj.getTotalWorldTime() % 20 == 0) syncAppearance();
 	}
 
 	@Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
@@ -132,7 +153,11 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		energy.readFromNBT(nbt);
 		water.readFromNBT(nbt.getCompoundTag("water"));
 		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 7);
-		progress = Math.max(0, Math.min(MAX_PROGRESS, nbt.getInteger("progress")));
+		int savedProgress = nbt.getInteger("progress");
+		if (!nbt.hasKey("progressScale")) savedProgress = Math.max(0, Math.min(200, savedProgress)) * MAX_PROGRESS / 200;
+		progress = Math.max(0, Math.min(MAX_PROGRESS, savedProgress));
+		fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, nbt.getInteger("fertilizerTicks")));
+		fertilizerBoost = nbt.getBoolean("fertilizerBoost");
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
@@ -140,6 +165,9 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		NBTTagCompound tank = new NBTTagCompound(); water.writeToNBT(tank); nbt.setTag("water", tank);
 		nbt.setTag("inventory", Utils.writeInventory(inventory));
 		nbt.setInteger("progress", progress);
+		nbt.setInteger("progressScale", MAX_PROGRESS);
+		nbt.setInteger("fertilizerTicks", fertilizerTicks);
+		nbt.setBoolean("fertilizerBoost", fertilizerBoost);
 	}
 	@Override public int getSizeInventory() { return isDummy() ? 0 : inventory.length; }
 	@Override public ItemStack getStackInSlot(int slot) { return !isDummy() && slot >= 0 && slot < inventory.length ? inventory[slot] : null; }
@@ -150,7 +178,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		ItemStack removed;
 		if (stack.stackSize <= amount) { removed = stack; inventory[slot] = null; }
 		else { removed = stack.splitStack(amount); }
-		if (slot == 0 || slot == 1) progress = 0;
+		if (slot == 0 || slot == 1) { progress = 0; syncAppearance(); }
 		markDirty(); return removed;
 	}
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
@@ -160,10 +188,12 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override public void setInventorySlotContents(int slot, ItemStack stack)
 	{
 		if (isDummy() || slot < 0 || slot >= inventory.length) return;
-		if ((slot == 0 || slot == 1) && !ItemStack.areItemStacksEqual(inventory[slot], stack)) progress = 0;
+		boolean plantChanged = (slot == 0 || slot == 1) && !ItemStack.areItemStacksEqual(inventory[slot], stack);
+		if (plantChanged) progress = 0;
 		inventory[slot] = stack;
 		if (stack != null && stack.stackSize > getInventoryStackLimit()) stack.stackSize = getInventoryStackLimit();
 		markDirty();
+		if (plantChanged) syncAppearance();
 	}
 	@Override public String getInventoryName() { return "container.ImmersiveEngineering.gardenCloche"; }
 	@Override public boolean hasCustomInventoryName() { return false; }

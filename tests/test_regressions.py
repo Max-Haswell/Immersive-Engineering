@@ -134,12 +134,14 @@ class RegressionChecks(unittest.TestCase):
         source = METAL / 'GardenClocheLogic.java'
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source),
-                            str(ROOT / 'tests/GardenClocheLogicTest.java')], check=True)
+                            str(METAL / 'ClocheOutputPlanner.java'), str(ROOT / 'tests/GardenClocheLogicTest.java'),
+                            str(ROOT / 'tests/ClocheOutputPlannerTest.java')], check=True)
             subprocess.run(['java', '-cp', output, 'GardenClocheLogicTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'ClocheOutputPlannerTest'], check=True)
         code = (METAL / 'TileEntityGardenCloche.java').read_text()
         self.assertIn('worldObj.isRemote', code)
-        self.assertIn('GardenClocheLogic.canFit', code)
-        self.assertIn('water.drain(1, true)', code)
+        self.assertIn('ClocheOutputPlanner.plan', code)
+        self.assertIn('water.drain(250, true)', code)
         self.assertIn('energy.extractEnergy(8, false)', code)
         self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/garden_cloche.png').is_file())
 
@@ -193,11 +195,11 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('Utils.readInventory(nbt.getTagList("inventory", 10), 7)', tile)
         self.assertIn('private static final int[] OUTPUT = {3, 4, 5, 6}', tile)
         self.assertIn('slot >= 3 && slot < 7', tile)
-        self.assertIn('ItemStack.areItemStackTagsEqual(current, result)', tile)
-        self.assertIn('int outputSlot = findOutputSlot(result)', tile)
+        self.assertIn('ItemStack.areItemStackTagsEqual(a, b)', tile)
+        self.assertIn('planned == null) return;', tile)
         self.assertIn('mergeItemStack(original, 7, 43, true)', container)
         self.assertIn('3 + i, 116 + i % 2 * 18, 34 + i / 2 * 18', container)
-        self.assertIn('tile.getProgress()', gui)
+        self.assertIn('tile.getFertilizerTicks()', gui)
         self.assertIn('tile.getWaterTank()', gui)
 
     def test_cloche_extra_crops_and_russian_hemp(self):

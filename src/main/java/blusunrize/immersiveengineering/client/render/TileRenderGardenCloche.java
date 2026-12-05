@@ -2,6 +2,14 @@
 package blusunrize.immersiveengineering.client.render;
 
 import blusunrize.immersiveengineering.client.ClientUtils;
+import blusunrize.immersiveengineering.common.IEContent;
+import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.IIcon;
+import net.minecraft.client.renderer.Tessellator;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
@@ -26,6 +34,7 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		MODEL.renderOnly("base_a", "base_b");
 		ClientUtils.bindTexture("immersiveengineering:textures/models/belljar_wood.png");
 		MODEL.renderOnly("farmland");
+		renderPlant(cloche);
 		ClientUtils.bindTexture("immersiveengineering:textures/models/belljar.png");
 		GL11.glDisable(GL11.GL_CULL_FACE);
 		GL11.glDepthMask(false);
@@ -33,4 +42,63 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		GL11.glPopAttrib();
 		GL11.glPopMatrix();
 	}
+	private void renderPlant(TileEntityGardenCloche tile)
+	{
+		if (!tile.hasValidPlant()) return;
+		ItemStack seed = tile.getStackInSlot(1), soil = tile.getStackInSlot(0);
+		if (seed == null || soil == null) return;
+		Item item = seed.getItem();
+		float growth = tile.getProgress() / (float)TileEntityGardenCloche.MAX_PROGRESS;
+		Block plant = null;
+		int stage = Math.min(7, Math.round(growth * 7));
+		if (item == Items.wheat_seeds) plant = Blocks.wheat;
+		else if (item == Items.carrot) plant = Blocks.carrots;
+		else if (item == Items.potato) plant = Blocks.potatoes;
+		else if (item == Items.nether_wart) { plant = Blocks.nether_wart; stage = Math.min(3, Math.round(growth * 3)); }
+		else if (item == Items.pumpkin_seeds) { plant = Blocks.pumpkin_stem; stage = Math.min(7, Math.round(growth * 14)); }
+		else if (item == Items.melon_seeds) { plant = Blocks.melon_stem; stage = Math.min(7, Math.round(growth * 14)); }
+		else if (item == Items.reeds) { plant = Blocks.reeds; stage = 0; }
+		else if (item == IEContent.itemSeeds) { plant = IEContent.blockCrop; stage = Math.min(4, Math.round(growth * 4)); }
+		else if (item == Item.getItemFromBlock(Blocks.cactus)) { plant = Blocks.cactus; stage = 0; }
+		else if (item == Item.getItemFromBlock(Blocks.red_mushroom)) { plant = Blocks.red_mushroom; stage = 0; }
+		else if (item == Item.getItemFromBlock(Blocks.brown_mushroom)) { plant = Blocks.brown_mushroom; stage = 0; }
+		if (plant == null) return;
+		ClientUtils.bindAtlas(0);
+		GL11.glDisable(GL11.GL_LIGHTING);
+		GL11.glDisable(GL11.GL_CULL_FACE);
+		Tessellator tess = Tessellator.instance;
+		tess.startDrawingQuads();
+		tess.setBrightness(tile.getWorldObj().getLightBrightnessForSkyBlocks(tile.xCoord, tile.yCoord+1, tile.zCoord, 0));
+		tess.setColorOpaque_F(1, 1, 1);
+		IIcon ground = Block.getBlockFromItem(soil.getItem()).getIcon(1, soil.getItemDamage());
+		if (ground != null)
+		{
+			double lo=.125, hi=.875, y=1.065;
+			tess.addVertexWithUV(lo,y,hi,ground.getMinU(),ground.getMaxV());
+			tess.addVertexWithUV(hi,y,hi,ground.getMaxU(),ground.getMaxV());
+			tess.addVertexWithUV(hi,y,lo,ground.getMaxU(),ground.getMinV());
+			tess.addVertexWithUV(lo,y,lo,ground.getMinU(),ground.getMinV());
+		}
+		IIcon icon = plant.getIcon(0, stage);
+		if (icon != null) drawCross(tess, icon, 1.065, .875);
+		if (item == IEContent.itemSeeds && stage == 4)
+		{
+			IIcon top = plant.getIcon(0, 5);
+			if (top != null) drawCross(tess, top, 1.94, .6875);
+		}
+		else if (item == Items.reeds || item == Item.getItemFromBlock(Blocks.cactus))
+		{
+			if (icon != null) drawCross(tess, icon, 1.75, .6875);
+		}
+		tess.draw();
+	}
+	private static void drawCross(Tessellator tess, IIcon icon, double y, double height)
+	{
+		double lo=.125, hi=.875, u0=icon.getMinU(), u1=icon.getMaxU(), v0=icon.getMinV(), v1=icon.getMaxV();
+		tess.addVertexWithUV(lo,y,lo,u0,v1); tess.addVertexWithUV(lo,y+height,lo,u0,v0);
+		tess.addVertexWithUV(hi,y+height,hi,u1,v0); tess.addVertexWithUV(hi,y,hi,u1,v1);
+		tess.addVertexWithUV(lo,y,hi,u0,v1); tess.addVertexWithUV(lo,y+height,hi,u0,v0);
+		tess.addVertexWithUV(hi,y+height,lo,u1,v0); tess.addVertexWithUV(hi,y,lo,u1,v1);
+	}
+
 }

@@ -7,6 +7,18 @@ public class GardenClocheLogicTest {
         check(GardenClocheLogic.partOffset(2) == 2);
         check(GardenClocheLogic.partOffset(3) == 0);
         check(GardenClocheLogic.partOffset(15) == 0);
+        check(GardenClocheLogic.grow(0, false, false, 2560) == 8);
+        check(GardenClocheLogic.grow(0, false, true, 2560) == 10);
+        check(GardenClocheLogic.grow(0, true, true, 2560) == 20);
+        check(GardenClocheLogic.grow(1280, true, true, 2560) == 1285);
+        check(GardenClocheLogic.grow(2559, false, true, 2560) == 2560);
+        int normal = 0, boosted = 0;
+        for (int i=0; i<320; i++) normal = GardenClocheLogic.grow(normal, false, false, 2560);
+        for (int i=0; i<256; i++) boosted = GardenClocheLogic.grow(boosted, false, true, 2560);
+        check(normal == 2560 && boosted == 2560);
+        int stem = 0;
+        for (int i=0; i<400; i++) stem = GardenClocheLogic.grow(stem, true, false, 2560);
+        check(stem == 2560);
         check(GardenClocheLogic.advance(0, false, 200) == 1);
         check(GardenClocheLogic.advance(0, true, 200) == 2);
         check(GardenClocheLogic.advance(199, true, 200) == 200);

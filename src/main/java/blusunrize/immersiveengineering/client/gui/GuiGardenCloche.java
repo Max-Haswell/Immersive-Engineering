@@ -26,7 +26,7 @@ public final class GuiGardenCloche extends GuiContainer
 		ArrayList<String> tooltip = new ArrayList<String>();
 		ClientUtils.handleGuiTank(tile.getWaterTank(), guiLeft+8, guiTop+8, 16, 47, 176, 30, 20, 51, mx, my, TEXTURE, tooltip);
 		if (mx >= guiLeft+30 && mx < guiLeft+37 && my >= guiTop+22 && my < guiTop+68)
-			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.progress") + ": " + tile.getProgress()*100/TileEntityGardenCloche.MAX_PROGRESS + "%");
+			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.fertilizer") + ": " + tile.getFertilizerTicks()*100/TileEntityGardenCloche.FERTILIZER_DURATION + "%");
 		if (mx >= guiLeft+158 && mx < guiLeft+165 && my >= guiTop+22 && my < guiTop+68)
 			tooltip.add(tile.getEnergy()+" / 16000 RF");
 		if (!tooltip.isEmpty())
@@ -41,7 +41,7 @@ public final class GuiGardenCloche extends GuiContainer
 		ClientUtils.bindTexture(TEXTURE);
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 		ClientUtils.handleGuiTank(tile.getWaterTank(), guiLeft+8, guiTop+8, 16, 47, 176, 30, 20, 51, mouseX, mouseY, TEXTURE, null);
-		int growth = 46 * tile.getProgress() / TileEntityGardenCloche.MAX_PROGRESS;
+		int growth = 46 * tile.getFertilizerTicks() / TileEntityGardenCloche.FERTILIZER_DURATION;
 		int energy = 46 * tile.getEnergy() / 16000;
 		ClientUtils.drawGradientRect(guiLeft+30, guiTop+68-growth, guiLeft+37, guiTop+68, 0xff95ed00, 0xff8a5a00);
 		ClientUtils.drawGradientRect(guiLeft+158, guiTop+68-energy, guiLeft+165, guiTop+68, 0xffb51500, 0xff600b00);

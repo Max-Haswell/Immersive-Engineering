@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
 public final class ContainerGardenCloche extends Container
 {
 	private final TileEntityGardenCloche tile;
-	private int lastProgress = -1, lastEnergy = -1, lastWater = -1;
+	private int lastProgress = -1, lastEnergy = -1, lastWater = -1, lastFertilizer = -1;
 	public ContainerGardenCloche(InventoryPlayer player, final TileEntityGardenCloche tile)
 	{
 		this.tile = tile;
@@ -58,24 +58,27 @@ public final class ContainerGardenCloche extends Container
 		crafter.sendProgressBarUpdate(this, 0, tile.getProgress());
 		crafter.sendProgressBarUpdate(this, 1, tile.getEnergy());
 		crafter.sendProgressBarUpdate(this, 2, tile.getWater());
+		crafter.sendProgressBarUpdate(this, 3, tile.getFertilizerTicks());
 	}
 	@Override public void detectAndSendChanges()
 	{
 		super.detectAndSendChanges();
-		int progress = tile.getProgress(), energy = tile.getEnergy(), water = tile.getWater();
+		int progress = tile.getProgress(), energy = tile.getEnergy(), water = tile.getWater(), fertilizer = tile.getFertilizerTicks();
 		for (Object value : crafters)
 		{
 			ICrafting crafter = (ICrafting)value;
 			if (progress != lastProgress) crafter.sendProgressBarUpdate(this, 0, progress);
 			if (energy != lastEnergy) crafter.sendProgressBarUpdate(this, 1, energy);
 			if (water != lastWater) crafter.sendProgressBarUpdate(this, 2, water);
+			if (fertilizer != lastFertilizer) crafter.sendProgressBarUpdate(this, 3, fertilizer);
 		}
-		lastProgress = progress; lastEnergy = energy; lastWater = water;
+		lastProgress = progress; lastEnergy = energy; lastWater = water; lastFertilizer = fertilizer;
 	}
 	@Override public void updateProgressBar(int id, int value)
 	{
 		if (id == 0) tile.setClientProgress(value);
 		if (id == 1) tile.setClientEnergy(value);
 		if (id == 2) tile.setClientWater(value);
+		if (id == 3) tile.setClientFertilizerTicks(value);
 	}
 }
