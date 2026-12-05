@@ -1,0 +1,82 @@
+/* Based on Immersive Engineering 1.12.2 by BluSunrize. */
+package blusunrize.immersiveengineering.api.crafting;
+
+import java.util.ArrayList;
+import java.util.List;
+import blusunrize.immersiveengineering.api.ApiUtils;
+import net.minecraft.block.Block;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.oredict.OreDictionary;
+
+/** Recipe registry and input planner for the 1.7.10 mixer port. Does not create a machine. */
+public final class MixerRecipe
+{
+	private static final List<MixerRecipe> RECIPES = new ArrayList<MixerRecipe>();
+	private final FluidStack input, output;
+	private final Object[] ingredients;
+	private final int[] amounts;
+	private final int energy;
+
+	private MixerRecipe(FluidStack output, FluidStack input, Object[] items, int energy)
+	{
+		if (input == null || output == null || input.getFluid() == null || output.getFluid() == null
+				|| input.amount <= 0 || output.amount <= 0 || energy <= 0 || items == null || items.length > 64)
+			throw new IllegalArgumentException("Invalid mixer recipe");
+		this.input = input.copy(); this.output = output.copy(); this.energy = energy;
+		ingredients = new Object[items.length]; amounts = new int[items.length];
+		for (int i = 0; i < items.length; i++)
+		{
+			Object item = items[i];
+			if (item instanceof Item) item = new ItemStack((Item)item);
+			if (item instanceof Block) item = new ItemStack((Block)item);
+			if (item instanceof ItemStack)
+			{
+				ItemStack stack = (ItemStack)item;
+				if (stack.getItem() == null || stack.stackSize <= 0) throw new IllegalArgumentException("Invalid mixer ingredient");
+				amounts[i] = stack.stackSize; ingredients[i] = stack.copy();
+			}
+			else if (item instanceof String && !((String)item).isEmpty())
+			{
+				amounts[i] = 1; ingredients[i] = item;
+			}
+			else throw new IllegalArgumentException("Mixer ingredient must be an item, block, stack or ore dictionary name");
+		}
+	}
+	/** ItemStack ingredients carry their required count; ore dictionary names require one item each. */
+	public static synchronized MixerRecipe addRecipe(FluidStack output, FluidStack input, Object[] items, int energy)
+	{
+		MixerRecipe recipe = new MixerRecipe(output, input, items, energy);
+		RECIPES.add(recipe); return recipe;
+	}
+	public static synchronized MixerRecipe findRecipe(FluidStack fluid, ItemStack[] slots)
+	{
+		for (MixerRecipe recipe : RECIPES) if (recipe.plan(fluid, slots) != null) return recipe;
+		return null;
+	}
+	/** Returns per-slot consumption without changing the input; null means the recipe cannot run. */
+	public int[] plan(FluidStack fluid, ItemStack[] slots)
+	{
+		if (fluid == null || !fluid.containsFluid(input) || slots == null || slots.length > 64) return null;
+		int[] available = new int[slots.length];
+		boolean[][] matches = new boolean[ingredients.length][slots.length];
+		for (int j = 0; j < slots.length; j++)
+			if (slots[j] != null && slots[j].getItem() != null && slots[j].stackSize > 0)
+			{
+				available[j] = slots[j].stackSize;
+				for (int i = 0; i < ingredients.length; i++)
+				{
+					Object ingredient = ingredients[i];
+					if (ingredient instanceof String) ingredient = OreDictionary.getOres((String)ingredient);
+					matches[i][j] = ApiUtils.stackMatchesObject(slots[j], ingredient);
+				}
+			}
+		return MixerIngredientAllocation.allocate(amounts, available, matches);
+	}
+	public FluidStack getFluidInput() { return input.copy(); }
+	public FluidStack getFluidOutput() { return output.copy(); }
+	public int getEnergy() { return energy; }
+	/** As in 1.12.2, the base processing time is the output volume in ticks. */
+	public int getProcessTime() { return output.amount; }
+}

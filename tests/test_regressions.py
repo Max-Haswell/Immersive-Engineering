@@ -11,6 +11,16 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_mixer_ingredient_allocation(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering/api/crafting'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(base / 'MixerIngredientAllocation.java'), str(ROOT / 'tests/MixerIngredientAllocationTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerIngredientAllocationTest'], check=True)
+        recipe = (base / 'MixerRecipe.java').read_text()
+        self.assertIn('fluid.containsFluid(input)', recipe)
+        self.assertIn('MixerIngredientAllocation.allocate(amounts, available, matches)', recipe)
+        self.assertIn('return output.copy()', recipe)
+
     def test_shield_magnet_selection_and_guards(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         with tempfile.TemporaryDirectory() as output:
