@@ -50,6 +50,18 @@ public final class MultiFluidTank implements IFluidTank
 		fluids.add(added); amount += accepted;
 		return accepted;
 	}
+	/** Restore a previously removed layer at its original position, without exceeding capacity. */
+	public int restoreAt(FluidStack resource, int index)
+	{
+		if (resource == null || resource.getFluid() == null || resource.amount <= 0) return 0;
+		int accepted = Math.min(resource.amount, capacity-amount);
+		if (accepted <= 0) return 0;
+		for (FluidStack fluid : fluids)
+			if (fluid.isFluidEqual(resource)) { fluid.amount += accepted; amount += accepted; return accepted; }
+		FluidStack restored = resource.copy(); restored.amount = accepted;
+		fluids.add(Math.max(0, Math.min(index, fluids.size())), restored); amount += accepted;
+		return accepted;
+	}
 	@Override public FluidStack drain(int maximum, boolean doDrain)
 	{
 		if (maximum <= 0 || fluids.isEmpty()) return null;

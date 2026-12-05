@@ -20,15 +20,19 @@ public final class MixerActiveFluidOutput
 			int simulated = Math.max(0, Math.min(offer, receiver.fill(request.copy(), false)));
 			if (simulated <= 0) continue;
 			request.amount = simulated;
+			int index = 0;
+			for (FluidStack current : tank.getFluids()) { if (current.isFluidEqual(request)) break; index++; }
 			FluidStack removed = tank.drain(request, true);
 			if (removed == null) continue;
-			int accepted = 0;
+			// An exceptional receiver may already have inserted the fluid. Do not refund
+			// an uncertain transfer, which could duplicate contents across machines.
+			int accepted = removed.amount;
 			try { accepted = Math.max(0, Math.min(removed.amount, receiver.fill(removed.copy(), true))); }
 			finally
 			{
 				if (accepted < removed.amount)
 				{
-					FluidStack remainder = removed.copy(); remainder.amount -= accepted; tank.fill(remainder, true);
+					FluidStack remainder = removed.copy(); remainder.amount -= accepted; tank.restoreAt(remainder, index);
 				}
 			}
 			total += accepted;

@@ -181,10 +181,11 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		final TileEntity target = worldObj.getTileEntity(tx, ty, tz);
 		if (!(target instanceof IFluidHandler) || target instanceof TileEntityMixer) return;
 		final IFluidHandler receiver = (IFluidHandler)target;
+		NBTTagCompound beforeTransfer = tank.writeToNBT(new NBTTagCompound());
 		transferringFluid = true;
 		try
 		{
-			int moved = MixerActiveFluidOutput.transfer(tank, new MixerActiveFluidOutput.Receiver() {
+			MixerActiveFluidOutput.transfer(tank, new MixerActiveFluidOutput.Receiver() {
 				public int fill(FluidStack stack, boolean execute) {
 					if (!worldObj.blockExists(tx, ty, tz) || worldObj.getTileEntity(tx, ty, tz) != target || !hasIntactStructure()
 							|| !owner.canInteract(null, px, py, pz, outward.ordinal())
@@ -192,9 +193,12 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 					return receiver.fill(outward.getOpposite(), stack, execute);
 				}
 			}, 80);
-			if (moved > 0) syncTank();
 		}
-		finally { transferringFluid = false; }
+		finally
+		{
+			transferringFluid = false;
+			if (!beforeTransfer.equals(tank.writeToNBT(new NBTTagCompound()))) syncTank();
+		}
 	}
 	@Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{

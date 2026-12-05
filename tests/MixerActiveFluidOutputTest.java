@@ -23,5 +23,18 @@ public class MixerActiveFluidOutputTest {
         check(MixerActiveFluidOutput.transfer(tank,r,80)==10 && tank.getFluidAmount()==80);
         check(tank.drain(new FluidStack("a",99,""),false).amount==20);
         check(tank.drain(new FluidStack("b",99,""),false).amount==60);
+        MultiFluidTank ordered=new MultiFluidTank(100);
+        ordered.fill(new FluidStack("a",10,""),true); ordered.fill(new FluidStack("b",10,""),true);
+        MixerActiveFluidOutput.Receiver rejectCommit=new MixerActiveFluidOutput.Receiver() {
+            public int fill(FluidStack s, boolean execute) { return execute ? 0 : s.amount; }
+        };
+        check(MixerActiveFluidOutput.transfer(ordered,rejectCommit,80)==0);
+        check(ordered.getFluid().isFluidEqual(new FluidStack("b",1,"")) && ordered.getFluidAmount()==20);
+        MixerActiveFluidOutput.Receiver throwsAfterCommit=new MixerActiveFluidOutput.Receiver() {
+            public int fill(FluidStack s, boolean execute) { if(execute) throw new IllegalStateException(); return s.amount; }
+        };
+        try { MixerActiveFluidOutput.transfer(ordered,throwsAfterCommit,80); throw new AssertionError(); }
+        catch (IllegalStateException expected) { }
+        check(ordered.getFluidAmount()==10); // uncertain transfer is not refunded
     }
 }
