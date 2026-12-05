@@ -163,6 +163,9 @@ public class IERecipes
 		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,7), " SS","PPH"," SS", 'P',new ItemStack(IEContent.blockMetalDevice2,1,BlockMetalDevices2.META_fluidPipe), 'H',Blocks.hopper, 'S',"ingotSteel");
 		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,8), "GC ","C C"," CG", 'G',"paneGlassColorless", 'C',"ingotCopper");
 		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,9), "WWW","HHH", 'W',new ItemStack(IEContent.itemWireCoil,1,2), 'H',new ItemStack(IEContent.blockMetalDevice,1,BlockMetalDevices.META_capacitorHV));
+		// The 1.12 electron tube has no 1.7.10 equivalent; use an iron component.
+		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,10), "AGA", "GTG", 'A', "plateAluminum", 'G', "paneGlass", 'T', componentIron);
+		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,11), "CRC", "CRC", "CRC", 'C', new ItemStack(IEContent.blockMetalDevice,1,BlockMetalDevices.META_connectorLV), 'R', "stickIron");
 
 		addShapelessOredictRecipe(new ItemStack(IEContent.itemMetal,2,15), "dustCopper","dustNickel");
 		addShapelessOredictRecipe(new ItemStack(IEContent.itemMetal,2,16), "dustSilver","dustGold");

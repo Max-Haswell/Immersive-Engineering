@@ -2,6 +2,7 @@
 package blusunrize.immersiveengineering.client.render;
 
 import blusunrize.immersiveengineering.client.ClientUtils;
+import blusunrize.immersiveengineering.common.items.ItemEngineersShield;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -39,6 +40,12 @@ public final class ItemRenderEngineersShield implements IItemRenderer
 		GL11.glColor4f(1, 1, 1, 1);
 		ClientUtils.bindTexture("immersiveengineering:textures/items/shield.png");
 		MODEL.renderOnly("shield");
+		if (stack.getItem() instanceof ItemEngineersShield)
+		{
+			ItemEngineersShield item = (ItemEngineersShield)stack.getItem();
+			if (item.getUpgrades(stack).getBoolean("flash")) MODEL.renderOnly("flash");
+			if (item.getUpgrades(stack).getBoolean("shock")) MODEL.renderOnly("shock");
+		}
 		GL11.glPopAttrib(); GL11.glPopMatrix();
 	}
 }

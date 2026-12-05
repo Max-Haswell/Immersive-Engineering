@@ -11,6 +11,20 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_shield_modules_and_protection(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        shield = (base / 'common/items/ItemEngineersShield.java').read_text()
+        upgrade = (base / 'common/items/ItemToolUpgrade.java').read_text()
+        self.assertIn('extends ItemUpgradeableTool implements IEnergyContainerItem', shield)
+        self.assertIn('!Protection.cantDamage(player, target)', shield)
+        self.assertIn('!(target instanceof EntityPlayer)', shield)
+        self.assertIn('cooldown(stack, "shieldShockCooldown")', shield)
+        self.assertIn('new EntityDamageSource("flux", player)', shield)
+        self.assertIn('extractEnergy(stack, 20, true)', shield)
+        self.assertIn('"shieldFlash","shieldShock"', upgrade)
+        for texture in ('toolupgrade_shieldFlash.png', 'toolupgrade_shieldShock.png', 'engineersShield.png'):
+            self.assertTrue((ROOT / ('src/main/resources/assets/immersiveengineering/textures/items/' + texture)).read_bytes().startswith(b'\x89PNG'))
+
     def test_engineers_shield(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         with tempfile.TemporaryDirectory() as output:

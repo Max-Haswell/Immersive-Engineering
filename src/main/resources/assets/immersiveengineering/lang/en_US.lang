@@ -1039,3 +1039,7 @@ desc.ImmersiveEngineering.tube.red=Red
 desc.ImmersiveEngineering.tube.green=Green
 desc.ImmersiveEngineering.tube.blue=Blue
 item.ImmersiveEngineering.engineersShield.name=Engineer's Shield
+item.ImmersiveEngineering.toolupgrade.shieldFlash.name=Shield Flash
+desc.ImmersiveEngineering.flavour.toolupgrade.shieldFlash=Shield upgrade
+item.ImmersiveEngineering.toolupgrade.shieldShock.name=Shield Shock
+desc.ImmersiveEngineering.flavour.toolupgrade.shieldShock=Shield upgrade

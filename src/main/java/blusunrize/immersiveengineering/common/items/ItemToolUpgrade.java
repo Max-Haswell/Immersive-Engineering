@@ -20,7 +20,7 @@ public class ItemToolUpgrade extends ItemIEBase implements IUpgrade {
 	{
 		super("toolupgrade", 1, "drillWaterproof","drillSpeed","drillDamage","drillCapacity",
 				"revolverBayonet","revolverMagazine","revolverElectro",
-				"chemthrowerFocus","railgunScope","railgunCapacitors");
+				"chemthrowerFocus","railgunScope","railgunCapacitors","shieldFlash","shieldShock");
 	}
 
 	@Override
@@ -52,8 +52,11 @@ public class ItemToolUpgrade extends ItemIEBase implements IUpgrade {
 			return ImmutableSet.of("REVOLVER");
 		else if(upgrade.getItemDamage()==7)
 			return ImmutableSet.of("CHEMTHROWER");
-		else
+		else if(upgrade.getItemDamage() <= 9)
 			return ImmutableSet.of("RAILGUN");
+		else if(upgrade.getItemDamage() <= 11)
+			return ImmutableSet.of("SHIELD");
+		return ImmutableSet.of();
 	}
 
 	@Override
@@ -108,6 +111,12 @@ public class ItemToolUpgrade extends ItemIEBase implements IUpgrade {
 		case 9:
 			modifications.put("speed", 1f);
 			modifications.put("capacity", 4000);
+			break;
+		case 10:
+			modifications.put("flash", true);
+			break;
+		case 11:
+			modifications.put("shock", true);
 			break;
 		}
 	}
