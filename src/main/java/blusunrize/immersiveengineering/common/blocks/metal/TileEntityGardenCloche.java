@@ -5,6 +5,7 @@ import java.util.Arrays;
 import java.util.List;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.EnergyStorage;
@@ -33,7 +34,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	public static final int MAX_PROGRESS = 2560;
 	public static final int FERTILIZER_DURATION = 6000;
 	private int fertilizerTicks;
-	private boolean fertilizerBoost;
+	private float fertilizerMultiplier = 1f;
 	private final EnergyStorage energy = new EnergyStorage(16000, 256);
 	private final FluidTank water = new FluidTank(4000);
 	private ItemStack[] inventory = new ItemStack[7];
@@ -158,17 +159,18 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		}
 		if (energy.getEnergyStored() < 8) return;
 		if (fertilizerTicks <= 0 && (water.getFluidAmount() < 250 || water.getFluid() == null || water.getFluid().getFluid() != FluidRegistry.WATER)) return;
-		boolean boosted = fertilizerTicks > 0 ? fertilizerBoost : isItemValidForSlot(2, inventory[2]);
+		float solidMultiplier = fertilizerMultiplier(inventory[2]);
+		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : Math.max(1f, solidMultiplier);
 		boolean stem = inventory[1].getItem() == Items.pumpkin_seeds || inventory[1].getItem() == Items.melon_seeds;
-		int nextProgress = GardenClocheLogic.grow(progress, stem, boosted, MAX_PROGRESS);
+		int nextProgress = GardenClocheLogic.grow(progress, stem, multiplier, MAX_PROGRESS);
 		List<ItemStack> planned = nextProgress >= MAX_PROGRESS ? planOutput(results) : null;
 		if (nextProgress >= MAX_PROGRESS && planned == null) return;
 		if (fertilizerTicks <= 0)
 		{
 			water.drain(250, true);
 			fertilizerTicks = FERTILIZER_DURATION;
-			fertilizerBoost = boosted;
-			if (fertilizerBoost && --inventory[2].stackSize <= 0) inventory[2] = null;
+			fertilizerMultiplier = multiplier;
+			if (solidMultiplier > 0 && --inventory[2].stackSize <= 0) inventory[2] = null;
 		}
 		energy.extractEnergy(8, false);
 		fertilizerTicks--;
@@ -194,7 +196,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (!nbt.hasKey("progressScale")) savedProgress = Math.max(0, Math.min(200, savedProgress)) * MAX_PROGRESS / 200;
 		progress = Math.max(0, Math.min(MAX_PROGRESS, savedProgress));
 		fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, nbt.getInteger("fertilizerTicks")));
-		fertilizerBoost = nbt.getBoolean("fertilizerBoost");
+		float savedMultiplier = nbt.hasKey("fertilizerMultiplier") ? nbt.getFloat("fertilizerMultiplier") : (nbt.getBoolean("fertilizerBoost") ? 1.25f : 1f);
+		fertilizerMultiplier = Float.isNaN(savedMultiplier) || Float.isInfinite(savedMultiplier) ? 1f : Math.max(1f, Math.min(4f, savedMultiplier));
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
@@ -206,7 +209,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		nbt.setInteger("progress", progress);
 		nbt.setInteger("progressScale", MAX_PROGRESS);
 		nbt.setInteger("fertilizerTicks", fertilizerTicks);
-		nbt.setBoolean("fertilizerBoost", fertilizerBoost);
+		nbt.setFloat("fertilizerMultiplier", fertilizerMultiplier);
 	}
 	@Override public int getSizeInventory() { return isDummy() ? 0 : inventory.length; }
 	@Override public ItemStack getStackInSlot(int slot) { return !isDummy() && slot >= 0 && slot < inventory.length ? inventory[slot] : null; }
@@ -243,6 +246,12 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}
+	private static float fertilizerMultiplier(ItemStack stack)
+	{
+		if (stack == null || stack.stackSize <= 0) return 0f;
+		if (stack.getItem() == Items.dye && stack.getItemDamage() == 15) return 1.25f;
+		return GardenClocheFertilizer.findMultiplier(stack);
+	}
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
 		if (isDummy() || stack == null) return false;
@@ -250,7 +259,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (slot == 1) return stack.getItem() == Items.wheat_seeds || stack.getItem() == Items.carrot || stack.getItem() == Items.potato || stack.getItem() == IEContent.itemSeeds
 				|| stack.getItem() == Items.pumpkin_seeds || stack.getItem() == Items.melon_seeds || stack.getItem() == Items.nether_wart || stack.getItem() == Items.reeds
 				|| isSeed(stack, Blocks.cactus) || isSeed(stack, Blocks.red_mushroom) || isSeed(stack, Blocks.brown_mushroom) || GardenClocheRecipe.isSeed(stack);
-		if (slot == 2) return stack.getItem() == Items.dye && stack.getItemDamage() == 15;
+		if (slot == 2) return fertilizerMultiplier(stack) > 0;
 		return false;
 	}
 	@Override public int[] getAccessibleSlotsFromSide(int side) { return isDummy() ? new int[0] : side == 0 ? OUTPUT.clone() : INPUT.clone(); }

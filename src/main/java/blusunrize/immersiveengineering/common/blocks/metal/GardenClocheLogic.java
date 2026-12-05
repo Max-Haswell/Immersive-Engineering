@@ -14,9 +14,15 @@ public final class GardenClocheLogic
 	public static int grow(int progress, boolean stem, boolean fertilized, int required)
 	{
 		if (required <= 0) return 0;
-		int amount = stem ? (progress < required / 2 ? 16 : 4) : 8;
-		if (fertilized) amount = amount * 5 / 4;
-		return Math.min(required, Math.max(0, progress) + amount);
+		return grow(progress, stem, fertilized ? 1.25f : 1f, required);
+	}
+	public static int grow(int progress, boolean stem, float multiplier, int required)
+	{
+		if (required <= 0) return 0;
+		if (Float.isNaN(multiplier) || Float.isInfinite(multiplier)) multiplier = 1f;
+		multiplier = Math.max(1f, Math.min(4f, multiplier));
+		int amount = Math.max(1, Math.round((stem ? (progress < required / 2 ? 16 : 4) : 8) * multiplier));
+		return (int)Math.min((long)required, (long)Math.max(0, progress) + amount);
 	}
 	public static boolean canFit(int existing, int add, int maximum)
 	{

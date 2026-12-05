@@ -10,6 +10,10 @@ public class GardenClocheLogicTest {
         check(GardenClocheLogic.grow(0, false, false, 2560) == 8);
         check(GardenClocheLogic.grow(0, false, true, 2560) == 10);
         check(GardenClocheLogic.grow(0, true, true, 2560) == 20);
+        check(GardenClocheLogic.grow(0, false, 1.5f, 2560) == 12);
+        check(GardenClocheLogic.grow(1280, true, 1.5f, 2560) == 1286);
+        check(GardenClocheLogic.grow(0, false, Float.NaN, 2560) == 8);
+        check(GardenClocheLogic.grow(Integer.MAX_VALUE, false, 4f, Integer.MAX_VALUE) == Integer.MAX_VALUE);
         check(GardenClocheLogic.grow(1280, true, true, 2560) == 1285);
         check(GardenClocheLogic.grow(2559, false, true, 2560) == 2560);
         int normal = 0, boosted = 0;
