@@ -1,0 +1,31 @@
+/* Original mixer and agitator geometry by BluSunrize, adapted to Forge 1.7.10. */
+package blusunrize.immersiveengineering.client.render;
+
+import blusunrize.immersiveengineering.client.ClientUtils;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer;
+import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.client.model.obj.WavefrontObject;
+import org.lwjgl.opengl.GL11;
+
+public final class TileRenderMixer extends TileEntitySpecialRenderer
+{
+	private static final WavefrontObject BASE = ClientUtils.getModel("immersiveengineering:models/mixer/mixer.obj");
+	private static final WavefrontObject MIRRORED = ClientUtils.getModel("immersiveengineering:models/mixer/mixer_mirrored.obj");
+	private static final WavefrontObject AGITATOR = ClientUtils.getModel("immersiveengineering:models/mixer/mixer_agitator.obj");
+	@Override public void renderTileEntityAt(TileEntity tile, double x, double y, double z, float partialTicks)
+	{
+		TileEntityMixer mixer = (TileEntityMixer)tile;
+		if (!mixer.formed || mixer.pos != TileEntityMixer.MASTER) return;
+		GL11.glPushMatrix();
+		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT);
+		GL11.glTranslated(x+.5, y, z+.5);
+		GL11.glRotatef(mixer.facing == 3 ? 180 : mixer.facing == 4 ? 90 : mixer.facing == 5 ? -90 : 0, 0, 1, 0);
+		GL11.glTranslated(-.5, 0, -.5);
+		GL11.glColor4f(1, 1, 1, 1);
+		ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_multiblock_mixer.png");
+		(mixer.mirrored ? MIRRORED : BASE).renderOnly("base");
+		AGITATOR.renderOnly("agitator");
+		GL11.glPopAttrib(); GL11.glPopMatrix();
+	}
+}

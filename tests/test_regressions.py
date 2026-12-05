@@ -22,6 +22,13 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('tile.getFluidLayers()', gui)
         self.assertIn('tile.isUseableByPlayer(player)', container)
         self.assertIn('mergeItemStack(stack, 8, 44, true)', container)
+        check = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks/MixerStructureCheck.java').read_text()
+        for text in ('world.blockExists', 'Protection.cantBreak', 'Protection.cantInteract', 'player.canPlayerEdit', 'pipe.scaffoldCovering', 'pipe.sideConfig'):
+            self.assertIn(text, check)
+        self.assertNotIn('world.setBlock(', check)
+        renderer = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderMixer.java').read_text()
+        for text in ('mixer_mirrored.obj', 'mixer_agitator.obj', 'metal_multiblock_mixer.png'):
+            self.assertIn(text, renderer)
 
     def test_mixer_processing(self):
         root = ROOT / 'src/main/java'

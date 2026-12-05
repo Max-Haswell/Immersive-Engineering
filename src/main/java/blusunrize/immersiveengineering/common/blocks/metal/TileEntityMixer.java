@@ -62,7 +62,12 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	}
 	@Override public TileEntityMixer master() { TileEntityMixer result = controller(); return result == this ? null : result; }
 	@Override public float[] getBlockBounds() { return new float[]{0, 0, 0, 1, 1, 1}; }
-	@Override public ItemStack getOriginalBlock()
+	@Override public net.minecraft.util.AxisAlignedBB getRenderBoundingBox()
+	{
+		return net.minecraft.util.AxisAlignedBB.getBoundingBox(xCoord-2, yCoord-1, zCoord-2, xCoord+3, yCoord+2, zCoord+3);
+	}
+	@Override public ItemStack getOriginalBlock() { return getComponent(pos); }
+	public static ItemStack getComponent(int pos)
 	{
 		if (pos < 0 || pos >= 27) return null;
 		MixerLayout.Part part = MixerLayout.part(pos/9-1, pos%9/3-1, pos%3-1);
