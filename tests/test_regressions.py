@@ -11,6 +11,24 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_mixer_layout_and_assets(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(base / 'MixerLayout.java'), str(ROOT / 'tests/MixerLayoutTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerLayoutTest'], check=True)
+        assets = ROOT / 'src/main/resources/assets/immersiveengineering'
+        for name in ('mixer.obj', 'mixer_mirrored.obj', 'mixer_agitator.obj', 'mixer.mtl'):
+            self.assertTrue((assets / 'models/mixer' / name).is_file())
+        for name in ('blocks/metal_multiblock_mixer.png', 'gui/mixer.png'):
+            self.assertTrue((assets / 'textures' / name).read_bytes().startswith(b'\x89PNG'))
+
+    def test_mixer_multi_fluid_tank(self):
+        tank = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/inventory/MultiFluidTank.java'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs] + [str(tank), str(ROOT / 'tests/MultiFluidTankTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'MultiFluidTankTest'], check=True)
+
     def test_mixer_ingredient_allocation(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering/api/crafting'
         with tempfile.TemporaryDirectory() as output:
