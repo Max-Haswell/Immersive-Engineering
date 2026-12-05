@@ -298,6 +298,12 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('canSwitchMode(player, -1, -1, 0)', tile)
         self.assertIn('nbt.setBoolean("outputAllFluids", outputAllFluids)', tile)
 
+    def test_concrete_curing_rules(self):
+        source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/concrete/ConcreteCuring.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source), str(ROOT / 'tests/ConcreteCuringTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'ConcreteCuringTest'], check=True)
+
     def test_mixer_processing(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
