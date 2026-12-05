@@ -72,6 +72,7 @@ public final class MixerFormation
 				if (!(current instanceof TileEntityMixer)) return false;
 				TileEntityMixer tile = (TileEntityMixer)current;
 				tile.pos = cell.position; tile.offset = cell.offset.clone(); tile.facing = facing; tile.mirrored = mirrored;
+				tile.setOriginalTileData(cell.tileData);
 				return true;
 			}
 			public void restore(int index)

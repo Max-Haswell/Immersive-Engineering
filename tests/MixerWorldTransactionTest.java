@@ -7,6 +7,7 @@ import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
 public class MixerWorldTransactionTest {
@@ -41,10 +42,17 @@ public class MixerWorldTransactionTest {
         EntityPlayer player=new EntityPlayer();
         for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
             World world=prepared(facing,mirror);
+            int[] pipeOffset=MixerLayout.offset(-1,-1,0,facing,mirror);
+            ((TileEntityFluidPipe)world.getTileEntity(X+pipeOffset[0],Y+pipeOffset[1],Z+pipeOffset[2])).extra=42;
             check(MixerFormation.form(world,X,Y,Z,facing,mirror,player,TileEntityMixer.MACHINE,14)); formed(world,facing,mirror);
+            TileEntityMixer pipePart=(TileEntityMixer)world.getTileEntity(X+pipeOffset[0],Y+pipeOffset[1],Z+pipeOffset[2]);
+            NBTTagCompound saved=new NBTTagCompound(); pipePart.writeToNBT(saved); pipePart.setOriginalTileData(null); pipePart.readFromNBT(saved);
+            NBTTagCompound copy=pipePart.getOriginalTileData(); copy.setInteger("extra",999);
+            check(pipePart.getOriginalTileData().getInteger("extra")==42);
             TileEntityMixer center=(TileEntityMixer)world.getTileEntity(X,Y,Z);
             center.empty=false; check(!MixerDisassembly.dismantle(world,center,player)); formed(world,facing,mirror);
             center.empty=true; check(MixerDisassembly.dismantle(world,center,player)); originals(world,facing,mirror);
+            check(((TileEntityFluidPipe)world.getTileEntity(X+pipeOffset[0],Y+pipeOffset[1],Z+pipeOffset[2])).extra==42);
         }
         World denied=prepared(2,false); Protection.blockedX=X; Protection.blockedY=Y; Protection.blockedZ=Z;
         check(!MixerFormation.form(denied,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(denied,2,false);
@@ -67,6 +75,10 @@ public class MixerWorldTransactionTest {
         check(!MixerFormation.form(failure,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(failure,2,false);
         World unload=prepared(2,false); unload.unloaded.add(World.key(X,Y,Z));
         check(!MixerFormation.form(unload,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14)); originals(unload,2,false);
+        World noSnapshot=prepared(2,false); check(MixerFormation.form(noSnapshot,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14));
+        int[] missingPipe=MixerLayout.offset(-1,-1,0,2,false);
+        ((TileEntityMixer)noSnapshot.getTileEntity(X+missingPipe[0],Y+missingPipe[1],Z+missingPipe[2])).setOriginalTileData(null);
+        check(!MixerDisassembly.dismantle(noSnapshot,(TileEntityMixer)noSnapshot.getTileEntity(X,Y,Z),player)); formed(noSnapshot,2,false);
         World broken=prepared(2,false); check(MixerFormation.form(broken,X,Y,Z,2,false,player,TileEntityMixer.MACHINE,14));
         TileEntityMixer center=(TileEntityMixer)broken.getTileEntity(X,Y,Z); broken.setCalls=0; broken.failOnSet=6;
         check(!MixerDisassembly.dismantle(broken,center,player)); formed(broken,2,false);

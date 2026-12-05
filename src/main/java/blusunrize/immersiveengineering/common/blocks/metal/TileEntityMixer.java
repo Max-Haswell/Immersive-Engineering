@@ -31,6 +31,10 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private final EnergyStorage energy = new EnergyStorage(16000, 256, 16000);
 	private final MixerProcess process = new MixerProcess();
 	private int clientProgress;
+	private NBTTagCompound originalTileData;
+	/** Preserve component data privately; callers cannot mutate the stored snapshot. */
+	public void setOriginalTileData(NBTTagCompound data) { originalTileData = data == null ? null : (NBTTagCompound)data.copy(); }
+	public NBTTagCompound getOriginalTileData() { return originalTileData == null ? null : (NBTTagCompound)originalTileData.copy(); }
 	public int getStoredEnergy() { TileEntityMixer m = controller(); return m == null ? 0 : m.energy.getEnergyStored(); }
 	/** Conservative disassembly guard: nothing stored may be silently discarded. */
 	public boolean isEmptyForDismantling()
@@ -124,6 +128,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	{
 		super.readCustomNBT(nbt, descPacket);
 		facing = nbt.getInteger("facing"); if (facing < 2 || facing > 5) facing = 2;
+		setOriginalTileData(nbt.hasKey("mixerOriginalTile", 10) ? nbt.getCompoundTag("mixerOriginalTile") : null);
 		energy.readFromNBT(nbt); tank.readFromNBT(nbt.getCompoundTag("tank"));
 		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 8);
 		process.reset();
@@ -131,6 +136,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.writeCustomNBT(nbt, descPacket); nbt.setInteger("facing", facing);
+		if (originalTileData != null) nbt.setTag("mixerOriginalTile", originalTileData.copy());
 		energy.writeToNBT(nbt); nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
 		nbt.setTag("inventory", Utils.writeInventory(inventory));
 	}

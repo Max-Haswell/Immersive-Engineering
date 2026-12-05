@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityFluidPipe;
 import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -22,6 +23,7 @@ public final class MixerDisassembly
 		int[] offset;
 		ItemStack original;
 		NBTTagCompound tileData;
+		NBTTagCompound originalTileData;
 		boolean attempted;
 	}
 	/** Reverts all parts, or attempts rollback on failure. The caller must not also break a part. */
@@ -63,6 +65,9 @@ public final class MixerDisassembly
 							|| !Arrays.equals(part.offset, cell.offset) || !player.canPlayerEdit(cell.x,cell.y,cell.z,facing,player.getHeldItem())
 							|| Protection.cantBreak(player,cell.x,cell.y,cell.z)
 							|| Protection.cantInteract(player,player.getHeldItem(),cell.x,cell.y,cell.z,facing)) return false;
+					cell.originalTileData = part.getOriginalTileData();
+					boolean pipe = MixerLayout.part(cell.position/9-1, cell.position%9/3-1, cell.position%3-1) == MixerLayout.Part.PIPE;
+					if (pipe != (cell.originalTileData != null)) return false;
 					cell.tileData = new NBTTagCompound(); part.writeToNBT(cell.tileData);
 				}
 				return true;
@@ -81,7 +86,16 @@ public final class MixerDisassembly
 				if (!cell.tileData.equals(currentData)) return false;
 				cell.attempted = true;
 				((TileEntityMixer)current).formed = false;
-				return world.setBlock(cell.x,cell.y,cell.z,Block.getBlockFromItem(cell.original.getItem()),cell.original.getItemDamage(),2);
+				if (!world.setBlock(cell.x,cell.y,cell.z,Block.getBlockFromItem(cell.original.getItem()),cell.original.getItemDamage(),2)) return false;
+				if (cell.originalTileData != null)
+				{
+					TileEntity restored = world.getTileEntity(cell.x,cell.y,cell.z);
+					if (!(restored instanceof TileEntityFluidPipe)) return false;
+					NBTTagCompound data = (NBTTagCompound)cell.originalTileData.copy();
+					data.setInteger("x", cell.x); data.setInteger("y", cell.y); data.setInteger("z", cell.z);
+					restored.readFromNBT(data); restored.markDirty();
+				}
+				return true;
 			}
 			public void restore(int i)
 			{
