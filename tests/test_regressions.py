@@ -66,7 +66,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerEnergyAccessTest'], check=True)
         tile = (base / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
         container = (base / 'blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
-        for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'if (!descPacket) energyExport = false', '|| energyExport) return;'):
+        for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'energyExport = false;', 'process.readFromNBT', '|| energyExport) return;'):
             self.assertIn(text, tile)
         self.assertIn('player.openContainer == this', container)
         self.assertIn('tile.toggleEnergyExport(player)', container)

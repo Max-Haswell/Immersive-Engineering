@@ -25,7 +25,15 @@ jobs:
           distribution: temurin
           java-version: '8'
       - name: Run regression checks
-        run: python3 tests/test_regressions.py
+        run: |
+          set +e
+          python3 tests/test_regressions.py > regression-check.log 2>&1
+          status=$?
+          cat regression-check.log
+          if [ "$status" -ne 0 ]; then
+            python3 -c 'import pathlib; s=pathlib.Path("regression-check.log").read_text(errors="replace")[-16000:]; print("::error::"+s.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))'
+          fi
+          exit "$status"
       - name: Check out EventHelper sources
         if: github.ref == 'refs/heads/arena/7b85b4be-immersive-engineering'
         uses: actions/checkout@v4
