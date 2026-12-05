@@ -67,6 +67,30 @@ public class MixerProcessTest {
         check(safe.tick(safeTank,paid,safeItems,true)==Result.RESET && safe.getProgress()==0);
         check(safe.writeToNBT().getInteger("progress")==0);
 
+        // Ore-dictionary alternatives with container remainders are never silently consumed.
+        Item withContainer = new Item() { public boolean hasContainerItem(ItemStack stack) { return true; } };
+        Item withoutContainer = new Item();
+        net.minecraftforge.oredict.OreDictionary.getOres("mixerTestIngredient").add(new ItemStack(withContainer));
+        net.minecraftforge.oredict.OreDictionary.getOres("mixerTestIngredient").add(new ItemStack(withoutContainer));
+        MixerRecipe containerRecipe = MixerRecipe.addRecipe(f("containerOutput", 1), f("containerInput", 1), new Object[]{"mixerTestIngredient"}, 1);
+        ItemStack[] alternatives = {new ItemStack(withContainer), new ItemStack(withoutContainer)};
+        int[] safePlan = containerRecipe.plan(f("containerInput",1), alternatives);
+        check(safePlan != null && safePlan[0] == 0 && safePlan[1] == 1);
+        alternatives[1] = null;
+        check(containerRecipe.plan(f("containerInput",1), alternatives) == null);
+        MultiFluidTank containerTank = new MultiFluidTank(2); containerTank.fill(f("containerInput",1),true);
+        check(new MixerProcess().tick(containerTank,new Energy(5),alternatives,true)==Result.IDLE);
+        check(alternatives[0].stackSize==1 && containerTank.getFluidAmount()==1);
+
+        // A new allocation must clear the persisted progress even when RF is insufficient.
+        MultiFluidTank switchTank = new MultiFluidTank(8); switchTank.fill(f("water",4),true);
+        ItemStack[] switchItems = {new ItemStack(clay,2), null}; Energy switchEnergy = new Energy(1);
+        MixerProcess switching = new MixerProcess();
+        check(switching.tick(switchTank,switchEnergy,switchItems,true)==Result.PROGRESSED);
+        switchItems[0]=null; switchItems[1]=new ItemStack(clay,2);
+        check(switching.tick(switchTank,switchEnergy,switchItems,true)==Result.RESET);
+        check(switching.writeToNBT().getInteger("progress")==0);
+
         MultiFluidTank reloadTank = new MultiFluidTank(8); reloadTank.fill(f("water",4),true);
         ItemStack[] reloadItems = {new ItemStack(clay,2)}; Energy reloadEnergy = new Energy(5);
         MixerProcess before = new MixerProcess();

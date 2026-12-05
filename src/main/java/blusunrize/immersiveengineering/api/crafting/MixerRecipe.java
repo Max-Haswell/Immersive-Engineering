@@ -64,14 +64,15 @@ public final class MixerRecipe
 				return recipe;
 		return null;
 	}
-	/** Returns per-slot consumption without changing the input; null means the recipe cannot run. */
+	/** Returns per-slot consumption without changing the input; container items are excluded to avoid losing their remainder. */
 	public int[] plan(FluidStack fluid, ItemStack[] slots)
 	{
 		if (fluid == null || !fluid.containsFluid(input) || slots == null || slots.length > 64) return null;
 		int[] available = new int[slots.length];
 		boolean[][] matches = new boolean[ingredients.length][slots.length];
 		for (int j = 0; j < slots.length; j++)
-			if (slots[j] != null && slots[j].getItem() != null && slots[j].stackSize > 0)
+			if (slots[j] != null && slots[j].getItem() != null && slots[j].stackSize > 0
+					&& !slots[j].getItem().hasContainerItem(slots[j]))
 			{
 				available[j] = slots[j].stackSize;
 				for (int i = 0; i < ingredients.length; i++)
