@@ -111,6 +111,29 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if (!m.energyExport) return false;', tile)
         self.assertIn('player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack)', tile)
 
+    def test_auto_workbench_block_lifecycle(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_formation_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_block_stubs').rglob('*.java'))
+        sources = [root / 'common/blocks/multiblocks/MixerLayout.java', root / 'common/blocks/metal/BlockAutoWorkbench.java', ROOT / 'tests/AutoWorkbenchBlockTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'AutoWorkbenchBlockTest'], check=True)
+        common = (root / 'common/CommonProxy.java').read_text()
+        client = (root / 'client/ClientProxy.java').read_text()
+        self.assertIn('((TileEntityAutoWorkbench)te).canAccessContainer(player)', common)
+        self.assertIn('new GuiAutoWorkbench', client.replace('new blusunrize.immersiveengineering.client.gui.GuiAutoWorkbench', 'new GuiAutoWorkbench'))
+
+    def test_auto_workbench_formation_adapter(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
+        stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_structure_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_formation_stubs').rglob('*.java'))
+        extras = ROOT / 'tests/mixer_formation_stubs'
+        stubs += list((extras / 'cpw').rglob('*.java')) + list((extras / 'net').rglob('*.java')) + [extras / 'blusunrize/immersiveengineering/api/MultiblockHandler.java']
+        sources = [root / name for name in ('MixerLayout.java', 'MixerFormationTransaction.java', 'AutoWorkbenchLayout.java', 'AutoWorkbenchStructureCheck.java', 'AutoWorkbenchFormation.java', 'AutoWorkbenchDisassembly.java', 'MultiblockAutoWorkbench.java')]
+        sources += [ROOT / 'tests/AutoWorkbenchFormationTest.java', ROOT / 'tests/MultiblockAutoWorkbenchTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'MultiblockAutoWorkbenchTest'], check=True)
+
     def test_auto_workbench_item_output(self):
         stubs = list((ROOT / 'tests/cloche_stubs').rglob('*.java'))
         source = METAL / 'AutoWorkbenchItemOutput.java'

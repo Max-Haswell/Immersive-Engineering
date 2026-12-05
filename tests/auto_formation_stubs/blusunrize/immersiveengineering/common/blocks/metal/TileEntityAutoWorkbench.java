@@ -6,6 +6,8 @@ public class TileEntityAutoWorkbench extends TileEntity {
  public boolean formed,mirrored,empty=true,owner; public int pos,facing; public int[] offset; private NBTTagCompound original;
  public void setOriginalTileData(NBTTagCompound tag) { original=tag==null ? null : tag.copy(); }
  public NBTTagCompound getOriginalTileData() { return original==null ? null : original.copy(); }
+ public TileEntityAutoWorkbench master() { TileEntity t=worldObj.getTileEntity(xCoord-offset[0],yCoord-offset[1],zCoord-offset[2]); return t instanceof TileEntityAutoWorkbench && t!=this ? (TileEntityAutoWorkbench)t : null; }
+ public boolean canAccessContainer(net.minecraft.entity.player.EntityPlayer p) { return p!=null && p.edit; }
  public void setOwner(net.minecraft.entity.player.EntityPlayer p) { owner=p!=null; }
  public boolean isEmptyForDismantling() {
   if(!formed || offset==null || worldObj==null) return false;
