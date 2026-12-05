@@ -71,6 +71,18 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('player.openContainer != this', container)
         self.assertIn('tile.toggleEnergyExport(player)', container)
 
+    def test_mixer_charge_item(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [root / 'cofh/api/energy/IEnergyStorage.java', root / 'cofh/api/energy/IEnergyContainerItem.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', ROOT / 'tests/MixerChargeItemTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerChargeItemTest'], check=True)
+        tile = (root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
+        self.assertIn('if (!canSwitchMode(player, 1, 0, 0)) return false;', tile)
+        self.assertIn('if (!m.energyExport) return false;', tile)
+        self.assertIn('player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack)', tile)
+
     def test_mixer_fluid_output(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))

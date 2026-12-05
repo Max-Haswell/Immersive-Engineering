@@ -1051,3 +1051,5 @@ desc.ImmersiveEngineering.mixerEnergyInput=Приём RF; нажмите для 
 desc.ImmersiveEngineering.mixerEnergyOutput=Вывод RF включён; приём и смешивание остановлены
 desc.ImmersiveEngineering.mixerFluidTop=Вывод: только верхняя жидкость; нажмите для всех слоёв
 desc.ImmersiveEngineering.mixerFluidAll=Вывод: доступны все слои для извлечения
+
+desc.ImmersiveEngineering.mixerChargeHeld=Зарядить выбранный предмет на панели до 256 RF (режим возврата)

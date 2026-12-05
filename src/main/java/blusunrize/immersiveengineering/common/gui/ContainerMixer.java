@@ -25,7 +25,9 @@ public final class ContainerMixer extends Container
 	@Override public boolean enchantItem(EntityPlayer player, int button)
 	{
 		if (player == null || player.openContainer != this || !canInteractWith(player)) return false;
-		return button == 0 ? tile.toggleEnergyExport(player) : button == 1 && tile.toggleOutputAllFluids(player);
+		if (button == 0) return tile.toggleEnergyExport(player);
+		if (button == 1) return tile.toggleOutputAllFluids(player);
+		return button == 2 && tile.chargeHeldItem(player);
 	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player, int index)
 	{

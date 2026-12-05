@@ -29,10 +29,11 @@ public final class GuiMixer extends GuiContainer
 		buttonList.add(energyMode);
 		fluidMode = new GuiButton(1, guiLeft+134, guiTop+40, 23, 18, "1");
 		buttonList.add(fluidMode);
+		buttonList.add(new GuiButton(2, guiLeft+53, guiTop+62, 23, 18, "+RF"));
 	}
 	@Override protected void actionPerformed(GuiButton button)
 	{
-		if (button.id == 0 || button.id == 1) mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id);
+		if (button.id >= 0 && button.id <= 2) mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id);
 	}
 	@Override protected void drawGuiContainerBackgroundLayer(float partial, int mouseX, int mouseY)
 	{
@@ -57,6 +58,8 @@ public final class GuiMixer extends GuiContainer
 		if (fluidMode != null) fluidMode.displayString = tile.isOutputAllFluids() ? "*" : "1";
 		super.drawScreen(x, y, partial);
 		ArrayList<String> tooltip = new ArrayList<String>();
+		if (x >= guiLeft+53 && x < guiLeft+76 && y >= guiTop+62 && y < guiTop+80)
+			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.mixerChargeHeld"));
 		if (x >= guiLeft+134 && x < guiLeft+157 && y >= guiTop+62 && y < guiTop+80)
 			tooltip.add(StatCollector.translateToLocal(tile.isEnergyExport() ? "desc.ImmersiveEngineering.mixerEnergyOutput" : "desc.ImmersiveEngineering.mixerEnergyInput"));
 		if (x >= guiLeft+134 && x < guiLeft+157 && y >= guiTop+40 && y < guiTop+58)

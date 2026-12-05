@@ -56,6 +56,17 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		if (!canSwitchMode(player, 1, 0, 0)) return false;
 		TileEntityMixer m = controller(); m.energyExport = !m.energyExport; m.markDirty(); return true;
 	}
+	/** Explicit player action, never an automatic write to an adjacent inventory. */
+	public boolean chargeHeldItem(EntityPlayer player)
+	{
+		if (!canSwitchMode(player, 1, 0, 0)) return false;
+		TileEntityMixer m = controller();
+		if (!m.energyExport) return false;
+		MixerChargeItem.Result result = MixerChargeItem.charge(m.energy, player.getHeldItem(), 256);
+		if (result == null) return false;
+		player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack);
+		player.inventory.markDirty(); m.markDirty(); return true;
+	}
 	public boolean toggleOutputAllFluids(EntityPlayer player)
 	{
 		if (!canSwitchMode(player, -1, -1, 0)) return false;

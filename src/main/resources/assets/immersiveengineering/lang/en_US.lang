@@ -1051,3 +1051,5 @@ desc.ImmersiveEngineering.mixerEnergyInput=RF input; click to enable recovery ou
 desc.ImmersiveEngineering.mixerEnergyOutput=RF recovery active; input and mixing paused
 desc.ImmersiveEngineering.mixerFluidTop=Output: top fluid only; click to allow all layers
 desc.ImmersiveEngineering.mixerFluidAll=Output: all layers available to fluid extractors
+
+desc.ImmersiveEngineering.mixerChargeHeld=Charge the selected hotbar item by up to 256 RF (recovery mode)
