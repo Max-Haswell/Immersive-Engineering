@@ -2,6 +2,11 @@
 package blusunrize.immersiveengineering.client.render;
 
 import blusunrize.immersiveengineering.client.ClientUtils;
+import blusunrize.immersiveengineering.api.shader.IShaderItem;
+import blusunrize.immersiveengineering.api.shader.ShaderCase;
+import net.minecraft.client.renderer.OpenGlHelper;
+import net.minecraft.util.IIcon;
+import net.minecraftforge.client.model.obj.GroupObject;
 import blusunrize.immersiveengineering.common.items.ItemEngineersShield;
 import net.minecraft.client.renderer.entity.RenderItem;
 import net.minecraft.entity.player.EntityPlayer;
@@ -18,7 +23,7 @@ public final class ItemRenderEngineersShield implements IItemRenderer
 	@Override public void renderItem(ItemRenderType type, ItemStack stack, Object... data)
 	{
 		GL11.glPushMatrix();
-		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT);
+		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT | GL11.GL_COLOR_BUFFER_BIT);
 		if (type == ItemRenderType.INVENTORY)
 		{
 			GL11.glRotatef(-90, 0, 1, 0);
@@ -38,13 +43,40 @@ public final class ItemRenderEngineersShield implements IItemRenderer
 			GL11.glScalef(.8f, .8f, .8f);
 		}
 		GL11.glColor4f(1, 1, 1, 1);
-		ClientUtils.bindTexture("immersiveengineering:textures/items/shield.png");
-		MODEL.renderOnly("shield");
-		if (stack.getItem() instanceof ItemEngineersShield)
+		ItemEngineersShield item = (ItemEngineersShield)stack.getItem();
+		ItemStack shader = item.getShaderItem(stack);
+		ShaderCase shaderCase = shader != null && shader.getItem() instanceof IShaderItem
+				? ((IShaderItem)shader.getItem()).getShaderCase(shader, stack, item.getShaderType()) : null;
+		if (shaderCase == null)
 		{
-			ItemEngineersShield item = (ItemEngineersShield)stack.getItem();
+			ClientUtils.bindTexture("immersiveengineering:textures/items/shield.png");
+			MODEL.renderOnly("shield");
 			if (item.getUpgrades(stack).getBoolean("flash")) MODEL.renderOnly("flash");
 			if (item.getUpgrades(stack).getBoolean("shock")) MODEL.renderOnly("shock");
+		}
+		else
+		{
+			ClientUtils.bindAtlas(1);
+			GL11.glEnable(GL11.GL_BLEND);
+			OpenGlHelper.glBlendFunc(770, 771, 0, 1);
+			for (GroupObject group : MODEL.groupObjects)
+			{
+				if (!("shield".equals(group.name) || ("flash".equals(group.name) && item.getUpgrades(stack).getBoolean("flash"))
+						|| ("shock".equals(group.name) && item.getUpgrades(stack).getBoolean("shock")))) continue;
+				for (int pass = 0; pass < shaderCase.getPasses(shader, stack, group.name); pass++)
+				{
+					IIcon icon = shaderCase.getReplacementIcon(shader, stack, group.name, pass);
+					if (icon == null) continue;
+					int[] colour = shaderCase.getRGBAColourModifier(shader, stack, group.name, pass);
+					if (colour == null || colour.length < 4) colour = new int[]{255,255,255,255};
+					shaderCase.modifyRender(shader, stack, group.name, pass, true, type == ItemRenderType.INVENTORY);
+					ClientUtils.tes().startDrawing(group.glDrawingMode);
+					ClientUtils.tes().setColorRGBA(colour[0], colour[1], colour[2], colour[3]);
+					ClientUtils.tessellateWavefrontGroupObjectWithIconUVs(group, icon);
+					ClientUtils.tes().draw();
+					shaderCase.modifyRender(shader, stack, group.name, pass, false, type == ItemRenderType.INVENTORY);
+				}
+			}
 		}
 		GL11.glPopAttrib(); GL11.glPopMatrix();
 	}

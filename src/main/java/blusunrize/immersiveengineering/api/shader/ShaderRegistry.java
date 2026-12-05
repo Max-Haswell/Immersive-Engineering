@@ -63,6 +63,7 @@ public class ShaderRegistry
 		registerShader_Chemthrower(name, overlayType, rarity, colourBackground, colourPrimary, colourSecondary, true,false, additionalTexture);
 		registerShader_Drill(name, overlayType, rarity, colourBackground, colourPrimary, colourSecondary, additionalTexture);
 		registerShader_Railgun(name, overlayType, rarity, colourBackground, colourPrimary, colourSecondary, additionalTexture);
+		shaderRegistry.get(name).addCase(new ShaderCaseShield(overlayType, colourPrimary, colourSecondary, additionalTexture));
 		registerShader_Minecart(name, overlayType, rarity, colourBackground, colourPrimary, colourSecondary, additionalTexture);
 		registerShader_Balloon(name, overlayType, rarity, colourBackground, colourPrimary, colourSecondary, additionalTexture);
 		return shaderRegistry.get(name).setCrateLoot(loot).setBagLoot(bags);

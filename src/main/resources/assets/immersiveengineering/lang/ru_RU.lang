@@ -1043,3 +1043,4 @@ item.ImmersiveEngineering.toolupgrade.shieldFlash.name=Вспышка щита
 desc.ImmersiveEngineering.flavour.toolupgrade.shieldFlash=Улучшение инженерного щита
 item.ImmersiveEngineering.toolupgrade.shieldShock.name=Электрошок щита
 desc.ImmersiveEngineering.flavour.toolupgrade.shieldShock=Улучшение инженерного щита
+desc.ImmersiveEngineering.info.shader.shield=Инженерный щит

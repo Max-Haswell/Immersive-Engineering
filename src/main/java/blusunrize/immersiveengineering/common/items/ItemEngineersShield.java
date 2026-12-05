@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.common.items;
 
 import blusunrize.immersiveengineering.ImmersiveEngineering;
 import blusunrize.immersiveengineering.common.util.Utils;
+import blusunrize.immersiveengineering.api.shader.IShaderEquipableItem;
 import blusunrize.immersiveengineering.common.gui.IESlot;
 import cofh.api.energy.IEnergyContainerItem;
 import com.gamerforea.immersiveengineering.Protection;
@@ -29,7 +30,7 @@ import net.minecraft.world.World;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 /** Main-hand adaptation: 1.7.10 has no offhand and its native block action is omnidirectional. */
-public final class ItemEngineersShield extends ItemUpgradeableTool implements IEnergyContainerItem
+public final class ItemEngineersShield extends ItemUpgradeableTool implements IEnergyContainerItem, IShaderEquipableItem
 {
 	public static ItemEngineersShield instance;
 	private static final int USE_DURATION = 72000;
@@ -39,12 +40,21 @@ public final class ItemEngineersShield extends ItemUpgradeableTool implements IE
 		setMaxDamage(1024);
 	}
 	public static void register() { instance = new ItemEngineersShield(); }
-	@Override public int getInternalSlots(ItemStack stack) { return 2; }
+	@Override public int getInternalSlots(ItemStack stack) { return 3; }
 	@Override public boolean canModify(ItemStack stack) { return true; }
 	@Override public Slot[] getWorkbenchSlots(Container container, ItemStack stack, IInventory inventory)
 	{
 		return new Slot[]{new IESlot.Upgrades(container, inventory, 0, 80, 32, "SHIELD", stack, true),
-				new IESlot.Upgrades(container, inventory, 1, 100, 32, "SHIELD", stack, true)};
+				new IESlot.Upgrades(container, inventory, 1, 100, 32, "SHIELD", stack, true),
+				new IESlot.Shader(container, inventory, 2, 130, 32, stack)};
+	}
+	@Override public String getShaderType() { return "shield"; }
+	@Override public ItemStack getShaderItem(ItemStack stack) { return getContainedItems(stack)[2]; }
+	@Override public void setShaderItem(ItemStack stack, ItemStack shader)
+	{
+		ItemStack[] items = getContainedItems(stack);
+		items[2] = shader;
+		setContainedItems(stack, items);
 	}
 	private boolean powered(ItemStack stack) { return getUpgrades(stack).getBoolean("flash") || getUpgrades(stack).getBoolean("shock"); }
 	private static void energy(ItemStack stack, int amount)

@@ -1043,3 +1043,4 @@ item.ImmersiveEngineering.toolupgrade.shieldFlash.name=Shield Flash
 desc.ImmersiveEngineering.flavour.toolupgrade.shieldFlash=Shield upgrade
 item.ImmersiveEngineering.toolupgrade.shieldShock.name=Shield Shock
 desc.ImmersiveEngineering.flavour.toolupgrade.shieldShock=Shield upgrade
+desc.ImmersiveEngineering.info.shader.shield=Engineers Shield

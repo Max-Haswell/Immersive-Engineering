@@ -11,11 +11,24 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_shield_shaders(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        shield = (base / 'common/items/ItemEngineersShield.java').read_text()
+        registry = (base / 'api/shader/ShaderRegistry.java').read_text()
+        renderer = (base / 'client/render/ItemRenderEngineersShield.java').read_text()
+        self.assertIn('getInternalSlots(ItemStack stack) { return 3; }', shield)
+        self.assertIn('new IESlot.Shader(container, inventory, 2', shield)
+        self.assertIn('new ShaderCaseShield(overlayType, colourPrimary, colourSecondary, additionalTexture)', registry)
+        self.assertIn('ClientUtils.tessellateWavefrontGroupObjectWithIconUVs', renderer)
+        textures = ROOT / 'src/main/resources/assets/immersiveengineering/textures/items/shaders'
+        for name in ['shield_0', 'shield_uncoloured', 'shield_circuit', 'shield_pipes', 'shield_shark', 'shield_fusion', 'shield_sponsor'] + ['shield_1_' + str(i) for i in range(9)]:
+            self.assertTrue((textures / (name + '.png')).read_bytes().startswith(b'\x89PNG'))
+
     def test_shield_modules_and_protection(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         shield = (base / 'common/items/ItemEngineersShield.java').read_text()
         upgrade = (base / 'common/items/ItemToolUpgrade.java').read_text()
-        self.assertIn('extends ItemUpgradeableTool implements IEnergyContainerItem', shield)
+        self.assertIn('extends ItemUpgradeableTool implements IEnergyContainerItem, IShaderEquipableItem', shield)
         self.assertIn('!Protection.cantDamage(player, target)', shield)
         self.assertIn('!(target instanceof EntityPlayer)', shield)
         self.assertIn('cooldown(stack, "shieldShockCooldown")', shield)
