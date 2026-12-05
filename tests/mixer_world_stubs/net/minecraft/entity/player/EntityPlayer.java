@@ -4,6 +4,7 @@ public class EntityPlayer {
     public boolean edit = true;
     public net.minecraft.world.World worldObj;
     public double distance;
+    public float rotationYaw;
     public double getDistanceSq(double x,double y,double z) { return distance; }
     public ItemStack held; public boolean sneaking; public int guiOpens;
     public ItemStack getHeldItem() { return held; }

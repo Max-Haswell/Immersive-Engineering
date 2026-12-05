@@ -2,6 +2,9 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 public class ItemStack {
     private final Item item; private final int damage;
+    public int stackSize=1;
+    public boolean isItemEqual(ItemStack other) { return other!=null && item.block==other.item.block && damage==other.damage; }
+    public ItemStack copy() { ItemStack out=new ItemStack(item.block,damage);out.stackSize=stackSize;return out; }
     public ItemStack(Block b, int meta) { item = new Item(b); damage=meta; }
     public Item getItem() { return item; }
     public int getItemDamage() { return damage; }

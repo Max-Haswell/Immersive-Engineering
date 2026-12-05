@@ -58,6 +58,14 @@ class RegressionChecks(unittest.TestCase):
         for text in ('mixer_mirrored.obj', 'mixer_agitator.obj', 'metal_multiblock_mixer.png'):
             self.assertIn(text, renderer)
 
+    def test_multiblock_mixer_formation_adapter(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
+        stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_formation_stubs').rglob('*.java'))
+        sources = [base / name for name in ('MixerLayout.java', 'MixerFormationTransaction.java', 'MixerStructureCheck.java', 'MixerFormation.java', 'MultiblockMixer.java')]
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources] + [str(ROOT / 'tests/MultiblockMixerTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'MultiblockMixerTest'], check=True)
+
     def test_mixer_block_lifecycle(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java'))
