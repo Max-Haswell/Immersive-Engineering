@@ -18,6 +18,20 @@ public class AutoWorkbenchTileTest {
         public int getEnergyStored(ItemStack s) { return s.energy; }
         public int getMaxEnergyStored(ItemStack s) { return 1000; }
     }
+    static class Target extends net.minecraft.tileentity.TileEntity implements net.minecraft.inventory.ISidedInventory {
+        ItemStack value; int insertedSide=-1; boolean fail,reenter,guarded; TileEntityAutoWorkbench machine;
+        public int getSizeInventory(){return 1;} public ItemStack getStackInSlot(int i){return value;}
+        public ItemStack decrStackSize(int i,int n){return null;} public ItemStack getStackInSlotOnClosing(int i){return null;}
+        public void setInventorySlotContents(int i,ItemStack s){
+            value=s; if(reenter) { guarded=!machine.isEmptyForDismantling(); machine.updateEntity(); }
+            if(fail) throw new RuntimeException("after insert");
+        }
+        public String getInventoryName(){return "test";} public boolean hasCustomInventoryName(){return false;}
+        public int getInventoryStackLimit(){return 64;} public boolean isUseableByPlayer(EntityPlayer p){return false;}
+        public void openInventory(){} public void closeInventory(){} public boolean isItemValidForSlot(int i,ItemStack s){return true;}
+        public int[] getAccessibleSlotsFromSide(int side){insertedSide=side;return new int[]{0};}
+        public boolean canInsertItem(int i,ItemStack s,int side){return true;} public boolean canExtractItem(int i,ItemStack s,int side){return false;}
+    }
     static void check(boolean b) { if(!b)throw new AssertionError(); }
     static TileEntityAutoWorkbench[] create(World world,int facing,boolean mirror) {
         TileEntityAutoWorkbench[] parts=new TileEntityAutoWorkbench[18];
@@ -71,6 +85,27 @@ public class AutoWorkbenchTileTest {
             check(player.inventory.dirty>0 && !restored.chargeHeldItem(player));
             NBTTagCompound invalid=new NBTTagCompound(); restored.writeCustomNBT(invalid,false); invalid.setInteger("Energy",-400);
             restored.readCustomNBT(invalid,false); check(restored.getStoredEnergy()==0);
+
+            World outputWorld=new World(); TileEntityAutoWorkbench[] outputParts=create(outputWorld,facing,mirror); TileEntityAutoWorkbench outputMaster=outputParts[13];
+            int[] out=TileEntityAutoWorkbench.partOffset(14,facing,mirror);
+            int px=10+out[0], py=50+out[1], pz=10+out[2]; int tx=px+out[0], ty=py, tz=pz+out[2];
+            Target target=new Target(); target.machine=outputMaster; outputWorld.put(tx,ty,tz,target);
+            outputMaster.setInventorySlotContents(17,new ItemStack(product,20)); outputMaster.updateEntity();
+            check(target.value==null && outputMaster.getStackInSlot(17).stackSize==20);
+            player.worldObj=outputWorld; outputMaster.setOwner(player);
+            Protection.deniedPosition=World.key(tx,ty,tz); outputMaster.updateEntity(); check(target.value==null);
+            Protection.deniedPosition=World.key(px,py,pz); outputMaster.updateEntity(); check(target.value==null);
+            Protection.deniedPosition=null; outputWorld.unloaded.add(World.key(tx,ty,tz)); outputMaster.updateEntity(); check(target.value==null);
+            outputWorld.unloaded.clear(); target.reenter=true; outputMaster.updateEntity();
+            int expectedSide=out[0]>0 ? 4 : out[0]<0 ? 5 : out[2]>0 ? 2 : 3;
+            check(target.value.stackSize==16 && outputMaster.getStackInSlot(17).stackSize==4 && target.insertedSide==expectedSide && target.guarded);
+            outputMaster.updateEntity(); check(target.value.stackSize==20 && outputMaster.getStackInSlot(17)==null);
+            target.value=null; target.guarded=false; outputMaster.setInventorySlotContents(17,new ItemStack(product,16));
+            outputMaster.updateEntity(); check(target.guarded && outputMaster.isEmptyForDismantling() && target.value.stackSize==16);
+            target.value=null; target.fail=true; target.reenter=false; outputMaster.setInventorySlotContents(17,new ItemStack(product,20));
+            try { outputMaster.updateEntity(); throw new AssertionError(); } catch(RuntimeException expected) {}
+            check(target.value.stackSize==16 && outputMaster.getStackInSlot(17).stackSize==4);
+            target.fail=false; outputMaster.updateEntity(); check(target.value.stackSize==20 && outputMaster.getStackInSlot(17)==null);
         }
     }
 }

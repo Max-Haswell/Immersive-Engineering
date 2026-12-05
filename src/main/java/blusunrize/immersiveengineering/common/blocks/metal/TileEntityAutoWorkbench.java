@@ -11,6 +11,7 @@ import cofh.api.energy.IEnergyHandler;
 import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ISidedInventory;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -29,6 +30,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private final EnergyStorage energy = new EnergyStorage(32000, 256, 256);
 	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
+	private boolean transferringOutput;
 	/** Called only after formation has captured and checked all components. */
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
 	public boolean hasOwner() { TileEntityAutoWorkbench m=controller(); return m!=null && m.owner.hasOwner(); }
@@ -75,7 +77,9 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	@Override public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || controller()!=this || !hasIntactStructure()) return;
+		if (worldObj == null || worldObj.isRemote || transferringOutput || controller()!=this || !hasIntactStructure()) return;
+		pushOutput();
+		if (controller()!=this || !hasIntactStructure()) return;
 		int[] redstone=partOffset(REDSTONE_PORT,facing,mirrored);
 		ItemStack[] inputs=Arrays.copyOfRange(inventory,1,17), out={inventory[17]};
 		AutoWorkbenchProcess.Result result=AutoWorkbenchRecipeSelection.tick(process,inventory[0],selectedRecipe,inputs,out,energy,
@@ -87,6 +91,42 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		}
 		if (result==AutoWorkbenchProcess.Result.RESET || result==AutoWorkbenchProcess.Result.PROGRESSED || result==AutoWorkbenchProcess.Result.COMPLETED) markDirty();
 	}
+	/** Push one bounded stack towards the outside of the output port; never spawn leftovers. */
+	private void pushOutput()
+	{
+		if(transferringOutput || !owner.hasOwner() || inventory[17]==null) return;
+		int[] port=partOffset(OUTPUT_PORT,facing,mirrored);
+		final int px=xCoord+port[0], py=yCoord+port[1], pz=zCoord+port[2];
+		int direction=port[0]>0 ? 5 : port[0]<0 ? 4 : port[2]>0 ? 3 : 2;
+		final ForgeDirection outward=ForgeDirection.getOrientation(direction);
+		final int tx=px+outward.offsetX, ty=py+outward.offsetY, tz=pz+outward.offsetZ;
+		if(!worldObj.blockExists(tx,ty,tz)) return;
+		final TileEntity target=worldObj.getTileEntity(tx,ty,tz);
+		if(!(target instanceof IInventory) || target instanceof TileEntityAutoWorkbench) return;
+		transferringOutput=true;
+		try
+		{
+			AutoWorkbenchItemOutput.transfer(new AutoWorkbenchItemOutput.Source()
+			{
+				public ItemStack peek() { return inventory[17]; }
+				public boolean allowed(ItemStack stack)
+				{
+					return owner.hasOwner() && worldObj.blockExists(tx,ty,tz) && worldObj.getTileEntity(tx,ty,tz)==target
+							&& hasIntactStructure() && owner.canInteract(stack.copy(),px,py,pz,outward.ordinal())
+							&& owner.canInteract(stack.copy(),tx,ty,tz,outward.getOpposite().ordinal());
+				}
+				public boolean reserve(ItemStack expected,int count)
+				{
+					ItemStack actual=inventory[17];
+					if(count<=0 || actual==null || actual.stackSize!=expected.stackSize || count>actual.stackSize
+							|| !actual.isItemEqual(expected) || !ItemStack.areItemStackTagsEqual(actual,expected) || !allowed(expected)) return false;
+					actual.stackSize-=count; if(actual.stackSize==0) inventory[17]=null;
+					markDirty(); return true;
+				}
+			},(IInventory)target,outward.getOpposite().ordinal(),16);
+		}
+		finally { transferringOutput=false; }
+	}
 	public int getSelectedRecipe() { TileEntityAutoWorkbench m=controller(); return m==null ? -1 : m.selectedRecipe; }
 	public int getProgress() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.worldObj.isRemote ? m.clientProgress : m.process.getProgress(); }
 	public int getStoredEnergy() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.energy.getEnergyStored(); }
@@ -94,7 +134,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	public boolean isEmptyForDismantling()
 	{
 		TileEntityAutoWorkbench m=controller();
-		if(m==null || m.energy.getEnergyStored()!=0) return false;
+		if(m==null || m.transferringOutput || m.energy.getEnergyStored()!=0) return false;
 		for(ItemStack stack:m.inventory) if(stack!=null) return false;
 		return true;
 	}

@@ -142,7 +142,7 @@ class RegressionChecks(unittest.TestCase):
         energy = root / 'cofh/api/energy'
         sources = [energy / name for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
         sources += [root / 'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java', root / 'blusunrize/immersiveengineering/common/blocks/multiblocks/AutoWorkbenchLayout.java']
-        sources += [root / ('blusunrize/immersiveengineering/common/blocks/metal/' + name) for name in ('AutoWorkbenchIngredientPlan.java', 'AutoWorkbenchProcess.java', 'AutoWorkbenchRecipeSelection.java', 'MixerChargeItem.java', 'TileEntityAutoWorkbench.java')]
+        sources += [root / ('blusunrize/immersiveengineering/common/blocks/metal/' + name) for name in ('AutoWorkbenchIngredientPlan.java', 'AutoWorkbenchProcess.java', 'AutoWorkbenchRecipeSelection.java', 'MixerChargeItem.java', 'AutoWorkbenchItemOutput.java', 'TileEntityAutoWorkbench.java')]
         sources.append(ROOT / 'tests/AutoWorkbenchTileTest.java')
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
