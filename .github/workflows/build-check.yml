@@ -49,7 +49,7 @@ jobs:
           python3 - <<'PYTHON'
           import os, pathlib, zipfile
           kind = os.environ['DISTRIBUTION']
-          paths = list(__import__('pathlib').Path('build/libs').glob('ImmersiveEngineering-v*-' + kind + '.jar'))
+          paths = list(__import__('pathlib').Path('build/libs').glob('Immersive.Engineering-v*-' + kind + '.jar'))
           assert len(paths) == 1
           path = paths[0]
           with zipfile.ZipFile(path) as jar:
@@ -77,6 +77,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: immersive-engineering-1.7.10-${{ matrix.distribution }}-test
-          path: build/libs/ImmersiveEngineering-v*-${{ matrix.distribution }}.jar
+          path: build/libs/Immersive.Engineering-v*-${{ matrix.distribution }}.jar
           if-no-files-found: error
           retention-days: 14

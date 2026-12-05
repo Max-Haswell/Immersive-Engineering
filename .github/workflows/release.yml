@@ -48,7 +48,7 @@ jobs:
           if [ "$BRANCH" = 'arena/7b85b4be-immersive-engineering' ]; then
             for distribution in client server; do
               ./gradlew --no-daemon clean setupCIWorkspace build -Pdistribution="$distribution"
-              mapfile -t jars < <(find build/libs -maxdepth 1 -type f -name "ImmersiveEngineering-v*-${distribution}.jar")
+              mapfile -t jars < <(find build/libs -maxdepth 1 -type f -name "Immersive.Engineering-v*-${distribution}.jar")
               if [ "${#jars[@]}" -ne 1 ]; then echo "Expected one $distribution JAR" >&2; exit 1; fi
               JAR_PATH="${jars[0]}" DISTRIBUTION="$distribution" python3 - <<'PYTHON'
           import os, pathlib, zipfile

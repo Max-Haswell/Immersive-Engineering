@@ -2,8 +2,8 @@
 
 The `release.yml` workflow publishes reobfuscated mod JARs for pushes to
 `arena/7b85b4be-immersive-engineering` and `master`. For 1.7.10 it builds two variants from the same sources:
-`ImmersiveEngineering-v0.7.10-client.jar` (EventHelper not required) and
-`ImmersiveEngineering-v0.7.10-server.jar` (EventHelper required). Use one variant,
+`Immersive.Engineering-v0.7.10-client.jar` (EventHelper not required) and
+`Immersive.Engineering-v0.7.10-server.jar` (EventHelper required). Use one variant,
 not both. Both include the common fixes; server-side protection hooks are active
 only in the server build. Server users must install EventHelper separately.
 

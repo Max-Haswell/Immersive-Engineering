@@ -484,7 +484,7 @@ class RegressionChecks(unittest.TestCase):
             release = Path(tmp) / 'release-jars'
             release.mkdir()
             for kind in ('client', 'server'):
-                (release / ('ImmersiveEngineering-v0.7.11-' + kind + '.jar')).touch()
+                (release / ('Immersive.Engineering-v0.7.11-' + kind + '.jar')).touch()
             env = dict(os.environ, BRANCH='arena/7b85b4be-immersive-engineering',
                        COMMIT=commit, RUN_ID='1', RUN_ATTEMPT='1')
             subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')],
@@ -493,8 +493,12 @@ class RegressionChecks(unittest.TestCase):
             self.assertNotIn(commit[:7], notes)
             self.assertNotIn('Последний коммит', notes)
             self.assertIn('EventHelper', notes)
-            self.assertIn('-client.jar', notes)
-            self.assertIn('-server.jar', notes)
+            self.assertIn('Immersive.Engineering-v0.7.11-client.jar', notes)
+            self.assertIn('Immersive.Engineering-v0.7.11-server.jar', notes)
+            (release / 'Immersive.Engineering-v0.7.11-client.jar').rename(release / 'ImmersiveXEngineering-v0.7.11-client.jar')
+            rejected = subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')],
+                                      cwd=tmp, env=env, capture_output=True)
+            self.assertNotEqual(rejected.returncode, 0)
 
 
 if __name__ == '__main__':

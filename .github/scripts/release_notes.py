@@ -19,8 +19,8 @@ if branch in ('1.7.10', 'arena/7b85b4be-immersive-engineering'):
     servers = [p.name for p in files if p.name.endswith('-server.jar')]
     if len(clients) != 1 or len(servers) != 1:
         raise SystemExit('Expected exactly one client JAR and one server JAR')
-    match = re.fullmatch(r'ImmersiveEngineering-v(.+)-client\.jar', clients[0])
-    if not match or servers[0] != 'ImmersiveEngineering-v' + match.group(1) + '-server.jar':
+    match = re.fullmatch(r'Immersive\.Engineering-v(.+)-client\.jar', clients[0])
+    if not match or servers[0] != 'Immersive.Engineering-v' + match.group(1) + '-server.jar':
         raise SystemExit('Client and server release versions do not match')
     version = match.group(1)
     title = 'Immersive Engineering — v{}'.format(version)
