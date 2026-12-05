@@ -68,7 +68,7 @@ class RegressionChecks(unittest.TestCase):
         container = (base / 'blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
         for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'energyExport = false;', 'process.readFromNBT', '|| energyExport) return;'):
             self.assertIn(text, tile)
-        self.assertIn('player.openContainer == this', container)
+        self.assertIn('player.openContainer != this', container)
         self.assertIn('tile.toggleEnergyExport(player)', container)
 
     def test_mixer_fluid_output(self):
