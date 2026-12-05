@@ -5,6 +5,7 @@ public class FluidStack {
     private final String fluid, tag;
     public FluidStack(String fluid, int amount, String tag) { this.fluid = fluid; this.amount = amount; this.tag = tag; }
     public Object getFluid() { return fluid; }
+    public boolean containsFluid(FluidStack other) { return isFluidEqual(other) && amount >= other.amount; }
     public FluidStack copy() { return new FluidStack(fluid, amount, tag); }
     public boolean isFluidEqual(FluidStack other) { return other != null && fluid.equals(other.fluid) && tag.equals(other.tag); }
     public NBTTagCompound writeToNBT(NBTTagCompound nbt) { nbt.setString("fluid", fluid); nbt.setString("tag", tag); nbt.setInteger("amount", amount); return nbt; }

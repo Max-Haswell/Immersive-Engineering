@@ -11,6 +11,14 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_mixer_processing(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [root / 'blusunrize/immersiveengineering/api/crafting/MixerRecipe.java', root / 'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java', root / 'blusunrize/immersiveengineering/common/util/inventory/MultiFluidTank.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerProcess.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerProcessTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerProcessTest'], check=True)
+
     def test_mixer_layout_and_assets(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
         with tempfile.TemporaryDirectory() as output:

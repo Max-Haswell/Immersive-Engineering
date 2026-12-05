@@ -1,0 +1,48 @@
+import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
+import blusunrize.immersiveengineering.common.blocks.metal.MixerProcess;
+import blusunrize.immersiveengineering.common.blocks.metal.MixerProcess.Result;
+import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
+import cofh.api.energy.IEnergyStorage;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
+
+public class MixerProcessTest {
+    static class Energy implements IEnergyStorage {
+        int value;
+        Energy(int value) { this.value = value; }
+        public int extractEnergy(int amount, boolean simulate) { int n = Math.min(amount, value); if (!simulate) value -= n; return n; }
+        public int receiveEnergy(int amount, boolean simulate) { if (!simulate) value += amount; return amount; }
+        public int getEnergyStored() { return value; }
+        public int getMaxEnergyStored() { return 1000; }
+    }
+    static void check(boolean v) { if (!v) throw new AssertionError(); }
+    static FluidStack f(String name, int amount) { return new FluidStack(name, amount, ""); }
+    public static void main(String[] args) {
+        Item clay = new Item();
+        MixerRecipe.addRecipe(f("output", 4), f("water", 4), new Object[]{new ItemStack(clay, 2)}, 5);
+        MultiFluidTank tank = new MultiFluidTank(8);
+        tank.fill(f("water", 4), true); tank.fill(f("other", 4), true);
+        ItemStack[] items = {new ItemStack(clay, 1), new ItemStack(clay, 2)};
+        Energy energy = new Energy(3); MixerProcess process = new MixerProcess();
+        check(process.tick(tank, energy, items, true) == Result.PROGRESSED);
+        check(process.tick(tank, energy, items, false) == Result.PAUSED && process.getProgress() == 1);
+        check(process.tick(tank, energy, items, true) == Result.PROGRESSED);
+        check(process.tick(tank, energy, items, true) == Result.PROGRESSED);
+        check(process.tick(tank, energy, items, true) == Result.PAUSED && process.getProgress() == 3);
+        check(tank.getFluidAmount() == 8 && items[0].stackSize == 1 && items[1].stackSize == 2);
+        energy.receiveEnergy(2, false);
+        check(process.tick(tank, energy, items, true) == Result.COMPLETED && energy.value == 0);
+        check(tank.getFluidAmount() == 8 && tank.getFluid().isFluidEqual(f("output", 1)));
+        check(items[0] == null && items[1].stackSize == 1 && process.getProgress() == 0);
+        tank.drain(f("output", 4), true); tank.fill(f("water", 4), true);
+        items[0] = new ItemStack(clay, 1); energy.value = 10;
+        check(process.tick(tank, energy, items, true) == Result.PROGRESSED);
+        items[0] = null; // insufficient ingredients invalidates the pending process
+        check(process.tick(tank, energy, items, true) == Result.IDLE && process.getProgress() == 0);
+        check(tank.getFluidAmount() == 8 && items[1].stackSize == 1);
+        // Insufficient space for a recipe producing more than it consumes.
+        MixerRecipe.addRecipe(f("large", 5), f("other", 4), new Object[]{}, 1);
+        check(process.tick(tank, energy, items, true) == Result.IDLE);
+    }
+}
