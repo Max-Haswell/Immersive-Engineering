@@ -4,6 +4,9 @@ import java.util.Map;
 public class NBTTagCompound {
     private final Map<String,Object> values = new HashMap<String,Object>();
     public boolean hasKey(String key, int type) { return values.containsKey(key); }
+    public boolean hasKey(String key) { return values.containsKey(key); }
+    public void setBoolean(String key, boolean value) { values.put(key, value); }
+    public boolean getBoolean(String key) { Object v=values.get(key); return v instanceof Boolean && (Boolean)v; }
     public boolean equals(Object o) {
         if (!(o instanceof NBTTagCompound)) return false;
         Map<String,Object> other=((NBTTagCompound)o).values;

@@ -1,0 +1,65 @@
+import blusunrize.immersiveengineering.api.crafting.BlueprintCraftingRecipe;
+import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.items.ItemEngineersBlueprint;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench;
+import cofh.api.energy.IEnergyContainerItem;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
+
+public class AutoWorkbenchTileTest {
+    static class Battery extends Item implements IEnergyContainerItem {
+        public int receiveEnergy(ItemStack s,int amount,boolean simulate) { int n=Math.min(amount,1000-s.energy); if(!simulate)s.energy+=n; return n; }
+        public int extractEnergy(ItemStack s,int n,boolean sim) { return 0; }
+        public int getEnergyStored(ItemStack s) { return s.energy; }
+        public int getMaxEnergyStored(ItemStack s) { return 1000; }
+    }
+    static void check(boolean b) { if(!b)throw new AssertionError(); }
+    static TileEntityAutoWorkbench[] create(World world,int facing,boolean mirror) {
+        TileEntityAutoWorkbench[] parts=new TileEntityAutoWorkbench[18];
+        for(int i=0;i<18;i++) {
+            TileEntityAutoWorkbench t=new TileEntityAutoWorkbench(); t.formed=true;t.pos=i;t.facing=facing;t.mirrored=mirror;
+            t.offset=TileEntityAutoWorkbench.partOffset(i,facing,mirror); world.put(10+t.offset[0],50+t.offset[1],10+t.offset[2],t);parts[i]=t;
+        }
+        return parts;
+    }
+    public static void main(String[] args) {
+        IEContent.itemBlueprint=new ItemEngineersBlueprint(); Item ingredient=new Item(), product=new Item();
+        BlueprintCraftingRecipe recipe=new BlueprintCraftingRecipe(); recipe.inputs=new Object[]{new ItemStack(ingredient,2)};recipe.output=new ItemStack(product,3);
+        BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
+        for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
+            World w=new World(); TileEntityAutoWorkbench[] parts=create(w,facing,mirror); TileEntityAutoWorkbench m=parts[13];
+            EntityPlayer player=new EntityPlayer(); player.worldObj=w;
+            check(m.hasIntactStructure() && parts[9].master()==m && m.master()==null);
+            m.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint)); m.setInventorySlotContents(1,new ItemStack(ingredient,2));
+            check(!m.selectRecipe(player,1) && m.selectRecipe(player,0));
+            check(parts[9].canInsertItem(1,new ItemStack(ingredient),0) && !parts[9].canInsertItem(0,new ItemStack(ingredient),0));
+            check(parts[14].canExtractItem(17,null,0) && !parts[14].canExtractItem(1,null,0));
+            check(parts[9].receiveEnergy(ForgeDirection.NORTH,1000,true)==256 && m.getStoredEnergy()==0);
+            for(int i=0;i<90;i++) check(parts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+            w.powered=true; m.updateEntity(); check(m.getProgress()==0 && m.getStoredEnergy()==23040);
+            w.powered=false; for(int i=0;i<10;i++) m.updateEntity(); check(m.getProgress()==10 && m.getStoredEnergy()==21760);
+            NBTTagCompound saved=new NBTTagCompound(); m.writeCustomNBT(saved,false);
+            World reload=new World(); TileEntityAutoWorkbench[] newParts=create(reload,facing,mirror); TileEntityAutoWorkbench restored=newParts[13]; restored.readCustomNBT(saved,false);
+            check(restored.hasIntactStructure() && restored.getProgress()==10);
+            int[] missing=TileEntityAutoWorkbench.partOffset(0,facing,mirror); reload.unloaded.add(World.key(10+missing[0],50+missing[1],10+missing[2]));
+            restored.updateEntity(); check(restored.getProgress()==10 && restored.getStoredEnergy()==21760);
+            reload.unloaded.clear(); for(int i=10;i<180;i++) restored.updateEntity();
+            check(restored.getStackInSlot(1)==null && restored.getStackInSlot(17).stackSize==3 && restored.getStoredEnergy()==0);
+            player.worldObj=reload; player.inventory.items[0]=new ItemStack(new Battery());
+            check(newParts[9].receiveEnergy(ForgeDirection.NORTH,200,false)==200);
+            Protection.deny=true; check(!restored.chargeHeldItem(player) && restored.getStoredEnergy()==200);
+            Protection.deny=false;
+            int[] port=TileEntityAutoWorkbench.partOffset(9,facing,mirror);
+            Protection.deniedPosition=World.key(10+port[0],50+port[1],10+port[2]);
+            check(!restored.chargeHeldItem(player) && restored.getStoredEnergy()==200); Protection.deniedPosition=null;
+            player.distance=100; check(!restored.chargeHeldItem(player));
+            player.distance=0; check(restored.chargeHeldItem(player) && restored.getStoredEnergy()==0 && player.getHeldItem().energy==200);
+            check(player.inventory.dirty>0 && !restored.chargeHeldItem(player));
+        }
+    }
+}

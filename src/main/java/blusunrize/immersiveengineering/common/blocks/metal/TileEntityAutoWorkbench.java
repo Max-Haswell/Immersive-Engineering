@@ -105,6 +105,22 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		int next=current<0 || current>=count ? (direction>0 ? 0 : count-1) : (current+direction+count)%count;
 		return selectRecipe(player,next);
 	}
+	/** Manual recovery into the selected hotbar item; never modifies neighbouring machines. */
+	public boolean chargeHeldItem(EntityPlayer player)
+	{
+		TileEntityAutoWorkbench m=controller();
+		if (m==null || m.worldObj.isRemote || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()) return false;
+		int[] port=partOffset(ENERGY_PORT,m.facing,m.mirrored);
+		int x=m.xCoord+port[0], y=m.yCoord+port[1], z=m.zCoord+port[2];
+		if (!player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
+				|| !player.canPlayerEdit(x,y,z,m.facing,player.getHeldItem())
+				|| Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)
+				|| Protection.cantInteract(player,player.getHeldItem(),x,y,z,m.facing)) return false;
+		MixerChargeItem.Result result=MixerChargeItem.charge(m.energy,player.getHeldItem(),256);
+		if (result==null) return false;
+		player.inventory.setInventorySlotContents(player.inventory.currentItem,result.stack);
+		player.inventory.markDirty(); m.markDirty(); return true;
+	}
 	/** GUI selection must be made by a nearby player with interaction rights, not an arbitrary packet. */
 	public boolean selectRecipe(EntityPlayer player, int index)
 	{

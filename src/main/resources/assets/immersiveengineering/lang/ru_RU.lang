@@ -1055,3 +1055,5 @@ desc.ImmersiveEngineering.mixerFluidAll=Вывод: доступны все сл
 desc.ImmersiveEngineering.mixerChargeHeld=Зарядить выбранный предмет на панели до 256 RF (режим возврата)
 
 desc.ImmersiveEngineering.autoWorkbench.select=Выбор рецепта чертежа; X отключает обработку
+
+desc.ImmersiveEngineering.autoWorkbench.charge=Зарядить выбранный предмет на панели до 256 RF

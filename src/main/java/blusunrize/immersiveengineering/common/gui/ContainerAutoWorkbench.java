@@ -31,7 +31,8 @@ public final class ContainerAutoWorkbench extends Container
 		if(player==null || player.openContainer!=this || !canInteractWith(player)) return false;
 		if(button==0) return tile.cycleRecipe(player,-1);
 		if(button==1) return tile.cycleRecipe(player,1);
-		return button==2 && tile.selectRecipe(player,-1);
+		if(button==2) return tile.selectRecipe(player,-1);
+		return button==3 && tile.chargeHeldItem(player);
 	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player,int index)
 	{

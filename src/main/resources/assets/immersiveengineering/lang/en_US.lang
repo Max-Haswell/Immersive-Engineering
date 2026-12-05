@@ -1055,3 +1055,5 @@ desc.ImmersiveEngineering.mixerFluidAll=Output: all layers available to fluid ex
 desc.ImmersiveEngineering.mixerChargeHeld=Charge the selected hotbar item by up to 256 RF (recovery mode)
 
 desc.ImmersiveEngineering.autoWorkbench.select=Select a blueprint recipe; X disables processing
+
+desc.ImmersiveEngineering.autoWorkbench.charge=Charge the selected hotbar item with up to 256 RF

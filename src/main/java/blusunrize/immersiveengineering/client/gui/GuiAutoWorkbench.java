@@ -27,10 +27,11 @@ public final class GuiAutoWorkbench extends GuiContainer
 		buttonList.add(new GuiButton(0,guiLeft+101,guiTop+8,20,18,"<"));
 		buttonList.add(new GuiButton(1,guiLeft+145,guiTop+8,20,18,">"));
 		buttonList.add(new GuiButton(2,guiLeft+123,guiTop+8,20,18,"X"));
+		buttonList.add(new GuiButton(3,guiLeft+124,guiTop+48,26,18,"+RF"));
 	}
 	@Override protected void actionPerformed(GuiButton button)
 	{
-		if(button.id>=0 && button.id<=2) mc.playerController.sendEnchantPacket(inventorySlots.windowId,button.id);
+		if(button.id>=0 && button.id<=3) mc.playerController.sendEnchantPacket(inventorySlots.windowId,button.id);
 	}
 	@Override protected void drawGuiContainerBackgroundLayer(float partial,int mx,int my)
 	{
@@ -48,6 +49,8 @@ public final class GuiAutoWorkbench extends GuiContainer
 	{
 		super.drawScreen(x,y,partial); ArrayList<String> tooltip=new ArrayList<String>();
 		if(x>=guiLeft+80 && x<guiLeft+87 && y>=guiTop+36 && y<guiTop+82) tooltip.add(tile.getStoredEnergy()+" / 32000 RF");
+		if(x>=guiLeft+124 && x<guiLeft+150 && y>=guiTop+48 && y<guiTop+66)
+			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.autoWorkbench.charge"));
 		if(x>=guiLeft+101 && x<guiLeft+165 && y>=guiTop+8 && y<guiTop+26)
 		{
 			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.autoWorkbench.select"));
