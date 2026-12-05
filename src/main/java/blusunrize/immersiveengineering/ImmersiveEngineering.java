@@ -26,6 +26,8 @@ import blusunrize.immersiveengineering.common.util.Lib;
 import blusunrize.immersiveengineering.common.util.commands.CommandHandler;
 import blusunrize.immersiveengineering.common.util.compat.IECompatModule;
 import blusunrize.immersiveengineering.common.util.network.MessageDrill;
+import blusunrize.immersiveengineering.common.util.network.MessageShieldMagnet;
+import blusunrize.immersiveengineering.common.util.network.ShieldMagnetHandler;
 import blusunrize.immersiveengineering.common.util.network.MessageMinecartShaderSync;
 import blusunrize.immersiveengineering.common.util.network.MessageMineralListSync;
 import blusunrize.immersiveengineering.common.util.network.MessageRequestBlockUpdate;
@@ -101,6 +103,7 @@ public class ImmersiveEngineering
 		GameRegistry.registerWorldGenerator(new IEWorldGen(), 0);
 		MinecraftForge.EVENT_BUS.register(new EventHandler());
 		FMLCommonHandler.instance().bus().register(new EventHandler());
+		FMLCommonHandler.instance().bus().register(new ShieldMagnetHandler());
 		NetworkRegistry.INSTANCE.registerGuiHandler(instance, proxy);
 		proxy.init();
 
@@ -119,6 +122,7 @@ public class ImmersiveEngineering
 		packetHandler.registerMessage(MessageMinecartShaderSync.HandlerClient.class, MessageMinecartShaderSync.class, messageId++, Side.CLIENT);
 		packetHandler.registerMessage(MessageRequestBlockUpdate.Handler.class, MessageRequestBlockUpdate.class, messageId++, Side.SERVER);
 		packetHandler.registerMessage(MessageDrill.Handler.class, MessageDrill.class, messageId++, Side.CLIENT);
+		packetHandler.registerMessage(MessageShieldMagnet.Handler.class, MessageShieldMagnet.class, messageId++, Side.SERVER);
 	}
 	@Mod.EventHandler
 	public void postInit(FMLPostInitializationEvent event)

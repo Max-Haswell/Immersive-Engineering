@@ -208,6 +208,12 @@ public class ClientEventHandler
 	@SubscribeEvent
 	public void onPlayerTick(TickEvent.PlayerTickEvent event)
 	{
+		if(event.side.isClient() && event.phase==TickEvent.Phase.START && event.player==ClientUtils.mc().thePlayer)
+		{
+			boolean pressed = ClientProxy.SHIELD_MAGNET_KEY.isPressed();
+			if (pressed && ClientUtils.mc().currentScreen == null)
+				ImmersiveEngineering.packetHandler.sendToServer(new blusunrize.immersiveengineering.common.util.network.MessageShieldMagnet());
+		}
 		if(event.side.isClient() && event.phase==TickEvent.Phase.START && event.player==ClientUtils.mc().renderViewEntity)
 		{
 			skyhookGrabableConnections.clear();

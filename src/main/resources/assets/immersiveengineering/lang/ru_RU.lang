@@ -1044,3 +1044,6 @@ desc.ImmersiveEngineering.flavour.toolupgrade.shieldFlash=Улучшение и�
 item.ImmersiveEngineering.toolupgrade.shieldShock.name=Электрошок щита
 desc.ImmersiveEngineering.flavour.toolupgrade.shieldShock=Улучшение инженерного щита
 desc.ImmersiveEngineering.info.shader.shield=Инженерный щит
+item.ImmersiveEngineering.toolupgrade.shieldMagnet.name=Магнит щита
+desc.ImmersiveEngineering.flavour.toolupgrade.shieldMagnet=Переключает щит в основную руку
+key.ImmersiveEngineering.shieldMagnet=Переключить магнитный щит

@@ -11,6 +11,21 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_shield_magnet_selection_and_guards(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(base / 'common/items/ShieldMagnetRules.java'), str(ROOT / 'tests/ShieldMagnetRulesTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'ShieldMagnetRulesTest'], check=True)
+        handler = (base / 'common/util/network/ShieldMagnetHandler.java').read_text()
+        packet = (base / 'common/util/network/MessageShieldMagnet.java').read_text()
+        self.assertIn('event.side != Side.SERVER || event.phase != TickEvent.Phase.END', handler)
+        self.assertIn('player.openContainer != player.inventoryContainer', handler)
+        self.assertIn('player.inventory.getItemStack() != null', handler)
+        self.assertIn('player.getItemInUseCount() > 0', handler)
+        self.assertIn('ShieldMagnetRules.destination', handler)
+        self.assertNotIn('readInt', packet)
+        self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/items/toolupgrade_shieldMagnet.png').is_file())
+
     def test_shield_shaders(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         shield = (base / 'common/items/ItemEngineersShield.java').read_text()
@@ -34,7 +49,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('cooldown(stack, "shieldShockCooldown")', shield)
         self.assertIn('new EntityDamageSource("flux", player)', shield)
         self.assertIn('extractEnergy(stack, 20, true)', shield)
-        self.assertIn('"shieldFlash","shieldShock"', upgrade)
+        self.assertIn('"shieldFlash","shieldShock","shieldMagnet"', upgrade)
         for texture in ('toolupgrade_shieldFlash.png', 'toolupgrade_shieldShock.png', 'engineersShield.png'):
             self.assertTrue((ROOT / ('src/main/resources/assets/immersiveengineering/textures/items/' + texture)).read_bytes().startswith(b'\x89PNG'))
 

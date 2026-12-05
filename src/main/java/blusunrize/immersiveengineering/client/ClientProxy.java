@@ -205,9 +205,13 @@ public class ClientProxy extends CommonProxy
 	public static FontRenderer nixieFontOptional;
 	public static IENixieFontRender nixieFont;
 
+	public static final net.minecraft.client.settings.KeyBinding SHIELD_MAGNET_KEY =
+			new net.minecraft.client.settings.KeyBinding("key.ImmersiveEngineering.shieldMagnet", org.lwjgl.input.Keyboard.KEY_V, "key.categories.gameplay");
+
 	@Override
 	public void init()
 	{
+		ClientRegistry.registerKeyBinding(SHIELD_MAGNET_KEY);
 		nixieFontOptional = Config.getBoolean("nixietubeFont")?new IENixieFontRender():ClientUtils.font();
 		nixieFont = new IENixieFontRender();
 		//METAL
