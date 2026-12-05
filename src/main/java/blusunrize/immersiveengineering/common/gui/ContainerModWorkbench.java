@@ -68,6 +68,7 @@ public class ContainerModWorkbench extends Container
 		this.inventorySlots.clear();
 		this.addSlotToContainer(new IESlot.UpgradeableItem(this, this.tile, 0, 24, 22, 1));
 		this.slotCount = 1;
+		this.toolInv = null;
 
 		ItemStack tool = this.getSlot(0).getStack();
 		if (tool != null && tool.getItem() instanceof IUpgradeableTool)
@@ -119,7 +120,7 @@ public class ContainerModWorkbench extends Container
 					return null;
 			}
 			else if (stackInSlot != null)
-				if (stackInSlot.getItem() instanceof IUpgradeableTool && ((IUpgradeableTool) stackInSlot.getItem()).canModify(stackInSlot))
+				if ((stackInSlot.getItem() instanceof IUpgradeableTool && ((IUpgradeableTool) stackInSlot.getItem()).canModify(stackInSlot)) || stackInSlot.getItem() instanceof blusunrize.immersiveengineering.common.items.ItemFluorescentTube)
 				{
 					if (!this.mergeItemStack(stackInSlot, 0, 1, true))
 						return null;
@@ -153,6 +154,21 @@ public class ContainerModWorkbench extends Container
 			slotObject.onPickupFromSlot(player, stack);
 		}
 		return stack;
+	}
+
+	/** Vanilla button packet: operate only on this player's currently open, valid workbench. */
+	@Override
+	public boolean enchantItem(EntityPlayer player, int button)
+	{
+		if (player == null || player.openContainer != this || !canInteractWith(player)) return false;
+		ItemStack stack = tile.getStackInSlot(0);
+		if (stack == null || !(stack.getItem() instanceof blusunrize.immersiveengineering.common.items.ItemFluorescentTube)) return false;
+		int color = blusunrize.immersiveengineering.common.items.FluorescentTubeColor.adjust(blusunrize.immersiveengineering.common.items.ItemFluorescentTube.getColor(stack), button);
+		if (color < 0) return false;
+		blusunrize.immersiveengineering.common.items.ItemFluorescentTube.setColor(stack, color);
+		tile.markDirty();
+		detectAndSendChanges();
+		return true;
 	}
 
 	@Override

@@ -3,6 +3,10 @@ package blusunrize.immersiveengineering.client.gui;
 import java.util.ArrayList;
 
 import net.minecraft.client.gui.FontRenderer;
+import net.minecraft.client.gui.GuiButton;
+import net.minecraft.util.StatCollector;
+import blusunrize.immersiveengineering.common.items.ItemFluorescentTube;
+import blusunrize.immersiveengineering.common.items.FluorescentTubeColor;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -35,8 +39,38 @@ public class GuiModWorkbench extends GuiContainer
 	}
 
 	@Override
+	public void initGui()
+	{
+		super.initGui();
+		for (int i = 0; i < 6; i++)
+			buttonList.add(new GuiButton(FluorescentTubeColor.FIRST_BUTTON + i, guiLeft + 119 + (i % 2) * 20, guiTop + 14 + (i / 2) * 20, 18, 18, i % 2 == 0 ? "-" : "+"));
+	}
+	private boolean hasTube()
+	{
+		Slot slot = inventorySlots.getSlot(0);
+		return slot != null && slot.getHasStack() && slot.getStack().getItem() instanceof ItemFluorescentTube;
+	}
+	@Override
+	protected void actionPerformed(GuiButton button)
+	{
+		if (button.id >= FluorescentTubeColor.FIRST_BUTTON && button.id < FluorescentTubeColor.FIRST_BUTTON + 6 && hasTube())
+			mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id + (isShiftKeyDown() ? 6 : 0));
+	}
+	@Override
+	protected void drawGuiContainerForegroundLayer(int mx, int my)
+	{
+		if (!hasTube()) return;
+		int color = ItemFluorescentTube.getColor(inventorySlots.getSlot(0).getStack());
+		String[] keys = {"red", "green", "blue"};
+		for (int i = 0; i < 3; i++)
+			fontRendererObj.drawString(StatCollector.translateToLocal("desc.ImmersiveEngineering.tube."+keys[i])+": "+((color >> (16-i*8)) & 255), 46, 19+i*20, 0x404040);
+	}
+
+	@Override
 	public void drawScreen(int mx, int my, float partial)
 	{
+		boolean visible = hasTube();
+		for (Object object : buttonList) if (object instanceof GuiButton) ((GuiButton)object).visible = visible;
 		super.drawScreen(mx, my, partial);
 		for(int i=0; i<((ContainerModWorkbench)inventorySlots).slotCount; i++)
 		{

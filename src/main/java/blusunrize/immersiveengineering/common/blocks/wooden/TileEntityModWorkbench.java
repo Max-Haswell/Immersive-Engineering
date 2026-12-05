@@ -130,7 +130,7 @@ public class TileEntityModWorkbench extends TileEntityIEBase implements IInvento
 	{
 		if (this.dummy)
 			return false;
-		return stack != null && stack.getItem() instanceof ItemUpgradeableTool;
+		return stack != null && (stack.getItem() instanceof ItemUpgradeableTool || stack.getItem() instanceof blusunrize.immersiveengineering.common.items.ItemFluorescentTube);
 	}
 
 	@Override

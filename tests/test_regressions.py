@@ -11,6 +11,16 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_fluorescent_tube_color_controls(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(base / 'common/items/FluorescentTubeColor.java'), str(ROOT / 'tests/FluorescentTubeColorTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'FluorescentTubeColorTest'], check=True)
+        container = (base / 'common/gui/ContainerModWorkbench.java').read_text()
+        self.assertIn('player.openContainer != this || !canInteractWith(player)', container)
+        self.assertIn('tile.markDirty()', container)
+        self.assertIn('detectAndSendChanges()', container)
+
     def test_fluorescent_tube_registration_and_resources(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         content = (base / 'common/IEContent.java').read_text()

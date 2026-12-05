@@ -188,6 +188,7 @@ public abstract class IESlot extends Slot
 		public boolean isItemValid(ItemStack itemStack)
 		{
 			if (container instanceof ContainerMaintenanceKit && itemStack != null && itemStack.getItem() instanceof ItemEngineersBlueprint) return false;
+			if (itemStack != null && itemStack.getItem() instanceof blusunrize.immersiveengineering.common.items.ItemFluorescentTube) return true;
 			return itemStack!=null && itemStack.getItem() instanceof IUpgradeableTool && ((IUpgradeableTool)itemStack.getItem()).canModify(itemStack);
 		}
 		@Override

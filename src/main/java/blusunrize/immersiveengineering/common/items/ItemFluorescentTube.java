@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
-/** The Tesla activation and original RGB configuration need the corresponding 1.7.10 systems. */
+/** Tesla activation still requires the corresponding 1.7.10 electrical systems. */
 public final class ItemFluorescentTube extends Item
 {
 	public static ItemFluorescentTube instance;
@@ -20,6 +20,7 @@ public final class ItemFluorescentTube extends Item
 		setUnlocalizedName(ImmersiveEngineering.MODID + ".fluorescentTube");
 		setTextureName("immersiveengineering:fluorescentTube");
 		setCreativeTab(ImmersiveEngineering.creativeTab);
+		setMaxStackSize(1);
 		GameRegistry.registerItem(this, "fluorescentTube");
 	}
 	public static void register() { instance = new ItemFluorescentTube(); }
@@ -32,7 +33,7 @@ public final class ItemFluorescentTube extends Item
 	private static int channel(float value)
 	{
 		if (Float.isNaN(value)) return 0;
-		return (int)(Math.max(0f, Math.min(1f, value)) * 255f);
+		return Math.round(Math.max(0f, Math.min(1f, value)) * 255f);
 	}
 	public static void setColor(ItemStack stack, int color)
 	{
