@@ -289,6 +289,12 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('FakePlayerContainerTileEntity', protection)
         self.assertIn('fake.getProfile() != null', protection)
 
+    def test_cloche_stacked_and_stem_rendering(self):
+        renderer = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGardenCloche.java').read_text()
+        self.assertIn('drawBox(tess, plant.getIcon(2, 0), plant.getIcon(1, 0)', renderer)
+        self.assertIn('item == Items.pumpkin_seeds || item == Items.melon_seeds) && growth > .5f', renderer)
+        self.assertIn('double bottom = 1.065 + (growth-1)*section', renderer)
+
     def test_cloche_mod_fertilizer_integration(self):
         compat = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat'
         forestry = (compat / 'ForestryHelper.java').read_text()

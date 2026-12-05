@@ -89,17 +89,49 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 			tess.addVertexWithUV(lo,y,lo,ground.getMinU(),ground.getMinV());
 		}
 		IIcon icon = plant.getIcon(0, stage);
-		if (icon != null) drawCross(tess, icon, 1.065, .875);
+		boolean cactus = item == Item.getItemFromBlock(Blocks.cactus);
+		boolean stacked = cactus || item == Items.reeds;
+		if (stacked)
+		{
+			// As in the 1.12 handler, two scaled sections slide upwards as growth advances.
+			double section = .6875;
+			double bottom = 1.065 + (growth-1)*section;
+			for (int i = 0; i < 2; i++)
+			{
+				double low = Math.max(1.065, bottom + i*section);
+				double high = bottom + (i+1)*section;
+				if (high <= low) continue;
+				if (cactus) drawBox(tess, plant.getIcon(2, 0), plant.getIcon(1, 0), .15625, low, .15625, .84375, high, .84375);
+				else if (icon != null) drawCross(tess, icon, low, high-low);
+			}
+		}
+		else if (icon != null) drawCross(tess, icon, 1.065, .875);
 		if (item == IEContent.itemSeeds && stage == 4)
 		{
 			IIcon top = plant.getIcon(0, 5);
 			if (top != null) drawCross(tess, top, 1.94, .6875);
 		}
-		else if (item == Items.reeds || item == Item.getItemFromBlock(Blocks.cactus))
+		if ((item == Items.pumpkin_seeds || item == Items.melon_seeds) && growth > .5f)
 		{
-			if (icon != null) drawCross(tess, icon, 1.75, .6875);
+			Block fruit = item == Items.pumpkin_seeds ? Blocks.pumpkin : Blocks.melon_block;
+			double size = (growth - .5) * .5;
+			double centerX = .26, centerZ = .5, bottom = 1.065;
+			drawBox(tess, fruit.getIcon(2, 0), fruit.getIcon(1, 0), centerX-size/2, bottom, centerZ-size/2,
+					centerX+size/2, bottom+size, centerZ+size/2);
 		}
 		tess.draw();
+	}
+	/** A textured cuboid, used for cactus and the developing stem fruit. */
+	private static void drawBox(Tessellator t, IIcon side, IIcon top, double x0, double y0, double z0, double x1, double y1, double z1)
+	{
+		if (side == null || top == null) return;
+		double u0=side.getMinU(), u1=side.getMaxU(), v0=side.getMinV(), v1=side.getMaxV();
+		t.addVertexWithUV(x0,y0,z0,u0,v1); t.addVertexWithUV(x0,y1,z0,u0,v0); t.addVertexWithUV(x1,y1,z0,u1,v0); t.addVertexWithUV(x1,y0,z0,u1,v1);
+		t.addVertexWithUV(x1,y0,z1,u0,v1); t.addVertexWithUV(x1,y1,z1,u0,v0); t.addVertexWithUV(x0,y1,z1,u1,v0); t.addVertexWithUV(x0,y0,z1,u1,v1);
+		t.addVertexWithUV(x0,y0,z1,u0,v1); t.addVertexWithUV(x0,y1,z1,u0,v0); t.addVertexWithUV(x0,y1,z0,u1,v0); t.addVertexWithUV(x0,y0,z0,u1,v1);
+		t.addVertexWithUV(x1,y0,z0,u0,v1); t.addVertexWithUV(x1,y1,z0,u0,v0); t.addVertexWithUV(x1,y1,z1,u1,v0); t.addVertexWithUV(x1,y0,z1,u1,v1);
+		u0=top.getMinU(); u1=top.getMaxU(); v0=top.getMinV(); v1=top.getMaxV();
+		t.addVertexWithUV(x0,y1,z1,u0,v1); t.addVertexWithUV(x1,y1,z1,u1,v1); t.addVertexWithUV(x1,y1,z0,u1,v0); t.addVertexWithUV(x0,y1,z0,u0,v0);
 	}
 	private static void drawCross(Tessellator tess, IIcon icon, double y, double height)
 	{
