@@ -40,7 +40,8 @@ public final class ItemRenderEngineersShield implements IItemRenderer
 			GL11.glRotatef(90, 0, 1, 0);
 			if (data.length > 1 && data[1] instanceof EntityPlayer && ((EntityPlayer)data[1]).getItemInUseCount() > 0)
 				GL11.glRotatef(-25, 0, 1, 0);
-			GL11.glScalef(.8f, .8f, .8f);
+			// The original 1.12 model is rendered at unit scale in both hand views.
+			// 1.7.10 applies different parent hand transforms, so placement is adapted.
 		}
 		GL11.glColor4f(1, 1, 1, 1);
 		ItemEngineersShield item = (ItemEngineersShield)stack.getItem();

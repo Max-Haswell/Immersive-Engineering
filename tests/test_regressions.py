@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fast checks that do not need a running Minecraft server."""
 import os
+import hashlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -11,6 +12,19 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_shield_original_assets_and_hand_scale(self):
+        assets = ROOT / 'src/main/resources/assets/immersiveengineering'
+        # Exact bytes from upstream 1.12.2 commit e7563329ddc61589ba552c17fc86e2a6e36fb408.
+        for path, digest in (
+            ('models/shield_legacy.obj', '67240f33d4d6f6c2539f3d842f317ba89dc1fdff86a1ac8c24b7a0ad7a382298'),
+            ('textures/items/shield.png', '7535585e73cbb8619cecbe1064b5e26ca0e19e347ba26918db0992079a764c2c'),
+        ):
+            self.assertEqual(hashlib.sha256((assets / path).read_bytes()).hexdigest(), digest)
+        renderer = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/ItemRenderEngineersShield.java').read_text()
+        self.assertNotIn('GL11.glScalef(.8f, .8f, .8f)', renderer)
+        self.assertIn('GL11.glScalef(.62f, .62f, .62f)', renderer)
+        self.assertIn('GL11.glScalef(.6f, .6f, .6f)', renderer)
+
     def test_contributor_registry_thread_safety(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         item = (root / 'common/items/ItemRevolver.java').read_text()
