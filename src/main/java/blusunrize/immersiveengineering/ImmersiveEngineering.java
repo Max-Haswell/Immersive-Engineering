@@ -190,14 +190,14 @@ public class ImmersiveEngineering
 
 	public static class ThreadContributorSpecialsDownloader extends Thread
 	{
-		public static ThreadContributorSpecialsDownloader activeThread;
+		public static volatile ThreadContributorSpecialsDownloader activeThread;
 
 		public ThreadContributorSpecialsDownloader()
 		{
 			setName("Immersive Engineering Contributors Thread");
 			setDaemon(true);
-			start();
 			activeThread = this;
+			start();
 		}
 
 		@Override
@@ -216,9 +216,13 @@ public class ImmersiveEngineering
 						if(revolver!=null)
 						{
 							if(revolver.uuid!=null)
-								for(String uuid : revolver.uuid)
-									ItemRevolver.specialRevolvers.put(uuid, revolver);
-							ItemRevolver.specialRevolversByTag.put(!revolver.tag.isEmpty()?revolver.tag:revolver.flavour, revolver);
+								synchronized(ItemRevolver.specialRevolvers)
+								{
+									for(String uuid : revolver.uuid)
+										if(uuid != null) ItemRevolver.specialRevolvers.put(uuid, revolver);
+								}
+							String key = revolver.tag != null && !revolver.tag.isEmpty() ? revolver.tag : revolver.flavour;
+							if(key != null) ItemRevolver.specialRevolversByTag.put(key, revolver);
 						}
 					}catch(Exception excepParse)
 					{

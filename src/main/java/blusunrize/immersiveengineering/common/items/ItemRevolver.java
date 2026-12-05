@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -64,8 +65,11 @@ public class ItemRevolver extends ItemUpgradeableTool implements IShaderEquipabl
 	{
 		revolverIcons.clear();
 		revolverDefaultTexture = ir.registerIcon("immersiveengineering:revolver");
-		for(String key : specialRevolversByTag.keySet())
-			if(!key.isEmpty() && !specialRevolversByTag.get(key).tag.isEmpty())
+		for(Map.Entry<String, SpecialRevolver> entry : new HashMap<String, SpecialRevolver>(specialRevolversByTag).entrySet())
+		{
+			String key = entry.getKey();
+			SpecialRevolver special = entry.getValue();
+			if(!key.isEmpty() && special.tag != null && !special.tag.isEmpty())
 			{
 				int split = key.lastIndexOf("_");
 				if(split<0)
@@ -83,6 +87,7 @@ public class ItemRevolver extends ItemUpgradeableTool implements IShaderEquipabl
 					revolverIcons.put(key, revolverDefaultTexture);
 				}
 			}
+		}
 	}
 
 	@Override
@@ -378,27 +383,27 @@ public class ItemRevolver extends ItemUpgradeableTool implements IShaderEquipabl
 		if(stack.getItemDamage()==1)
 			return;
 		String uuid = player.getUniqueID().toString();
-		if(specialRevolvers.containsKey(uuid))
+		ArrayList<SpecialRevolver> list;
+		synchronized(specialRevolvers)
 		{
-			ArrayList<SpecialRevolver> list = new ArrayList(specialRevolvers.get(uuid));
-			if(!list.isEmpty())
+			list = new ArrayList<SpecialRevolver>(specialRevolvers.get(uuid));
+		}
+		if(!list.isEmpty())
+		{
+			list.add(null);
+			String existingTag = ItemNBTHelper.getString(stack, "elite");
+			if(existingTag.isEmpty())
+				applySpecialCrafting(stack, list.get(0));
+			else
 			{
-				list.add(null);
-				String existingTag = ItemNBTHelper.getString(stack, "elite");
-				if(existingTag.isEmpty())
-					applySpecialCrafting(stack, list.get(0));
-				else
-				{
-					int i=0;
-					for(; i<list.size(); i++)
-						if(list.get(i)!=null && existingTag.equals(list.get(i).tag))
-							break;
-					int next = (i+1)%list.size();
-					applySpecialCrafting(stack, list.get(next));
-				}
+				int i=0;
+				for(; i<list.size(); i++)
+					if(list.get(i)!=null && existingTag.equals(list.get(i).tag))
+						break;
+				int next = (i+1)%list.size();
+				applySpecialCrafting(stack, list.get(next));
 			}
 		}
-		this.recalculateUpgrades(stack);
 	}
 	public void applySpecialCrafting(ItemStack stack, SpecialRevolver r)
 	{
@@ -438,7 +443,7 @@ public class ItemRevolver extends ItemUpgradeableTool implements IShaderEquipabl
 	}
 
 	public static final ArrayListMultimap<String, SpecialRevolver> specialRevolvers = ArrayListMultimap.create();
-	public static final Map<String, SpecialRevolver> specialRevolversByTag = new HashMap<String, SpecialRevolver>();
+	public static final Map<String, SpecialRevolver> specialRevolversByTag = new ConcurrentHashMap<String, SpecialRevolver>();
 
 
 	public static class SpecialRevolver

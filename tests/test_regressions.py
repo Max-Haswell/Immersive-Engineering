@@ -11,6 +11,18 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_contributor_registry_thread_safety(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        item = (root / 'common/items/ItemRevolver.java').read_text()
+        downloader = (root / 'ImmersiveEngineering.java').read_text()
+        botania = (root / 'common/util/compat/BotaniaHelper.java').read_text()
+        self.assertIn('new ConcurrentHashMap<String, SpecialRevolver>()', item)
+        self.assertIn('new HashMap<String, SpecialRevolver>(specialRevolversByTag).entrySet()', item)
+        self.assertIn('synchronized(specialRevolvers)', item)
+        self.assertIn('synchronized(ItemRevolver.specialRevolvers)', downloader)
+        self.assertIn('synchronized(ItemRevolver.specialRevolvers)', botania)
+        self.assertLess(downloader.index('activeThread = this;'), downloader.index('start();', downloader.index('activeThread = this;')))
+
     def test_mixer_tile_wiring(self):
         tile = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
         for text in ('process.tick(tank, energy, inventory', 'worldObj.isRemote', 'worldObj.blockExists', 'Utils.writeInventory(inventory)', 'tank.writeToNBT', 'pos == ITEM_PORT', 'pos == ENERGY_PORT', 'pos != FLUID_INPUT', 'pos != FLUID_OUTPUT'):

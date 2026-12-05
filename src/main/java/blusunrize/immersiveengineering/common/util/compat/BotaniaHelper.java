@@ -86,8 +86,13 @@ public class BotaniaHelper extends IECompatModule
 			}catch(InterruptedException e){
 				e.printStackTrace();
 			}
-			for(String uuid : ItemRevolver.specialRevolvers.keySet())
-				nameToSpecial.putAll(ImmersiveEngineering.proxy.getNameFromUUID(uuid).toLowerCase(), ItemRevolver.specialRevolvers.get(uuid));
+			ArrayListMultimap<String, ItemRevolver.SpecialRevolver> snapshot;
+			synchronized(ItemRevolver.specialRevolvers)
+			{
+				snapshot = ArrayListMultimap.create(ItemRevolver.specialRevolvers);
+			}
+			for(String uuid : snapshot.keySet())
+				nameToSpecial.putAll(ImmersiveEngineering.proxy.getNameFromUUID(uuid).toLowerCase(), snapshot.get(uuid));
 		}
 	}
 
