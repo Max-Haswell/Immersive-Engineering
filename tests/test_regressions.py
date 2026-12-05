@@ -246,6 +246,22 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if (!cloche.isFullCloche()) return;', renderer)
         self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/garden_cloche_blank.png').is_file())
 
+    def test_cloche_inventory_transfer(self):
+        stubs = ROOT / 'tests/cloche_stubs/net/minecraft'
+        with tempfile.TemporaryDirectory() as output:
+            sources = [stubs / 'item/ItemStack.java', stubs / 'inventory/IInventory.java',
+                       stubs / 'inventory/ISidedInventory.java', METAL / 'ClocheInventoryTransfer.java',
+                       ROOT / 'tests/ClocheInventoryTransferTest.java']
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in sources], check=True)
+            subprocess.run(['java', '-cp', output, 'ClocheInventoryTransferTest'], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        protection = (ROOT / 'src/main/java/com/gamerforea/immersiveengineering/Protection.java').read_text()
+        self.assertIn('!owner.hasOwner()', tile)
+        self.assertIn('owner.canInteract(source.copy()', tile)
+        self.assertIn('worldObj.blockExists(x, y, z)', tile)
+        self.assertIn('FakePlayerContainerTileEntity', protection)
+        self.assertIn('fake.getProfile() != null', protection)
+
     def test_release_notes_do_not_show_commit_hash(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:

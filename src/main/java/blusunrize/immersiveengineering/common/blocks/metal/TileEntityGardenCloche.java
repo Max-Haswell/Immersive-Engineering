@@ -7,6 +7,9 @@ import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.EnergyStorage;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.tileentity.TileEntity;
 import cofh.api.energy.IEnergyReceiver;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
@@ -34,6 +37,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private final FluidTank water = new FluidTank(4000);
 	private ItemStack[] inventory = new ItemStack[7];
 	private int progress;
+	private final Protection.TileOwner owner = new Protection.TileOwner(this);
+	private int facing = 2;
 	boolean dismantling;
 	public boolean isDummy() { return getBlockMetadata() == 1 || getBlockMetadata() == 2; }
 	public boolean isFullCloche() { return getBlockMetadata() == BlockGardenCloche.BASE; }
@@ -44,6 +49,10 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private static final int[] INPUT = {0, 1, 2};
 	private static final int[] OUTPUT = {3, 4, 5, 6};
 
+	public int getFacing() { return facing; }
+	public boolean hasOwner() { return owner.hasOwner(); }
+	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
+	public void setFacing(int side) { if (side >= 2 && side <= 5) { facing = side; markDirty(); } }
 	public int getProgress() { return progress; }
 	public int getFertilizerTicks() { return fertilizerTicks; }
 	public void setClientFertilizerTicks(int value) { fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, value)); }
@@ -111,10 +120,33 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	{
 		if (worldObj != null && !worldObj.isRemote && isFullCloche()) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 	}
+	/** Push towards the back of a complete cloche, without loading chunks. */
+	private void exportOutput()
+	{
+		if (!isFullCloche() || !owner.hasOwner() || worldObj.getTotalWorldTime() % 8 != 0) return;
+		ForgeDirection back = ForgeDirection.getOrientation(facing).getOpposite();
+		int x = xCoord + back.offsetX, y = yCoord + 1, z = zCoord + back.offsetZ;
+		if (!worldObj.blockExists(x, y, z)) return;
+		TileEntity target = worldObj.getTileEntity(x, y, z);
+		if (!(target instanceof IInventory)) return;
+		for (int slot = 3; slot < 7; slot++)
+		{
+			ItemStack source = inventory[slot];
+			if (source == null || !owner.canInteract(source.copy(), x, y, z, facing)) continue;
+			int inserted = ClocheInventoryTransfer.insert((IInventory)target, source, 16, facing);
+			if (inserted > 0)
+			{
+				source.stackSize -= inserted;
+				if (source.stackSize <= 0) inventory[slot] = null;
+				markDirty();
+			}
+		}
+	}
 	@Override
 	public void updateEntity()
 	{
 		if (worldObj == null || worldObj.isRemote || isDummy()) return;
+		exportOutput();
 		if (worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) return;
 		ItemStack[] results = harvest();
 		if (results == null)
@@ -151,6 +183,9 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		energy.readFromNBT(nbt);
+		if (!descPacket) owner.readFromNBT(nbt.getCompoundTag("clocheOwner"));
+		int savedFacing = nbt.getInteger("facing");
+		facing = savedFacing >= 2 && savedFacing <= 5 ? savedFacing : 2;
 		water.readFromNBT(nbt.getCompoundTag("water"));
 		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 7);
 		int savedProgress = nbt.getInteger("progress");
@@ -162,6 +197,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		energy.writeToNBT(nbt);
+		nbt.setInteger("facing", facing);
+		if (!descPacket) { NBTTagCompound ownerTag = new NBTTagCompound(); owner.writeToNBT(ownerTag); nbt.setTag("clocheOwner", ownerTag); }
 		NBTTagCompound tank = new NBTTagCompound(); water.writeToNBT(tank); nbt.setTag("water", tank);
 		nbt.setTag("inventory", Utils.writeInventory(inventory));
 		nbt.setInteger("progress", progress);

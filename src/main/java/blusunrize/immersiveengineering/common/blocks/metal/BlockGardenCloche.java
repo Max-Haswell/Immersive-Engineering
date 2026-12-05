@@ -56,7 +56,13 @@ public final class BlockGardenCloche extends BlockContainer
 		if ((meta == 1 || meta == 2) && !isPart(world, x, masterY, z, 0)) return false;
 		if (!world.isRemote && meta != LEGACY && y != masterY && Protection.cantInteract(player, player.getHeldItem(), x, masterY, z, side)) return false;
 		if (!world.isRemote && world.getTileEntity(x, masterY, z) instanceof TileEntityGardenCloche)
+		{
+			TileEntityGardenCloche cloche = (TileEntityGardenCloche)world.getTileEntity(x, masterY, z);
+			// Old full cloches have no saved owner; claim only after a permitted interaction.
+			if (cloche.isFullCloche() && !cloche.hasOwner() && player.canPlayerEdit(x, masterY, z, side, player.getHeldItem())
+					&& !Protection.cantInteract(player, player.getHeldItem(), x, masterY, z, side)) cloche.setOwner(player);
 			player.openGui(ImmersiveEngineering.instance, Lib.GUIID_GardenCloche, world, x, masterY, z);
+		}
 		return true;
 	}
 	@Override public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest)

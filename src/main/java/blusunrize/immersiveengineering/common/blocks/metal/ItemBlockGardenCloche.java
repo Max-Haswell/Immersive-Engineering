@@ -6,6 +6,8 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
 /** Place all three pieces in the normal Forge snapshot / multi-place transaction. */
@@ -40,6 +42,18 @@ public final class ItemBlockGardenCloche extends ItemBlock
 				finally { world.restoringBlockSnapshots = previous; }
 				return false;
 			}
+		if (!world.isRemote)
+		{
+			TileEntity tile = world.getTileEntity(x, y, z);
+			if (tile instanceof TileEntityGardenCloche)
+			{
+				TileEntityGardenCloche cloche = (TileEntityGardenCloche)tile;
+				int direction = MathHelper.floor_double(player.rotationYaw * 4.0F / 360.0F + 0.5D) & 3;
+				cloche.setFacing(direction == 0 ? 2 : direction == 1 ? 5 : direction == 2 ? 3 : 4);
+				cloche.setOwner(player);
+				world.markBlockForUpdate(x, y, z);
+			}
+		}
 		return true;
 	}
 }

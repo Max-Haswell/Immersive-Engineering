@@ -26,7 +26,10 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		if (!cloche.isFullCloche()) return;
 		GL11.glPushMatrix();
 		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT);
-		GL11.glTranslated(x, y, z);
+		GL11.glTranslated(x+.5, y, z+.5);
+		int facing = cloche.getFacing();
+		GL11.glRotatef(facing == 3 ? 180 : facing == 4 ? 90 : facing == 5 ? -90 : 0, 0, 1, 0);
+		GL11.glTranslated(-.5, 0, -.5);
 		GL11.glColor4f(1, 1, 1, 1);
 		GL11.glEnable(GL11.GL_BLEND);
 		OpenGlHelper.glBlendFunc(770, 771, 0, 1);

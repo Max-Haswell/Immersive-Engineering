@@ -2,6 +2,7 @@ package com.gamerforea.immersiveengineering;
 
 import com.gamerforea.eventhelper.fake.FakePlayerContainer;
 import com.gamerforea.eventhelper.fake.FakePlayerContainerEntity;
+import com.gamerforea.eventhelper.fake.FakePlayerContainerTileEntity;
 import com.gamerforea.eventhelper.util.EventUtils;
 import com.mojang.authlib.GameProfile;
 import cpw.mods.fml.common.Loader;
@@ -51,6 +52,39 @@ public final class Protection {
         public void writeToNBT(NBTTagCompound nbt) { if (backend != null) backend.writeToNBT(nbt); }
     }
 
+    /** A tile keeps its real owner even when EventHelper is optional on an integrated client. */
+    public static final class TileOwner {
+        private final TileBackend backend;
+        private String name = "", uuid = "";
+        public TileOwner(net.minecraft.tileentity.TileEntity tile) {
+            backend = enabled() ? EventHelperBridge.tileOwner(tile) : null;
+        }
+        public boolean hasOwner() { return !name.isEmpty() && !uuid.isEmpty(); }
+        public void setRealPlayer(EntityPlayer player) {
+            if (player == null || player.getGameProfile() == null || player.getGameProfile().getId() == null || player.getGameProfile().getName() == null) return;
+            name = player.getGameProfile().getName();
+            uuid = player.getGameProfile().getId().toString();
+            if (backend != null) backend.setRealPlayer(player);
+        }
+        public boolean canInteract(net.minecraft.item.ItemStack stack, int x, int y, int z, int side) {
+            return hasOwner() && (backend == null || backend.canInteract(stack, x, y, z, side));
+        }
+        public void writeToNBT(NBTTagCompound nbt) {
+            if (hasOwner()) { nbt.setString("ownerName", name); nbt.setString("ownerUUID", uuid); }
+        }
+        public void readFromNBT(NBTTagCompound nbt) {
+            name = nbt.getString("ownerName"); uuid = nbt.getString("ownerUUID");
+            try { if (!uuid.isEmpty()) java.util.UUID.fromString(uuid); }
+            catch (IllegalArgumentException invalid) { name = ""; uuid = ""; }
+            if (backend != null) backend.readFromNBT(nbt);
+        }
+    }
+    private interface TileBackend {
+        void setRealPlayer(EntityPlayer player);
+        boolean canInteract(net.minecraft.item.ItemStack stack, int x, int y, int z, int side);
+        void readFromNBT(NBTTagCompound nbt);
+    }
+
     private interface Backend {
         void setRealPlayer(EntityPlayer player);
         boolean cantBreak(int x, int y, int z);
@@ -68,6 +102,16 @@ public final class Protection {
             return EventUtils.cantInteract(player, stack, x, y, z, net.minecraftforge.common.util.ForgeDirection.getOrientation(side));
         }
         static boolean cantDamage(Entity player, Entity target) { return EventUtils.cantDamage(player, target); }
+        static TileBackend tileOwner(net.minecraft.tileentity.TileEntity tile) {
+            final FakePlayerContainer fake = new FakePlayerContainerTileEntity(ModUtils.profile, tile);
+            return new TileBackend() {
+                public void setRealPlayer(EntityPlayer player) { fake.setRealPlayer(player); }
+                public boolean canInteract(net.minecraft.item.ItemStack stack, int x, int y, int z, int side) {
+                    return fake.getProfile() != null && !EventUtils.cantInteract(fake.get(), stack, x, y, z, net.minecraftforge.common.util.ForgeDirection.getOrientation(side));
+                }
+                public void readFromNBT(NBTTagCompound nbt) { fake.readFromNBT(nbt); }
+            };
+        }
         static Backend owner(GameProfile profile, Entity entity) {
             final FakePlayerContainer fake = new FakePlayerContainerEntity(profile, entity);
             return new Backend() {
