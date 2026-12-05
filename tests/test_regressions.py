@@ -513,6 +513,19 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('IC2Items.getItem("fertilizer")', ic2)
         self.assertIn('GardenClocheFertilizer.register(fertilizer, 1.25f)', ic2)
 
+    def test_cloche_fluid_fertilizer_extension(self):
+        stubs = ROOT / 'tests/cloche_recipe_stubs/net/minecraftforge/fluids'
+        api = ROOT / 'src/main/java/blusunrize/immersiveengineering/api/crafting/GardenClocheFluidFertilizer.java'
+        with tempfile.TemporaryDirectory() as output:
+            sources = [stubs / 'Fluid.java', stubs / 'FluidRegistry.java', api, ROOT / 'tests/GardenClocheFluidFertilizerTest.java']
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in sources], check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheFluidFertilizerTest'], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        self.assertIn('GardenClocheFluidFertilizer.findMultiplier(nutrient.getFluid())', tile)
+        self.assertIn('liquidMultiplier * Math.max(1f, solidMultiplier)', tile)
+        self.assertIn('worldObj.markBlockForUpdate(xCoord, yCoord, zCoord)', tile)
+        self.assertNotIn('new FluidStack(FluidRegistry.WATER, value)', tile)
+
     def test_cloche_fertilizer_extension(self):
         stubs = ROOT / 'tests/cloche_recipe_stubs/net'
         api = ROOT / 'src/main/java/blusunrize/immersiveengineering/api/crafting/GardenClocheFertilizer.java'

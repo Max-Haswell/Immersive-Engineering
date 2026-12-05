@@ -6,6 +6,7 @@ import java.util.List;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFluidFertilizer;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.EnergyStorage;
@@ -22,7 +23,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidTank;
 import net.minecraftforge.fluids.FluidTankInfo;
@@ -64,7 +64,15 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	public int getEnergy() { return energy.getEnergyStored(); }
 	public void setClientProgress(int value) { progress = value; }
 	public void setClientEnergy(int value) { energy.setEnergyStored(value); }
-	public void setClientWater(int value) { water.setFluid(value > 0 ? new FluidStack(FluidRegistry.WATER, value) : null); }
+	/** Container progress carries only the amount; the TE description carries fluid type and NBT. */
+	public void setClientWater(int value)
+	{
+		if (value <= 0) water.setFluid(null);
+		else if (water.getFluid() != null)
+		{
+			FluidStack current = water.getFluid().copy(); current.amount = Math.min(4000, value); water.setFluid(current);
+		}
+	}
 
 	private static boolean isSoil(ItemStack stack, net.minecraft.block.Block block)
 	{
@@ -173,9 +181,11 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			return;
 		}
 		if (energy.getEnergyStored() < 8) return;
-		if (fertilizerTicks <= 0 && (water.getFluidAmount() < 250 || water.getFluid() == null || water.getFluid().getFluid() != FluidRegistry.WATER)) return;
+		FluidStack nutrient = water.getFluid();
+		float liquidMultiplier = nutrient == null ? 0f : GardenClocheFluidFertilizer.findMultiplier(nutrient.getFluid());
+		if (fertilizerTicks <= 0 && (water.getFluidAmount() < 250 || liquidMultiplier <= 0f)) return;
 		float solidMultiplier = fertilizerMultiplier(inventory[2]);
-		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : Math.max(1f, solidMultiplier);
+		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : Math.min(4f, liquidMultiplier * Math.max(1f, solidMultiplier));
 		boolean stem = inventory[1].getItem() == Items.pumpkin_seeds || inventory[1].getItem() == Items.melon_seeds;
 		int nextProgress = GardenClocheLogic.grow(progress, stem, multiplier, MAX_PROGRESS);
 		List<ItemStack> planned = nextProgress >= MAX_PROGRESS ? planOutput(results) : null;
@@ -183,6 +193,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (fertilizerTicks <= 0)
 		{
 			water.drain(250, true);
+			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 			fertilizerTicks = FERTILIZER_DURATION;
 			fertilizerMultiplier = multiplier;
 			if (solidMultiplier > 0 && --inventory[2].stackSize <= 0) inventory[2] = null;
@@ -290,12 +301,18 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override public boolean canConnectEnergy(ForgeDirection from) { return !isDummy(); }
 	@Override public int fill(ForgeDirection from, FluidStack fluid, boolean doFill)
 	{
-		if (isDummy() || fluid == null || fluid.getFluid() != FluidRegistry.WATER || fluid.amount <= 0) return 0;
-		int received = water.fill(fluid, doFill); if (doFill && received > 0) markDirty(); return received;
+		if (isDummy() || fluid == null || GardenClocheFluidFertilizer.findMultiplier(fluid.getFluid()) <= 0f || fluid.amount <= 0) return 0;
+		int received = water.fill(fluid, doFill);
+		if (doFill && received > 0)
+		{
+			markDirty();
+			if (worldObj != null && !worldObj.isRemote) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+		}
+		return received;
 	}
 	@Override public FluidStack drain(ForgeDirection from, FluidStack fluid, boolean doDrain) { return null; }
 	@Override public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain) { return null; }
-	@Override public boolean canFill(ForgeDirection from, Fluid fluid) { return !isDummy() && fluid == FluidRegistry.WATER; }
+	@Override public boolean canFill(ForgeDirection from, Fluid fluid) { return !isDummy() && GardenClocheFluidFertilizer.findMultiplier(fluid) > 0f; }
 	@Override public boolean canDrain(ForgeDirection from, Fluid fluid) { return false; }
 	@Override public FluidTankInfo[] getTankInfo(ForgeDirection from) { return isDummy() ? new FluidTankInfo[0] : new FluidTankInfo[]{water.getInfo()}; }
 }
