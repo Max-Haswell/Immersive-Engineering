@@ -35,7 +35,7 @@ public class CommonProxy implements IGuiHandler
 		if (ID == Lib.GUIID_MaintenanceKit)
 			return player.getCurrentEquippedItem() != null && player.getCurrentEquippedItem().getItem() instanceof blusunrize.immersiveengineering.common.items.ItemMaintenanceKit ? new ContainerMaintenanceKit(player.inventory, world) : null;
 		TileEntity te = world.getTileEntity(x, y, z);
-		if (ID == Lib.GUIID_GardenCloche && te instanceof TileEntityGardenCloche)
+		if (ID == Lib.GUIID_GardenCloche && te instanceof TileEntityGardenCloche && ((TileEntityGardenCloche)te).canAccessContainer(player))
 			return new ContainerGardenCloche(player.inventory, (TileEntityGardenCloche) te);
 		if (ID == Lib.GUIID_Mixer && te instanceof TileEntityMixer && ((TileEntityMixer)te).canAccessContainer(player))
 			return new ContainerMixer(player.inventory, (TileEntityMixer)te);

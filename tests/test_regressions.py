@@ -309,8 +309,9 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('"bucketBiodiesel", "bucketConcrete"', content)
         self.assertIn('stack.getItemDamage()%2==0 && stack.getItemDamage()!=8?new ItemStack(Items.glass_bottle): new ItemStack(Items.bucket)', content)
         self.assertIn('stack.getItemDamage()%2==0 && stack.getItemDamage()!=8?16:1', content)
-        self.assertIn('if(IEConcrete) FluidContainerRegistry.registerFluidContainer(new FluidStack(fluidConcrete,1000), new ItemStack(itemFluidContainers,1,8), new ItemStack(Items.bucket))', content)
-        self.assertIn('else itemFluidContainers.setMetaHidden(8)', content)
+        self.assertIn('IEConcrete && FluidContainerRegistry.fillFluidContainer(new FluidStack(fluidConcrete,1000), new ItemStack(Items.bucket)) == null', content)
+        self.assertIn('!FluidContainerRegistry.registerFluidContainer(new FluidStack(fluidConcrete,1000), new ItemStack(itemFluidContainers,1,8), new ItemStack(Items.bucket))', content)
+        self.assertIn('itemFluidContainers.setMetaHidden(8)', content)
         texture = ROOT / 'src/main/resources/assets/immersiveengineering/textures/items/fluidContainers_bucketConcrete.png'
         self.assertTrue(texture.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
         for lang in ('en_US', 'ru_RU'):
@@ -901,15 +902,36 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('nbt.getBoolean("fertilizerBoost")', tile)
         self.assertIn('GardenClocheFertilizer.findMultiplier(stack)', tile)
 
+    def test_cloche_container_access_and_cocoa_render(self):
+        stubs = ROOT / 'tests/cloche_gui_stubs'
+        container = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui/ContainerGardenCloche.java'
+        sources = list(stubs.rglob('*.java')) + [container, ROOT / 'tests/GardenClocheContainerTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheContainerTest'], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        self.assertIn('player.worldObj == worldObj && !isDummy()', tile)
+        self.assertIn('return hasIntactStructure() && player.canPlayerEdit', tile)
+        self.assertIn('!Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,facing)', tile)
+        proxy = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/CommonProxy.java').read_text()
+        self.assertIn('te instanceof TileEntityGardenCloche && ((TileEntityGardenCloche)te).canAccessContainer(player)', proxy)
+        content = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text()
+        self.assertIn('GardenClocheVanillaRecipes.registerCocoa(new ItemStack(Items.dye,1,3), new ItemStack(Blocks.log,1,3), Blocks.cocoa)', content)
+        render = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGardenCloche.java').read_text()
+        self.assertIn('cocoa ? Math.min(2, stage)*4 : stage', render)
+        self.assertIn('groundBlock == null ? null : groundBlock.getIcon', render)
+
     def test_cloche_recipe_extension(self):
         stubs = ROOT / 'tests/cloche_recipe_stubs/net'
         with tempfile.TemporaryDirectory() as output:
             sources = [stubs / 'minecraft/item/ItemStack.java', stubs / 'minecraft/block/Block.java',
                        stubs / 'minecraftforge/oredict/OreDictionary.java',
                        ROOT / 'src/main/java/blusunrize/immersiveengineering/api/crafting/GardenClocheRecipe.java',
-                       ROOT / 'tests/GardenClocheRecipeTest.java']
+                       METAL / 'GardenClocheVanillaRecipes.java', ROOT / 'tests/GardenClocheRecipeTest.java',
+                       ROOT / 'tests/GardenClocheCocoaTest.java']
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in sources], check=True)
             subprocess.run(['java', '-cp', output, 'GardenClocheRecipeTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheCocoaTest'], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
         self.assertIn('GardenClocheRecipe.find(seed, soil)', tile)
         self.assertIn('GardenClocheRecipe.isSeed(stack)', tile)

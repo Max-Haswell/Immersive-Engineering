@@ -253,6 +253,7 @@ public class IEContent
 		blockConcreteStair = new BlockIEStairs("concreteStairs",blockStoneDecoration,4);
 		blockConcreteTileStair = new BlockIEStairs("concreteTileStairs",blockStoneDecoration,5);
 		blockGardenCloche = new blusunrize.immersiveengineering.common.blocks.metal.BlockGardenCloche();
+		blusunrize.immersiveengineering.common.blocks.metal.GardenClocheVanillaRecipes.registerCocoa(new ItemStack(Items.dye,1,3), new ItemStack(Blocks.log,1,3), Blocks.cocoa);
 		blockMixer = new blusunrize.immersiveengineering.common.blocks.metal.BlockMixer();
 		GameRegistry.registerBlock(blockMixer, "mixerPart");
 		blockAutoWorkbench = new blusunrize.immersiveengineering.common.blocks.metal.BlockAutoWorkbench();
@@ -413,8 +414,10 @@ public class IEContent
 		FluidContainerRegistry.registerFluidContainer(fluidEthanol, new ItemStack(itemFluidContainers,1,5), new ItemStack(Items.bucket));
 		FluidContainerRegistry.registerFluidContainer(fluidBiodiesel, new ItemStack(itemFluidContainers,1,6), new ItemStack(Items.glass_bottle));
 		FluidContainerRegistry.registerFluidContainer(fluidBiodiesel, new ItemStack(itemFluidContainers,1,7), new ItemStack(Items.bucket));
-		if(IEConcrete) FluidContainerRegistry.registerFluidContainer(new FluidStack(fluidConcrete,1000), new ItemStack(itemFluidContainers,1,8), new ItemStack(Items.bucket));
-		else itemFluidContainers.setMetaHidden(8); // Do not replace another mod's bucket registration.
+		// Never overwrite another mod's mapping for this fluid and empty bucket.
+		boolean registerConcreteBucket = IEConcrete && FluidContainerRegistry.fillFluidContainer(new FluidStack(fluidConcrete,1000), new ItemStack(Items.bucket)) == null;
+		if (!registerConcreteBucket || !FluidContainerRegistry.registerFluidContainer(new FluidStack(fluidConcrete,1000), new ItemStack(itemFluidContainers,1,8), new ItemStack(Items.bucket)))
+			itemFluidContainers.setMetaHidden(8);
 		//Mining
 		blockOres.setHarvestLevel("pickaxe", 1, 0);//Copper
 		blockOres.setHarvestLevel("pickaxe", 1, 1);//Bauxite

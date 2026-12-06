@@ -58,6 +58,7 @@ public final class BlockGardenCloche extends BlockContainer
 		if (!world.isRemote && world.getTileEntity(x, masterY, z) instanceof TileEntityGardenCloche)
 		{
 			TileEntityGardenCloche cloche = (TileEntityGardenCloche)world.getTileEntity(x, masterY, z);
+			if (!cloche.canAccessContainer(player) || Protection.cantInteract(player, player.getHeldItem(), x, y, z, side)) return false;
 			// Old full cloches have no saved owner; claim only after a permitted interaction.
 			if (cloche.isFullCloche() && !cloche.hasOwner() && player.canPlayerEdit(x, masterY, z, side, player.getHeldItem())
 					&& !Protection.cantInteract(player, player.getHeldItem(), x, masterY, z, side)) cloche.setOwner(player);

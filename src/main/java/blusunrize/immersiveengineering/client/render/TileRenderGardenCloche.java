@@ -79,7 +79,8 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		tess.startDrawingQuads();
 		tess.setBrightness(tile.getWorldObj().getLightBrightnessForSkyBlocks(tile.xCoord, tile.yCoord+1, tile.zCoord, 0));
 		tess.setColorOpaque_F(1, 1, 1);
-		IIcon ground = Block.getBlockFromItem(soil.getItem()).getIcon(1, soil.getItemDamage());
+		Block groundBlock = Block.getBlockFromItem(soil.getItem());
+		IIcon ground = groundBlock == null ? null : groundBlock.getIcon(1, soil.getItemDamage());
 		if (ground != null)
 		{
 			double lo=.125, hi=.875, y=1.065;
@@ -88,7 +89,8 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 			tess.addVertexWithUV(hi,y,lo,ground.getMaxU(),ground.getMinV());
 			tess.addVertexWithUV(lo,y,lo,ground.getMinU(),ground.getMinV());
 		}
-		IIcon icon = plant.getIcon(0, stage);
+		boolean cocoa = plant == Blocks.cocoa;
+		IIcon icon = plant.getIcon(0, cocoa ? Math.min(2, stage)*4 : stage);
 		boolean cactus = item == Item.getItemFromBlock(Blocks.cactus);
 		boolean stacked = cactus || item == Items.reeds;
 		if (stacked)
@@ -104,6 +106,14 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 				if (cactus) drawBox(tess, plant.getIcon(2, 0), plant.getIcon(1, 0), .15625, low, .15625, .84375, high, .84375);
 				else if (icon != null) drawCross(tess, icon, low, high-low);
 			}
+		}
+		else if (cocoa && icon != null)
+		{
+			// Cocoa pods grow against a small jungle-log support; stage is encoded in bits 2-3.
+			IIcon log = Blocks.log.getIcon(2, 3);
+			drawBox(tess, log, Blocks.log.getIcon(1, 3), .42, 1.065, .42, .58, 2.05, .58);
+			double size=.18 + .10*Math.min(2,stage);
+			drawBox(tess, icon, icon, .5-size/2, 1.4, .42-size, .5+size/2, 1.4+size, .42);
 		}
 		else if (icon != null) drawCross(tess, icon, 1.065, .875);
 		if (item == IEContent.itemSeeds && stage == 4)

@@ -296,7 +296,17 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override public int getInventoryStackLimit() { return 64; }
 	@Override public boolean isUseableByPlayer(EntityPlayer player)
 	{
-		return worldObj != null && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this && player.getDistanceSq(xCoord+.5, yCoord+.5, zCoord+.5) <= 64;
+		return player != null && worldObj != null && player.worldObj == worldObj && !isDummy()
+				&& worldObj.blockExists(xCoord, yCoord, zCoord) && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
+				&& player.getDistanceSq(xCoord+.5, yCoord+.5, zCoord+.5) <= 64;
+	}
+	/** Revalidate the player, structure and region while the container remains open. */
+	public boolean canAccessContainer(EntityPlayer player)
+	{
+		if (!isUseableByPlayer(player)) return false;
+		if (worldObj.isRemote) return true;
+		return hasIntactStructure() && player.canPlayerEdit(xCoord,yCoord,zCoord,facing,player.getHeldItem())
+				&& !Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,facing);
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}

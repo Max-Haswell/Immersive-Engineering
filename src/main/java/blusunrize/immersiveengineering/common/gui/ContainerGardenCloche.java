@@ -29,10 +29,15 @@ public final class ContainerGardenCloche extends Container
 			addSlotToContainer(new Slot(player, col + row * 9 + 9, 8 + col * 18, 85 + row * 18));
 		for (int col = 0; col < 9; col++) addSlotToContainer(new Slot(player, col, 8 + col * 18, 143));
 	}
-	@Override public boolean canInteractWith(EntityPlayer player) { return tile.isUseableByPlayer(player); }
+	@Override public boolean canInteractWith(EntityPlayer player) { return tile.canAccessContainer(player); }
+	@Override public ItemStack slotClick(int slot, int button, int mode, EntityPlayer player)
+	{
+		if (!canInteractWith(player)) return null;
+		return super.slotClick(slot, button, mode, player);
+	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player, int index)
 	{
-		if (index < 0 || index >= inventorySlots.size()) return null;
+		if (!canInteractWith(player) || index < 0 || index >= inventorySlots.size()) return null;
 		Slot slot = (Slot)inventorySlots.get(index);
 		if (slot == null || !slot.getHasStack()) return null;
 		ItemStack original = slot.getStack(), copy = original.copy();
