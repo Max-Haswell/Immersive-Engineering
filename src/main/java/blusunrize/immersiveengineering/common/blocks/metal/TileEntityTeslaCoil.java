@@ -12,7 +12,7 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
 import net.minecraftforge.common.util.ForgeDirection;
 
-/** Unregistered prototype: emits only non-damaging pulses to permitted fluorescent tubes. */
+/** Creative-only prototype: emits only non-damaging pulses to permitted fluorescent tubes. */
 public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHandler
 {
 	public final EnergyStorage energyStorage=new EnergyStorage(48000,256,48000);

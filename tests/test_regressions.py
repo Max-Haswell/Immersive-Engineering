@@ -437,6 +437,14 @@ class RegressionChecks(unittest.TestCase):
         for value in ('player.worldObj!=world', 'player.canPlayerEdit', 'Protection.cantBreak', 'Protection.cantInteract', '.setOwner(player)'):
             self.assertIn(value, item)
 
+    def test_tesla_prototype_registration(self):
+        content = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text()
+        self.assertIn('ItemBlockTeslaCoil.class, "teslaCoilPrototype"', content)
+        self.assertIn('registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityTeslaCoil.class)', content)
+        self.assertIn('new blusunrize.immersiveengineering.common.blocks.metal.BlockTeslaCoil().setCreativeTab', content)
+        for lang in ('en_US', 'ru_RU'):
+            self.assertIn('tile.ImmersiveEngineering.teslaCoilPrototype.name=', (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text())
+
     def test_tesla_coil_prototype(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/tesla_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java'))

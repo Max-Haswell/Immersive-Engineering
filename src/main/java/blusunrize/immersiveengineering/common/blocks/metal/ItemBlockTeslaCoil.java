@@ -8,7 +8,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-/** Unregistered placement adapter; only a permitted real player can establish ownership. */
+/** Prototype placement adapter; only a permitted real player can establish ownership. */
 public final class ItemBlockTeslaCoil extends ItemBlock
 {
 	public ItemBlockTeslaCoil(Block block) { super(block); }

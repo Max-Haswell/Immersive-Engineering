@@ -10,15 +10,16 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 
-/** Unregistered, single-block prototype. The upstream two-block model is not yet implemented. */
+/** Creative-only, single-block prototype. The upstream two-block model is not yet implemented. */
 public final class BlockTeslaCoil extends BlockContainer
 {
 	public BlockTeslaCoil()
 	{
-		super(Material.iron); setBlockName(ImmersiveEngineering.MODID+".teslaCoil");
+		super(Material.iron); setBlockName(ImmersiveEngineering.MODID+".teslaCoilPrototype");
 		setBlockTextureName("immersiveengineering:metal_device1_teslacoil"); setHardness(3f); setResistance(15f);
 	}
 	@Override public TileEntity createNewTileEntity(World world,int meta) { return new TileEntityTeslaCoil(); }
+	@Override public int getRenderType() { return 0; }
 	@Override public int getMobilityFlag() { return 2; }
 	@Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean willHarvest)
 	{
