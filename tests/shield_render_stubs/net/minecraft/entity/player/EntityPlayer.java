@@ -1,0 +1,1 @@
+package net.minecraft.entity.player; public class EntityPlayer {public net.minecraft.item.ItemStack active; public int count; public net.minecraft.item.ItemStack getItemInUse(){return active;} public int getItemInUseCount(){return count;}}

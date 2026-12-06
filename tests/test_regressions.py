@@ -28,7 +28,44 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('GL11.glScalef(1.45f, 1.45f, 1.45f)', first)
         self.assertIn('GL11.glRotatef(60, 0, 1, 0)', first)
         self.assertIn('GL11.glTranslatef(.38f, .70f, .5f)', first)
-        self.assertIn('getItemInUseCount() > 0', first)
+        self.assertIn('isRaised(stack, data)', first)
+        self.assertIn('GL11.glTranslatef(-.60f, 1.25f, -.40f)', first)
+        self.assertIn('GL11.glRotatef(45, 0, 1, 0)', first)
+        # Approximate neutral vanilla 1.7 first-person transform, including Forge's
+        # equipped-block helper. The glass centre should land near the crosshair.
+        import math
+        c = math.sqrt(.5)
+        x, y, z = .125, .375, 0
+        x, y, z = 1.45*x, 1.45*y, 1.45*z
+        x, z = c*(x+z), c*(-x+z)
+        x, y, z = x-.60-.5, y+1.25-.5, z-.40-.5
+        x, z = c*(x+z), c*(-x+z)
+        x, y, z = .56+.4*x, -.52+.4*y, -.72+.4*z
+        self.assertLess(abs(x), .025)
+        self.assertLess(abs(y), .025)
+        self.assertTrue(-.9 < z < -.5)
+
+    def test_shield_render_split_and_gl_state(self):
+        import importlib.util
+        tool = ROOT / 'tools/prepare_shield_legacy_model.py'
+        spec = importlib.util.spec_from_file_location('shield_legacy_model', tool)
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        models = ROOT / 'src/main/resources/assets/immersiveengineering/models'
+        original = (models / 'shield_legacy.obj').read_text()
+        converted = module.convert(original)
+        self.assertEqual(converted, (models / 'shield_render_legacy.obj').read_text())
+        self.assertEqual(converted.count(module.PANE), 1)
+        shield, pane = converted.split('o shield_glass\n')
+        pane, rest = pane.split('\no flash\n')
+        self.assertNotIn(module.PANE, shield)
+        self.assertEqual(pane.strip(), module.PANE)
+        self.assertEqual(sorted(line for line in original.splitlines() if line.startswith('f ')),
+                         sorted(line for line in converted.splitlines() if line.startswith('f ')))
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render'
+        sources = list((ROOT / 'tests/shield_render_stubs').rglob('*.java')) + [root / 'ItemRenderEngineersShield.java', ROOT / 'tests/ShieldRendererTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'ShieldRendererTest'], check=True)
 
     def test_contributor_registry_thread_safety(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
