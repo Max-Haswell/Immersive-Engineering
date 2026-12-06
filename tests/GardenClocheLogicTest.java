@@ -28,6 +28,7 @@ public class GardenClocheLogicTest {
         check(GardenClocheLogic.advance(199, true, 200) == 200);
         check(GardenClocheLogic.advance(-1, false, 200) == 1);
         check(GardenClocheLogic.advance(10, false, 0) == 0);
+        check(GardenClocheLogic.advance(Integer.MAX_VALUE, true, Integer.MAX_VALUE) == Integer.MAX_VALUE);
         check(GardenClocheLogic.canFit(63, 1, 64));
         check(!GardenClocheLogic.canFit(63, 2, 64));
         check(!GardenClocheLogic.canFit(64, 1, 64));

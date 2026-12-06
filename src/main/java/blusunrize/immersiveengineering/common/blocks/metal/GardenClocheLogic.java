@@ -9,7 +9,7 @@ public final class GardenClocheLogic
 	public static int advance(int progress, boolean fertilized, int required)
 	{
 		if (required <= 0) return 0;
-		return Math.min(required, Math.max(0, progress) + (fertilized ? 2 : 1));
+		return (int)Math.min((long)required, (long)Math.max(0, progress) + (fertilized ? 2 : 1));
 	}
 	public static int grow(int progress, boolean stem, boolean fertilized, int required)
 	{

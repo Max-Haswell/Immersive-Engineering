@@ -673,6 +673,20 @@ class RegressionChecks(unittest.TestCase):
         self.assertEqual(image[:8], b'\x89PNG\r\n\x1a\n')
         self.assertEqual(struct.unpack('>II', image[16:24]), (16, 16))
 
+    def test_bottling_container_copy(self):
+        stubs = ROOT / 'tests/mixer_stubs/net/minecraft'
+        sources = [stubs / 'item/Item.java', stubs / 'item/ItemStack.java', stubs / 'block/Block.java',
+                   stubs / 'nbt/NBTTagCompound.java', stubs / 'nbt/NBTTagList.java', ROOT / 'tests/mixer_stubs/net/minecraftforge/fluids/FluidStack.java',
+                   ROOT / 'tests/bottling_stubs/net/minecraftforge/fluids/IFluidContainerItem.java',
+                   METAL / 'BottlingContainerFill.java', ROOT / 'tests/BottlingContainerFillTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'BottlingContainerFillTest'], check=True)
+        tile = (METAL / 'TileEntityBottlingMachine.java').read_text()
+        self.assertIn('filled != null && fs != null && fs.amount > 0', tile)
+        self.assertIn('BottlingContainerFill.prepare(empty, this.tank.getFluid())', tile)
+        self.assertIn('if (committed != null) this.inventory[i] = committed.copy()', tile)
+
     def test_garden_cloche_integrity(self):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(METAL / 'GardenClocheIntegrity.java'), str(ROOT / 'tests/GardenClocheIntegrityTest.java')], check=True)
@@ -693,6 +707,8 @@ class RegressionChecks(unittest.TestCase):
         code = (METAL / 'TileEntityGardenCloche.java').read_text()
         self.assertIn('worldObj.isRemote', code)
         self.assertIn('ClocheOutputPlanner.plan', code)
+        closing = code[code.index('ItemStack getStackInSlotOnClosing'):code.index('void setInventorySlotContents')]
+        self.assertIn('if (slot == 0 || slot == 1) { progress = 0; syncAppearance(); }', closing)
         self.assertIn('water.drain(250, true)', code)
         self.assertIn('energy.extractEnergy(8, false)', code)
         self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/garden_cloche.png').is_file())

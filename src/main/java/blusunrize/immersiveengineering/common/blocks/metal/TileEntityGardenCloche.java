@@ -272,7 +272,14 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
 	{
-		ItemStack stack = getStackInSlot(slot); if (stack != null) { inventory[slot] = null; markDirty(); } return stack;
+		ItemStack stack = getStackInSlot(slot);
+		if (stack != null)
+		{
+			inventory[slot] = null;
+			if (slot == 0 || slot == 1) { progress = 0; syncAppearance(); }
+			markDirty();
+		}
+		return stack;
 	}
 	@Override public void setInventorySlotContents(int slot, ItemStack stack)
 	{

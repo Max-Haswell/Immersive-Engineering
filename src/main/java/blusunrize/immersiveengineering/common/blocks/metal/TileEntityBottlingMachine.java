@@ -77,7 +77,10 @@ public class TileEntityBottlingMachine extends TileEntityMultiblockPart
 						if (this.process[i] == 1)
 							update = true;
 						if (filled != null && this.process[i] > 72)
-							this.inventory[i] = this.getFilledItem(this.inventory[i], true).copy();
+						{
+							ItemStack committed = this.getFilledItem(this.inventory[i], true);
+							if (committed != null) this.inventory[i] = committed.copy();
+						}
 					}
 				}
 				if (this.process[i] > 120)
@@ -149,24 +152,18 @@ public class TileEntityBottlingMachine extends TileEntityMultiblockPart
 
 		ItemStack filled = FluidContainerRegistry.fillFluidContainer(new FluidStack(this.tank.getFluid(), Integer.MAX_VALUE), empty);
 		FluidStack fs = FluidContainerRegistry.getFluidForFilledItem(filled);
-		if (filled != null && fs.amount <= this.tank.getFluidAmount())
+		if (filled != null && fs != null && fs.amount > 0 && fs.amount <= this.tank.getFluidAmount())
 		{
 			if (drainTank)
 				this.tank.drain(fs.amount, true);
 			return filled;
 		}
 
-		if (empty.getItem() instanceof IFluidContainerItem)
+		BottlingContainerFill.Result prepared = BottlingContainerFill.prepare(empty, this.tank.getFluid());
+		if (prepared != null)
 		{
-			int accepted = ((IFluidContainerItem) empty.getItem()).fill(empty, this.tank.getFluid(), false);
-			if (accepted > 0)
-			{
-				filled = empty.copy();
-				((IFluidContainerItem) filled.getItem()).fill(filled, new FluidStack(this.tank.getFluid(), accepted), true);
-				if (drainTank)
-					this.tank.drain(accepted, true);
-				return filled;
-			}
+			if (drainTank) this.tank.drain(prepared.amount, true);
+			return prepared.stack;
 		}
 		return null;
 	}
