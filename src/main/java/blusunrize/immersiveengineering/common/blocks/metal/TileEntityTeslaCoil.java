@@ -85,6 +85,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		if(emitting || charging || !energyExport || !canManage(player)) return false;
 		int slot=player.inventory.currentItem;
 		net.minecraft.item.ItemStack held=player.getHeldItem();
+		net.minecraft.item.ItemStack snapshot=held==null ? null : held.copy();
 		int before=energyStorage.getEnergyStored();
 		charging=true;
 		try
@@ -93,9 +94,11 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 			if(result==null) return false;
 			// Callbacks from foreign item implementations can change the player or world.
 			// Do not overwrite their changes; in this exceptional case the debited RF is lost.
-			if(!energyExport || !canManage(player) || player.inventory.currentItem!=slot || player.getHeldItem()!=held) return false;
+			if(!energyExport || !canManage(player) || player.inventory.currentItem!=slot || player.getHeldItem()!=held
+					|| !net.minecraft.item.ItemStack.areItemStacksEqual(held,snapshot)) return false;
 			player.inventory.setInventorySlotContents(slot,result.stack); player.inventory.markDirty(); return true;
 		}
+		catch (RuntimeException failure) { return false; }
 		finally { charging=false; if(energyStorage.getEnergyStored()!=before) markEnergyChanged(); }
 	}
 	/** Called by the receiving tube as well as the scanner; never load a chunk. */

@@ -33,6 +33,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private final MixerProcess process = new MixerProcess();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private boolean transferringFluid;
+	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
 	private int clientProgress;
 	// Recovery is deliberately not persisted: reloading must never enable RF output unexpectedly.
@@ -57,19 +58,25 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	public boolean toggleEnergyExport(EntityPlayer player)
 	{
 		if (!canSwitchMode(player, 1, 0, 0)) return false;
-		TileEntityMixer m = controller(); m.energyExport = !m.energyExport; m.markDirty(); return true;
+		TileEntityMixer m = controller(); if (m == null || m.manualCharge.isActive()) return false;
+		m.energyExport = !m.energyExport; m.markDirty(); return true;
 	}
 	/** Explicit player action, never an automatic write to an adjacent inventory. */
-	public boolean chargeHeldItem(EntityPlayer player)
+	public boolean chargeHeldItem(final EntityPlayer player)
 	{
 		if (!canSwitchMode(player, 1, 0, 0)) return false;
-		TileEntityMixer m = controller();
-		if (!m.energyExport) return false;
-		MixerChargeItem.Result result = MixerChargeItem.charge(m.energy, player.getHeldItem(), 256);
-		if (result == null) return false;
-		player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack);
-		player.inventory.markDirty(); m.markDirty(); return true;
+		final TileEntityMixer m = controller();
+		if (m == null || !m.energyExport) return false;
+		return m.manualCharge.charge(m.energy, new GuardedManualCharge.Context()
+		{
+			public boolean allowed() { return controller()==m && m.energyExport && canSwitchMode(player,1,0,0); }
+			public int selectedSlot() { return player.inventory.currentItem; }
+			public ItemStack held() { return player.getHeldItem(); }
+			public void replace(int slot,ItemStack stack) { player.inventory.setInventorySlotContents(slot,stack); player.inventory.markDirty(); }
+			public void changed() { m.markDirty(); }
+		});
 	}
+
 	public boolean toggleOutputAllFluids(EntityPlayer player)
 	{
 		if (!canSwitchMode(player, -1, -1, 0)) return false;
@@ -84,7 +91,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	public boolean isEmptyForDismantling()
 	{
 		TileEntityMixer m = controller();
-		if (m == null || m.tank.getFluidAmount() != 0 || m.energy.getEnergyStored() != 0) return false;
+		if (m == null || m.manualCharge.isActive() || m.tank.getFluidAmount() != 0 || m.energy.getEnergyStored() != 0) return false;
 		for (ItemStack stack : m.inventory) if (stack != null && stack.stackSize > 0) return false;
 		return true;
 	}
@@ -160,7 +167,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	}
 	@Override public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || controller() != this || !hasIntactStructure() || energyExport) return;
+		if (worldObj == null || worldObj.isRemote || controller() != this || !hasIntactStructure() || energyExport || manualCharge.isActive()) return;
 		int[] redstone = MixerLayout.offset(0, -1, 1, facing, mirrored);
 		int x = xCoord+redstone[0], y = yCoord+redstone[1], z = zCoord+redstone[2];
 		if (!worldObj.blockExists(x, y, z)) return;
@@ -287,7 +294,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	@Override public boolean canConnectEnergy(ForgeDirection from) { return pos == ENERGY_PORT && controller() != null; }
 	@Override public int receiveEnergy(ForgeDirection from, int amount, boolean simulate)
 	{
-		TileEntityMixer master = controller(); if (pos != ENERGY_PORT || master == null || amount <= 0) return 0;
+		TileEntityMixer master = controller(); if (pos != ENERGY_PORT || master == null || master.manualCharge.isActive() || amount <= 0) return 0;
 		int result = MixerEnergyAccess.receive(master.energy, master.energyExport, true, amount, simulate);
 		if (!simulate && result > 0) master.markDirty(); return result;
 	}
@@ -295,7 +302,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	{
 		TileEntityMixer master = controller();
 		if (pos != ENERGY_PORT || master == null || master.worldObj.isRemote || from == null || from == ForgeDirection.UNKNOWN
-				|| !master.energyExport || !master.hasIntactStructure()) return 0;
+				|| !master.energyExport || master.manualCharge.isActive() || !master.hasIntactStructure()) return 0;
 		int result = MixerEnergyAccess.extract(master.energy, true, true, amount, simulate);
 		if (!simulate && result > 0) master.markDirty();
 		return result;

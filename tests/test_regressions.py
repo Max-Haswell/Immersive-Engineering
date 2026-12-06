@@ -108,7 +108,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerEnergyAccessTest'], check=True)
         tile = (base / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
         container = (base / 'blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
-        for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'energyExport = false;', 'process.readFromNBT', '|| energyExport) return;'):
+        for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'energyExport = false;', 'process.readFromNBT', '|| energyExport || manualCharge.isActive()) return;'):
             self.assertIn(text, tile)
         self.assertIn('player.openContainer != this', container)
         self.assertIn('tile.toggleEnergyExport(player)', container)
@@ -122,8 +122,25 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerChargeItemTest'], check=True)
         tile = (root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
         self.assertIn('if (!canSwitchMode(player, 1, 0, 0)) return false;', tile)
-        self.assertIn('if (!m.energyExport) return false;', tile)
-        self.assertIn('player.inventory.setInventorySlotContents(player.inventory.currentItem, result.stack)', tile)
+        self.assertIn('if (m == null || !m.energyExport) return false;', tile)
+        self.assertIn('m.manualCharge.charge(m.energy', tile)
+        self.assertIn('controller()==m && m.energyExport && canSwitchMode(player,1,0,0)', tile)
+
+    def test_guarded_manual_charge(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [root / 'cofh/api/energy/IEnergyStorage.java', root / 'cofh/api/energy/IEnergyContainerItem.java',
+                   root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java',
+                   root / 'blusunrize/immersiveengineering/common/blocks/metal/GuardedManualCharge.java',
+                   ROOT / 'tests/GuardedManualChargeTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GuardedManualChargeTest'], check=True)
+        for filename in ('TileEntityMixer.java', 'TileEntityAutoWorkbench.java'):
+            tile = (METAL / filename).read_text()
+            self.assertIn('manualCharge.isActive()', tile)
+            self.assertIn('m.manualCharge.charge(m.energy', tile)
+            self.assertIn('player.inventory.setInventorySlotContents(slot,stack)', tile)
 
     def test_auto_workbench_registration(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
@@ -225,7 +242,7 @@ class RegressionChecks(unittest.TestCase):
         energy = root / 'cofh/api/energy'
         sources = [energy / name for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
         sources += [root / 'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java', root / 'blusunrize/immersiveengineering/common/blocks/multiblocks/AutoWorkbenchLayout.java']
-        sources += [root / ('blusunrize/immersiveengineering/common/blocks/metal/' + name) for name in ('AutoWorkbenchIngredientPlan.java', 'AutoWorkbenchProcess.java', 'AutoWorkbenchRecipeSelection.java', 'MixerChargeItem.java', 'AutoWorkbenchItemOutput.java', 'TileEntityAutoWorkbench.java')]
+        sources += [root / ('blusunrize/immersiveengineering/common/blocks/metal/' + name) for name in ('AutoWorkbenchIngredientPlan.java', 'AutoWorkbenchProcess.java', 'AutoWorkbenchRecipeSelection.java', 'MixerChargeItem.java', 'GuardedManualCharge.java', 'AutoWorkbenchItemOutput.java', 'TileEntityAutoWorkbench.java')]
         sources.append(ROOT / 'tests/AutoWorkbenchTileTest.java')
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)

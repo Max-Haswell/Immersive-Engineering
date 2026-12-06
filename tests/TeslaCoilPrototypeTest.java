@@ -58,6 +58,14 @@ public class TeslaCoilPrototypeTest {
   });
   check(!restored.chargeHeldItem(actor) && actor.getHeldItem().energy==0 && restored.isEmptyForRemoval());
   Protection.deny=false;
+  check(restored.toggleEnergyExport(actor));check(restored.receiveEnergy(ForgeDirection.UP,100,false)==100);check(restored.toggleEnergyExport(actor));
+  actor.inventory.held=new net.minecraft.item.ItemStack(new Battery() {
+   public int receiveEnergy(net.minecraft.item.ItemStack stack,int n,boolean simulate) {
+    if(!simulate) guardedActor.getHeldItem().energy=7;
+    return super.receiveEnergy(stack,n,simulate);
+   }
+  });
+  check(!restored.chargeHeldItem(actor) && actor.getHeldItem().energy==7 && restored.isEmptyForRemoval());
   restored.writeCustomNBT(saved,false); restored.readCustomNBT(saved,false);
   check(restored.extractEnergy(ForgeDirection.UP,1,false)==0 && restored.receiveEnergy(ForgeDirection.UP,1,false)==1);
  }

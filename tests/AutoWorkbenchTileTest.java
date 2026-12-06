@@ -83,6 +83,19 @@ public class AutoWorkbenchTileTest {
             player.distance=100; check(!restored.chargeHeldItem(player));
             player.distance=0; check(restored.chargeHeldItem(player) && restored.getStoredEnergy()==0 && player.getHeldItem().energy==200);
             check(player.inventory.dirty>0 && !restored.chargeHeldItem(player));
+            check(newParts[9].receiveEnergy(ForgeDirection.NORTH,200,false)==200);
+            player.inventory.items[0]=new ItemStack(new Battery() {
+                public int receiveEnergy(ItemStack stack,int amount,boolean simulate) {
+                    if (!simulate) {
+                        check(!restored.chargeHeldItem(player));
+                        check(newParts[9].receiveEnergy(ForgeDirection.NORTH,1,false)==0);
+                        player.inventory.currentItem=1;
+                    }
+                    return super.receiveEnergy(stack,amount,simulate);
+                }
+            });
+            check(!restored.chargeHeldItem(player) && restored.getStoredEnergy()==0 && player.inventory.items[0].energy==0);
+            player.inventory.currentItem=0;
             NBTTagCompound invalid=new NBTTagCompound(); restored.writeCustomNBT(invalid,false); invalid.setInteger("Energy",-400);
             restored.readCustomNBT(invalid,false); check(restored.getStoredEnergy()==0);
 

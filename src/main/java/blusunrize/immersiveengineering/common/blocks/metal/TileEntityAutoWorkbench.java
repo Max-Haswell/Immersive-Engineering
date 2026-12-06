@@ -31,6 +31,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private boolean transferringOutput;
+	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	/** Called only after formation has captured and checked all components. */
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
 	public boolean hasOwner() { TileEntityAutoWorkbench m=controller(); return m!=null && m.owner.hasOwner(); }
@@ -81,7 +82,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	@Override public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || transferringOutput || controller()!=this || !hasIntactStructure()) return;
+		if (worldObj == null || worldObj.isRemote || transferringOutput || manualCharge.isActive() || controller()!=this || !hasIntactStructure()) return;
 		pushOutput();
 		if (controller()!=this || !hasIntactStructure()) return;
 		int[] redstone=partOffset(REDSTONE_PORT,facing,mirrored);
@@ -138,7 +139,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	public boolean isEmptyForDismantling()
 	{
 		TileEntityAutoWorkbench m=controller();
-		if(m==null || m.transferringOutput || m.energy.getEnergyStored()!=0) return false;
+		if(m==null || m.transferringOutput || m.manualCharge.isActive() || m.energy.getEnergyStored()!=0) return false;
 		for(ItemStack stack:m.inventory) if(stack!=null) return false;
 		return true;
 	}
@@ -166,21 +167,32 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		return selectRecipe(player,next);
 	}
 	/** Manual recovery into the selected hotbar item; never modifies neighbouring machines. */
-	public boolean chargeHeldItem(EntityPlayer player)
+	private boolean canChargeHeldItem(EntityPlayer player)
 	{
 		TileEntityAutoWorkbench m=controller();
 		if (m==null || m.worldObj.isRemote || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()) return false;
 		int[] port=partOffset(ENERGY_PORT,m.facing,m.mirrored);
 		int x=m.xCoord+port[0], y=m.yCoord+port[1], z=m.zCoord+port[2];
-		if (!player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
-				|| !player.canPlayerEdit(x,y,z,m.facing,player.getHeldItem())
-				|| Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)
-				|| Protection.cantInteract(player,player.getHeldItem(),x,y,z,m.facing)) return false;
-		MixerChargeItem.Result result=MixerChargeItem.charge(m.energy,player.getHeldItem(),256);
-		if (result==null) return false;
-		player.inventory.setInventorySlotContents(player.inventory.currentItem,result.stack);
-		player.inventory.markDirty(); m.markDirty(); return true;
+		return player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
+				&& player.canPlayerEdit(x,y,z,m.facing,player.getHeldItem())
+				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)
+				&& !Protection.cantInteract(player,player.getHeldItem(),x,y,z,m.facing);
 	}
+	public boolean chargeHeldItem(final EntityPlayer player)
+	{
+		if (!canChargeHeldItem(player)) return false;
+		final TileEntityAutoWorkbench m=controller();
+		if (m==null) return false;
+		return m.manualCharge.charge(m.energy,new GuardedManualCharge.Context()
+		{
+			public boolean allowed() { return controller()==m && canChargeHeldItem(player); }
+			public int selectedSlot() { return player.inventory.currentItem; }
+			public ItemStack held() { return player.getHeldItem(); }
+			public void replace(int slot,ItemStack stack) { player.inventory.setInventorySlotContents(slot,stack); player.inventory.markDirty(); }
+			public void changed() { m.markDirty(); }
+		});
+	}
+
 	/** GUI selection must be made by a nearby player with interaction rights, not an arbitrary packet. */
 	public boolean selectRecipe(EntityPlayer player, int index)
 	{
@@ -272,7 +284,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	@Override public boolean canConnectEnergy(ForgeDirection side) { return side!=null && side!=ForgeDirection.UNKNOWN && pos==ENERGY_PORT && controller()!=null; }
 	@Override public int receiveEnergy(ForgeDirection side, int amount, boolean simulate)
 	{
-		TileEntityAutoWorkbench m=controller(); if (m==null || m.worldObj.isRemote || !canConnectEnergy(side) || amount<=0 || !m.hasIntactStructure()) return 0;
+		TileEntityAutoWorkbench m=controller(); if (m==null || m.worldObj.isRemote || m.manualCharge.isActive() || !canConnectEnergy(side) || amount<=0 || !m.hasIntactStructure()) return 0;
 		int accepted=m.energy.receiveEnergy(amount,simulate); if(!simulate && accepted>0) m.markDirty(); return accepted;
 	}
 	@Override public int extractEnergy(ForgeDirection side,int amount,boolean simulate) { return 0; }
