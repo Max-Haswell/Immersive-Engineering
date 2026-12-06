@@ -35,6 +35,18 @@ public class MixerMineTweakerTest {
   check(MixerRecipe.getRecipes().get(0)==r0 && MixerRecipe.getRecipes().get(1)==r1 && MixerRecipe.getRecipes().get(2)==r2);
   remove.apply();remove.undo();check(MixerRecipe.getRecipes().get(0)==r0 && MixerRecipe.getRecipes().get(2)==r2);
   IUndoableAction add=MineTweakerAPI.actions.get(0);add.undo();check(!MixerRecipe.getRecipes().contains(r3));add.apply();check(MixerRecipe.getRecipes().contains(r3));
+  Mixer.removeAll(); check(MixerRecipe.getRecipes().isEmpty());
+  IUndoableAction all=MineTweakerAPI.actions.get(2); all.undo();
+  check(MixerRecipe.getRecipes().size()==4 && MixerRecipe.getRecipes().get(0)==r0 && MixerRecipe.getRecipes().get(1)==r1 && MixerRecipe.getRecipes().get(2)==r2 && MixerRecipe.getRecipes().get(3)==r3);
+  all.apply(); Mixer.addRecipe(new Liquid("new"),new Liquid("water"),new IIngredient[]{new Ore()},100);
+  IUndoableAction after=MineTweakerAPI.actions.get(3); after.undo(); all.undo();
+  check(MixerRecipe.getRecipes().size()==4 && MixerRecipe.getRecipes().get(0)==r0 && MixerRecipe.getRecipes().get(3)==r3);
+  all.apply(); Mixer.removeAll(); IUndoableAction empty=MineTweakerAPI.actions.get(4);
+  empty.undo(); check(MixerRecipe.getRecipes().isEmpty()); all.undo();
+  check(MixerRecipe.getRecipes().size()==4 && MixerRecipe.getRecipes().get(2)==r2);
+  remove.apply(); all.apply(); all.undo(); remove.undo();
+  check(MixerRecipe.getRecipes().size()==4 && MixerRecipe.getRecipes().get(0)==r0 && MixerRecipe.getRecipes().get(1)==r1 && MixerRecipe.getRecipes().get(2)==r2 && MixerRecipe.getRecipes().get(3)==r3);
+  all.apply(); all.undo(); check(MixerRecipe.getRecipes().size()==4);
   MultiFluidTank tank=new MultiFluidTank(8000);tank.fill(water,true);ItemStack[] slots={new ItemStack(a)};MixerProcess process=new MixerProcess();
   check(process.tick(tank,new Energy(),slots,true)==MixerProcess.Result.PROGRESSED);
   MixerRecipe.removeRecipe(r0);MixerRecipe.removeRecipe(r1);

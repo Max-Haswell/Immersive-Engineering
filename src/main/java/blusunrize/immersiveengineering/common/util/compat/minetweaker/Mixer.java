@@ -43,6 +43,18 @@ public final class Mixer
         FluidStack fluid=MTHelper.toFluidStack(output);
         if(fluid!=null && fluid.getFluid()!=null) MineTweakerAPI.apply(new Remove(fluid.copy()));
     }
+    /** Removes built-in and scripted recipes; MineTweaker restores them on reload. */
+    @ZenMethod public static void removeAll() { MineTweakerAPI.apply(new RemoveAll()); }
+    private static final class RemoveAll implements IUndoableAction
+    {
+        private List<MixerRecipe.RemovedRecipe> removed;
+        public void apply(){if(removed==null) removed=MixerRecipe.removeAll();}
+        public void undo(){if(removed!=null){MixerRecipe.restoreRemoved(removed);removed=null;}}
+        public boolean canUndo(){return true;}
+        public String describe(){return "Removing all Mixer recipes";}
+        public String describeUndo(){return "Restoring all Mixer recipes";}
+        public Object getOverrideKey(){return null;}
+    }
     private static final class Add implements IUndoableAction
     {
         private final MixerRecipe recipe; private boolean applied;

@@ -75,6 +75,14 @@ public final class MixerRecipe
 			if (RECIPES.get(i).output.isFluidEqual(output)) removed.add(0, new RemovedRecipe(RECIPES.remove(i), i));
 		return removed;
 	}
+	/** Remove all recipes while preserving their original priority for undo. */
+	public static synchronized List<RemovedRecipe> removeAll()
+	{
+		List<RemovedRecipe> removed = new ArrayList<RemovedRecipe>();
+		for (int i=0; i<RECIPES.size(); i++) removed.add(new RemovedRecipe(RECIPES.get(i),i));
+		RECIPES.clear();
+		return removed;
+	}
 	public static synchronized void restoreRemoved(List<RemovedRecipe> removed)
 	{
 		if (removed == null) return;
