@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheFluidFertilizer;
@@ -209,10 +210,12 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			if (progress != 0) { progress = 0; markDirty(); syncAppearance(); }
 			return;
 		}
-		if (energy.getEnergyStored() < 8) return;
+		int energyCost = GardenClocheLogic.energyCost(Config.getInt("cloche_consumption"));
+		int fluidCost = GardenClocheLogic.fluidCost(Config.getInt("cloche_fluid"));
+		if (energy.extractEnergy(energyCost, true) != energyCost) return;
 		FluidStack nutrient = water.getFluid();
 		float liquidMultiplier = nutrient == null ? 0f : GardenClocheFluidFertilizer.findMultiplier(nutrient.getFluid());
-		if (fertilizerTicks <= 0 && (water.getFluidAmount() < 250 || liquidMultiplier <= 0f)) return;
+		if (fertilizerTicks <= 0 && (water.getFluidAmount() < fluidCost || liquidMultiplier <= 0f)) return;
 		float solidMultiplier = fertilizerMultiplier(inventory[2]);
 		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : Math.min(4f, liquidMultiplier * Math.max(1f, solidMultiplier));
 		boolean stem = GardenClocheCropSelection.builtinStem(inventory[1], builtinHarvest(inventory[1], inventory[0]) != null);
@@ -221,13 +224,13 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (nextProgress >= MAX_PROGRESS && planned == null) return;
 		if (fertilizerTicks <= 0)
 		{
-			water.drain(250, true);
+			water.drain(fluidCost, true);
 			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 			fertilizerTicks = FERTILIZER_DURATION;
 			fertilizerMultiplier = multiplier;
 			if (solidMultiplier > 0 && --inventory[2].stackSize <= 0) inventory[2] = null;
 		}
-		energy.extractEnergy(8, false);
+		energy.extractEnergy(energyCost, false);
 		fertilizerTicks--;
 		progress = nextProgress;
 		if (planned != null)

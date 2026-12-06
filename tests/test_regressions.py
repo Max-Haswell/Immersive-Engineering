@@ -940,8 +940,12 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('ClocheOutputPlanner.plan', code)
         closing = code[code.index('ItemStack getStackInSlotOnClosing'):code.index('void setInventorySlotContents')]
         self.assertIn('if (slot == 0 || slot == 1) { progress = 0; syncAppearance(); }', closing)
-        self.assertIn('water.drain(250, true)', code)
-        self.assertIn('energy.extractEnergy(8, false)', code)
+        self.assertIn('water.drain(fluidCost, true)', code)
+        self.assertIn('energy.extractEnergy(energyCost, true) != energyCost', code)
+        self.assertIn('energy.extractEnergy(energyCost, false)', code)
+        config = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/Config.java').read_text()
+        self.assertIn('Garden Cloche: RF per tick', config)
+        self.assertIn('Garden Cloche: Fluid per dose', config)
         self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/garden_cloche.png').is_file())
 
     def test_imported_visual_assets_and_missing_sprite(self):

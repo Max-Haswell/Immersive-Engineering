@@ -24,6 +24,9 @@ public final class GardenClocheLogic
 		int amount = Math.max(1, Math.round((stem ? (progress < required / 2 ? 16 : 4) : 8) * multiplier));
 		return (int)Math.min((long)required, (long)Math.max(0, progress) + amount);
 	}
+	/** Limits match the cloche energy extraction and tank capacities. */
+	public static int energyCost(int value) { return Math.max(1, Math.min(256, value)); }
+	public static int fluidCost(int value) { return Math.max(1, Math.min(4000, value)); }
 	public static boolean canFit(int existing, int add, int maximum)
 	{
 		return existing >= 0 && add > 0 && maximum > 0 && existing <= maximum && add <= maximum - existing;
