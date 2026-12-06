@@ -1,6 +1,7 @@
 package blusunrize.immersiveengineering.common.util.compat.minetweaker;
 
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
 import blusunrize.immersiveengineering.common.util.IELogger;
 import minetweaker.IUndoableAction;
 import minetweaker.MineTweakerAPI;
@@ -38,6 +39,26 @@ public final class GardenCloche
         for (int i=0;i<outputs.length;i++) result[i]=outputs[i]==null ? null : MTHelper.toStack(outputs[i]);
         try { MineTweakerAPI.apply(new Add(GardenClocheRecipe.createRecipe(s,ground,result,block,stage))); }
         catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid recipe: "+failure.getMessage()); }
+    }
+    /** One item is consumed for each nutrient batch; existing entries have priority. */
+    @ZenMethod public static void addFertilizer(IItemStack ingredient, float multiplier)
+    {
+        if (ingredient==null) { IELogger.error("[GardenCloche] Missing fertilizer"); return; }
+        ItemStack stack=MTHelper.toStack(ingredient);
+        if (stack==null || stack.stackSize!=1) { IELogger.error("[GardenCloche] Fertilizer must have size one"); return; }
+        try { MineTweakerAPI.apply(new AddFertilizer(GardenClocheFertilizer.createEntry(stack,multiplier))); }
+        catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid fertilizer: "+failure.getMessage()); }
+    }
+    private static final class AddFertilizer implements IUndoableAction
+    {
+        private final GardenClocheFertilizer entry; private boolean applied;
+        AddFertilizer(GardenClocheFertilizer entry){this.entry=entry;}
+        public void apply(){if(!applied) applied=GardenClocheFertilizer.registerEntry(entry);}
+        public void undo(){if(applied){GardenClocheFertilizer.removeEntry(entry);applied=false;}}
+        public boolean canUndo(){return true;}
+        public String describe(){return "Adding Garden Cloche fertilizer";}
+        public String describeUndo(){return "Removing Garden Cloche fertilizer";}
+        public Object getOverrideKey(){return null;}
     }
     private static final class Add implements IUndoableAction
     {

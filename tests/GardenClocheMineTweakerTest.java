@@ -1,4 +1,5 @@
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
 import blusunrize.immersiveengineering.common.util.compat.minetweaker.GardenCloche;
 import minetweaker.MineTweakerAPI;
 import minetweaker.IUndoableAction;
@@ -29,5 +30,22 @@ public class GardenClocheMineTweakerTest {
   GardenCloche.addRenderedRecipe(new IItemStack[]{stack(fruit,1)},seed,soil,stack(plant,1),16);
   GardenCloche.addRecipe(new IItemStack[]{},seed,soil);
   check(MineTweakerAPI.actions.size()==2 && GardenClocheRecipe.getRecipes().size()==2);
+  Object fertilizer=new Object(), other=new Object(); Stack f=stack(fertilizer,1);
+  GardenCloche.addFertilizer(f,1.5f); check(GardenClocheFertilizer.findMultiplier(f.stack)==1.5f);
+  IUndoableAction a=MineTweakerAPI.actions.get(2);
+  GardenCloche.addFertilizer(f,2f); IUndoableAction b=MineTweakerAPI.actions.get(3);
+  check(GardenClocheFertilizer.findMultiplier(f.stack)==1.5f);
+  b.undo(); check(GardenClocheFertilizer.findMultiplier(f.stack)==1.5f);
+  a.undo(); check(GardenClocheFertilizer.findMultiplier(f.stack)==0f);
+  a.apply(); b.apply(); check(GardenClocheFertilizer.findMultiplier(f.stack)==1.5f);
+  a.undo(); check(GardenClocheFertilizer.findMultiplier(f.stack)==2f);
+  b.undo(); check(GardenClocheFertilizer.findMultiplier(f.stack)==0f);
+  GardenClocheFertilizer.register(stack(other,1).stack,1.25f);
+  GardenCloche.addFertilizer(stack(other,1),2f); IUndoableAction c=MineTweakerAPI.actions.get(4);
+  check(GardenClocheFertilizer.findMultiplier(stack(other,1).stack)==1.25f);
+  c.undo();check(GardenClocheFertilizer.findMultiplier(stack(other,1).stack)==1.25f);
+  GardenCloche.addFertilizer(null,1.5f); GardenCloche.addFertilizer(stack(other,2),1.5f);
+  GardenCloche.addFertilizer(stack(other,1),Float.NaN); GardenCloche.addFertilizer(stack(other,1),4.1f);
+  check(MineTweakerAPI.actions.size()==5);
  }
 }

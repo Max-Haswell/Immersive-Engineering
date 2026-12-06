@@ -1174,7 +1174,7 @@ class RegressionChecks(unittest.TestCase):
             stubs / 'minetweaker/api/item/IIngredient.java', stubs / 'minetweaker/api/item/IItemStack.java',
             stubs / 'stanhebben/zenscript/annotations/ZenClass.java', stubs / 'stanhebben/zenscript/annotations/ZenMethod.java',
             stubs / 'blusunrize/immersiveengineering/common/util/IELogger.java',
-            base / 'api/crafting/GardenClocheRecipe.java', base / 'common/util/compat/minetweaker/GardenCloche.java',
+            base / 'api/crafting/GardenClocheRecipe.java', base / 'api/crafting/GardenClocheFertilizer.java', base / 'common/util/compat/minetweaker/GardenCloche.java',
             ROOT / 'tests/GardenClocheMineTweakerTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
