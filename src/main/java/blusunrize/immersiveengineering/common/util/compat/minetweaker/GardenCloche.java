@@ -2,10 +2,13 @@ package blusunrize.immersiveengineering.common.util.compat.minetweaker;
 
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFluidFertilizer;
 import blusunrize.immersiveengineering.common.util.IELogger;
 import minetweaker.IUndoableAction;
 import minetweaker.MineTweakerAPI;
 import minetweaker.api.item.IItemStack;
+import minetweaker.api.liquid.ILiquidStack;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
@@ -48,6 +51,27 @@ public final class GardenCloche
         if (stack==null || stack.stackSize!=1) { IELogger.error("[GardenCloche] Fertilizer must have size one"); return; }
         try { MineTweakerAPI.apply(new AddFertilizer(GardenClocheFertilizer.createEntry(stack,multiplier))); }
         catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid fertilizer: "+failure.getMessage()); }
+    }
+    /** Registers a fluid type, not a tagged variant or a per-recipe amount. */
+    @ZenMethod public static void addFluidFertilizer(ILiquidStack ingredient, float multiplier)
+    {
+        if (ingredient==null) { IELogger.error("[GardenCloche] Missing fluid fertilizer"); return; }
+        FluidStack stack=MTHelper.toFluidStack(ingredient);
+        if (stack==null || stack.getFluid()==null || stack.amount<=0 || stack.tag!=null)
+        { IELogger.error("[GardenCloche] Fluid fertilizer must be untagged and have positive amount"); return; }
+        try { MineTweakerAPI.apply(new AddFluidFertilizer(GardenClocheFluidFertilizer.createEntry(stack.getFluid(),multiplier))); }
+        catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid fluid fertilizer: "+failure.getMessage()); }
+    }
+    private static final class AddFluidFertilizer implements IUndoableAction
+    {
+        private final GardenClocheFluidFertilizer.Entry entry; private boolean applied;
+        AddFluidFertilizer(GardenClocheFluidFertilizer.Entry entry){this.entry=entry;}
+        public void apply(){if(!applied) applied=GardenClocheFluidFertilizer.registerEntry(entry);}
+        public void undo(){if(applied){GardenClocheFluidFertilizer.removeEntry(entry);applied=false;}}
+        public boolean canUndo(){return true;}
+        public String describe(){return "Adding Garden Cloche fluid fertilizer";}
+        public String describeUndo(){return "Removing Garden Cloche fluid fertilizer";}
+        public Object getOverrideKey(){return null;}
     }
     private static final class AddFertilizer implements IUndoableAction
     {

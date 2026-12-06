@@ -1,5 +1,10 @@
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFluidFertilizer;
+import minetweaker.api.liquid.ILiquidStack;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidRegistry;
 import blusunrize.immersiveengineering.common.util.compat.minetweaker.GardenCloche;
 import minetweaker.MineTweakerAPI;
 import minetweaker.IUndoableAction;
@@ -10,6 +15,7 @@ import net.minecraft.item.ItemStack;
 public class GardenClocheMineTweakerTest {
  static void check(boolean value){if(!value) throw new AssertionError();}
  static class Stack implements IItemStack { final ItemStack stack; Stack(ItemStack s){stack=s;} public ItemStack getStack(){return stack;} public int getAmount(){return stack.stackSize;} }
+ static class Liquid implements ILiquidStack { final FluidStack fluid; Liquid(Fluid f,int n){fluid=new FluidStack(f,n);} public FluidStack getFluid(){return fluid;} }
  static Stack stack(Object item,int size){return new Stack(new ItemStack(item,size,0,null));}
  public static void main(String[] args){
   Object seedItem=new Object(), soilItem=new Object(), fruit=new Object(); Block plant=new Block();
@@ -47,5 +53,28 @@ public class GardenClocheMineTweakerTest {
   GardenCloche.addFertilizer(null,1.5f); GardenCloche.addFertilizer(stack(other,2),1.5f);
   GardenCloche.addFertilizer(stack(other,1),Float.NaN); GardenCloche.addFertilizer(stack(other,1),4.1f);
   check(MineTweakerAPI.actions.size()==5);
+  Fluid nutrient=new Fluid("nutrient"), existing=new Fluid("existing");
+  GardenCloche.addFluidFertilizer(new Liquid(nutrient,1000),1.5f);
+  IUndoableAction firstFluid=MineTweakerAPI.actions.get(5);
+  check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==1.5f);
+  GardenCloche.addFluidFertilizer(new Liquid(nutrient,250),2f);
+  IUndoableAction duplicateFluid=MineTweakerAPI.actions.get(6);
+  duplicateFluid.undo(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==1.5f);
+  firstFluid.undo(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==0f);
+  firstFluid.apply(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==1.5f);
+  GardenClocheFluidFertilizer.register(existing,1.25f);
+  GardenCloche.addFluidFertilizer(new Liquid(existing,1000),2f);
+  MineTweakerAPI.actions.get(7).undo(); check(GardenClocheFluidFertilizer.findMultiplier(existing)==1.25f);
+  Liquid tagged=new Liquid(new Fluid("tagged"),1000); tagged.fluid.tag=new Object();
+  GardenCloche.addFluidFertilizer(tagged,1.5f);
+  GardenCloche.addFluidFertilizer(new Liquid(FluidRegistry.WATER,1000),2f);
+  GardenCloche.addFluidFertilizer(new Liquid(new Fluid("zero"),0),2f);
+  GardenCloche.addFluidFertilizer(new Liquid(new Fluid("bad"),1000),Float.NaN);
+  GardenCloche.addFluidFertilizer(null,2f);
+  check(MineTweakerAPI.actions.size()==8 && GardenClocheFluidFertilizer.findMultiplier(FluidRegistry.WATER)==1f);
+  firstFluid.undo(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==0f);
+  duplicateFluid.apply(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==2f);
+  firstFluid.undo(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==2f);
+  duplicateFluid.undo(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==0f);
  }
 }
