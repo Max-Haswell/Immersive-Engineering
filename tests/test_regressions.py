@@ -304,6 +304,21 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source), str(ROOT / 'tests/ConcreteCuringTest.java')], check=True)
             subprocess.run(['java', '-cp', output, 'ConcreteCuringTest'], check=True)
 
+    def test_mixer_concrete_recipe(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [root / 'blusunrize/immersiveengineering/api/crafting/MixerRecipe.java', root / 'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java', root / 'blusunrize/immersiveengineering/common/util/inventory/MultiFluidTank.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerProcess.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerConcreteRecipe.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerConcreteRecipeTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'MixerConcreteRecipeTest'], check=True)
+        content = (root / 'blusunrize/immersiveengineering/common/IEContent.java').read_text()
+        self.assertIn('MixerConcreteRecipe.register(', content)
+        self.assertIn('FluidRegistry.getFluid("concrete")', content)
+        client = (root / 'blusunrize/immersiveengineering/client/ClientEventHandler.java').read_text()
+        self.assertIn('if(IEContent.IEConcrete)', client)
+        for name in ('concrete_still.png', 'concrete_flow.png'):
+            self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/fluid' / name).is_file())
+
     def test_mixer_processing(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))

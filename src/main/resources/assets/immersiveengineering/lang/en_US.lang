@@ -1068,5 +1068,6 @@ ie.manual.entry.autoWorkbench1=Insert a blueprint and choose a recipe. Supply in
 ie.manual.entry.mixer.name=Mixer
 ie.manual.entry.mixer.subtext=Mixing liquids and solids
 ie.manual.entry.mixer0=Build the structure above and use an engineer's hammer on any of the sheet metal blocks. The redstone block substitutes for the redstone engineering block.
-ie.manual.entry.mixer1=The mixer uses RF, liquids and solid ingredients. This port has no built-in recipes yet. To dismantle, empty items, fluids and RF, then sneak and use the hammer on any part.
+ie.manual.entry.mixer1=Mix 500 mB water with two sand, a clay ball and gravel for liquid concrete at 3200 RF. IE concrete is tank-only for now. To dismantle, empty items, fluids and RF; sneak and use the hammer.
 tile.ImmersiveEngineering.teslaCoilPrototype.name=Tesla Coil Prototype (Creative Only)
+fluid.concrete=Liquid Concrete

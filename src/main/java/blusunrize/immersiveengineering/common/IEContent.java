@@ -228,6 +228,8 @@ public class IEContent
 	public static boolean IEEthanol=false;
 	public static Fluid fluidBiodiesel;
 	public static boolean IEBiodiesel=false;
+	public static Fluid fluidConcrete;
+	public static boolean IEConcrete=false;
 
 	public static void preInit()
 	{
@@ -361,6 +363,15 @@ public class IEContent
 			fluidBiodiesel = new Fluid("biodiesel").setDensity(789).setViscosity(1000);
 			FluidRegistry.registerFluid(fluidBiodiesel);
 			IEBiodiesel=true;
+		}
+
+		// Container-only until world placement and curing are implemented safely.
+		fluidConcrete = FluidRegistry.getFluid("concrete");
+		if(fluidConcrete==null)
+		{
+			fluidConcrete = new Fluid("concrete").setDensity(2400).setViscosity(4000);
+			FluidRegistry.registerFluid(fluidConcrete);
+			IEConcrete=true;
 		}
 
 		//Ore Dict
@@ -614,6 +625,7 @@ public class IEContent
 		DieselHandler.addFermenterRecipe("cropPotato", 80, new FluidStack(fluidEthanol,80), null);
 
 		DieselHandler.addRefineryRecipe(new FluidStack(fluidPlantoil,8), new FluidStack(fluidEthanol,8), new FluidStack(fluidBiodiesel,16));
+		blusunrize.immersiveengineering.common.blocks.metal.MixerConcreteRecipe.register(new FluidStack(FluidRegistry.WATER,500), new FluidStack(fluidConcrete,500), new ItemStack(Items.clay_ball), new ItemStack(Blocks.gravel));
 
 		ThermoelectricHandler.registerSourceInKelvin("blockIce", 273);
 		ThermoelectricHandler.registerSourceInKelvin("blockPackedIce", 200);
