@@ -13,11 +13,20 @@ public final class TileRenderMixer extends TileEntitySpecialRenderer
 	private static final WavefrontObject BASE = ClientUtils.getModel("immersiveengineering:models/mixer/mixer.obj");
 	private static final WavefrontObject MIRRORED = ClientUtils.getModel("immersiveengineering:models/mixer/mixer_mirrored.obj");
 	private static final WavefrontObject AGITATOR = ClientUtils.getModel("immersiveengineering:models/mixer/mixer_agitator.obj");
-	static void renderModel(boolean mirrored)
+	static void renderModel(boolean mirrored) { renderModel(mirrored, 0); }
+	static void renderModel(boolean mirrored, float angle)
 	{
 		ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_multiblock_mixer.png");
 		(mirrored ? MIRRORED : BASE).renderOnly("base");
-		AGITATOR.renderOnly("agitator");
+		GL11.glPushMatrix();
+		try
+		{
+			GL11.glTranslated(.5, 0, .5);
+			GL11.glRotatef(angle, 0, 1, 0);
+			GL11.glTranslated(-.5, 0, -.5);
+			AGITATOR.renderOnly("agitator");
+		}
+		finally { GL11.glPopMatrix(); }
 	}
 	@Override public void renderTileEntityAt(TileEntity tile, double x, double y, double z, float partialTicks)
 	{
@@ -39,7 +48,7 @@ public final class TileRenderMixer extends TileEntitySpecialRenderer
 				GL11.glRotatef(mixer.facing == 3 ? 180 : mixer.facing == 4 ? 90 : mixer.facing == 5 ? -90 : 0, 0, 1, 0);
 				GL11.glTranslated(-.5, 0, -.5);
 			}
-			GL11.glColor4f(1, 1, 1, 1); renderModel(mixer.formed && mixer.mirrored);
+			GL11.glColor4f(1, 1, 1, 1); renderModel(mixer.formed && mixer.mirrored, mixer.formed ? mixer.getAgitatorAngle(partialTicks) : 0);
 		}
 		finally { GL11.glPopAttrib(); GL11.glPopMatrix(); }
 	}

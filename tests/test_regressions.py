@@ -103,7 +103,8 @@ class RegressionChecks(unittest.TestCase):
         for text in ('process.tick(tank, energy, inventory', 'worldObj.isRemote', 'worldObj.blockExists', 'Utils.writeInventory(inventory)', 'tank.writeToNBT', 'pos == ITEM_PORT', 'pos == ENERGY_PORT', 'pos != FLUID_INPUT', 'pos != FLUID_OUTPUT'):
             self.assertIn(text, tile)
         self.assertIn('if (!formed || offset == null || offset.length != 3', tile)
-        self.assertIn('controller() != this || !hasIntactStructure()', tile)
+        self.assertIn('if (controller() != this) return;', tile)
+        self.assertIn('if (!hasIntactStructure() || energyExport || manualCharge.isActive()) { setVisualActive(false); return; }', tile)
         self.assertIn('!java.util.Arrays.equals(part.offset, shift)', tile)
         gui = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/gui/GuiMixer.java').read_text()
         container = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
@@ -118,6 +119,26 @@ class RegressionChecks(unittest.TestCase):
         renderer = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderMixer.java').read_text()
         for text in ('mixer_mirrored.obj', 'mixer_agitator.obj', 'metal_multiblock_mixer.png'):
             self.assertIn(text, renderer)
+
+    def test_mixer_agitator_animation(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java',
+                   base / 'common/blocks/metal/MixerProcess.java', base / 'common/blocks/metal/MixerVisualState.java',
+                   base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'src/main/java/cofh/api/energy/IEnergyStorage.java',
+                   ROOT / 'tests/MixerVisualStateTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerVisualStateTest'], check=True)
+        tile = (base / 'common/blocks/metal/TileEntityMixer.java').read_text()
+        renderer = (base / 'client/render/TileRenderMixer.java').read_text()
+        self.assertIn('if (descPacket) nbt.setBoolean("mixerVisualActive", visual.isActive())', tile)
+        self.assertIn('if (descPacket) visual.setActive(nbt.getBoolean("mixerVisualActive"))', tile)
+        self.assertIn('setVisualActive(MixerVisualState.processing(result))', tile)
+        self.assertIn('if (visual.setActive(active)) worldObj.markBlockForUpdate', tile)
+        self.assertIn('mixer.getAgitatorAngle(partialTicks)', renderer)
+        self.assertIn('GL11.glTranslated(.5, 0, .5)', renderer)
+        self.assertIn('GL11.glRotatef(angle, 0, 1, 0)', renderer)
 
     def test_multiblock_mixer_formation_adapter(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/multiblocks'
@@ -145,7 +166,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerEnergyAccessTest'], check=True)
         tile = (base / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
         container = (base / 'blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
-        for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'energyExport = false;', 'process.readFromNBT', '|| energyExport || manualCharge.isActive()) return;'):
+        for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'energyExport = false;', 'process.readFromNBT', '|| energyExport || manualCharge.isActive()) { setVisualActive(false); return; }'):
             self.assertIn(text, tile)
         self.assertIn('player.openContainer != this', container)
         self.assertIn('tile.toggleEnergyExport(player)', container)

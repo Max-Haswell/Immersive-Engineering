@@ -31,6 +31,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private final MultiFluidTank tank = new MultiFluidTank(8000);
 	private final EnergyStorage energy = new EnergyStorage(16000, 256, 16000);
 	private final MixerProcess process = new MixerProcess();
+	private final MixerVisualState visual = new MixerVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private boolean transferringFluid;
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
@@ -165,17 +166,32 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		}
 		return true;
 	}
+	/** Visual state is sent only on changes and is never saved to disk. */
+	private void setVisualActive(boolean active)
+	{
+		if (visual.setActive(active)) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+	}
+	public float getAgitatorAngle(float partialTicks) { return visual.angle(partialTicks); }
 	@Override public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || controller() != this || !hasIntactStructure() || energyExport || manualCharge.isActive()) return;
+		if (worldObj == null) return;
+		if (worldObj.isRemote)
+		{
+			if (formed && pos == MASTER) visual.tick();
+			return;
+		}
+		if (controller() != this) return;
+		if (!hasIntactStructure() || energyExport || manualCharge.isActive()) { setVisualActive(false); return; }
 		int[] redstone = MixerLayout.offset(0, -1, 1, facing, mirrored);
 		int x = xCoord+redstone[0], y = yCoord+redstone[1], z = zCoord+redstone[2];
-		if (!worldObj.blockExists(x, y, z)) return;
+		if (!worldObj.blockExists(x, y, z)) { setVisualActive(false); return; }
 		MixerProcess.Result result = process.tick(tank, energy, inventory, !worldObj.isBlockIndirectlyGettingPowered(x, y, z));
+		setVisualActive(MixerVisualState.processing(result));
 		if (result == MixerProcess.Result.RESET || result == MixerProcess.Result.PROGRESSED || result == MixerProcess.Result.COMPLETED) markDirty();
 		if (result == MixerProcess.Result.COMPLETED) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 		if (outputAllFluids && !worldObj.isBlockIndirectlyGettingPowered(x, y, z)) pushFluids();
 	}
+
 	private void pushFluids()
 	{
 		if (transferringFluid || !owner.hasOwner() || tank.getFluidAmount() <= 0) return;
@@ -213,6 +229,8 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		facing = nbt.getInteger("facing"); if (facing < 2 || facing > 5) facing = 2;
 		setOriginalTileData(nbt.hasKey("mixerOriginalTile", 10) ? nbt.getCompoundTag("mixerOriginalTile") : null);
 		outputAllFluids = nbt.getBoolean("outputAllFluids");
+		if (descPacket) visual.setActive(nbt.getBoolean("mixerVisualActive"));
+		else visual.setActive(false);
 		energy.readFromNBT(nbt); tank.readFromNBT(nbt.getCompoundTag("tank"));
 		inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 8);
 		if (!descPacket)
@@ -226,6 +244,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	{
 		super.writeCustomNBT(nbt, descPacket); nbt.setInteger("facing", facing);
 		nbt.setBoolean("outputAllFluids", outputAllFluids);
+		if (descPacket) nbt.setBoolean("mixerVisualActive", visual.isActive());
 		if (originalTileData != null) nbt.setTag("mixerOriginalTile", originalTileData.copy());
 		if (!descPacket)
 		{
