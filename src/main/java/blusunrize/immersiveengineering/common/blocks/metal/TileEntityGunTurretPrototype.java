@@ -1,0 +1,166 @@
+package blusunrize.immersiveengineering.common.blocks.metal;
+
+import java.util.List;
+import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
+import blusunrize.immersiveengineering.common.blocks.turret.TurretTargetRules;
+import blusunrize.immersiveengineering.common.util.Utils;
+import cofh.api.energy.EnergyStorage;
+import cofh.api.energy.IEnergyHandler;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.monster.IMob;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.inventory.ISidedInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.DamageSource;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.Vec3;
+import net.minecraftforge.common.util.ForgeDirection;
+
+/** Creative-only, opt-in, stationary test turret. Never targets players or neutral mobs. */
+public final class TileEntityGunTurretPrototype extends TileEntityIEBase implements ISidedInventory, IEnergyHandler
+{
+    private static final int COST=80, RANGE=16;
+    private static final int[] INPUT={0}, OUTPUT={0,1}, NONE={};
+    private static final class GunDamage extends DamageSource { GunDamage(){super("ieTurretPrototype");} }
+    private final EnergyStorage energy=new EnergyStorage(16000,256,16000);
+    private final Protection.TileOwner owner=new Protection.TileOwner(this);
+    private ItemStack[] inventory=new ItemStack[2];
+    private boolean enabled,export,firing;
+    public void setOwner(EntityPlayer player){owner.setRealPlayer(player);markDirty();}
+    public boolean isEnabled(){return enabled;}
+    public boolean isExport(){return export;}
+    public boolean isEmptyForRemoval(){return !firing && energy.getEnergyStored()==0 && inventory[0]==null && inventory[1]==null;}
+    private boolean canManage(EntityPlayer player)
+    {
+        return worldObj!=null && !worldObj.isRemote && player!=null && player.worldObj==worldObj
+                && worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this
+                && player.getDistanceSq(xCoord+.5,yCoord+.5,zCoord+.5)<=64
+                && player.canPlayerEdit(xCoord,yCoord,zCoord,1,player.getHeldItem())
+                && !Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,1);
+    }
+    public boolean toggleEnabled(EntityPlayer player){if(firing || !canManage(player))return false;enabled=!enabled;markDirty();return true;}
+    public boolean toggleExport(EntityPlayer player){if(firing || !canManage(player))return false;export=!export;markDirty();return true;}
+    private boolean chunksLoaded()
+    {
+        if ((long)xCoord-RANGE<Integer.MIN_VALUE || (long)xCoord+RANGE>Integer.MAX_VALUE
+                || (long)zCoord-RANGE<Integer.MIN_VALUE || (long)zCoord+RANGE>Integer.MAX_VALUE) return false;
+        for(int x=(xCoord-RANGE)>>4;x<=((xCoord+RANGE)>>4);x++)
+            for(int z=(zCoord-RANGE)>>4;z<=((zCoord+RANGE)>>4);z++) if(!worldObj.blockExists(x<<4,yCoord,z<<4))return false;
+        return true;
+    }
+    private boolean ammoReady()
+    {
+        ItemStack ammo=inventory[0], casing=inventory[1];
+        return ammo!=null && ammo.stackSize>0 && ammo.stackSize<=64 && ammo.getItem()==IEContent.itemBullet && ammo.getItemDamage()==2 && !ammo.hasTagCompound()
+                && (casing==null || (casing.getItem()==IEContent.itemBullet && casing.getItemDamage()==0
+                && casing.stackSize>0 && casing.stackSize<Math.min(64,casing.getMaxStackSize()) && !casing.hasTagCompound()));
+    }
+    private boolean validTarget(EntityLivingBase target)
+    {
+        if(worldObj==null || worldObj.isRemote || !enabled || export || !owner.hasOwner() || target==null
+                || !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.worldObj!=worldObj
+                || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
+                || !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)) return false;
+        double ox=xCoord+.5,oy=yCoord+.5,oz=zCoord+.5;
+        double tx=target.posX,ty=target.posY+target.height*.5,tz=target.posZ;
+        if(!TurretTargetRules.inRange(ox,oy,oz,tx,ty,tz,RANGE))return false;
+        int x=MathHelper.floor_double(tx),y=MathHelper.floor_double(ty),z=MathHelper.floor_double(tz);
+        if(!worldObj.blockExists(x,y,z) || !owner.canInteract(null,xCoord,yCoord,zCoord,1)
+                || !owner.canInteract(null,x,y,z,1) || !owner.canDamage(target))return false;
+        // Protection hooks are external code: reject stale positions or a replaced tile.
+        if(target.isDead || target.worldObj!=worldObj || target.posX!=tx || target.posY+target.height*.5!=ty
+                || target.posZ!=tz || !enabled || export || !worldObj.blockExists(xCoord,yCoord,zCoord)
+                || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this || !worldObj.blockExists(x,y,z)
+                || !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord))return false;
+        // Start outside the solid prototype block so it does not obstruct its own ray.
+        double dx=tx-ox,dy=ty-oy,dz=tz-oz,max=Math.max(Math.abs(dx),Math.max(Math.abs(dy),Math.abs(dz)));
+        if(max<=.501)return false;
+        double t=.501/max;
+        return worldObj.rayTraceBlocks(Vec3.createVectorHelper(ox+dx*t,oy+dy*t,oz+dz*t),Vec3.createVectorHelper(tx,ty,tz))==null;
+    }
+    @Override public void updateEntity()
+    {
+        if(worldObj==null || worldObj.isRemote || firing || !enabled || export || !owner.hasOwner()
+                || energy.getEnergyStored()<COST || !ammoReady() || !chunksLoaded()
+                || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
+                || !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)
+                || worldObj.getTotalWorldTime()%20!=((xCoord^zCoord)&15))return;
+        AxisAlignedBB box=AxisAlignedBB.getBoundingBox(xCoord+.5-RANGE,yCoord+.5-RANGE,zCoord+.5-RANGE,
+                xCoord+.5+RANGE,yCoord+.5+RANGE,zCoord+.5+RANGE);
+        firing=true;
+        try
+        {
+            List<?> candidates=worldObj.getEntitiesWithinAABB(EntityLivingBase.class,box);
+            EntityLivingBase best=null;double bestDistance=Double.POSITIVE_INFINITY;int scanned=0;
+            for(Object candidate:candidates)
+            {
+                if(++scanned>64)break;
+                if(!(candidate instanceof EntityLivingBase))continue;
+                EntityLivingBase living=(EntityLivingBase)candidate;
+                if(!validTarget(living))continue;
+                double dx=living.posX-(xCoord+.5),dy=living.posY+living.height*.5-(yCoord+.5),dz=living.posZ-(zCoord+.5);
+                double distance=dx*dx+dy*dy+dz*dz;
+                if(distance<bestDistance){best=living;bestDistance=distance;}
+            }
+            if(best==null || !chunksLoaded() || !validTarget(best) || !ammoReady() || energy.getEnergyStored()<COST)return;
+            if(energy.extractEnergy(COST,false)!=COST){markDirty();return;}
+            if(--inventory[0].stackSize==0)inventory[0]=null;
+            if(inventory[1]==null)inventory[1]=new ItemStack(IEContent.itemBullet,1,0);else inventory[1].stackSize++;
+            markDirty();
+            // Permission hooks and world state can change; never refund an uncertain shot.
+            if(chunksLoaded() && validTarget(best))best.attackEntityFrom(new GunDamage(),4f);
+        }
+        finally{firing=false;}
+    }
+    @Override public void readCustomNBT(NBTTagCompound nbt,boolean desc)
+    {
+        energy.readFromNBT(nbt);energy.setEnergyStored(energy.getEnergyStored());
+        if(!desc){owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);enabled=false;export=false;}
+    }
+    @Override public void writeCustomNBT(NBTTagCompound nbt,boolean desc)
+    {
+        energy.writeToNBT(nbt);
+        if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));}
+    }
+    @Override public int getSizeInventory(){return 2;}
+    @Override public ItemStack getStackInSlot(int i){return i>=0 && i<2?inventory[i]:null;}
+    @Override public ItemStack decrStackSize(int i,int n)
+    {
+        ItemStack stack=getStackInSlot(i);if(firing || stack==null || n<=0)return null;
+        ItemStack result;if(stack.stackSize<=n){result=stack;inventory[i]=null;}else result=stack.splitStack(n);
+        markDirty();return result;
+    }
+    @Override public ItemStack getStackInSlotOnClosing(int i){return decrStackSize(i,Integer.MAX_VALUE);}
+    @Override public void setInventorySlotContents(int i,ItemStack stack)
+    {
+        if(firing || i<0 || i>=2)return;
+        inventory[i]=stack;if(stack!=null && stack.stackSize>64)stack.stackSize=64;markDirty();
+    }
+    @Override public String getInventoryName(){return "container.ImmersiveEngineering.gunTurretPrototype";}
+    @Override public boolean hasCustomInventoryName(){return false;}
+    @Override public int getInventoryStackLimit(){return 64;}
+    @Override public boolean isUseableByPlayer(EntityPlayer player){return canManage(player);}
+    @Override public void openInventory(){}
+    @Override public void closeInventory(){}
+    @Override public boolean isItemValidForSlot(int slot,ItemStack stack){return slot==0 && stack!=null && stack.stackSize>0 && stack.getItem()==IEContent.itemBullet && stack.getItemDamage()==2 && !stack.hasTagCompound();}
+    @Override public int[] getAccessibleSlotsFromSide(int side){return firing?NONE.clone():side==0?OUTPUT.clone():INPUT.clone();}
+    @Override public boolean canInsertItem(int slot,ItemStack stack,int side){return !firing && side>0 && side<6 && isItemValidForSlot(slot,stack);}
+    @Override public boolean canExtractItem(int slot,ItemStack stack,int side){return !firing && side==0 && (slot==1 || (slot==0 && !enabled));}
+    @Override public boolean canConnectEnergy(ForgeDirection side){return side!=null && side!=ForgeDirection.UNKNOWN;}
+    @Override public int receiveEnergy(ForgeDirection side,int amount,boolean simulate)
+    {
+        if(worldObj==null || worldObj.isRemote || firing || export || !canConnectEnergy(side) || amount<=0)return 0;
+        int n=energy.receiveEnergy(amount,simulate);if(!simulate && n>0)markDirty();return n;
+    }
+    @Override public int extractEnergy(ForgeDirection side,int amount,boolean simulate)
+    {
+        if(worldObj==null || worldObj.isRemote || firing || !export || !canConnectEnergy(side) || amount<=0)return 0;
+        int n=energy.extractEnergy(Math.min(256,amount),simulate);if(!simulate && n>0)markDirty();return n;
+    }
+    @Override public int getEnergyStored(ForgeDirection side){return energy.getEnergyStored();}
+    @Override public int getMaxEnergyStored(ForgeDirection side){return energy.getMaxEnergyStored();}
+}

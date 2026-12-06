@@ -1,0 +1,58 @@
+package blusunrize.immersiveengineering.common.blocks.metal;
+
+import blusunrize.immersiveengineering.ImmersiveEngineering;
+import blusunrize.immersiveengineering.common.util.Utils;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.block.BlockContainer;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.world.Explosion;
+import net.minecraft.world.World;
+
+/** Experimental solid placeholder, not the upstream model. Available only from the creative tab. */
+public final class BlockGunTurretPrototype extends BlockContainer
+{
+    public BlockGunTurretPrototype()
+    {
+        super(Material.iron);setBlockName(ImmersiveEngineering.MODID+".gunTurretPrototype");
+        setBlockTextureName("immersiveengineering:metal_multiblockTop");setHardness(3f);setResistance(15f);
+    }
+    @Override public TileEntity createNewTileEntity(World world,int meta){return new TileEntityGunTurretPrototype();}
+    @Override public int getRenderType(){return 0;}
+    @Override public int getMobilityFlag(){return 2;}
+    @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
+    {
+        if(world.isRemote)return super.removedByPlayer(world,player,x,y,z,harvest);
+        TileEntity tile=world.getTileEntity(x,y,z);
+        if(!(tile instanceof TileEntityGunTurretPrototype) || !((TileEntityGunTurretPrototype)tile).isEmptyForRemoval()
+                || player==null || player.worldObj!=world || player.getDistanceSq(x+.5,y+.5,z+.5)>64
+                || !player.canPlayerEdit(x,y,z,1,player.getHeldItem()) || Protection.cantBreak(player,x,y,z)
+                || Protection.cantInteract(player,player.getHeldItem(),x,y,z,1))return false;
+        return super.removedByPlayer(world,player,x,y,z,harvest);
+    }
+    @Override public void onBlockExploded(World world,int x,int y,int z,Explosion explosion)
+    {
+        TileEntity tile=world.getTileEntity(x,y,z);
+        if(tile instanceof TileEntityGunTurretPrototype && ((TileEntityGunTurretPrototype)tile).isEmptyForRemoval())super.onBlockExploded(world,x,y,z,explosion);
+    }
+    @Override public boolean onBlockActivated(World world,int x,int y,int z,EntityPlayer player,int side,float hx,float hy,float hz)
+    {
+        if(player==null || !player.isSneaking())return false;
+        ItemStack held=player.getHeldItem();boolean hammer=Utils.isHammer(held);
+        boolean redstone=held!=null && held.getItem()==Items.redstone;
+        if(!hammer && !redstone)return false;
+        TileEntity tile=world.getTileEntity(x,y,z);if(!(tile instanceof TileEntityGunTurretPrototype))return false;
+        if(!world.isRemote)
+        {
+            TileEntityGunTurretPrototype turret=(TileEntityGunTurretPrototype)tile;
+            boolean changed=hammer?turret.toggleExport(player):turret.toggleEnabled(player);
+            if(changed)player.addChatMessage(new ChatComponentTranslation("desc.ImmersiveEngineering.gunTurretPrototype."+
+                    (hammer?(turret.isExport()?"export":"receive"):(turret.isEnabled()?"enabled":"disabled"))));
+        }
+        return true;
+    }
+}

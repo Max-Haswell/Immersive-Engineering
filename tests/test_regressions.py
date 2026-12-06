@@ -735,6 +735,32 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('BottlingContainerFill.prepare(empty, this.tank.getFluid())', tile)
         self.assertIn('if (committed != null) this.inventory[i] = committed.copy()', tile)
 
+    def test_gun_turret_block(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java'))
+        stubs += [p for p in (ROOT / 'tests/tesla_block_stubs').rglob('*.java') if p.name != 'TileEntityTeslaCoil.java']
+        stubs += list((ROOT / 'tests/gun_block_stubs').rglob('*.java'))
+        sources = [root / 'common/blocks/multiblocks/MixerLayout.java', METAL / 'BlockGunTurretPrototype.java',
+                   METAL / 'ItemBlockGunTurretPrototype.java', ROOT / 'tests/GunTurretBlockTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GunTurretBlockTest'], check=True)
+        content = (root / 'common/IEContent.java').read_text()
+        self.assertIn('ItemBlockGunTurretPrototype.class, "gunTurretPrototype"', content)
+        self.assertIn('registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype.class)', content)
+        for lang in ('en_US', 'ru_RU'):
+            self.assertIn('tile.ImmersiveEngineering.gunTurretPrototype.name=', (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text())
+
+    def test_gun_turret_prototype(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
+        sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java')]
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',
+                    METAL / 'TileEntityGunTurretPrototype.java', ROOT / 'tests/GunTurretPrototypeTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GunTurretPrototypeTest'], check=True)
+
     def test_turret_target_rules(self):
         source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java'
         with tempfile.TemporaryDirectory() as output:

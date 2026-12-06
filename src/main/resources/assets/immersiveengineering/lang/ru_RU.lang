@@ -1084,3 +1084,12 @@ desc.ImmersiveEngineering.teslaPrototype.hostileOff=Прототип катуш�
 desc.ImmersiveEngineering.teslaPrototype.helpPulse=Сигнал редстоуна включает поле; приседание с пустой рукой меняет радиус.
 desc.ImmersiveEngineering.teslaPrototype.helpHostile=Приседание с красной пылью: атака враждебных существ (после загрузки выключена).
 desc.ImmersiveEngineering.teslaPrototype.helpRecovery=Приседание с молотом: отдача RF; с RF-предметом: забрать энергию.
+
+tile.ImmersiveEngineering.gunTurretPrototype.name=Оружейная турель (прототип)
+desc.ImmersiveEngineering.gunTurretPrototype.help=Только творческий режим: приседание с красной пылью включает турель. Нужен сигнал редстоуна.
+desc.ImmersiveEngineering.gunTurretPrototype.helpAmmo=Патроны Casull подаются сбоку, гильзы извлекаются снизу. Патроны извлекаются после выключения.
+desc.ImmersiveEngineering.gunTurretPrototype.helpPower=Приседание с молотом переключает режим отдачи RF для опустошения.
+desc.ImmersiveEngineering.gunTurretPrototype.enabled=Турель включена.
+desc.ImmersiveEngineering.gunTurretPrototype.disabled=Турель выключена.
+desc.ImmersiveEngineering.gunTurretPrototype.export=Режим отдачи RF.
+desc.ImmersiveEngineering.gunTurretPrototype.receive=Режим приёма RF.

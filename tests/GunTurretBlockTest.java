@@ -1,0 +1,35 @@
+import blusunrize.immersiveengineering.common.blocks.metal.*;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.block.Block;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.Explosion;
+import net.minecraft.world.World;
+public class GunTurretBlockTest {
+ static void check(boolean b){if(!b)throw new AssertionError();}
+ static class TestWorld extends World {
+  public boolean setBlock(int x,int y,int z,Block block,int meta,int flags){
+   if(!super.setBlock(x,y,z,block,meta,flags))return false;
+   if(block instanceof BlockGunTurretPrototype)putTile(x,y,z,block,meta,new TileEntityGunTurretPrototype());return true;
+  }
+ }
+ public static void main(String[] args){
+  BlockGunTurretPrototype b=new BlockGunTurretPrototype(); ItemBlockGunTurretPrototype item=new ItemBlockGunTurretPrototype(b);
+  TestWorld w=new TestWorld();EntityPlayer p=new EntityPlayer();p.worldObj=w;ItemStack stack=new ItemStack(b,0);
+  check(b.getRenderType()==0 && b.getMobilityFlag()==2);
+  Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
+  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
+  p.distance=65;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.distance=0;
+  w.unloaded.add(World.key(10,20,30));check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));w.unloaded.clear();
+  check(item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));
+  TileEntityGunTurretPrototype t=(TileEntityGunTurretPrototype)w.getTileEntity(10,20,30);check(t.owner);
+  t.empty=false;check(!b.removedByPlayer(w,p,10,20,30,true));b.onBlockExploded(w,10,20,30,new Explosion());check(w.getTileEntity(10,20,30)==t);
+  p.sneaking=true;p.held=new ItemStack(b,0);check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.exports==1);
+  blusunrize.immersiveengineering.common.util.Utils.hammer=false;p.held=new ItemStack(net.minecraft.init.Items.redstone);
+  check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.toggles==1);
+  w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.toggles==1);w.isRemote=false;
+  t.empty=true;Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
+  check(!b.removedByPlayer(w,p,10,20,30,true));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
+  check(b.removedByPlayer(w,p,10,20,30,true));
+ }
+}
