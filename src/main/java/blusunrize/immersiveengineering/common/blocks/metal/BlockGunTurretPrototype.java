@@ -1,6 +1,7 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
 import blusunrize.immersiveengineering.ImmersiveEngineering;
+import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.util.Utils;
 import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.block.BlockContainer;
@@ -44,14 +45,19 @@ public final class BlockGunTurretPrototype extends BlockContainer
         if(player==null || !player.isSneaking())return false;
         ItemStack held=player.getHeldItem();boolean hammer=Utils.isHammer(held);
         boolean redstone=held!=null && held.getItem()==Items.redstone;
-        if(!hammer && !redstone)return false;
+        boolean ammo=held!=null && held.getItem()==IEContent.itemBullet && held.getItemDamage()==2;
+        boolean rf=held!=null && held.getItem() instanceof cofh.api.energy.IEnergyContainerItem;
+        if(!hammer && !redstone && !ammo && !rf && held!=null)return false;
         TileEntity tile=world.getTileEntity(x,y,z);if(!(tile instanceof TileEntityGunTurretPrototype))return false;
         if(!world.isRemote)
         {
             TileEntityGunTurretPrototype turret=(TileEntityGunTurretPrototype)tile;
-            boolean changed=hammer?turret.toggleExport(player):turret.toggleEnabled(player);
-            if(changed)player.addChatMessage(new ChatComponentTranslation("desc.ImmersiveEngineering.gunTurretPrototype."+
-                    (hammer?(turret.isExport()?"export":"receive"):(turret.isEnabled()?"enabled":"disabled"))));
+            String message=null;
+            if(hammer && turret.toggleExport(player))message=turret.isExport()?"export":"receive";
+            else if(!hammer && redstone && turret.toggleEnabled(player))message=turret.isEnabled()?"enabled":"disabled";
+            else if(!hammer && !redstone && (ammo || held==null) && turret.exchangeAmmo(player))message="ammoMoved";
+            else if(!hammer && !redstone && !ammo && rf && turret.chargeHeldItem(player))message="charged";
+            if(message!=null)player.addChatMessage(new ChatComponentTranslation("desc.ImmersiveEngineering.gunTurretPrototype."+message));
         }
         return true;
     }

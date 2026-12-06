@@ -740,7 +740,7 @@ class RegressionChecks(unittest.TestCase):
         stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java'))
         stubs += [p for p in (ROOT / 'tests/tesla_block_stubs').rglob('*.java') if p.name != 'TileEntityTeslaCoil.java']
         stubs += list((ROOT / 'tests/gun_block_stubs').rglob('*.java'))
-        sources = [root / 'common/blocks/multiblocks/MixerLayout.java', METAL / 'BlockGunTurretPrototype.java',
+        sources = [ROOT / 'src/main/java/cofh/api/energy/IEnergyContainerItem.java', root / 'common/blocks/multiblocks/MixerLayout.java', METAL / 'BlockGunTurretPrototype.java',
                    METAL / 'ItemBlockGunTurretPrototype.java', ROOT / 'tests/GunTurretBlockTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
@@ -754,8 +754,8 @@ class RegressionChecks(unittest.TestCase):
     def test_gun_turret_prototype(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
-        sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java')]
-        sources += [root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',
+        sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
+        sources += [METAL / 'MixerChargeItem.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',
                     METAL / 'TileEntityGunTurretPrototype.java', ROOT / 'tests/GunTurretPrototypeTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
@@ -767,6 +767,14 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source),
                             str(ROOT / 'tests/TurretTargetRulesTest.java')], check=True)
             subprocess.run(['java', '-cp', output, 'TurretTargetRulesTest'], check=True)
+
+    def test_fluid_placer_world_preflight(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/fluidplacer'
+        stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
+        sources = [root / 'FluidPlacerSearch.java', root / 'FluidPlacerWorldCheck.java', ROOT / 'tests/FluidPlacerWorldCheckTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'FluidPlacerWorldCheckTest'], check=True)
 
     def test_fluid_placer_and_feedthrough_preflight(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks'

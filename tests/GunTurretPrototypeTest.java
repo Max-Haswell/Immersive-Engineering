@@ -13,6 +13,10 @@ public class GunTurretPrototypeTest {
  static void check(boolean value){if(!value)throw new AssertionError();}
  static class Monster extends EntityLivingBase implements IMob {}
  static class HostilePlayer extends EntityPlayer implements IMob {}
+ static class Battery extends net.minecraft.item.Item implements cofh.api.energy.IEnergyContainerItem {
+  Runnable hook; public int receiveEnergy(ItemStack s,int n,boolean sim){if(!sim){s.energy+=n;if(hook!=null)hook.run();}return n;}
+  public int extractEnergy(ItemStack s,int n,boolean sim){return 0;} public int getEnergyStored(ItemStack s){return s.energy;} public int getMaxEnergyStored(ItemStack s){return 1000;}
+ }
  public static void main(String[] args){
   final World world=new World(); final TileEntityGunTurretPrototype tile=new TileEntityGunTurretPrototype();
   tile.worldObj=world;world.tile=tile;
@@ -54,5 +58,24 @@ public class GunTurretPrototypeTest {
   check(restored.canExtractItem(0,restored.getStackInSlot(0),0));
   check(restored.toggleExport(player));check(restored.extractEnergy(ForgeDirection.DOWN,500,false)==96 && !restored.isEmptyForRemoval());
   restored.decrStackSize(0,64);restored.decrStackSize(1,64);check(restored.isEmptyForRemoval());
+  player.inventory.held=new ItemStack(IEContent.itemBullet,12,2);
+  check(restored.exchangeAmmo(player) && player.getHeldItem()==null && restored.getStackInSlot(0).stackSize==12);
+  player.inventory.held=new ItemStack(IEContent.itemBullet,60,2);
+  check(restored.exchangeAmmo(player) && player.getHeldItem().stackSize==8 && restored.getStackInSlot(0).stackSize==64);
+  check(!restored.exchangeAmmo(player));player.inventory.held=null;
+  check(restored.exchangeAmmo(player) && player.getHeldItem().stackSize==64 && restored.getStackInSlot(0)==null);
+  player.inventory.held=new ItemStack(IEContent.itemBullet,10,2);
+  Protection.deny=true;check(!restored.exchangeAmmo(player) && player.getHeldItem().stackSize==10);Protection.deny=false;
+  player.inventory.onSet=new Runnable(){public void run(){check(!restored.exchangeAmmo(player));Protection.deny=true;}};
+  check(!restored.exchangeAmmo(player) && player.getHeldItem()==null && restored.getStackInSlot(0)==null);
+  player.inventory.onSet=null;Protection.deny=false;
+  Protection.deny=false;
+  final boolean[] toggledHook={false};
+  Protection.interactHook=new Runnable(){public void run(){toggledHook[0]=true;check(!restored.toggleExport(player));}};
+  check(restored.toggleExport(player) && toggledHook[0]);Protection.interactHook=null;
+  check(restored.receiveEnergy(ForgeDirection.UP,100,false)==100);
+  check(restored.toggleExport(player));final Battery battery=new Battery(); player.inventory.held=new ItemStack(battery);
+  battery.hook=new Runnable(){public void run(){check(!restored.chargeHeldItem(player));check(!restored.toggleExport(player));}};
+  check(restored.chargeHeldItem(player) && player.getHeldItem().energy==100 && restored.isEmptyForRemoval());
  }
 }

@@ -36,14 +36,88 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public boolean isEmptyForRemoval(){return !firing && energy.getEnergyStored()==0 && inventory[0]==null && inventory[1]==null;}
     private boolean canManage(EntityPlayer player)
     {
-        return worldObj!=null && !worldObj.isRemote && player!=null && player.worldObj==worldObj
-                && worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this
-                && player.getDistanceSq(xCoord+.5,yCoord+.5,zCoord+.5)<=64
-                && player.canPlayerEdit(xCoord,yCoord,zCoord,1,player.getHeldItem())
-                && !Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,1);
+        if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj)return false;
+        net.minecraft.world.World world=worldObj;int x=xCoord,y=yCoord,z=zCoord;
+        if(!world.blockExists(x,y,z) || world.getTileEntity(x,y,z)!=this || player.getDistanceSq(x+.5,y+.5,z+.5)>64
+                || !player.canPlayerEdit(x,y,z,1,player.getHeldItem()) || Protection.cantInteract(player,player.getHeldItem(),x,y,z,1))return false;
+        return worldObj==world && player.worldObj==world && xCoord==x && yCoord==y && zCoord==z
+                && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==this && player.getDistanceSq(x+.5,y+.5,z+.5)<=64;
     }
-    public boolean toggleEnabled(EntityPlayer player){if(firing || !canManage(player))return false;enabled=!enabled;markDirty();return true;}
-    public boolean toggleExport(EntityPlayer player){if(firing || !canManage(player))return false;export=!export;markDirty();return true;}
+    public boolean toggleEnabled(EntityPlayer player)
+    {
+        if(firing)return false;firing=true;
+        try{if(!canManage(player))return false;enabled=!enabled;markDirty();return true;}
+        finally{firing=false;}
+    }
+    public boolean toggleExport(EntityPlayer player)
+    {
+        if(firing)return false;firing=true;
+        try{if(!canManage(player))return false;export=!export;markDirty();return true;}
+        finally{firing=false;}
+    }
+    /** Manual ammunition exchange. All debits precede writes to the other inventory. */
+    public boolean exchangeAmmo(EntityPlayer player)
+    {
+        if(firing || player==null || worldObj==null || worldObj.isRemote)return false;
+        firing=true;
+        try
+        {
+            int slot=player.inventory.currentItem;
+            if(slot<0 || slot>=9)return false;
+            ItemStack held=player.getHeldItem();
+            ItemStack heldSnapshot=held==null?null:held.copy();
+            if(held!=null)
+            {
+                ItemStack old=inventory[0], snapshot=old==null?null:old.copy();
+                if(!isItemValidForSlot(0,heldSnapshot) || heldSnapshot.stackSize>64
+                        || (snapshot!=null && (!isItemValidForSlot(0,snapshot) || snapshot.stackSize>64)))return false;
+                int count=Math.min(heldSnapshot.stackSize,64-(snapshot==null?0:snapshot.stackSize));
+                if(count<=0 || !canManage(player) || player.inventory.currentItem!=slot || player.getHeldItem()!=held
+                        || !ItemStack.areItemStacksEqual(held,heldSnapshot) || !ItemStack.areItemStacksEqual(inventory[0],snapshot))return false;
+                ItemStack remaining=heldSnapshot.copy();remaining.stackSize-=count;
+                ItemStack replacement=remaining.stackSize==0?null:remaining;
+                ItemStack expected=replacement==null?null:replacement.copy();
+                player.inventory.setInventorySlotContents(slot,replacement);
+                player.inventory.markDirty();
+                // An untrusted callback can change access, the player or the target after debit.
+                if(!canManage(player) || player.inventory.currentItem!=slot || player.getHeldItem()!=replacement || !ItemStack.areItemStacksEqual(player.getHeldItem(),expected)
+                        || !ItemStack.areItemStacksEqual(inventory[0],snapshot))return false;
+                ItemStack result=snapshot==null?heldSnapshot.copy():snapshot.copy();
+                result.stackSize=(snapshot==null?0:snapshot.stackSize)+count;inventory[0]=result;markDirty();return true;
+            }
+            int index=inventory[1]!=null?1:(!enabled?0:-1);
+            if(index<0)return false;
+            ItemStack current=inventory[index],snapshot=current==null?null:current.copy();
+            if(snapshot==null || snapshot.stackSize<=0 || snapshot.stackSize>Math.min(64,snapshot.getMaxStackSize())
+                    || !canManage(player) || player.inventory.currentItem!=slot || player.getHeldItem()!=null
+                    || !ItemStack.areItemStacksEqual(inventory[index],snapshot) || (index==0 && enabled))return false;
+            inventory[index]=null;markDirty();
+            if(!canManage(player) || player.inventory.currentItem!=slot || player.getHeldItem()!=null)return false;
+            player.inventory.setInventorySlotContents(slot,snapshot);player.inventory.markDirty();return true;
+        }
+        catch(RuntimeException failure){return false;}
+        finally{firing=false;}
+    }
+    /** Recover RF into a held RF item in output mode, with the same fail-safe policy as the mixer. */
+    public boolean chargeHeldItem(final EntityPlayer player)
+    {
+        if(firing || player==null || !export || worldObj==null || worldObj.isRemote)return false;
+        final int slot=player.inventory.currentItem;
+        final ItemStack held=player.getHeldItem(),snapshot=held==null?null:held.copy();
+        if(slot<0 || slot>=9)return false;
+        int before=energy.getEnergyStored();firing=true;
+        try
+        {
+            MixerChargeItem.Check check=new MixerChargeItem.Check(){public boolean valid(){return export && canManage(player)
+                    && player.inventory.currentItem==slot && player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot);}};
+            if(!check.valid())return false;
+            MixerChargeItem.Result result=MixerChargeItem.charge(energy,held,256,check);
+            if(result==null || !check.valid())return false;
+            player.inventory.setInventorySlotContents(slot,result.stack);player.inventory.markDirty();return true;
+        }
+        catch(RuntimeException failure){return false;}
+        finally{try{if(energy.getEnergyStored()!=before)markDirty();}finally{firing=false;}}
+    }
     private boolean chunksLoaded()
     {
         if ((long)xCoord-RANGE<Integer.MIN_VALUE || (long)xCoord+RANGE>Integer.MAX_VALUE
