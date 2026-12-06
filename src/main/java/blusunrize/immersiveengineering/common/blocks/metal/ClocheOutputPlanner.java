@@ -14,25 +14,37 @@ public final class ClocheOutputPlanner
 		int size(T stack);
 		int limit(T stack);
 		void add(T stack, int amount);
+		void setSize(T stack, int size);
 	}
 	public static <T> List<T> plan(List<T> current, List<T> products, StackOps<T> ops)
 	{
+		if (current == null || products == null || ops == null) return null;
 		List<T> result = new ArrayList<T>();
-		for (T stack : current) result.add(stack == null ? null : ops.copy(stack));
+		for (T stack : current)
+		{
+			if (stack != null && (ops.size(stack) <= 0 || ops.limit(stack) <= 0 || ops.size(stack) > ops.limit(stack))) return null;
+			result.add(stack == null ? null : ops.copy(stack));
+		}
 		for (T product : products)
 		{
-			if (product == null || ops.size(product) <= 0) return null;
-			int target = -1, empty = -1;
-			for (int i = 0; i < result.size(); i++)
+			if (product == null || ops.size(product) <= 0 || ops.limit(product) <= 0) return null;
+			int remaining = ops.size(product);
+			// Partially fill compatible stacks first; a harvest need not fit in a single slot.
+			for (int i=0; i<result.size() && remaining>0; i++)
 			{
-				T stack = result.get(i);
-				if (stack == null) { if (empty < 0) empty = i; }
-				else if (ops.matches(stack, product) && GardenClocheLogic.canFit(ops.size(stack), ops.size(product), Math.min(ops.limit(stack), ops.limit(product))))
-				{ target = i; break; }
+				T stack=result.get(i);
+				if (stack == null || !ops.matches(stack,product)) continue;
+				int limit=Math.min(ops.limit(stack),ops.limit(product));
+				int count=Math.min(remaining,Math.max(0,limit-ops.size(stack)));
+				if (count>0) { ops.add(stack,count); remaining-=count; }
 			}
-			if (target >= 0) ops.add(result.get(target), ops.size(product));
-			else if (empty >= 0 && GardenClocheLogic.canFit(0, ops.size(product), ops.limit(product))) result.set(empty, ops.copy(product));
-			else return null;
+			for (int i=0; i<result.size() && remaining>0; i++)
+				if (result.get(i)==null)
+				{
+					int count=Math.min(remaining,ops.limit(product));
+					T split=ops.copy(product); ops.setSize(split,count); result.set(i,split); remaining-=count;
+				}
+			if (remaining>0) return null;
 		}
 		return result;
 	}

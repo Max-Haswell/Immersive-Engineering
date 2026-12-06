@@ -1078,3 +1078,4 @@ desc.ImmersiveEngineering.teslaPrototype.redstoneNormal=Tesla prototype: active 
 desc.ImmersiveEngineering.teslaPrototype.charged=Tesla prototype: RF transferred to held item
 desc.ImmersiveEngineering.teslaPrototype.lowPower=Tesla prototype: short range (4.5 blocks)
 desc.ImmersiveEngineering.teslaPrototype.highPower=Tesla prototype: long range (9 blocks)
+item.ImmersiveEngineering.fluidContainers.bucketConcrete.name=Bucket of Liquid Concrete

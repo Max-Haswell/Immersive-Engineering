@@ -121,6 +121,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		public int size(ItemStack stack) { return stack.stackSize; }
 		public int limit(ItemStack stack) { return Math.min(64, stack.getMaxStackSize()); }
 		public void add(ItemStack stack, int amount) { stack.stackSize += amount; }
+		public void setSize(ItemStack stack, int size) { stack.stackSize = size; }
 	};
 	private List<ItemStack> planOutput(ItemStack[] results)
 	{

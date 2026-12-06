@@ -293,7 +293,7 @@ public class IEContent
 		itemToolbox = new ItemToolbox();
 		itemRevolver = new ItemRevolver();
 		itemBullet = new ItemBullet();
-		itemFluidContainers = new ItemIEBase("fluidContainers", 64, "bottleCreosote","bucketCreosote",  "bottlePlantoil","bucketPlantoil",  "bottleEthanol","bucketEthanol", "bottleBiodiesel","bucketBiodiesel")
+		itemFluidContainers = new ItemIEBase("fluidContainers", 64, "bottleCreosote","bucketCreosote",  "bottlePlantoil","bucketPlantoil",  "bottleEthanol","bucketEthanol", "bottleBiodiesel","bucketBiodiesel", "bucketConcrete")
 		{
 			@Override
 			public boolean hasContainerItem(ItemStack stack)
@@ -308,12 +308,12 @@ public class IEContent
 			@Override
 			public ItemStack getContainerItem(ItemStack stack)
 			{
-				return stack.getItemDamage()%2==0?new ItemStack(Items.glass_bottle): new ItemStack(Items.bucket);
+				return stack.getItemDamage()%2==0 && stack.getItemDamage()!=8?new ItemStack(Items.glass_bottle): new ItemStack(Items.bucket);
 			}
 			@Override
 			public int getItemStackLimit(ItemStack stack)
 			{
-				return stack.getItemDamage()%2==0?16:1;
+				return stack.getItemDamage()%2==0 && stack.getItemDamage()!=8?16:1;
 			}
 		};
 		itemDrill = new ItemDrill();
@@ -413,6 +413,8 @@ public class IEContent
 		FluidContainerRegistry.registerFluidContainer(fluidEthanol, new ItemStack(itemFluidContainers,1,5), new ItemStack(Items.bucket));
 		FluidContainerRegistry.registerFluidContainer(fluidBiodiesel, new ItemStack(itemFluidContainers,1,6), new ItemStack(Items.glass_bottle));
 		FluidContainerRegistry.registerFluidContainer(fluidBiodiesel, new ItemStack(itemFluidContainers,1,7), new ItemStack(Items.bucket));
+		if(IEConcrete) FluidContainerRegistry.registerFluidContainer(new FluidStack(fluidConcrete,1000), new ItemStack(itemFluidContainers,1,8), new ItemStack(Items.bucket));
+		else itemFluidContainers.setMetaHidden(8); // Do not replace another mod's bucket registration.
 		//Mining
 		blockOres.setHarvestLevel("pickaxe", 1, 0);//Copper
 		blockOres.setHarvestLevel("pickaxe", 1, 1);//Bauxite

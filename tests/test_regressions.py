@@ -304,6 +304,18 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source), str(ROOT / 'tests/ConcreteCuringTest.java')], check=True)
             subprocess.run(['java', '-cp', output, 'ConcreteCuringTest'], check=True)
 
+    def test_concrete_bucket_registration(self):
+        content = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text()
+        self.assertIn('"bucketBiodiesel", "bucketConcrete"', content)
+        self.assertIn('stack.getItemDamage()%2==0 && stack.getItemDamage()!=8?new ItemStack(Items.glass_bottle): new ItemStack(Items.bucket)', content)
+        self.assertIn('stack.getItemDamage()%2==0 && stack.getItemDamage()!=8?16:1', content)
+        self.assertIn('if(IEConcrete) FluidContainerRegistry.registerFluidContainer(new FluidStack(fluidConcrete,1000), new ItemStack(itemFluidContainers,1,8), new ItemStack(Items.bucket))', content)
+        self.assertIn('else itemFluidContainers.setMetaHidden(8)', content)
+        texture = ROOT / 'src/main/resources/assets/immersiveengineering/textures/items/fluidContainers_bucketConcrete.png'
+        self.assertTrue(texture.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
+        for lang in ('en_US', 'ru_RU'):
+            self.assertIn('item.ImmersiveEngineering.fluidContainers.bucketConcrete.name=', (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text())
+
     def test_mixer_concrete_recipe(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))

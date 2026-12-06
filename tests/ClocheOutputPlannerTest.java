@@ -10,6 +10,7 @@ public final class ClocheOutputPlannerTest {
         public int size(Stack s) { return s.count; }
         public int limit(Stack s) { return 64; }
         public void add(Stack s, int amount) { s.count += amount; }
+        public void setSize(Stack s, int size) { s.count = size; }
     };
     static void check(boolean v) { if (!v) throw new AssertionError(); }
     public static void main(String[] args) {
@@ -21,7 +22,17 @@ public final class ClocheOutputPlannerTest {
         check(ClocheOutputPlanner.plan(Arrays.asList(wheat, new Stack("stone",64)), Arrays.asList(new Stack("wheat",2),new Stack("seeds",1)), OPS) == null);
         check(wheat.count == 62);
         plan = ClocheOutputPlanner.plan(Arrays.asList(null, null), Arrays.asList(new Stack("a",40),new Stack("a",30)), OPS);
-        check(plan != null && plan.get(0).count == 40 && plan.get(1).count == 30);
+        check(plan != null && plan.get(0).count == 64 && plan.get(1).count == 6);
         check(ClocheOutputPlanner.plan(Arrays.asList((Stack)null), Arrays.asList(new Stack("a",65)), OPS) == null);
+        Stack partial=new Stack("a",60); Stack overflow=new Stack("a",12);
+        plan=ClocheOutputPlanner.plan(Arrays.asList(partial, null), Arrays.asList(overflow), OPS);
+        check(plan != null && plan.get(0).count==64 && plan.get(1).count==8);
+        check(partial.count==60 && overflow.count==12);
+        Stack another=new Stack("a",61);
+        plan=ClocheOutputPlanner.plan(Arrays.asList(partial,another), Arrays.asList(new Stack("a",7)), OPS);
+        check(plan != null && plan.get(0).count==64 && plan.get(1).count==64);
+        check(ClocheOutputPlanner.plan(Arrays.asList(partial,another), Arrays.asList(new Stack("a",8)), OPS)==null);
+        check(partial.count==60 && another.count==61);
+        check(ClocheOutputPlanner.plan(Arrays.asList(new Stack("a",0)), Arrays.asList(new Stack("a",1)), OPS)==null);
     }
 }
