@@ -1,0 +1,15 @@
+import blusunrize.immersiveengineering.common.blocks.turret.TurretVisualAim;
+
+public final class TurretVisualAimTest {
+    private static void check(double dx,double dz) {
+        double angle=Math.toRadians(TurretVisualAim.yaw(dx,dz));
+        double length=Math.sqrt(dx*dx+dz*dz);
+        if(Math.abs(-Math.sin(angle)-dx/length)>1e-6 || Math.abs(-Math.cos(angle)-dz/length)>1e-6)
+            throw new AssertionError("yaw does not point at target");
+    }
+    public static void main(String[] args) {
+        check(0,-1);check(1,0);check(0,1);check(-1,0);check(5,-3);check(-7,2);
+        if(TurretVisualAim.yaw(0,0)!=0 || TurretVisualAim.yaw(Double.NaN,1)!=0 || TurretVisualAim.yaw(1,Double.POSITIVE_INFINITY)!=0)
+            throw new AssertionError("invalid coordinates");
+    }
+}

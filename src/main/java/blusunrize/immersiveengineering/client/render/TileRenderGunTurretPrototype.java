@@ -3,26 +3,43 @@ package blusunrize.immersiveengineering.client.render;
 
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype;
+import blusunrize.immersiveengineering.common.blocks.turret.TurretVisualAim;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.client.model.obj.WavefrontObject;
 import org.lwjgl.opengl.GL11;
 
-/** Static display only: the prototype attacks in all directions and does not aim the model. */
+/** Visual yaw follows the most recent shot, without changing server targeting. */
 public final class TileRenderGunTurretPrototype extends TileEntitySpecialRenderer
 {
     private static final WavefrontObject MODEL=ClientUtils.getModel("immersiveengineering:models/gun_turret/gun_turret_prototype.obj");
     static void renderModel()
     {
         ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_device1_gun_turret.png");
-        GL11.glColor4f(1,1,1,1);MODEL.renderOnly("turret");
+        GL11.glColor4f(1,1,1,1);MODEL.renderOnly("base", "gun", "action");
     }
     @Override public void renderTileEntityAt(TileEntity tile,double x,double y,double z,float partial)
     {
         if(!(tile instanceof TileEntityGunTurretPrototype))return;
         GL11.glPushMatrix();GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_LINE_BIT);
-        try{GL11.glTranslated(x,y,z);renderModel();renderTrace((TileEntityGunTurretPrototype)tile);}
+        try
+        {
+            GL11.glTranslated(x,y,z);
+            TileEntityGunTurretPrototype turret=(TileEntityGunTurretPrototype)tile;
+            ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_device1_gun_turret.png");
+            GL11.glColor4f(1,1,1,1);MODEL.renderOnly("base");
+            GL11.glPushMatrix();
+            try
+            {
+                GL11.glTranslatef(.51f, .48f, .68f);
+                if(turret.hasClientAim()) GL11.glRotatef(TurretVisualAim.yaw(turret.getClientTraceX(),turret.getClientTraceZ()),0,1,0);
+                GL11.glTranslatef(-.51f,-.48f,-.68f);
+                MODEL.renderOnly("gun", "action");
+            }
+            finally{GL11.glPopMatrix();}
+            renderTrace((TileEntityGunTurretPrototype)tile);
+        }
         finally{GL11.glPopAttrib();GL11.glPopMatrix();}
     }
     private static void renderTrace(TileEntityGunTurretPrototype turret)

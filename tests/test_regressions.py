@@ -803,7 +803,17 @@ class RegressionChecks(unittest.TestCase):
         self.assertEqual(len(vertices), 256)
         self.assertTrue(all(0 <= axis <= 1 for vertex in vertices for axis in vertex))
         self.assertEqual(sum(line.startswith('f ') for line in result.splitlines()), 158)
-        self.assertIn('o turret', result)
+        for name in ('base', 'gun', 'action'):
+            self.assertIn('o ' + name + '\n', result)
+        original = (models / 'gun_turret_upstream.obj').read_text()
+        def groups(obj):
+            result, current = {}, None
+            for line in obj.splitlines():
+                if line.startswith('o '):
+                    current = line[2:]; result[current] = []
+                elif line.startswith('f '): result[current].append(line)
+            return result
+        self.assertEqual(groups(original), groups(result))
         texture = ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/metal_device1_gun_turret.png'
         self.assertEqual(hashlib.sha256(texture.read_bytes()).hexdigest(), '3a1b6ef7dfb57425be709af0f0d907148d26a0461af95940a7487b233636f6a5')
         proxy = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/ClientProxy.java').read_text()
@@ -812,6 +822,9 @@ class RegressionChecks(unittest.TestCase):
         render = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGunTurretPrototype.java').read_text()
         self.assertIn('GL11.GL_LINE_BIT', render)
         self.assertIn('renderTrace((TileEntityGunTurretPrototype)tile)', render)
+        self.assertIn('MODEL.renderOnly("base")', render)
+        self.assertIn('MODEL.renderOnly("gun", "action")', render)
+        self.assertIn('TurretVisualAim.yaw(', render)
 
     def test_gun_turret_block(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
@@ -838,6 +851,12 @@ class RegressionChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'GunTurretPrototypeTest'], check=True)
+
+    def test_turret_visual_aim(self):
+        source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source), str(ROOT / 'tests/TurretVisualAimTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'TurretVisualAimTest'], check=True)
 
     def test_turret_target_rules(self):
         source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java'

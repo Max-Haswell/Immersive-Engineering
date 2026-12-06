@@ -34,6 +34,8 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private int traceSequence,traceLifetime,traceX,traceY,traceZ;
     private int clientTraceSequence,clientTraceTicks,clientTraceX,clientTraceY,clientTraceZ;
     public int getClientTraceTicks(){return clientTraceTicks;}
+    public boolean hasClientAim(){return clientTraceSequence!=0;}
+    @Override public AxisAlignedBB getRenderBoundingBox(){return AxisAlignedBB.getBoundingBox(xCoord-1,yCoord,zCoord-1,xCoord+2,yCoord+1,zCoord+2);}
     public double getClientTraceX(){return clientTraceX/256.0;}
     public double getClientTraceY(){return clientTraceY/256.0;}
     public double getClientTraceZ(){return clientTraceZ/256.0;}
@@ -242,7 +244,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public void readCustomNBT(NBTTagCompound nbt,boolean desc)
     {
         energy.readFromNBT(nbt);energy.setEnergyStored(energy.getEnergyStored());
-        if(!desc){owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;}
+        if(!desc){owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;}
         else if(worldObj!=null && worldObj.isRemote && nbt.hasKey("gunTraceSequence"))
         {
             int sequence=nbt.getInteger("gunTraceSequence"),x=nbt.getInteger("gunTraceX"),y=nbt.getInteger("gunTraceY"),z=nbt.getInteger("gunTraceZ");

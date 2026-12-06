@@ -51,11 +51,11 @@ public class GunTurretPrototypeTest {
   check(bullets.stackSize==2 && tile.getStackInSlot(1).stackSize==1 && tile.getEnergyStored(ForgeDirection.UP)==176);
   NBTTagCompound trace=new NBTTagCompound();tile.writeCustomNBT(trace,true);check(trace.getInteger("gunTraceSequence")!=0);
   World client=new World();client.isRemote=true;TileEntityGunTurretPrototype visual=new TileEntityGunTurretPrototype();visual.worldObj=client;
-  visual.readCustomNBT(trace,true);check(visual.getClientTraceTicks()==5 && Math.abs(visual.getClientTraceX()-4.5)<.01);
+  check(!visual.hasClientAim());visual.readCustomNBT(trace,true);check(visual.hasClientAim() && visual.getClientTraceTicks()==5 && Math.abs(visual.getClientTraceX()-4.5)<.01);
   visual.updateEntity();check(visual.getClientTraceTicks()==4);visual.readCustomNBT(trace,true);check(visual.getClientTraceTicks()==4);
   NBTTagCompound invalidTrace=new NBTTagCompound();invalidTrace.setInteger("gunTraceSequence",100);invalidTrace.setInteger("gunTraceX",4097);
   visual.readCustomNBT(invalidTrace,true);check(visual.getClientTraceTicks()==4);
-  for(int i=0;i<4;i++)visual.updateEntity();check(visual.getClientTraceTicks()==0);
+  for(int i=0;i<4;i++)visual.updateEntity();check(visual.getClientTraceTicks()==0 && visual.hasClientAim());
   final int[] calls={0};
   Protection.hook=new Runnable(){public void run(){if(++calls[0]==3)Protection.denyDamage=true;}};
   tile.updateEntity();Protection.hook=null;Protection.denyDamage=false;
