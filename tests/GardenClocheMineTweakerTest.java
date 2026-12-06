@@ -1,0 +1,33 @@
+import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import blusunrize.immersiveengineering.common.util.compat.minetweaker.GardenCloche;
+import minetweaker.MineTweakerAPI;
+import minetweaker.IUndoableAction;
+import minetweaker.api.item.IItemStack;
+import net.minecraft.block.Block;
+import net.minecraft.item.ItemStack;
+
+public class GardenClocheMineTweakerTest {
+ static void check(boolean value){if(!value) throw new AssertionError();}
+ static class Stack implements IItemStack { final ItemStack stack; Stack(ItemStack s){stack=s;} public ItemStack getStack(){return stack;} public int getAmount(){return stack.stackSize;} }
+ static Stack stack(Object item,int size){return new Stack(new ItemStack(item,size,0,null));}
+ public static void main(String[] args){
+  Object seedItem=new Object(), soilItem=new Object(), fruit=new Object(); Block plant=new Block();
+  Stack seed=stack(seedItem,1), soil=stack(soilItem,1), output=stack(fruit,3);
+  GardenCloche.addRenderedRecipe(new IItemStack[]{output},seed,soil,stack(plant,1),7);
+  check(MineTweakerAPI.actions.size()==1 && GardenClocheRecipe.isSeed(seed.stack) && GardenClocheRecipe.isSoil(soil.stack));
+  GardenClocheRecipe recipe=GardenClocheRecipe.find(seed.stack,soil.stack);
+  check(recipe!=null && recipe.getRenderBlock()==plant && recipe.getMaxStage()==7 && recipe.getOutputs()[0].stackSize==3);
+  output.stack.stackSize=9;check(recipe.getOutputs()[0].stackSize==3);
+  GardenCloche.addRecipe(new IItemStack[]{stack(fruit,1)},seed,soil);
+  check(GardenClocheRecipe.find(seed.stack,soil.stack)==recipe);
+  IUndoableAction second=MineTweakerAPI.actions.get(1), first=MineTweakerAPI.actions.get(0);
+  second.undo(); first.undo(); check(GardenClocheRecipe.find(seed.stack,soil.stack)==null && !GardenClocheRecipe.isSeed(seed.stack));
+  first.apply(); second.apply(); check(GardenClocheRecipe.find(seed.stack,soil.stack)==recipe);
+  GardenCloche.addRecipe(new IItemStack[]{stack(fruit,1)},stack(seedItem,2),soil);
+  GardenCloche.addRecipe(new IItemStack[]{null},seed,soil);
+  GardenCloche.addRenderedRecipe(new IItemStack[]{stack(fruit,1)},seed,soil,stack(fruit,1),7);
+  GardenCloche.addRenderedRecipe(new IItemStack[]{stack(fruit,1)},seed,soil,stack(plant,1),16);
+  GardenCloche.addRecipe(new IItemStack[]{},seed,soil);
+  check(MineTweakerAPI.actions.size()==2 && GardenClocheRecipe.getRecipes().size()==2);
+ }
+}

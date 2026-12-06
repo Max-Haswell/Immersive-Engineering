@@ -1148,6 +1148,23 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('cocoa ? Math.min(2, stage)*4 : stage', render)
         self.assertIn('groundBlock == null ? null : groundBlock.getIcon', render)
 
+    def test_cloche_minetweaker_extension(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = ROOT / 'tests/mixer_mt_stubs'
+        recipe_stubs = ROOT / 'tests/cloche_recipe_stubs/net'
+        sources = list((ROOT / 'tests/cloche_mt_stubs').rglob('*.java')) + [
+            recipe_stubs / 'minecraft/item/ItemStack.java', recipe_stubs / 'minecraftforge/oredict/OreDictionary.java',
+            stubs / 'minetweaker/IUndoableAction.java', stubs / 'minetweaker/MineTweakerAPI.java',
+            stubs / 'minetweaker/api/item/IIngredient.java', stubs / 'minetweaker/api/item/IItemStack.java',
+            stubs / 'stanhebben/zenscript/annotations/ZenClass.java', stubs / 'stanhebben/zenscript/annotations/ZenMethod.java',
+            stubs / 'blusunrize/immersiveengineering/common/util/IELogger.java',
+            base / 'api/crafting/GardenClocheRecipe.java', base / 'common/util/compat/minetweaker/GardenCloche.java',
+            ROOT / 'tests/GardenClocheMineTweakerTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheMineTweakerTest'], check=True)
+        self.assertIn('MineTweakerAPI.registerClass(GardenCloche.class)', (base / 'common/util/compat/minetweaker/MTHelper.java').read_text())
+
     def test_cloche_recipe_extension(self):
         stubs = ROOT / 'tests/cloche_recipe_stubs/net'
         with tempfile.TemporaryDirectory() as output:

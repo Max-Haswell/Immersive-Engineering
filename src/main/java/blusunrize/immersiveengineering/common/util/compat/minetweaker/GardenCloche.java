@@ -1,0 +1,53 @@
+package blusunrize.immersiveengineering.common.util.compat.minetweaker;
+
+import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import blusunrize.immersiveengineering.common.util.IELogger;
+import minetweaker.IUndoableAction;
+import minetweaker.MineTweakerAPI;
+import minetweaker.api.item.IItemStack;
+import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
+import stanhebben.zenscript.annotations.ZenClass;
+import stanhebben.zenscript.annotations.ZenMethod;
+
+/** A 1.7.10 port extension: built-in cloche recipes keep priority. */
+@ZenClass("mods.immersiveengineering.GardenCloche")
+public final class GardenCloche
+{
+    private GardenCloche() {}
+    /** No custom plant rendering; seed and soil remain in the machine. */
+    @ZenMethod public static void addRecipe(IItemStack[] outputs, IItemStack seed, IItemStack soil)
+    { add(outputs, seed, soil, null, 0); }
+    /** Cross-plane crop rendering with metadata stages 0 through maxStage. */
+    @ZenMethod public static void addRenderedRecipe(IItemStack[] outputs, IItemStack seed, IItemStack soil, IItemStack renderBlock, int maxStage)
+    {
+        ItemStack blockStack=renderBlock==null ? null : MTHelper.toStack(renderBlock);
+        Block block=blockStack==null || blockStack.getItem()==null ? null : Block.getBlockFromItem(blockStack.getItem());
+        if (block==null || block==Blocks.air) { IELogger.error("[GardenCloche] Missing render block"); return; }
+        add(outputs,seed,soil,block,maxStage);
+    }
+    private static void add(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block block, int stage)
+    {
+        if (outputs==null || outputs.length==0 || outputs.length>4 || seed==null || soil==null)
+        { IELogger.error("[GardenCloche] Invalid recipe arguments"); return; }
+        ItemStack s=MTHelper.toStack(seed), ground=MTHelper.toStack(soil);
+        if (s==null || ground==null || s.stackSize!=1 || ground.stackSize!=1)
+        { IELogger.error("[GardenCloche] Seed and soil must have size one"); return; }
+        ItemStack[] result=new ItemStack[outputs.length];
+        for (int i=0;i<outputs.length;i++) result[i]=outputs[i]==null ? null : MTHelper.toStack(outputs[i]);
+        try { MineTweakerAPI.apply(new Add(GardenClocheRecipe.createRecipe(s,ground,result,block,stage))); }
+        catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid recipe: "+failure.getMessage()); }
+    }
+    private static final class Add implements IUndoableAction
+    {
+        private final GardenClocheRecipe recipe; private boolean applied;
+        Add(GardenClocheRecipe recipe){this.recipe=recipe;}
+        public void apply(){if(!applied) applied=GardenClocheRecipe.registerRecipe(recipe);}
+        public void undo(){if(applied){GardenClocheRecipe.removeRecipe(recipe);applied=false;}}
+        public boolean canUndo(){return true;}
+        public String describe(){return "Adding Garden Cloche recipe";}
+        public String describeUndo(){return "Removing Garden Cloche recipe";}
+        public Object getOverrideKey(){return null;}
+    }
+}

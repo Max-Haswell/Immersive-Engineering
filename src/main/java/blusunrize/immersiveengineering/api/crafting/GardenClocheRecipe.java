@@ -24,14 +24,26 @@ public final class GardenClocheRecipe
 	/** Stack metadata may be OreDictionary.WILDCARD_VALUE; NBT is matched exactly. */
 	public static synchronized void register(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block renderBlock, int maxStage)
 	{
+        registerRecipe(createRecipe(seed, soil, outputs, renderBlock, maxStage));
+	}
+	/** Construct without registering, for reversible integrations. */
+	public static GardenClocheRecipe createRecipe(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block renderBlock, int maxStage)
+	{
 		if (seed == null || soil == null || seed.getItem() == null || soil.getItem() == null || seed.stackSize <= 0 || soil.stackSize <= 0
 				|| outputs == null || outputs.length == 0 || outputs.length > 4 || maxStage < 0 || maxStage > 15)
 			throw new IllegalArgumentException("Invalid garden cloche recipe");
 		for (ItemStack output : outputs)
 			if (output == null || output.getItem() == null || output.stackSize <= 0 || output.stackSize > output.getMaxStackSize())
 				throw new IllegalArgumentException("Invalid garden cloche output");
-		RECIPES.add(new GardenClocheRecipe(seed, soil, outputs, renderBlock, maxStage, null));
+		return new GardenClocheRecipe(seed, soil, outputs, renderBlock, maxStage, null);
 	}
+	public static synchronized boolean registerRecipe(GardenClocheRecipe recipe)
+	{
+		if (recipe == null || RECIPES.contains(recipe)) return false;
+		RECIPES.add(recipe); return true;
+	}
+	public static synchronized boolean removeRecipe(GardenClocheRecipe recipe) { return RECIPES.remove(recipe); }
+
 	/** Register a stacked plant with a distinct top block; both render blocks must exist. */
 	public static synchronized void registerStacked(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block stem, Block top)
 	{
