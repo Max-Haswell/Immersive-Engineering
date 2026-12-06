@@ -93,7 +93,7 @@ class RegressionChecks(unittest.TestCase):
         content = (root / 'common/IEContent.java').read_text()
         client = (root / 'client/ClientProxy.java').read_text()
         common = (root / 'common/CommonProxy.java').read_text()
-        for text in ('GameRegistry.registerBlock(blockMixer, "mixerPart")', 'registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer.class)', 'MultiblockMixer(blockMixer)'):
+        for text in ('GameRegistry.registerBlock(blockMixer, blusunrize.immersiveengineering.common.blocks.metal.ItemBlockMultiblockPart.class, "mixerPart")', 'registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer.class)', 'MultiblockMixer(blockMixer)'):
             self.assertIn(text, content)
         self.assertIn('new blusunrize.immersiveengineering.client.render.TileRenderMixer()', client)
         self.assertIn('((TileEntityMixer)te).canAccessContainer(player)', common)
@@ -184,7 +184,7 @@ class RegressionChecks(unittest.TestCase):
         content = (root / 'common/IEContent.java').read_text()
         client = (root / 'client/ClientProxy.java').read_text()
         common = (root / 'common/CommonProxy.java').read_text()
-        for value in ('GameRegistry.registerBlock(blockAutoWorkbench, "autoWorkbenchPart")',
+        for value in ('GameRegistry.registerBlock(blockAutoWorkbench, blusunrize.immersiveengineering.common.blocks.metal.ItemBlockMultiblockPart.class, "autoWorkbenchPart")',
                       'registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench.class)',
                       'MultiblockAutoWorkbench(blockAutoWorkbench)'):
             self.assertIn(value, content)
@@ -1134,6 +1134,29 @@ class RegressionChecks(unittest.TestCase):
             rejected = subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')],
                                       cwd=tmp, env=env, capture_output=True)
             self.assertNotEqual(rejected.returncode, 0)
+
+
+class MultiblockPartPreviewTests(unittest.TestCase):
+    def test_icons_previews_and_formed_render(self):
+        java = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        resources = ROOT / 'src/main/resources/assets/immersiveengineering'
+        self.assertTrue((resources / 'textures/blocks/metalDeco2_sheetMetalSteel.png').is_file())
+        for name in ('Mixer', 'AutoWorkbench'):
+            block = (java / ('common/blocks/metal/Block'+name+'.java')).read_text()
+            render = (java / ('client/render/TileRender'+name+'.java')).read_text()
+            self.assertIn('setBlockTextureName("immersiveengineering:metalDeco2_sheetMetalSteel")', block)
+            self.assertIn('multiblockPart.unformed', block)
+            self.assertIn('renderModel(', render)
+            self.assertIn('!'+('mixer' if name == 'Mixer' else 'workbench')+'.formed', render)
+        proxy = (java / 'client/ClientProxy.java').read_text()
+        self.assertIn('ItemRenderMultiblockPreview(true)', proxy)
+        self.assertIn('ItemRenderMultiblockPreview(false)', proxy)
+        content = (java / 'common/IEContent.java').read_text()
+        self.assertEqual(content.count('ItemBlockMultiblockPart.class'), 2)
+        for lang in ('en_US', 'ru_RU'):
+            text = (resources / ('lang/'+lang+'.lang')).read_text()
+            for key in ('tile.ImmersiveEngineering.mixerPart.name=', 'desc.ImmersiveEngineering.multiblockPart.help=', 'desc.ImmersiveEngineering.multiblockPart.unformed='):
+                self.assertIn(key, text)
 
 
 if __name__ == '__main__':

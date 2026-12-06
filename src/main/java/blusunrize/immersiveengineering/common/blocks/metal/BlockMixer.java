@@ -20,7 +20,7 @@ public final class BlockMixer extends BlockContainer
 	{
 		super(Material.iron);
 		setBlockName(ImmersiveEngineering.MODID+".mixerPart");
-		setHardness(3f); setResistance(15f);
+		setBlockTextureName("immersiveengineering:metalDeco2_sheetMetalSteel"); setHardness(3f); setResistance(15f);
 	}
 	@Override public TileEntity createNewTileEntity(World world,int meta) { return new TileEntityMixer(); }
 	@Override public int getRenderType() { return -1; }
@@ -46,7 +46,11 @@ public final class BlockMixer extends BlockContainer
 		TileEntity current=world.getTileEntity(x,y,z);
 		if(!(current instanceof TileEntityMixer) || player==null) return false;
 		TileEntityMixer selected=(TileEntityMixer)current;
-		if(!selected.formed) return false;
+		if(!selected.formed)
+		{
+			if(!world.isRemote) player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("desc.ImmersiveEngineering.multiblockPart.unformed"));
+			return true;
+		}
 		if(player.isSneaking())
 		{
 			if(!Utils.isHammer(player.getHeldItem())) return false;

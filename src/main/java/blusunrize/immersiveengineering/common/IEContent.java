@@ -256,9 +256,9 @@ public class IEContent
 		blockGardenCloche = new blusunrize.immersiveengineering.common.blocks.metal.BlockGardenCloche();
 		blusunrize.immersiveengineering.common.blocks.metal.GardenClocheVanillaRecipes.registerCocoa(new ItemStack(Items.dye,1,3), new ItemStack(Blocks.log,1,3), Blocks.cocoa);
 		blockMixer = new blusunrize.immersiveengineering.common.blocks.metal.BlockMixer();
-		GameRegistry.registerBlock(blockMixer, "mixerPart");
+		GameRegistry.registerBlock(blockMixer, blusunrize.immersiveengineering.common.blocks.metal.ItemBlockMultiblockPart.class, "mixerPart");
 		blockAutoWorkbench = new blusunrize.immersiveengineering.common.blocks.metal.BlockAutoWorkbench();
-		GameRegistry.registerBlock(blockAutoWorkbench, "autoWorkbenchPart");
+		GameRegistry.registerBlock(blockAutoWorkbench, blusunrize.immersiveengineering.common.blocks.metal.ItemBlockMultiblockPart.class, "autoWorkbenchPart");
 		blockTeslaCoilPrototype = new blusunrize.immersiveengineering.common.blocks.metal.BlockTeslaCoil().setCreativeTab(ImmersiveEngineering.creativeTab);
 		GameRegistry.registerBlock(blockTeslaCoilPrototype, blusunrize.immersiveengineering.common.blocks.metal.ItemBlockTeslaCoil.class, "teslaCoilPrototype");
 		blockGunTurretPrototype = new blusunrize.immersiveengineering.common.blocks.metal.BlockGunTurretPrototype().setCreativeTab(ImmersiveEngineering.creativeTab);

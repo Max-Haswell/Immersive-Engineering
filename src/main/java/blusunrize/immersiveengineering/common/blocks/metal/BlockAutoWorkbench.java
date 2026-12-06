@@ -18,7 +18,7 @@ public final class BlockAutoWorkbench extends BlockContainer
 {
 	public BlockAutoWorkbench()
 	{
-		super(Material.iron); setBlockName(ImmersiveEngineering.MODID+".autoWorkbenchPart"); setHardness(3f); setResistance(15f);
+		super(Material.iron); setBlockName(ImmersiveEngineering.MODID+".autoWorkbenchPart"); setBlockTextureName("immersiveengineering:metalDeco2_sheetMetalSteel"); setHardness(3f); setResistance(15f);
 	}
 	@Override public TileEntity createNewTileEntity(World world,int meta) { return new TileEntityAutoWorkbench(); }
 	@Override public int getRenderType() { return -1; }
@@ -42,7 +42,11 @@ public final class BlockAutoWorkbench extends BlockContainer
 		TileEntity current=world.getTileEntity(x,y,z);
 		if(!(current instanceof TileEntityAutoWorkbench) || player==null) return false;
 		TileEntityAutoWorkbench selected=(TileEntityAutoWorkbench)current;
-		if(!selected.formed) return false;
+		if(!selected.formed)
+		{
+			if(!world.isRemote) player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("desc.ImmersiveEngineering.multiblockPart.unformed"));
+			return true;
+		}
 		if(player.isSneaking())
 		{
 			if(!Utils.isHammer(player.getHeldItem())) return false;
