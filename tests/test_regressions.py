@@ -687,6 +687,15 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('BottlingContainerFill.prepare(empty, this.tank.getFluid())', tile)
         self.assertIn('if (committed != null) this.inventory[i] = committed.copy()', tile)
 
+    def test_fluid_placer_and_feedthrough_preflight(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks'
+        sources = [base / 'fluidplacer/FluidPlacerSearch.java', base / 'feedthrough/FeedthroughPreflight.java',
+                   ROOT / 'tests/FluidPlacerSearchTest.java', ROOT / 'tests/FeedthroughPreflightTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            for test in ('FluidPlacerSearchTest', 'FeedthroughPreflightTest'):
+                subprocess.run(['java', '-cp', output, test], check=True)
+
     def test_garden_cloche_integrity(self):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(METAL / 'GardenClocheIntegrity.java'), str(ROOT / 'tests/GardenClocheIntegrityTest.java')], check=True)
