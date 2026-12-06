@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Items;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.OreDictionary;
 import codechicken.nei.recipe.TemplateRecipeHandler.CachedRecipe;
 import java.util.List;
 public class GardenClocheNEITest {
@@ -24,5 +25,24 @@ public class GardenClocheNEITest {
   h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(Items.wheat_seeds));check(h.arecipes.size()==3);
   List<GardenClocheRecipe> snapshot=GardenClocheRecipe.getRecipes();snapshot.clear();check(GardenClocheRecipe.getRecipes().size()==3);
   ItemStack copy=GardenClocheRecipe.getRecipes().get(0).getSeed();copy.stackSize=0;check(GardenClocheRecipe.find(s,d)!=null);
+  Object wildSeed=new Object(), wildSoil=new Object(), wildOut=new Object();
+  ItemStack ground=new ItemStack(wildSoil), zero=new ItemStack(wildSeed,1,0,null);
+  GardenClocheRecipe.register(zero,ground,new ItemStack[]{new ItemStack(new Object())},new Block(),7);
+  GardenClocheRecipe.register(new ItemStack(wildSeed,1,OreDictionary.WILDCARD_VALUE,null),ground,new ItemStack[]{new ItemStack(wildOut)},new Block(),7);
+  h.arecipes.clear(); h.loadCraftingRecipes(new ItemStack(wildOut)); check(h.arecipes.size()==1);
+  check(h.arecipes.get(0).getIngredients().get(0).item.getItemDamage()==1);
+  h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildSeed,1,7,null)); check(h.arecipes.size()==1);
+  check(h.arecipes.get(0).getIngredients().get(0).item.getItemDamage()==7);
+  h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildSeed,1,99,null)); check(h.arecipes.size()==1);
+  check(h.arecipes.get(0).getIngredients().get(0).item.getItemDamage()==99);
+  h.arecipes.clear(); h.loadUsageRecipes(zero); check(h.arecipes.size()==1 && h.arecipes.get(0).getResult().item.getItem()!=wildOut);
+  h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildSeed,1,7,"different")); check(h.arecipes.isEmpty());
+  Object wildcardSoil=new Object(), soilOutput=new Object();
+  GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,0,null),new ItemStack[]{new ItemStack(first)},new Block(),7);
+  GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack[]{new ItemStack(soilOutput)},new Block(),7);
+  h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildcardSoil,1,4,null)); check(h.arecipes.size()==1);
+  check(h.arecipes.get(0).getIngredients().get(1).item.getItemDamage()==4);
+  h.arecipes.clear(); h.loadCraftingRecipes(new ItemStack(soilOutput)); check(h.arecipes.size()==1);
+  check(h.arecipes.get(0).getIngredients().get(1).item.getItemDamage()==1);
  }
 }

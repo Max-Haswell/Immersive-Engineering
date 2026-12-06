@@ -43,13 +43,42 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         final ItemStack seed,soil; final ItemStack[] outputs;
         Entry(ItemStack seed,ItemStack soil,ItemStack[] outputs){this.seed=seed;this.soil=soil;this.outputs=outputs;}
     }
-    private static ItemStack representative(ItemStack stack)
+    /** Bounded examples for wildcard metadata, plus the actual item requested in usage searches. */
+    private static List<ItemStack> candidates(ItemStack expected, ItemStack requested)
     {
-        ItemStack copy=stack.copy();
-        if(copy.getItemDamage()==OreDictionary.WILDCARD_VALUE) copy.setItemDamage(0);
-        return copy;
+        List<ItemStack> values=new ArrayList<ItemStack>();
+        if(expected.getItemDamage()!=OreDictionary.WILDCARD_VALUE) { values.add(expected.copy()); return values; }
+        if(requested!=null && requested.getItem()==expected.getItem()
+                && requested.getItemDamage()!=OreDictionary.WILDCARD_VALUE
+                && ItemStack.areItemStackTagsEqual(expected,requested))
+        {
+            ItemStack copy=expected.copy(); copy.setItemDamage(requested.getItemDamage()); values.add(copy);
+        }
+        for(int metadata=0;metadata<16;metadata++)
+        {
+            if(!values.isEmpty() && values.get(0).getItemDamage()==metadata) continue;
+            ItemStack copy=expected.copy(); copy.setItemDamage(metadata); values.add(copy);
+        }
+        return values;
     }
-    private static List<Entry> recipes()
+    private static boolean sameInput(ItemStack requested, ItemStack sample)
+    {
+        return requested!=null && requested.getItem()==sample.getItem()
+                && requested.getItemDamage()==sample.getItemDamage()
+                && ItemStack.areItemStackTagsEqual(requested,sample);
+    }
+    private static Entry example(GardenClocheRecipe recipe, ItemStack requested)
+    {
+        List<ItemStack> seeds=candidates(recipe.getSeed(),requested), soils=candidates(recipe.getSoil(),requested);
+        for(ItemStack seed:seeds) for(ItemStack soil:soils)
+        {
+            if(requested!=null && !sameInput(requested,seed) && !sameInput(requested,soil)) continue;
+            if(TileEntityGardenCloche.builtinHarvest(seed,soil)==null && GardenClocheRecipe.find(seed,soil)==recipe)
+                return new Entry(seed,soil,recipe.getOutputs());
+        }
+        return null;
+    }
+    private static List<Entry> recipes(ItemStack requested)
     {
         List<Entry> entries=new ArrayList<Entry>();
         ItemStack[] seeds={new ItemStack(Items.wheat_seeds),new ItemStack(Items.carrot),new ItemStack(Items.potato),
@@ -65,29 +94,27 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         }
         for(GardenClocheRecipe recipe:GardenClocheRecipe.getRecipes())
         {
-            ItemStack seed=representative(recipe.getSeed()),soil=representative(recipe.getSoil());
-            // The machine prefers built-ins, then the first registered matching recipe.
-            if(TileEntityGardenCloche.builtinHarvest(seed,soil)!=null || GardenClocheRecipe.find(seed,soil)!=recipe) continue;
-            entries.add(new Entry(seed,soil,recipe.getOutputs()));
+            Entry entry=example(recipe,requested);
+            if(entry!=null) entries.add(entry);
         }
         return entries;
     }
     private void add(Entry entry){arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs));}
     @Override public void loadCraftingRecipes(String id,Object... results)
     {
-        if(getOverlayIdentifier().equals(id)){for(Entry entry:recipes()) add(entry);}
+        if(getOverlayIdentifier().equals(id)){for(Entry entry:recipes(null)) add(entry);}
         else super.loadCraftingRecipes(id,results);
     }
     @Override public void loadCraftingRecipes(ItemStack result)
     {
         if(result==null) return;
-        for(Entry entry:recipes()) for(ItemStack output:entry.outputs)
+        for(Entry entry:recipes(null)) for(ItemStack output:entry.outputs)
             if(Utils.stackMatchesObject(result,output)){add(entry);break;}
     }
     @Override public void loadUsageRecipes(ItemStack ingredient)
     {
         if(ingredient==null) return;
-        for(Entry entry:recipes())
+        for(Entry entry:recipes(ingredient))
             if(Utils.stackMatchesObject(ingredient,entry.seed) || Utils.stackMatchesObject(ingredient,entry.soil)) add(entry);
     }
     @Override public String getRecipeName(){return StatCollector.translateToLocal("tile.ImmersiveEngineering.gardenCloche.name");}
