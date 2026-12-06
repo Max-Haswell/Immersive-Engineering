@@ -772,6 +772,9 @@ class RegressionChecks(unittest.TestCase):
         proxy = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/ClientProxy.java').read_text()
         self.assertIn('new blusunrize.immersiveengineering.client.render.TileRenderGunTurretPrototype()', proxy)
         self.assertIn('new blusunrize.immersiveengineering.client.render.ItemRenderGunTurretPrototype()', proxy)
+        render = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGunTurretPrototype.java').read_text()
+        self.assertIn('GL11.GL_LINE_BIT', render)
+        self.assertIn('renderTrace((TileEntityGunTurretPrototype)tile)', render)
 
     def test_gun_turret_block(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'

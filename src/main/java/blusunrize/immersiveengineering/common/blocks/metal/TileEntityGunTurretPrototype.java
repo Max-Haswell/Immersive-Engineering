@@ -31,6 +31,20 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private final Protection.TileOwner owner=new Protection.TileOwner(this);
     private ItemStack[] inventory=new ItemStack[2];
     private boolean enabled,export,firing;
+    private int traceSequence,traceLifetime,traceX,traceY,traceZ;
+    private int clientTraceSequence,clientTraceTicks,clientTraceX,clientTraceY,clientTraceZ;
+    public int getClientTraceTicks(){return clientTraceTicks;}
+    public double getClientTraceX(){return clientTraceX/256.0;}
+    public double getClientTraceY(){return clientTraceY/256.0;}
+    public double getClientTraceZ(){return clientTraceZ/256.0;}
+    private void recordTrace(double tx,double ty,double tz)
+    {
+        traceX=(int)Math.round((tx-(xCoord+.5))*256);
+        traceY=(int)Math.round((ty-(yCoord+.5))*256);
+        traceZ=(int)Math.round((tz-(zCoord+.5))*256);
+        if(++traceSequence==0)traceSequence=1;
+        traceLifetime=5;worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
+    }
     public void setOwner(EntityPlayer player){owner.setRealPlayer(player);markDirty();}
     public boolean isEnabled(){return enabled;}
     public boolean isExport(){return export;}
@@ -183,7 +197,10 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     }
     @Override public void updateEntity()
     {
-        if(worldObj==null || worldObj.isRemote || firing || !enabled || export || !owner.hasOwner()
+        if(worldObj==null)return;
+        if(worldObj.isRemote){if(clientTraceTicks>0)clientTraceTicks--;return;}
+        if(traceLifetime>0)traceLifetime--;
+        if(firing || !enabled || export || !owner.hasOwner()
                 || energy.getEnergyStored()<COST || !ammoReady() || !chunksLoaded()
                 || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
                 || !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)
@@ -211,19 +228,33 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
             if(inventory[1]==null)inventory[1]=new ItemStack(IEContent.itemBullet,1,0);else inventory[1].stackSize++;
             markDirty();
             // Permission hooks and world state can change; never refund an uncertain shot.
-            if(chunksLoaded() && validTarget(best))best.attackEntityFrom(new GunDamage(),4f);
+            if(chunksLoaded() && validTarget(best))
+            {
+                double tx=best.posX,ty=best.posY+best.height*.5,tz=best.posZ;
+                net.minecraft.world.World shotWorld=worldObj;int x=xCoord,y=yCoord,z=zCoord;
+                best.attackEntityFrom(new GunDamage(),4f);
+                if(worldObj==shotWorld && xCoord==x && yCoord==y && zCoord==z
+                        && worldObj.blockExists(x,y,z) && worldObj.getTileEntity(x,y,z)==this)recordTrace(tx,ty,tz);
+            }
         }
         finally{firing=false;}
     }
     @Override public void readCustomNBT(NBTTagCompound nbt,boolean desc)
     {
         energy.readFromNBT(nbt);energy.setEnergyStored(energy.getEnergyStored());
-        if(!desc){owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);enabled=false;export=false;}
+        if(!desc){owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;}
+        else if(worldObj!=null && worldObj.isRemote && nbt.hasKey("gunTraceSequence"))
+        {
+            int sequence=nbt.getInteger("gunTraceSequence"),x=nbt.getInteger("gunTraceX"),y=nbt.getInteger("gunTraceY"),z=nbt.getInteger("gunTraceZ");
+            if(sequence!=0 && sequence!=clientTraceSequence && x>=-4096 && x<=4096 && y>=-4096 && y<=4096 && z>=-4096 && z<=4096)
+            {clientTraceSequence=sequence;clientTraceX=x;clientTraceY=y;clientTraceZ=z;clientTraceTicks=5;}
+        }
     }
     @Override public void writeCustomNBT(NBTTagCompound nbt,boolean desc)
     {
         energy.writeToNBT(nbt);
         if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));}
+        else if(traceLifetime>0){nbt.setInteger("gunTraceSequence",traceSequence);nbt.setInteger("gunTraceX",traceX);nbt.setInteger("gunTraceY",traceY);nbt.setInteger("gunTraceZ",traceZ);}
     }
     @Override public int getSizeInventory(){return 2;}
     @Override public ItemStack getStackInSlot(int i){return i>=0 && i<2?inventory[i]:null;}
