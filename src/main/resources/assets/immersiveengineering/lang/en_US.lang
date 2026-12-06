@@ -1081,3 +1081,6 @@ desc.ImmersiveEngineering.teslaPrototype.highPower=Tesla prototype: long range (
 item.ImmersiveEngineering.fluidContainers.bucketConcrete.name=Bucket of Liquid Concrete
 desc.ImmersiveEngineering.teslaPrototype.hostileOn=Tesla prototype: hostile mob mode enabled
 desc.ImmersiveEngineering.teslaPrototype.hostileOff=Tesla prototype: hostile mob mode disabled
+desc.ImmersiveEngineering.teslaPrototype.helpPulse=Redstone powers the field; sneak with an empty hand to change range.
+desc.ImmersiveEngineering.teslaPrototype.helpHostile=Sneak with redstone dust: toggle hostile-mob strikes (off after reload).
+desc.ImmersiveEngineering.teslaPrototype.helpRecovery=Sneak with hammer: RF output; sneak with an RF item: recover energy.

@@ -22,6 +22,22 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	private final Protection.TileOwner owner=new Protection.TileOwner(this);
 	private boolean lowPower,redstoneInverted,emitting,charging,energyExport,hostileMode;
 	private static final int HOSTILE_COST=512;
+	private int arcSequence, arcLifetime, arcX, arcY, arcZ;
+	private int clientArcSequence, clientArcTicks, clientArcX, clientArcY, clientArcZ;
+	public int getClientArcTicks() { return clientArcTicks; }
+	public int getClientArcSequence() { return clientArcSequence; }
+	public double getClientArcX() { return clientArcX/256.0; }
+	public double getClientArcY() { return clientArcY/256.0; }
+	public double getClientArcZ() { return clientArcZ/256.0; }
+	private void recordArc(EntityLivingBase target)
+	{
+		arcX=(int)Math.round((target.posX-(xCoord+.5))*256);
+		arcY=(int)Math.round((target.posY-(yCoord+.5))*256);
+		arcZ=(int)Math.round((target.posZ-(zCoord+.5))*256);
+		if (++arcSequence==0) arcSequence=1;
+		arcLifetime=6;
+		worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
+	}
 	private static final class TeslaDamage extends DamageSource { TeslaDamage() { super("flux"); setDamageBypassesArmor(); } }
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
 	public boolean hasOwner() { return owner.hasOwner(); }
@@ -52,7 +68,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		if(emitting || charging || !canManage(player)) return false;
 		energyExport=!energyExport; markEnergyChanged(); return true;
 	}
-	/** The prototype changes range only; it does not implement the original damage or idle consumption. */
+	/** The prototype changes range and hostile strike cost; it has no idle consumption. */
 	public boolean toggleLowPower(EntityPlayer player)
 	{
 		if(emitting || charging || !canManage(player)) return false;
@@ -136,13 +152,16 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 			// Recheck immediately before spending RF, then once more before applying damage.
 			if (!canShock(target,cost) || energyStorage.extractEnergy(cost,false)!=cost) return;
 			markEnergyChanged();
-			if (canShock(target,0)) target.attackEntityFrom(new TeslaDamage(),6f);
+			if (canShock(target,0)) { recordArc(target); target.attackEntityFrom(new TeslaDamage(),6f); }
 			return; // At most one attempted strike per pulse.
 		}
 	}
 	@Override public void updateEntity()
 	{
-		if(worldObj==null || worldObj.isRemote || energyExport || emitting || charging || !owner.hasOwner() || energyStorage.getEnergyStored()<1
+		if (worldObj==null) return;
+		if (worldObj.isRemote) { if (clientArcTicks>0) clientArcTicks--; return; }
+		if (arcLifetime>0) arcLifetime--;
+		if(energyExport || emitting || charging || !owner.hasOwner() || energyStorage.getEnergyStored()<1
 				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
 				|| !isPowered()
 				|| (worldObj.getTotalWorldTime()&31)!=((xCoord^zCoord)&31)) return;
@@ -181,12 +200,23 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	@Override public void readCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{
 		energyStorage.readFromNBT(nbt); energyStorage.setEnergyStored(energyStorage.getEnergyStored()); lowPower=nbt.getBoolean("lowPower"); redstoneInverted=nbt.getBoolean("redstoneInverted");
-		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; hostileMode=false; }
+		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; hostileMode=false; arcLifetime=0; clientArcTicks=0; }
+		else if (worldObj!=null && worldObj.isRemote && nbt.hasKey("teslaArcSequence"))
+		{
+			int sequence=nbt.getInteger("teslaArcSequence"), x=nbt.getInteger("teslaArcX"), y=nbt.getInteger("teslaArcY"), z=nbt.getInteger("teslaArcZ");
+			if (sequence!=0 && sequence!=clientArcSequence && x>=-2560 && x<=2560 && y>=-2560 && y<=2560 && z>=-2560 && z<=2560)
+			{ clientArcSequence=sequence; clientArcX=x; clientArcY=y; clientArcZ=z; clientArcTicks=6; }
+		}
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{
 		energyStorage.writeToNBT(nbt); nbt.setBoolean("lowPower",lowPower); nbt.setBoolean("redstoneInverted",redstoneInverted);
 		if(!descPacket) { NBTTagCompound tag=new NBTTagCompound(); owner.writeToNBT(tag); nbt.setTag("teslaOwner",tag); }
+		else if (arcLifetime>0)
+		{
+			nbt.setInteger("teslaArcSequence",arcSequence); nbt.setInteger("teslaArcX",arcX);
+			nbt.setInteger("teslaArcY",arcY); nbt.setInteger("teslaArcZ",arcZ);
+		}
 	}
 	public static class LightningAnimation {}
 }

@@ -20,11 +20,12 @@ public final class MixerChargeItem
 		int available = Math.min(Math.min(256, maximum), source.extractEnergy(Math.min(256, maximum), true));
 		if (available <= 0) return null;
 		IEnergyContainerItem item = (IEnergyContainerItem)original.getItem();
-		int accepted = Math.max(0, Math.min(available, item.receiveEnergy(original.copy(), available, true)));
-		if (accepted == 0) return null;
+		int accepted = item.receiveEnergy(original.copy(), available, true);
+		if (accepted <= 0 || accepted > available) return null;
 		ItemStack result = original.copy();
-		int inserted = Math.max(0, Math.min(accepted, item.receiveEnergy(result, accepted, false)));
-		if (inserted == 0 || source.extractEnergy(inserted, false) != inserted) return null;
+		int inserted = item.receiveEnergy(result, accepted, false);
+		if (inserted <= 0 || inserted > accepted || result.stackSize != 1 || result.getItem() != original.getItem()
+				|| source.extractEnergy(inserted, false) != inserted) return null;
 		return new Result(result, inserted);
 	}
 }

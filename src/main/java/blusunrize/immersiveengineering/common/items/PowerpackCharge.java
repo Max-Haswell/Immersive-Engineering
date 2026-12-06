@@ -34,7 +34,7 @@ public final class PowerpackCharge
             ItemStack charged=snapshot.copy();
             int actual=item.receiveEnergy(charged,accepted,false);
             // Never refund after an untrusted callback: it may already have written elsewhere.
-            if (actual<=0 || actual>accepted || !context.valid() || context.current()!=original
+            if (actual<=0 || actual>accepted || charged.stackSize!=1 || charged.getItem()!=original.getItem() || !context.valid() || context.current()!=original
                     || !ItemStack.areItemStacksEqual(original,snapshot)) return 0;
             context.replace(charged);
             return actual;

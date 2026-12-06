@@ -12,6 +12,12 @@ import net.minecraft.world.World;
 public final class ItemBlockTeslaCoil extends ItemBlock
 {
 	public ItemBlockTeslaCoil(Block block) { super(block); }
+	@Override public void addInformation(ItemStack stack, EntityPlayer player, java.util.List lines, boolean advanced)
+	{
+		lines.add(net.minecraft.util.StatCollector.translateToLocal("desc.ImmersiveEngineering.teslaPrototype.helpPulse"));
+		lines.add(net.minecraft.util.StatCollector.translateToLocal("desc.ImmersiveEngineering.teslaPrototype.helpHostile"));
+		lines.add(net.minecraft.util.StatCollector.translateToLocal("desc.ImmersiveEngineering.teslaPrototype.helpRecovery"));
+	}
 	@Override public boolean placeBlockAt(ItemStack stack,EntityPlayer player,World world,int x,int y,int z,
 			int side,float hitX,float hitY,float hitZ,int metadata)
 	{

@@ -30,5 +30,18 @@ public class MixerChargeItemTest {
         r=MixerChargeItem.charge(source,r.stack,256);
         check(r.transferred==44 && r.stack.energy==300 && source.energy==200);
         check(MixerChargeItem.charge(source,r.stack,256)==null && source.energy==200);
+        ItemStack invalid=new ItemStack(new Battery() {
+            public int receiveEnergy(ItemStack stack,int n,boolean sim) { if(!sim) stack.stackSize=64; return n; }
+        });
+        check(MixerChargeItem.charge(source,invalid,100)==null && source.energy==200 && invalid.stackSize==1);
+        ItemStack dishonest=new ItemStack(new Battery() {
+            public int receiveEnergy(ItemStack stack,int n,boolean sim) { return n+1; }
+        });
+        check(MixerChargeItem.charge(source,dishonest,100)==null && source.energy==200);
+        ItemStack overfill=new ItemStack(new Battery() {
+            public int receiveEnergy(ItemStack stack,int n,boolean sim) { return sim ? n : n+1; }
+        });
+        check(MixerChargeItem.charge(source,overfill,100)==null && source.energy==200);
+
     }
 }

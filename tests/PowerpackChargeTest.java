@@ -5,10 +5,10 @@ import net.minecraft.item.ItemStack;
 public class PowerpackChargeTest {
  static void check(boolean v){if(!v)throw new AssertionError();}
  static class Battery extends Item implements IEnergyContainerItem {
-  int sim=120,actual=120; Context context; boolean mutateSource,mutateSlot,throwsAfter;
+  int sim=120,actual=120; Context context; boolean mutateSource,mutateSlot,throwsAfter,mutateCount;
   public int receiveEnergy(ItemStack s,int amount,boolean simulation){
    if(simulation) { s.energy=999; return sim; }
-   s.energy+=actual;
+   s.energy+=actual; if(mutateCount) s.stackSize=64;
    if(mutateSource) context.valid=false;
    if(mutateSlot) context.stack=new ItemStack(this);
    if(throwsAfter) throw new RuntimeException();
@@ -34,6 +34,7 @@ public class PowerpackChargeTest {
   b=new Battery();c=make(b);b.mutateSource=true;check(PowerpackCharge.transfer(c,256)==0 && c.energy==380 && c.replacements==0);
   b=new Battery();c=make(b);b.mutateSlot=true;check(PowerpackCharge.transfer(c,256)==0 && c.energy==380 && c.replacements==0);
   b=new Battery();c=make(b);b.throwsAfter=true;check(PowerpackCharge.transfer(c,256)==0 && c.energy==380 && c.replacements==0);
+  b=new Battery();c=make(b);b.mutateCount=true;check(PowerpackCharge.transfer(c,256)==0 && c.energy==380 && c.replacements==0 && c.stack.stackSize==1);
   b=new Battery();c=make(b);c.stack.stackSize=2;check(PowerpackCharge.transfer(c,256)==0 && c.energy==500);
  }
 }

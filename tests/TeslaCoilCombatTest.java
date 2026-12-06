@@ -34,6 +34,15 @@ public class TeslaCoilCombatTest {
   mob.posX=26;c.updateEntity();check(mob.attacks==0);mob.posX=17;
   c.updateEntity();check(mob.attacks==1 && mob.damage==6f && "flux".equals(mob.type) && c.getEnergyStored(ForgeDirection.UP)==0);
   check(player.attacks==0 && peaceful.attacks==0);
+  NBTTagCompound packet=new NBTTagCompound();c.writeCustomNBT(packet,true);
+  check(packet.hasKey("teslaArcSequence") && packet.getInteger("teslaArcX")==128);
+  World client=new World();client.isRemote=true;TileEntityTeslaCoil clientCoil=new TileEntityTeslaCoil();clientCoil.worldObj=client;
+  clientCoil.readCustomNBT(packet,true);check(clientCoil.getClientArcTicks()==6 && clientCoil.getClientArcX()==.5);
+  clientCoil.updateEntity();check(clientCoil.getClientArcTicks()==5);
+  clientCoil.readCustomNBT(packet,true);check(clientCoil.getClientArcTicks()==5); // Unrelated sync does not restart the arc.
+  NBTTagCompound invalid=new NBTTagCompound();invalid.setInteger("teslaArcSequence",99);invalid.setInteger("teslaArcX",3000);
+  clientCoil.readCustomNBT(invalid,true);check(clientCoil.getClientArcSequence()!=99 && clientCoil.getClientArcTicks()==5);
+  for(int i=0;i<5;i++)clientCoil.updateEntity();check(clientCoil.getClientArcTicks()==0);
   addEnergy(c,256);check(c.toggleLowPower(actor));
   mob.posX=23;c.updateEntity();check(mob.attacks==1 && c.getEnergyStored(ForgeDirection.UP)==256);
   mob.posX=17;c.updateEntity();check(mob.attacks==2 && c.getEnergyStored(ForgeDirection.UP)==0);

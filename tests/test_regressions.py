@@ -501,9 +501,22 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'TeslaCoilPrototypeTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilModesTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilCombatTest'], check=True)
+        render = (root / 'blusunrize/immersiveengineering/client/render/TileRenderTeslaPrototype.java').read_text()
+        self.assertIn('GL11.GL_LINE_BIT', render)
+        self.assertIn('renderArc((TileEntityTeslaCoil)tile)', render)
+        for lang in ('en_US', 'ru_RU'):
+            translations = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text()
+            for key in ('helpPulse', 'helpHostile', 'helpRecovery'):
+                self.assertIn('desc.ImmersiveEngineering.teslaPrototype.' + key + '=', translations)
         protection = (root / 'com/gamerforea/immersiveengineering/Protection.java').read_text()
         self.assertIn('backend.canDamage(target)', protection)
         self.assertIn('!fake.cantDamage(target)', protection)
+
+    def test_tesla_arc_geometry(self):
+        source = ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TeslaArcGeometry.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source), str(ROOT / 'tests/TeslaArcGeometryTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'TeslaArcGeometryTest'], check=True)
 
     def test_fluorescent_tube_tesla_pulse(self):
         root = ROOT / 'src/main/java'

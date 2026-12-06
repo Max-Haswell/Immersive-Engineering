@@ -1081,3 +1081,6 @@ desc.ImmersiveEngineering.teslaPrototype.highPower=Прототип катушк
 item.ImmersiveEngineering.fluidContainers.bucketConcrete.name=Ведро жидкого бетона
 desc.ImmersiveEngineering.teslaPrototype.hostileOn=Прототип катушки: атака враждебных существ включена
 desc.ImmersiveEngineering.teslaPrototype.hostileOff=Прототип катушки: атака враждебных существ выключена
+desc.ImmersiveEngineering.teslaPrototype.helpPulse=Сигнал редстоуна включает поле; приседание с пустой рукой меняет радиус.
+desc.ImmersiveEngineering.teslaPrototype.helpHostile=Приседание с красной пылью: атака враждебных существ (после загрузки выключена).
+desc.ImmersiveEngineering.teslaPrototype.helpRecovery=Приседание с молотом: отдача RF; с RF-предметом: забрать энергию.
