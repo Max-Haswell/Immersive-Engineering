@@ -8,6 +8,7 @@ import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyHandler;
 import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
@@ -139,6 +140,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 || !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.worldObj!=worldObj
                 || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
                 || !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)) return false;
+        net.minecraft.world.World shotWorld=worldObj;
         double ox=xCoord+.5,oy=yCoord+.5,oz=zCoord+.5;
         double tx=target.posX,ty=target.posY+target.height*.5,tz=target.posZ;
         if(!TurretTargetRules.inRange(ox,oy,oz,tx,ty,tz,RANGE))return false;
@@ -146,7 +148,8 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(!worldObj.blockExists(x,y,z) || !owner.canInteract(null,xCoord,yCoord,zCoord,1)
                 || !owner.canInteract(null,x,y,z,1) || !owner.canDamage(target))return false;
         // Protection hooks are external code: reject stale positions or a replaced tile.
-        if(target.isDead || target.worldObj!=worldObj || target.posX!=tx || target.posY+target.height*.5!=ty
+        if(worldObj!=shotWorld || xCoord+.5!=ox || yCoord+.5!=oy || zCoord+.5!=oz || !owner.hasOwner()
+                || target.isDead || target.worldObj!=worldObj || target.posX!=tx || target.posY+target.height*.5!=ty
                 || target.posZ!=tz || !enabled || export || !worldObj.blockExists(xCoord,yCoord,zCoord)
                 || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this || !worldObj.blockExists(x,y,z)
                 || !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord))return false;
@@ -154,7 +157,29 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         double dx=tx-ox,dy=ty-oy,dz=tz-oz,max=Math.max(Math.abs(dx),Math.max(Math.abs(dy),Math.abs(dz)));
         if(max<=.501)return false;
         double t=.501/max;
-        return worldObj.rayTraceBlocks(Vec3.createVectorHelper(ox+dx*t,oy+dy*t,oz+dz*t),Vec3.createVectorHelper(tx,ty,tz))==null;
+        Vec3 start=Vec3.createVectorHelper(ox+dx*t,oy+dy*t,oz+dz*t),end=Vec3.createVectorHelper(tx,ty,tz);
+        if(worldObj.rayTraceBlocks(start,end)!=null || !clearEntities(target,start,end))return false;
+        // The visibility scan invokes foreign entity methods; reject changed target or tile afterwards.
+        return worldObj==shotWorld && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz && owner.hasOwner()
+                && target.worldObj==worldObj && !target.isDead && target.posX==tx && target.posY+target.height*.5==ty
+                && target.posZ==tz && enabled && !export && worldObj.blockExists(xCoord,yCoord,zCoord)
+                && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord);
+    }
+    /** Other collidable entities block a shot, but are never themselves damaged by this check. */
+    private boolean clearEntities(EntityLivingBase target,Vec3 start,Vec3 end)
+    {
+        AxisAlignedBB bounds=AxisAlignedBB.getBoundingBox(Math.min(start.xCoord,end.xCoord),Math.min(start.yCoord,end.yCoord),Math.min(start.zCoord,end.zCoord),
+                Math.max(start.xCoord,end.xCoord),Math.max(start.yCoord,end.yCoord),Math.max(start.zCoord,end.zCoord)).expand(.01,.01,.01);
+        List<?> candidates=worldObj.getEntitiesWithinAABBExcludingEntity(null,bounds);
+        if(candidates==null || candidates.size()>256)return false;
+        for(Object object:candidates)
+        {
+            if(!(object instanceof Entity))return false;
+            Entity entity=(Entity)object;
+            if(entity==target || entity.isDead || !entity.canBeCollidedWith())continue;
+            if(entity.boundingBox==null || entity.boundingBox.isVecInside(start) || entity.boundingBox.calculateIntercept(start,end)!=null)return false;
+        }
+        return true;
     }
     @Override public void updateEntity()
     {

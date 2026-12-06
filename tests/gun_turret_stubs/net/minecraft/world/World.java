@@ -14,6 +14,9 @@ public class World {
  public boolean isBlockIndirectlyGettingPowered(int x,int y,int z){return powered;}
  public long getTotalWorldTime(){return time;}
  public void markBlockForUpdate(int x,int y,int z){}
+ public List<Entity> getEntitiesWithinAABBExcludingEntity(Entity except,AxisAlignedBB box){
+  List<Entity> out=new ArrayList<Entity>();for(Entity e:entities){e.boundingBox=AxisAlignedBB.getBoundingBox(e.posX-.3,e.posY,e.posZ-.3,e.posX+.3,e.posY+e.height,e.posZ+.3);if(e!=except && e.boundingBox.overlaps(box))out.add(e);}return out;
+ }
  public List<Entity> getEntitiesWithinAABB(Class<?> type,AxisAlignedBB box){
   queries++; List<Entity> out=new ArrayList<Entity>(); for(Entity e:entities) if(type.isInstance(e) && e.posX>=box.a && e.posX<=box.d && e.posY>=box.b && e.posY<=box.e && e.posZ>=box.c && e.posZ<=box.f)out.add(e); return out;
  }

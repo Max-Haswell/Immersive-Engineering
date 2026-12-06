@@ -38,7 +38,7 @@ public final class FeedthroughWorldCheck
     public static boolean canForm(World world,int x,int y,int z,int side,EntityPlayer player)
     {
         if (world==null || world.isRemote || player==null || player.worldObj!=world || side<0 || side>=6
-                || player.getDistanceSq(x+.5,y+.5,z+.5)>64) return false;
+                || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)) return false;
         ForgeDirection direction=ForgeDirection.getOrientation(side);
         int[] xs=new int[3], ys=new int[3], zs=new int[3];
         for (int i=0;i<3;i++)
@@ -49,11 +49,15 @@ public final class FeedthroughWorldCheck
             xs[i]=(int)xx; ys[i]=(int)yy; zs[i]=(int)zz;
             if (!world.blockExists(xs[i],ys[i],zs[i])) return false;
         }
-        ItemStack tool=player.getHeldItem();
+        ItemStack tool=player.getHeldItem(), snapshot=tool==null ? null : tool.copy();
         for (int i=0;i<3;i++)
             if (!player.canPlayerEdit(xs[i],ys[i],zs[i],side,tool)
                     || Protection.cantBreak(player,xs[i],ys[i],zs[i])
                     || Protection.cantInteract(player,tool,xs[i],ys[i],zs[i],side)) return false;
+        // Permission callbacks may move the player, replace the tool, or unload a chunk.
+        if (player.worldObj!=world || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)
+                || player.getHeldItem()!=tool || !ItemStack.areItemStacksEqual(tool,snapshot)) return false;
+        for (int i=0;i<3;i++) if (!world.blockExists(xs[i],ys[i],zs[i])) return false;
         TileEntity a=world.getTileEntity(xs[0],ys[0],zs[0]), b=world.getTileEntity(xs[2],ys[2],zs[2]);
         int type=connectorMetadata(a);
         if (type<0 || type!=connectorMetadata(b) || world.getBlock(xs[0],ys[0],zs[0])!=IEContent.blockMetalDevice

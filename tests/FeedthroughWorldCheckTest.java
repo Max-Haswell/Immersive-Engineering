@@ -43,6 +43,15 @@ public class FeedthroughWorldCheckTest {
         f.world.metas.put(f.last,2); check(!f.check()); f.world.metas.clear();
         f.world.tiles.put(f.last,new TileEntityConnectorMV()); check(!f.check()); f.world.tiles.put(f.last,f.b);
         check(f.check());
+        final Fixture changing=f;
+        Protection.hook=new Runnable(){public void run(){changing.world.unloaded.add(changing.mid);}};
+        check(!f.check());Protection.hook=null;f.world.unloaded.clear();
+        f.player.held=new net.minecraft.item.ItemStack();
+        Protection.hook=new Runnable(){public void run(){changing.player.held.count--;}};
+        check(!f.check());Protection.hook=null;f.player.held=null;
+        Protection.hook=new Runnable(){public void run(){changing.player.distance=100;}};
+        check(!f.check());Protection.hook=null;f.player.distance=0;
+        f.player.distance=Double.NaN;check(!f.check());f.player.distance=0;
         check(!FeedthroughWorldCheck.canForm(f.world,Integer.MAX_VALUE,40,10,5,f.player));
         check(!FeedthroughWorldCheck.canForm(f.world,10,255,10,1,f.player));
     }

@@ -22,8 +22,8 @@ public class GunTurretPrototypeTest {
   tile.worldObj=world;world.tile=tile;
   final EntityPlayer player=new EntityPlayer();player.worldObj=world;
   Monster hostile=new Monster();hostile.worldObj=world;hostile.posX=5;hostile.posY=0;hostile.posZ=0;
-  EntityLivingBase passive=new EntityLivingBase();passive.worldObj=world;passive.posX=1;
-  HostilePlayer victim=new HostilePlayer();victim.worldObj=world;victim.posX=2;
+  EntityLivingBase passive=new EntityLivingBase();passive.worldObj=world;passive.posX=1;passive.posZ=5;
+  HostilePlayer victim=new HostilePlayer();victim.worldObj=world;victim.posX=2;victim.posZ=5;
   world.entities.add(passive);world.entities.add(victim);world.entities.add(hostile);
   ItemStack bullets=new ItemStack(IEContent.itemBullet,3,2);
   check(tile.isItemValidForSlot(0,bullets) && !tile.isItemValidForSlot(1,bullets));
@@ -33,6 +33,11 @@ public class GunTurretPrototypeTest {
   world.blocked=false;Protection.denyDamage=true;tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3);
   Protection.denyDamage=false;world.loaded=false;tile.updateEntity();check(hostile.attacks==0);world.loaded=true;
   world.powered=false;tile.updateEntity();check(hostile.attacks==0);world.powered=true;
+  victim.posZ=.33;tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3 && victim.attacks==0);victim.posZ=5;
+  passive.posZ=.44;tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3);passive.posZ=5;
+  for(int i=0;i<257;i++){net.minecraft.entity.Entity e=new net.minecraft.entity.Entity();e.worldObj=world;e.posX=3;e.posZ=.2;e.collidable=false;world.entities.add(e);}
+  tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3);
+  while(world.entities.size()>3)world.entities.remove(world.entities.size()-1);
   final Monster moving=hostile;
   Protection.hook=new Runnable(){public void run(){moving.posX=6;}};
   tile.updateEntity();Protection.hook=null;check(hostile.attacks==0 && bullets.stackSize==3);hostile.posX=5;
