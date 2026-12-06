@@ -30,6 +30,7 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 	{
 		super.writeEntityToNBT(nbt);
 		this.fake.writeToNBT(nbt);
+		if (this.fluid != null) nbt.setString("ieFluid", this.fluid.getName());
 	}
 
 	@Override
@@ -37,6 +38,8 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 	{
 		super.readEntityFromNBT(nbt);
 		this.fake.readFromNBT(nbt);
+		this.fluid = FluidRegistry.getFluid(nbt.getString("ieFluid"));
+		this.setFluidSynced();
 	}
 	// TODO gamerforEA code end
 
@@ -125,14 +128,14 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 			if (effect != null)
 			{
 				ItemStack thrower = null;
-				EntityPlayer shooter = (EntityPlayer) this.getShooter();
+				EntityPlayer shooter = this.getShooter() instanceof EntityPlayer ? (EntityPlayer) this.getShooter() : null;
 				if (shooter != null)
 					thrower = shooter.getCurrentEquippedItem();
 
 				if (mop.typeOfHit == MovingObjectType.ENTITY)
 				{
 					// TODO gamerforEA code start
-					if (this.fake.cantDamage(mop.entityHit))
+					if (!(mop.entityHit instanceof EntityLivingBase) || this.fake.cantDamage(mop.entityHit))
 						return;
 					// TODO gamerforEA code end
 
@@ -141,7 +144,8 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 				else if (mop.typeOfHit == MovingObjectType.BLOCK)
 				{
 					// TODO gamerforEA code start
-					if (this.fake.cantBreak(mop.blockX, mop.blockY, mop.blockZ))
+					if (this.fake.cantBreak(mop.blockX, mop.blockY, mop.blockZ)
+							|| (effect instanceof ChemthrowerHandler.ChemthrowerEffect_Extinguish && !ChemthrowerImpactGuard.canExtinguish(this.worldObj, mop, this.fake)))
 						return;
 					// TODO gamerforEA code end
 

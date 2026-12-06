@@ -14,7 +14,7 @@ import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 
-/** Experimental solid placeholder, not the upstream model. Available only from the creative tab. */
+/** Experimental single-block turret; collision and connections retain a full-block footprint. */
 public final class BlockGunTurretPrototype extends BlockContainer
 {
     public BlockGunTurretPrototype()
@@ -23,7 +23,11 @@ public final class BlockGunTurretPrototype extends BlockContainer
         setBlockTextureName("immersiveengineering:metal_multiblockTop");setHardness(3f);setResistance(15f);
     }
     @Override public TileEntity createNewTileEntity(World world,int meta){return new TileEntityGunTurretPrototype();}
-    @Override public int getRenderType(){return 0;}
+    @Override public int getRenderType(){return -1;}
+    @Override public boolean isOpaqueCube(){return false;}
+    @Override public boolean renderAsNormalBlock(){return false;}
+    public boolean isSideSolid(net.minecraft.world.IBlockAccess world,int x,int y,int z,net.minecraftforge.common.util.ForgeDirection side)
+    {return side!=null && side!=net.minecraftforge.common.util.ForgeDirection.UNKNOWN;}
     @Override public int getMobilityFlag(){return 2;}
     @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
     {

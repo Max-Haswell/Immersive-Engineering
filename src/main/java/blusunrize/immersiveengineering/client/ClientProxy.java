@@ -279,6 +279,8 @@ public class ClientProxy extends CommonProxy
 		MinecraftForgeClient.registerItemRenderer(net.minecraft.item.Item.getItemFromBlock(IEContent.blockGardenCloche), new blusunrize.immersiveengineering.client.render.ItemRenderGardenCloche());
 		ClientRegistry.bindTileEntitySpecialRenderer(blusunrize.immersiveengineering.common.blocks.metal.TileEntityTeslaCoil.class, new blusunrize.immersiveengineering.client.render.TileRenderTeslaPrototype());
 		MinecraftForgeClient.registerItemRenderer(net.minecraft.item.Item.getItemFromBlock(IEContent.blockTeslaCoilPrototype), new blusunrize.immersiveengineering.client.render.ItemRenderTeslaPrototype());
+		ClientRegistry.bindTileEntitySpecialRenderer(blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype.class, new blusunrize.immersiveengineering.client.render.TileRenderGunTurretPrototype());
+		MinecraftForgeClient.registerItemRenderer(net.minecraft.item.Item.getItemFromBlock(IEContent.blockGunTurretPrototype), new blusunrize.immersiveengineering.client.render.ItemRenderGunTurretPrototype());
 		RenderingRegistry.registerEntityRenderingHandler(EntityRevolvershot.class, new EntityRenderRevolvershot());
 		//DRILL
 		MinecraftForgeClient.registerItemRenderer(IEContent.itemDrill, new ItemRenderDrill());

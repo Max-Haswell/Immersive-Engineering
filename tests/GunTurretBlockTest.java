@@ -16,7 +16,7 @@ public class GunTurretBlockTest {
  public static void main(String[] args){
   BlockGunTurretPrototype b=new BlockGunTurretPrototype(); ItemBlockGunTurretPrototype item=new ItemBlockGunTurretPrototype(b);
   TestWorld w=new TestWorld();EntityPlayer p=new EntityPlayer();p.worldObj=w;ItemStack stack=new ItemStack(b,0);
-  check(b.getRenderType()==0 && b.getMobilityFlag()==2);
+  check(b.getRenderType()==-1 && !b.isOpaqueCube() && !b.renderAsNormalBlock() && b.getMobilityFlag()==2 && b.isSideSolid(null,0,0,0,net.minecraftforge.common.util.ForgeDirection.UP) && !b.isSideSolid(null,0,0,0,net.minecraftforge.common.util.ForgeDirection.UNKNOWN));
   Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
   p.distance=65;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.distance=0;

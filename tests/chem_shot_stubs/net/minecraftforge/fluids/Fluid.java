@@ -1,0 +1,1 @@
+package net.minecraftforge.fluids; public class Fluid { final String name; public Fluid(String name){this.name=name;} public String getName(){return name;} public boolean isGaseous(){return false;} public int getDensity(){return 1000;} public int getTemperature(){return 300;} }

@@ -735,6 +735,44 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('BottlingContainerFill.prepare(empty, this.tank.getFluid())', tile)
         self.assertIn('if (committed != null) this.inventory[i] = committed.copy()', tile)
 
+    def test_chemthrower_shot(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/entities'
+        stubs = list((ROOT / 'tests/chem_shot_stubs').rglob('*.java'))
+        sources = [root / 'ChemthrowerImpactGuard.java', root / 'EntityChemthrowerShot.java', ROOT / 'tests/ChemthrowerShotTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'ChemthrowerShotTest'], check=True)
+
+    def test_chemthrower_impact_guard(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/entities'
+        stubs = list((ROOT / 'tests/chem_guard_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + [root / 'ChemthrowerImpactGuard.java', ROOT / 'tests/ChemthrowerImpactGuardTest.java'])), check=True)
+            subprocess.run(['java', '-cp', output, 'ChemthrowerImpactGuardTest'], check=True)
+        shot = (root / 'EntityChemthrowerShot.java').read_text()
+        for value in ('ChemthrowerImpactGuard.canExtinguish(this.worldObj, mop, this.fake)', 'this.getShooter() instanceof EntityPlayer', 'nbt.setString("ieFluid", this.fluid.getName())', 'FluidRegistry.getFluid(nbt.getString("ieFluid"))'):
+            self.assertIn(value, shot)
+
+    def test_gun_turret_prototype_model(self):
+        import importlib.util
+        tool = ROOT / 'tools/prepare_gun_turret_prototype_model.py'
+        spec = importlib.util.spec_from_file_location('gun_turret_prototype_model', tool)
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        models = ROOT / 'src/main/resources/assets/immersiveengineering/models/gun_turret'
+        self.assertEqual(hashlib.sha256((models / 'gun_turret_upstream.obj').read_bytes()).hexdigest(), '9803d25ccf3ef6bed0d35b7ef53a17731b61352b0fead6b03553f676aab7c147')
+        result = module.convert((models / 'gun_turret_upstream.obj').read_text())
+        self.assertEqual(result, (models / 'gun_turret_prototype.obj').read_text())
+        vertices = [list(map(float, line.split()[1:])) for line in result.splitlines() if line.startswith('v ')]
+        self.assertEqual(len(vertices), 256)
+        self.assertTrue(all(0 <= axis <= 1 for vertex in vertices for axis in vertex))
+        self.assertEqual(sum(line.startswith('f ') for line in result.splitlines()), 158)
+        self.assertIn('o turret', result)
+        texture = ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/metal_device1_gun_turret.png'
+        self.assertEqual(hashlib.sha256(texture.read_bytes()).hexdigest(), '3a1b6ef7dfb57425be709af0f0d907148d26a0461af95940a7487b233636f6a5')
+        proxy = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/ClientProxy.java').read_text()
+        self.assertIn('new blusunrize.immersiveengineering.client.render.TileRenderGunTurretPrototype()', proxy)
+        self.assertIn('new blusunrize.immersiveengineering.client.render.ItemRenderGunTurretPrototype()', proxy)
+
     def test_gun_turret_block(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java'))
