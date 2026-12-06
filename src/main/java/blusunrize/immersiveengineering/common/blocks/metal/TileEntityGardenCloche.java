@@ -85,9 +85,17 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		return stack != null && stack.getItem() == Item.getItemFromBlock(block);
 	}
 
-	private ItemStack[] harvest()
+	private ItemStack[] harvest() { return harvestFor(inventory[1], inventory[0]); }
+	/** Same lookup as the machine, also used by the client recipe viewer. */
+	public static ItemStack[] harvestFor(ItemStack seed, ItemStack soil)
 	{
-		ItemStack soil = inventory[0], seed = inventory[1];
+		ItemStack[] builtin = builtinHarvest(seed, soil);
+		if (builtin != null) return builtin;
+		GardenClocheRecipe extra = GardenClocheRecipe.find(seed, soil);
+		return extra == null ? null : extra.getOutputs();
+	}
+	public static ItemStack[] builtinHarvest(ItemStack seed, ItemStack soil)
+	{
 		if (soil == null || seed == null) return null;
 		Item item = seed.getItem();
 		if (isSoil(soil, Blocks.dirt))
@@ -110,8 +118,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			if (isSeed(seed, Blocks.red_mushroom)) return new ItemStack[]{new ItemStack(Blocks.red_mushroom, 2)};
 			if (isSeed(seed, Blocks.brown_mushroom)) return new ItemStack[]{new ItemStack(Blocks.brown_mushroom, 2)};
 		}
-		GardenClocheRecipe extra = GardenClocheRecipe.find(seed, soil);
-		return extra == null ? null : extra.getOutputs();
+		return null;
 	}
 
 	private static final ClocheOutputPlanner.StackOps<ItemStack> STACK_OPS = new ClocheOutputPlanner.StackOps<ItemStack>()

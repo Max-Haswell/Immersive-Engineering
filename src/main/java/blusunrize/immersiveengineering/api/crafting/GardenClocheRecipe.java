@@ -68,6 +68,10 @@ public final class GardenClocheRecipe
 			if (matches(recipe.seed, seed) && matches(recipe.soil, soil)) return recipe;
 		return null;
 	}
+	/** Snapshot for recipe viewers. Returned inputs and outputs are defensive copies. */
+	public static synchronized List<GardenClocheRecipe> getRecipes() { return new ArrayList<GardenClocheRecipe>(RECIPES); }
+	public ItemStack getSeed() { return seed.copy(); }
+	public ItemStack getSoil() { return soil.copy(); }
 	public ItemStack[] getOutputs() { return copyOutputs(outputs); }
 	public Block getRenderBlock() { return renderBlock; }
 	public int getMaxStage() { return maxStage; }

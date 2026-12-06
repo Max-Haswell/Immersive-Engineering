@@ -982,6 +982,19 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('tile.getFertilizerTicks()', gui)
         self.assertIn('tile.getWaterTank()', gui)
 
+    def test_cloche_nei_recipe_discovery(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java'))
+        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'client/nei/NEIGardenClocheHandler.java', ROOT / 'tests/GardenClocheNEITest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheNEITest'], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        self.assertIn('return harvestFor(inventory[1], inventory[0])', tile)
+        self.assertIn('ItemStack[] builtin = builtinHarvest(seed, soil)', tile)
+        config = (base / 'client/nei/NEIConfig.java').read_text()
+        self.assertIn('registerDualHandler(new NEIGardenClocheHandler())', config)
+
     def test_cloche_extra_crops_and_russian_hemp(self):
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
         for crop in ('pumpkin_seeds', 'melon_seeds', 'nether_wart', 'reeds', 'cactus', 'red_mushroom', 'brown_mushroom'):

@@ -21,6 +21,7 @@ public class NEIConfig implements IConfigureNEI
 
 		registerDualHandler(new NEIBlueprintHandler());
 		
+		registerDualHandler(new NEIGardenClocheHandler());
 		registerDualHandler(new NEICokeOvenHandler());
 		registerDualHandler(new NEIBlastFurnaceHandler());
 
