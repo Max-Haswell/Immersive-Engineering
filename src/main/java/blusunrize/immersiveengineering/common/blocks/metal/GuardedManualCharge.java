@@ -16,7 +16,7 @@ public final class GuardedManualCharge
     }
     private boolean active;
     public boolean isActive() { return active; }
-    public boolean charge(IEnergyStorage source,Context context)
+    public boolean charge(IEnergyStorage source,final Context context)
     {
         if (active || source==null || context==null) return false;
         active=true;
@@ -26,11 +26,13 @@ public final class GuardedManualCharge
         {
             before=source.getEnergyStored(); captured=true;
             if (!context.allowed()) return false;
-            int slot=context.selectedSlot(); ItemStack held=context.held();
+            final int slot=context.selectedSlot(); final ItemStack held=context.held();
             if (slot<0 || slot>=9 || held==null || held.stackSize!=1) return false;
-            ItemStack snapshot=held.copy();
+            final ItemStack snapshot=held.copy();
             if (!stillValid(context,slot,held,snapshot)) return false;
-            MixerChargeItem.Result result=MixerChargeItem.charge(source,held,256);
+            MixerChargeItem.Result result=MixerChargeItem.charge(source,held,256,new MixerChargeItem.Check() {
+                public boolean valid() { return stillValid(context,slot,held,snapshot); }
+            });
             if (result==null || !stillValid(context,slot,held,snapshot)) return false;
             context.replace(slot,result.stack);
             return true;
@@ -38,9 +40,9 @@ public final class GuardedManualCharge
         catch (RuntimeException failure) { return false; }
         finally
         {
-            active=false;
-            // Even if an untrusted item throws or a permission changes after debit, persist the loss.
-            if (captured && source.getEnergyStored()!=before) context.changed();
+            // Keep the guard until notification completes: callbacks can re-enter here too.
+            try { if (captured && source.getEnergyStored()!=before) context.changed(); }
+            finally { active=false; }
         }
     }
     private static boolean stillValid(Context context,int slot,ItemStack held,ItemStack snapshot)

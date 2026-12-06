@@ -11,10 +11,10 @@ public class GuardedManualChargeTest {
   public int getEnergyStored(){return value;} public int getMaxEnergyStored(){return 500;}
  }
  static class State implements GuardedManualCharge.Context {
-  ItemStack item; boolean allowed=true; int slot,dirty,replaced;
+  ItemStack item; boolean allowed=true; int slot,dirty,replaced; Runnable onChanged;
   public boolean allowed(){return allowed;} public int selectedSlot(){return slot;} public ItemStack held(){return item;}
   public void replace(int slot,ItemStack result){check(slot==this.slot);item=result;replaced++;}
-  public void changed(){dirty++;}
+  public void changed(){dirty++;if(onChanged!=null)onChanged.run();}
  }
  static class Battery extends Item implements IEnergyContainerItem {
   Runnable callback;
@@ -37,7 +37,15 @@ public class GuardedManualChargeTest {
   check(!guard.charge(store,state) && store.value==244 && state.item.energy==9 && state.replaced==0);
   store.value=500;state.item=new ItemStack(item);state.replaced=0;
   item.callback=new Runnable(){public void run(){throw new RuntimeException();}};
+  check(!guard.charge(store,state) && store.value==244 && !guard.isActive());
+  item.callback=null;state.onChanged=new Runnable(){public void run(){check(guard.isActive() && !guard.charge(store,state));}};
+  check(guard.charge(store,state) && !guard.isActive());
+  state.onChanged=null; store.value=500; state.item=new ItemStack(new Battery() {
+   public int receiveEnergy(ItemStack s,int n,boolean sim){ if(sim) state.allowed=false; return n; }
+  });
   check(!guard.charge(store,state) && store.value==500 && !guard.isActive());
-  item.callback=null;check(guard.charge(store,state) && !guard.isActive());
+  state.allowed=true; store.value=500; state.item=new ItemStack(item);
+  state.onChanged=new Runnable(){public void run(){throw new RuntimeException();}};
+  try { guard.charge(store,state); throw new AssertionError(); } catch(RuntimeException expected){check(!guard.isActive());}
  }
 }

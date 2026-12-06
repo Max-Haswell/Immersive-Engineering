@@ -33,15 +33,35 @@ public class MixerChargeItemTest {
         ItemStack invalid=new ItemStack(new Battery() {
             public int receiveEnergy(ItemStack stack,int n,boolean sim) { if(!sim) stack.stackSize=64; return n; }
         });
-        check(MixerChargeItem.charge(source,invalid,100)==null && source.energy==200 && invalid.stackSize==1);
+        check(MixerChargeItem.charge(source,invalid,100)==null && source.energy==100 && invalid.stackSize==1);
         ItemStack dishonest=new ItemStack(new Battery() {
             public int receiveEnergy(ItemStack stack,int n,boolean sim) { return n+1; }
         });
-        check(MixerChargeItem.charge(source,dishonest,100)==null && source.energy==200);
+        check(MixerChargeItem.charge(source,dishonest,100)==null && source.energy==100);
         ItemStack overfill=new ItemStack(new Battery() {
             public int receiveEnergy(ItemStack stack,int n,boolean sim) { return sim ? n : n+1; }
         });
-        check(MixerChargeItem.charge(source,overfill,100)==null && source.energy==200);
+        check(MixerChargeItem.charge(source,overfill,100)==null && source.energy==0);
 
+        source.energy=100;
+        ItemStack partial=new ItemStack(new Battery() {
+            public int receiveEnergy(ItemStack stack,int n,boolean sim) { if (!sim) { stack.energy+=40; return 40; } return n; }
+        });
+        r=MixerChargeItem.charge(source,partial,100);
+        check(r!=null && r.transferred==40 && r.stack.energy==40 && source.energy==0);
+        source.energy=100;
+        final Storage sourceForCheck=source;
+        final int[] calls={0};
+        MixerChargeItem.Check revoked=new MixerChargeItem.Check() { public boolean valid() { calls[0]++; return false; } };
+        check(MixerChargeItem.charge(sourceForCheck,new ItemStack(new Battery()),100,revoked)==null && source.energy==100 && calls[0]==1);
+        calls[0]=0;
+        MixerChargeItem.Check revokedAfterDebit=new MixerChargeItem.Check() { public boolean valid() { return ++calls[0]==1; } };
+        check(MixerChargeItem.charge(sourceForCheck,new ItemStack(new Battery()),100,revokedAfterDebit)==null && source.energy==0 && calls[0]==2);
+        source.energy=100;
+        ItemStack throwing=new ItemStack(new Battery() {
+            public int receiveEnergy(ItemStack stack,int n,boolean sim) { if(!sim) throw new RuntimeException(); return n; }
+        });
+        try { MixerChargeItem.charge(source,throwing,100); throw new AssertionError(); }
+        catch(RuntimeException expected) { check(source.energy==0); }
     }
 }

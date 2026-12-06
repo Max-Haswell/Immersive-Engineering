@@ -735,6 +735,13 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('BottlingContainerFill.prepare(empty, this.tank.getFluid())', tile)
         self.assertIn('if (committed != null) this.inventory[i] = committed.copy()', tile)
 
+    def test_turret_target_rules(self):
+        source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source),
+                            str(ROOT / 'tests/TurretTargetRulesTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'TurretTargetRulesTest'], check=True)
+
     def test_fluid_placer_and_feedthrough_preflight(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks'
         sources = [base / 'fluidplacer/FluidPlacerSearch.java', base / 'feedthrough/FeedthroughPreflight.java',

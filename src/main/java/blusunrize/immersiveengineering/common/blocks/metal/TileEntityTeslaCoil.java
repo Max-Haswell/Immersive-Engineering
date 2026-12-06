@@ -80,17 +80,20 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		redstoneInverted=!redstoneInverted; markEnergyChanged(); return true;
 	}
 	/** Explicit player action for recovering RF into the selected item. */
-	public boolean chargeHeldItem(EntityPlayer player)
+	public boolean chargeHeldItem(final EntityPlayer player)
 	{
 		if(emitting || charging || !energyExport || !canManage(player)) return false;
-		int slot=player.inventory.currentItem;
-		net.minecraft.item.ItemStack held=player.getHeldItem();
-		net.minecraft.item.ItemStack snapshot=held==null ? null : held.copy();
+		final int slot=player.inventory.currentItem;
+		final net.minecraft.item.ItemStack held=player.getHeldItem();
+		final net.minecraft.item.ItemStack snapshot=held==null ? null : held.copy();
 		int before=energyStorage.getEnergyStored();
 		charging=true;
 		try
 		{
-			MixerChargeItem.Result result=MixerChargeItem.charge(energyStorage,held,256);
+			MixerChargeItem.Result result=MixerChargeItem.charge(energyStorage,held,256,new MixerChargeItem.Check() {
+				public boolean valid() { return energyExport && canManage(player) && player.inventory.currentItem==slot
+						&& player.getHeldItem()==held && net.minecraft.item.ItemStack.areItemStacksEqual(held,snapshot); }
+			});
 			if(result==null) return false;
 			// Callbacks from foreign item implementations can change the player or world.
 			// Do not overwrite their changes; in this exceptional case the debited RF is lost.
@@ -99,7 +102,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 			player.inventory.setInventorySlotContents(slot,result.stack); player.inventory.markDirty(); return true;
 		}
 		catch (RuntimeException failure) { return false; }
-		finally { charging=false; if(energyStorage.getEnergyStored()!=before) markEnergyChanged(); }
+		finally { try { if(energyStorage.getEnergyStored()!=before) markEnergyChanged(); } finally { charging=false; } }
 	}
 	/** Called by the receiving tube as well as the scanner; never load a chunk. */
 	public boolean canActivate(EntityFluorescentTube tube,boolean pulseLowPower)
