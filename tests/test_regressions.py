@@ -1061,12 +1061,16 @@ class RegressionChecks(unittest.TestCase):
         stubs = ROOT / 'tests/cloche_recipe_stubs/net'
         api = ROOT / 'src/main/java/blusunrize/immersiveengineering/api/crafting/GardenClocheFertilizer.java'
         with tempfile.TemporaryDirectory() as output:
-            sources = [stubs / 'minecraft/item/ItemStack.java', stubs / 'minecraftforge/oredict/OreDictionary.java', api, ROOT / 'tests/GardenClocheFertilizerTest.java']
+            sources = [stubs / 'minecraft/item/ItemStack.java', stubs / 'minecraftforge/oredict/OreDictionary.java', api, METAL / 'GardenClocheThermalFertilizers.java', ROOT / 'tests/GardenClocheFertilizerTest.java', ROOT / 'tests/GardenClocheThermalFertilizersTest.java']
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in sources], check=True)
             subprocess.run(['java', '-cp', output, 'GardenClocheFertilizerTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheThermalFertilizersTest'], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
         self.assertIn('nbt.getBoolean("fertilizerBoost")', tile)
         self.assertIn('GardenClocheFertilizer.findMultiplier(stack)', tile)
+        compat = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat/ThermalExpansionHelper.java').read_text()
+        self.assertIn('GameRegistry.findItemStack("ThermalExpansion", "material", 1)', compat)
+        self.assertIn('GardenClocheThermalFertilizers.register(', compat)
 
     def test_cloche_container_access_and_cocoa_render(self):
         stubs = ROOT / 'tests/cloche_gui_stubs'

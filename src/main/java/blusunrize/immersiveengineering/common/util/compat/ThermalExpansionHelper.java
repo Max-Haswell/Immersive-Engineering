@@ -32,6 +32,8 @@ public class ThermalExpansionHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		blusunrize.immersiveengineering.common.blocks.metal.GardenClocheThermalFertilizers.register(
+				GameRegistry.findItemStack("ThermalExpansion", "material", 1));
 		Block blockFrame = GameRegistry.findBlock("ThermalExpansion", "Frame");
 		if(blockFrame!=null)
 		{
