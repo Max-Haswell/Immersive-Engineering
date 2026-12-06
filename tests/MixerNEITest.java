@@ -29,5 +29,13 @@ public class MixerNEITest {
   FluidContainerRegistry.bucket=new ItemStack(bucket);FluidContainerRegistry.content=fluid("concrete");
   handler.loadCraftingRecipes(new ItemStack(bucket));check(handler.arecipes.size()==1);
   handler.arecipes.clear();handler.loadCraftingRecipes("ieMixer");check(handler.arecipes.size()==1);
+  // The "item" route must check both the item itself and its registered fluid, without duplicate entries.
+  MixerRecipe itemRecipe=MixerRecipe.addRecipe(fluid("other"),fluid("oil"),new Object[]{new ItemStack(bucket)},400);
+  MixerRecipe bothRecipe=MixerRecipe.addRecipe(fluid("other"),fluid("concrete"),new Object[]{new ItemStack(bucket)},400);
+  handler.arecipes.clear();handler.loadUsageRecipes("item",new ItemStack(bucket));
+  check(handler.arecipes.size()==2);
+  handler.arecipes.clear();handler.loadCraftingRecipes("item",new ItemStack(bucket));check(handler.arecipes.size()==1);
+  handler.arecipes.clear();handler.loadUsageRecipes("item",new ItemStack(clay));check(handler.arecipes.size()==1);
+  handler.arecipes.clear();handler.loadUsageRecipes("item");handler.loadCraftingRecipes("item",(Object)null);check(handler.arecipes.isEmpty());
  }
 }

@@ -53,12 +53,15 @@ public final class NEIMixerHandler extends TemplateRecipeHandler
     @Override public void loadCraftingRecipes(String id,Object... values)
     {
         if(getOverlayIdentifier().equals(id)){for(MixerRecipe recipe:MixerRecipe.getRecipes()) add(recipe);return;}
+        if("item".equals(id)) { if(values!=null && values.length>0 && values[0] instanceof ItemStack) loadCraftingRecipes((ItemStack)values[0]); return; }
         FluidStack fluid=fluid(id,values);
         if(fluid!=null){for(MixerRecipe recipe:MixerRecipe.getRecipes()) if(recipe.getFluidOutput().isFluidEqual(fluid)) add(recipe);return;}
         super.loadCraftingRecipes(id,values);
     }
     @Override public void loadUsageRecipes(String id,Object... values)
     {
+        // A filled container can itself be a recipe ingredient as well as a fluid lookup.
+        if("item".equals(id)) { if(values!=null && values.length>0 && values[0] instanceof ItemStack) loadUsageRecipes((ItemStack)values[0]); return; }
         FluidStack fluid=fluid(id,values);
         if(fluid!=null){for(MixerRecipe recipe:MixerRecipe.getRecipes()) if(recipe.getFluidInput().isFluidEqual(fluid)) add(recipe);return;}
         super.loadUsageRecipes(id,values);
