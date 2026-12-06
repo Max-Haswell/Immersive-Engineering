@@ -39,9 +39,16 @@ public final class BlockTeslaCoil extends BlockContainer
 	}
 	@Override public boolean onBlockActivated(World world,int x,int y,int z,EntityPlayer player,int side,float hx,float hy,float hz)
 	{
-		if(player==null || !player.isSneaking() || !Utils.isHammer(player.getHeldItem())) return false;
+		if(player==null || !player.isSneaking()) return false;
+		boolean hammer=Utils.isHammer(player.getHeldItem());
+		boolean rfItem=player.getHeldItem()!=null && player.getHeldItem().getItem() instanceof cofh.api.energy.IEnergyContainerItem;
+		if(!hammer && !rfItem) return false;
 		TileEntity tile=world.getTileEntity(x,y,z); if(!(tile instanceof TileEntityTeslaCoil)) return false;
-		if(!world.isRemote) ((TileEntityTeslaCoil)tile).toggleEnergyExport(player);
+		if(!world.isRemote)
+		{
+			if(hammer) ((TileEntityTeslaCoil)tile).toggleEnergyExport(player);
+			else ((TileEntityTeslaCoil)tile).chargeHeldItem(player);
+		}
 		return true;
 	}
 }

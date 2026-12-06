@@ -6,6 +6,12 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 public class TeslaCoilPrototypeTest {
+ static class Battery extends net.minecraft.item.Item implements cofh.api.energy.IEnergyContainerItem {
+  public int receiveEnergy(net.minecraft.item.ItemStack s,int n,boolean simulate){int accepted=Math.min(n,300-s.energy);if(!simulate)s.energy+=accepted;return accepted;}
+  public int extractEnergy(net.minecraft.item.ItemStack s,int n,boolean simulate){return 0;}
+  public int getEnergyStored(net.minecraft.item.ItemStack s){return s.energy;}
+  public int getMaxEnergyStored(net.minecraft.item.ItemStack s){return 300;}
+ }
  static void check(boolean b){if(!b)throw new AssertionError();}
  public static void main(String[] args){
   World w=new World(); TileEntityTeslaCoil c=new TileEntityTeslaCoil();c.worldObj=w;c.xCoord=16;c.yCoord=64;c.zCoord=16;w.tile=c;
@@ -29,10 +35,29 @@ public class TeslaCoilPrototypeTest {
   check(restored.isEmptyForRemoval()); restored.receiveEnergy(ForgeDirection.UP,200,false); check(!restored.isEmptyForRemoval());
   EntityPlayer actor=new EntityPlayer(); actor.worldObj=w; actor.distance=65; check(!restored.toggleEnergyExport(actor)); actor.distance=0;
   Protection.deny=true; check(!restored.toggleEnergyExport(actor)); Protection.deny=false;
+  actor.inventory.held=new net.minecraft.item.ItemStack(new Battery());
+  check(!restored.chargeHeldItem(actor));
   check(restored.toggleEnergyExport(actor)); check(restored.receiveEnergy(ForgeDirection.UP,10,false)==0);
+  Protection.deny=true;check(!restored.chargeHeldItem(actor));Protection.deny=false;
+  check(restored.chargeHeldItem(actor) && actor.getHeldItem().energy==200 && restored.isEmptyForRemoval());
+  check(!restored.chargeHeldItem(actor));
+  check(restored.toggleEnergyExport(actor));check(restored.receiveEnergy(ForgeDirection.UP,200,false)==200);
+  check(restored.toggleEnergyExport(actor));
   w.time=0;restored.updateEntity();check(t.pulses==2);
   check(restored.extractEnergy(ForgeDirection.UP,1000,true)==200 && restored.getEnergyStored(ForgeDirection.UP)==200);
   check(restored.extractEnergy(ForgeDirection.UP,1000,false)==200 && restored.isEmptyForRemoval());
+  // Malicious item callbacks cannot re-enter charging or replace a changed held slot.
+  check(restored.toggleEnergyExport(actor)); check(restored.receiveEnergy(ForgeDirection.UP,100,false)==100);
+  check(restored.toggleEnergyExport(actor));
+  final TileEntityTeslaCoil guarded=restored; final EntityPlayer guardedActor=actor;
+  actor.inventory.held=new net.minecraft.item.ItemStack(new Battery() {
+   public int receiveEnergy(net.minecraft.item.ItemStack stack,int n,boolean simulate) {
+    if(!simulate) { check(!guarded.chargeHeldItem(guardedActor)); check(!guarded.toggleEnergyExport(guardedActor)); Protection.deny=true; }
+    return super.receiveEnergy(stack,n,simulate);
+   }
+  });
+  check(!restored.chargeHeldItem(actor) && actor.getHeldItem().energy==0 && restored.isEmptyForRemoval());
+  Protection.deny=false;
   restored.writeCustomNBT(saved,false); restored.readCustomNBT(saved,false);
   check(restored.extractEnergy(ForgeDirection.UP,1,false)==0 && restored.receiveEnergy(ForgeDirection.UP,1,false)==1);
  }

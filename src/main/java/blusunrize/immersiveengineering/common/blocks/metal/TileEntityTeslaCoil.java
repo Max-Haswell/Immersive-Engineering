@@ -17,21 +17,44 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 {
 	public final EnergyStorage energyStorage=new EnergyStorage(48000,256,48000);
 	private final Protection.TileOwner owner=new Protection.TileOwner(this);
-	private boolean lowPower,emitting,energyExport;
+	private boolean lowPower,emitting,charging,energyExport;
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
 	public boolean hasOwner() { return owner.hasOwner(); }
 	public void markEnergyChanged() { markDirty(); if(worldObj!=null && !worldObj.isRemote) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord); }
 	public boolean isLowPower() { return lowPower; }
 	/** Do not discard energy or remove the tile while a field callback is in progress. */
-	public boolean isEmptyForRemoval() { return !emitting && energyStorage.getEnergyStored()==0; }
+	public boolean isEmptyForRemoval() { return !emitting && !charging && energyStorage.getEnergyStored()==0; }
+	private boolean canManage(EntityPlayer player)
+	{
+		return worldObj!=null && !worldObj.isRemote && player!=null && player.worldObj==worldObj
+				&& worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this
+				&& player.getDistanceSq(xCoord+.5,yCoord+.5,zCoord+.5)<=64
+				&& player.canPlayerEdit(xCoord,yCoord,zCoord,1,player.getHeldItem())
+				&& !Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,1);
+	}
 	public boolean toggleEnergyExport(EntityPlayer player)
 	{
-		if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj || emitting
-				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
-				|| player.getDistanceSq(xCoord+.5,yCoord+.5,zCoord+.5)>64
-				|| !player.canPlayerEdit(xCoord,yCoord,zCoord,1,player.getHeldItem())
-				|| Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,1)) return false;
+		if(emitting || charging || !canManage(player)) return false;
 		energyExport=!energyExport; markEnergyChanged(); return true;
+	}
+	/** Explicit player action for recovering RF into the selected item. */
+	public boolean chargeHeldItem(EntityPlayer player)
+	{
+		if(emitting || charging || !energyExport || !canManage(player)) return false;
+		int slot=player.inventory.currentItem;
+		net.minecraft.item.ItemStack held=player.getHeldItem();
+		int before=energyStorage.getEnergyStored();
+		charging=true;
+		try
+		{
+			MixerChargeItem.Result result=MixerChargeItem.charge(energyStorage,held,256);
+			if(result==null) return false;
+			// Callbacks from foreign item implementations can change the player or world.
+			// Do not overwrite their changes; in this exceptional case the debited RF is lost.
+			if(!energyExport || !canManage(player) || player.inventory.currentItem!=slot || player.getHeldItem()!=held) return false;
+			player.inventory.setInventorySlotContents(slot,result.stack); player.inventory.markDirty(); return true;
+		}
+		finally { charging=false; if(energyStorage.getEnergyStored()!=before) markEnergyChanged(); }
 	}
 	/** Called by the receiving tube as well as the scanner; never load a chunk. */
 	public boolean canActivate(EntityFluorescentTube tube,boolean pulseLowPower)
@@ -57,7 +80,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	}
 	@Override public void updateEntity()
 	{
-		if(worldObj==null || worldObj.isRemote || energyExport || emitting || !owner.hasOwner() || energyStorage.getEnergyStored()<1
+		if(worldObj==null || worldObj.isRemote || energyExport || emitting || charging || !owner.hasOwner() || energyStorage.getEnergyStored()<1
 				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
 				|| !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)
 				|| (worldObj.getTotalWorldTime()&31)!=((xCoord^zCoord)&31)) return;
@@ -82,12 +105,12 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	@Override public boolean canConnectEnergy(ForgeDirection from) { return from!=null && from!=ForgeDirection.UNKNOWN; }
 	@Override public int receiveEnergy(ForgeDirection from,int amount,boolean simulate)
 	{
-		if(worldObj==null || worldObj.isRemote || !canConnectEnergy(from) || energyExport || amount<=0) return 0;
+		if(worldObj==null || worldObj.isRemote || !canConnectEnergy(from) || energyExport || charging || amount<=0) return 0;
 		int accepted=energyStorage.receiveEnergy(amount,simulate); if(!simulate && accepted>0) markEnergyChanged(); return accepted;
 	}
 	@Override public int extractEnergy(ForgeDirection from,int amount,boolean simulate)
 	{
-		if(worldObj==null || worldObj.isRemote || !canConnectEnergy(from) || !energyExport || emitting || amount<=0) return 0;
+		if(worldObj==null || worldObj.isRemote || !canConnectEnergy(from) || !energyExport || emitting || charging || amount<=0) return 0;
 		int extracted=energyStorage.extractEnergy(Math.min(256,amount),simulate); if(!simulate && extracted>0) markEnergyChanged(); return extracted;
 	}
 	@Override public int getEnergyStored(ForgeDirection from) { return energyStorage.getEnergyStored(); }

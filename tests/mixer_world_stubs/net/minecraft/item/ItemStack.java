@@ -6,6 +6,7 @@ public class ItemStack {
     public boolean isItemEqual(ItemStack other) { return other!=null && item.block==other.item.block && damage==other.damage; }
     public ItemStack copy() { ItemStack out=new ItemStack(item.block,damage);out.stackSize=stackSize;return out; }
     public ItemStack(Block b, int count, int meta) { this(b,meta); stackSize=count; }
+    public ItemStack(Item i) { item=i; damage=0; }
     public ItemStack(Block b, int meta) { item = new Item(b); damage=meta; }
     public Item getItem() { return item; }
     public int getItemDamage() { return damage; }

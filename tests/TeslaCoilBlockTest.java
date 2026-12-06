@@ -6,6 +6,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 public class TeslaCoilBlockTest {
+ static class Battery extends net.minecraft.item.Item implements cofh.api.energy.IEnergyContainerItem {
+  Battery(){super(null);} public int receiveEnergy(ItemStack s,int n,boolean b){return 0;}
+  public int extractEnergy(ItemStack s,int n,boolean b){return 0;}
+  public int getEnergyStored(ItemStack s){return 0;} public int getMaxEnergyStored(ItemStack s){return 0;}
+ }
  static void check(boolean ok){if(!ok)throw new AssertionError();}
  public static void main(String[] args){
   BlockTeslaCoil b=new BlockTeslaCoil();World w=new World();EntityPlayer p=new EntityPlayer();p.worldObj=w;
@@ -15,6 +20,10 @@ public class TeslaCoilBlockTest {
   check(!b.onBlockActivated(w,10,20,30,p,1,0,0,0)); p.sneaking=true;p.held=new ItemStack(b,0);
   check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.toggles==1);
   w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.toggles==1);w.isRemote=false;
+  blusunrize.immersiveengineering.common.util.Utils.hammer=false;p.held=new ItemStack(new Battery());
+  check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.charges==1);
+  w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.charges==1);w.isRemote=false;
+
   // Stale client RF must not prevent sending the break attempt to the server.
   World client=new World();client.isRemote=true;TileEntityTeslaCoil stale=new TileEntityTeslaCoil();stale.empty=false;client.putTile(10,20,30,b,stale);
   check(b.removedByPlayer(client,p,10,20,30,true));

@@ -2,6 +2,8 @@ package net.minecraft.entity.player;
 public class EntityPlayer extends net.minecraft.entity.Entity {
  public boolean edit=true; public double distance;
  public double getDistanceSq(double x,double y,double z){return distance;}
- public Object getHeldItem(){return null;}
+ public final Inventory inventory=new Inventory();
+ public net.minecraft.item.ItemStack getHeldItem(){return inventory.held;}
+ public static class Inventory { public int currentItem; public net.minecraft.item.ItemStack held; public void setInventorySlotContents(int slot,net.minecraft.item.ItemStack stack){held=stack;} public void markDirty(){} }
  public boolean canPlayerEdit(int x,int y,int z,int side,Object held){return edit;}
 }
