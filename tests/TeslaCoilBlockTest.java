@@ -19,12 +19,15 @@ public class TeslaCoilBlockTest {
   check(b.isSideSolid(null,10,20,30,net.minecraftforge.common.util.ForgeDirection.UP));
   check(!b.isSideSolid(null,10,20,30,net.minecraftforge.common.util.ForgeDirection.UNKNOWN));
   c.empty=false;check(!b.removedByPlayer(w,p,10,20,30,true)); b.onBlockExploded(w,10,20,30,new Explosion());check(w.getTileEntity(10,20,30)==c);
-  check(!b.onBlockActivated(w,10,20,30,p,1,0,0,0)); p.sneaking=true;p.held=new ItemStack(b,0);
+  check(!b.onBlockActivated(w,10,20,30,p,1,0,0,0));
+  p.held=new ItemStack(b,0); check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.redstoneToggles==1);
+  p.sneaking=true;
   check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.toggles==1);
   w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.toggles==1);w.isRemote=false;
   blusunrize.immersiveengineering.common.util.Utils.hammer=false;p.held=new ItemStack(new Battery());
   check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.charges==1);
   w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.charges==1);w.isRemote=false;
+  p.held=null;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.lowToggles==1);
 
   // Stale client RF must not prevent sending the break attempt to the server.
   World client=new World();client.isRemote=true;TileEntityTeslaCoil stale=new TileEntityTeslaCoil();stale.empty=false;client.putTile(10,20,30,b,stale);

@@ -10,5 +10,6 @@ public class EntityPlayer {
     public ItemStack getHeldItem() { return held; }
     public boolean isSneaking() { return sneaking; }
     public void openGui(Object mod,int id,net.minecraft.world.World world,int x,int y,int z) { guiOpens++; }
+    public void addChatMessage(net.minecraft.util.ChatComponentTranslation msg) {}
     public boolean canPlayerEdit(int x,int y,int z,int side,ItemStack held) { return edit; }
 }
