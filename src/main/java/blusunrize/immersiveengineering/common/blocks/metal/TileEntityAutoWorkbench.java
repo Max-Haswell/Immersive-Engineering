@@ -122,9 +122,10 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 				}
 				public boolean reserve(ItemStack expected,int count)
 				{
+					if (!allowed(expected)) return false;
 					ItemStack actual=inventory[17];
 					if(count<=0 || actual==null || actual.stackSize!=expected.stackSize || count>actual.stackSize
-							|| !actual.isItemEqual(expected) || !ItemStack.areItemStackTagsEqual(actual,expected) || !allowed(expected)) return false;
+							|| !actual.isItemEqual(expected) || !ItemStack.areItemStackTagsEqual(actual,expected)) return false;
 					actual.stackSize-=count; if(actual.stackSize==0) inventory[17]=null;
 					markDirty(); return true;
 				}

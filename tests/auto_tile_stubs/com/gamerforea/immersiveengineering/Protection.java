@@ -10,6 +10,6 @@ public class Protection {
   public void readFromNBT(net.minecraft.nbt.NBTTagCompound n){owned=n.getBoolean("owned");}
   public void writeToNBT(net.minecraft.nbt.NBTTagCompound n){n.setBoolean("owned",owned);}
  }
- public static boolean deny; public static String deniedPosition;
- public static boolean cantInteract(EntityPlayer p,ItemStack s,int x,int y,int z,int side){return deny || (x+","+y+","+z).equals(deniedPosition);}
+ public static boolean deny; public static String deniedPosition; public static Runnable hook;
+ public static boolean cantInteract(EntityPlayer p,ItemStack s,int x,int y,int z,int side){if(hook!=null)hook.run();return deny || (x+","+y+","+z).equals(deniedPosition);}
 }

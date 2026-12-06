@@ -109,7 +109,13 @@ public class AutoWorkbenchTileTest {
             Protection.deniedPosition=World.key(tx,ty,tz); outputMaster.updateEntity(); check(target.value==null);
             Protection.deniedPosition=World.key(px,py,pz); outputMaster.updateEntity(); check(target.value==null);
             Protection.deniedPosition=null; outputWorld.unloaded.add(World.key(tx,ty,tz)); outputMaster.updateEntity(); check(target.value==null);
-            outputWorld.unloaded.clear(); target.reenter=true; outputMaster.updateEntity();
+            outputWorld.unloaded.clear();
+            final int[] calls={0}; final ItemStack live=outputMaster.getStackInSlot(17);
+            Protection.hook=new Runnable(){public void run(){if(++calls[0]==5)live.stackSize--;}};
+            outputMaster.updateEntity();Protection.hook=null;
+            check(calls[0]>=5 && target.value==null && outputMaster.getStackInSlot(17).stackSize==19);
+            outputMaster.setInventorySlotContents(17,new ItemStack(product,20));
+            target.reenter=true; outputMaster.updateEntity();
             int expectedSide=out[0]>0 ? 4 : out[0]<0 ? 5 : out[2]>0 ? 2 : 3;
             check(target.value.stackSize==16 && outputMaster.getStackInSlot(17).stackSize==4 && target.insertedSide==expectedSide && target.guarded);
             outputMaster.updateEntity(); check(target.value.stackSize==20 && outputMaster.getStackInSlot(17)==null);

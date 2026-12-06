@@ -161,9 +161,10 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 					}
 					public boolean reserve(ItemStack expected,int count)
 					{
+						if (!allowed(expected)) return false;
 						ItemStack actual=inventory[slot];
 						if (count<=0 || actual==null || actual.stackSize!=expected.stackSize || count>actual.stackSize
-								|| !actual.isItemEqual(expected) || !ItemStack.areItemStackTagsEqual(actual,expected) || !allowed(expected)) return false;
+								|| !actual.isItemEqual(expected) || !ItemStack.areItemStackTagsEqual(actual,expected)) return false;
 						actual.stackSize-=count; if(actual.stackSize==0) inventory[slot]=null;
 						markDirty(); return true;
 					}

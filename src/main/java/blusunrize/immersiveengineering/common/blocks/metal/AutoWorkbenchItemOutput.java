@@ -48,6 +48,9 @@ public final class AutoWorkbenchItemOutput
 			ItemStack replacement=old==null ? snapshot.copy() : old.copy(); replacement.stackSize=(old==null ? 0 : old.stackSize)+count;
 			// Debit first. If a target writes and then throws, refunding would duplicate items.
 			if(!source.reserve(snapshot,count)) return 0;
+			// Reservation invokes permission hooks that may revoke access or replace the target slot.
+			// Never overwrite the new state or refund a transfer whose effects are uncertain.
+			if(!source.allowed(snapshot.copy()) || !same(old,target.getStackInSlot(slot))) return 0;
 			target.setInventorySlotContents(slot,replacement);
 			target.markDirty(); return count;
 		}

@@ -6,12 +6,12 @@ public class AutoWorkbenchItemOutputTest {
  static void check(boolean v) { if(!v)throw new AssertionError(); }
  static ItemStack stack(int n,String tag) { return new ItemStack("gear",n,64,tag); }
  static class Source implements AutoWorkbenchItemOutput.Source {
-  ItemStack stack=stack(20,"a"); boolean allowed=true; int checks;
+  ItemStack stack=stack(20,"a"); boolean allowed=true; int checks; Runnable onReserve;
   public ItemStack peek(){return stack;}
   public boolean allowed(ItemStack s){checks++; return allowed;}
   public boolean reserve(ItemStack expected,int n){
    if(stack==null || stack.stackSize!=expected.stackSize || !stack.isItemEqual(expected) || !ItemStack.areItemStackTagsEqual(stack,expected))return false;
-   stack.stackSize-=n; if(stack.stackSize==0)stack=null; return true;
+   stack.stackSize-=n; if(stack.stackSize==0)stack=null; if(onReserve!=null)onReserve.run(); return true;
   }
  }
  static class Target implements ISidedInventory {
@@ -34,6 +34,12 @@ public class AutoWorkbenchItemOutputTest {
   check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==20 && target.slots[0]==null);
   source=new Source();target=new Target();target.source=source;target.changeSource=true;
   check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && target.slots[0]==null);
+  source=new Source();target=new Target();target.source=source;
+  final Source revoked=source; source.onReserve=new Runnable(){public void run(){revoked.allowed=false;}};
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==12 && target.slots[0]==null);
+  source=new Source();target=new Target();target.source=source;
+  final Target replaced=target; source.onReserve=new Runnable(){public void run(){replaced.slots[0]=stack(7,"b");}};
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==12 && target.slots[0].stackSize==7 && target.slots[0].tag.equals("b"));
   source=new Source();target=new Target();target.source=source;target.fail=true;
   try {AutoWorkbenchItemOutput.transfer(source,target,2,8);throw new AssertionError();} catch(RuntimeException expected){}
   check(source.stack.stackSize==12 && target.slots[0].stackSize==8);
