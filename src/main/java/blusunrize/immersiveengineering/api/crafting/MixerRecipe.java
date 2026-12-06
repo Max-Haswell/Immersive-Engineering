@@ -47,8 +47,39 @@ public final class MixerRecipe
 	/** ItemStack ingredients carry their required count; ore dictionary names require one item each. */
 	public static synchronized MixerRecipe addRecipe(FluidStack output, FluidStack input, Object[] items, int energy)
 	{
-		MixerRecipe recipe = new MixerRecipe(output, input, items, energy);
-		RECIPES.add(recipe); return recipe;
+		MixerRecipe recipe = createRecipe(output, input, items, energy);
+		registerRecipe(recipe); return recipe;
+	}
+	/** Construct without registering, for transactional integrations such as MineTweaker. */
+	public static MixerRecipe createRecipe(FluidStack output, FluidStack input, Object[] items, int energy)
+	{
+		return new MixerRecipe(output, input, items, energy);
+	}
+	public static synchronized boolean registerRecipe(MixerRecipe recipe)
+	{
+		if (recipe == null || RECIPES.contains(recipe)) return false;
+		RECIPES.add(recipe); return true;
+	}
+	public static synchronized boolean removeRecipe(MixerRecipe recipe) { return RECIPES.remove(recipe); }
+	/** Positions preserve priority when the scripting system undoes removal in reverse order. */
+	public static final class RemovedRecipe
+	{
+		private final MixerRecipe recipe; private final int index;
+		private RemovedRecipe(MixerRecipe recipe, int index) { this.recipe=recipe; this.index=index; }
+	}
+	public static synchronized List<RemovedRecipe> removeByOutput(FluidStack output)
+	{
+		if (output == null || output.getFluid() == null) throw new IllegalArgumentException("Missing output fluid");
+		List<RemovedRecipe> removed = new ArrayList<RemovedRecipe>();
+		for (int i=RECIPES.size()-1; i>=0; i--)
+			if (RECIPES.get(i).output.isFluidEqual(output)) removed.add(0, new RemovedRecipe(RECIPES.remove(i), i));
+		return removed;
+	}
+	public static synchronized void restoreRemoved(List<RemovedRecipe> removed)
+	{
+		if (removed == null) return;
+		for (RemovedRecipe entry : removed)
+			if (entry != null && !RECIPES.contains(entry.recipe)) RECIPES.add(Math.min(entry.index,RECIPES.size()),entry.recipe);
 	}
 	public static synchronized MixerRecipe findRecipe(FluidStack fluid, ItemStack[] slots)
 	{

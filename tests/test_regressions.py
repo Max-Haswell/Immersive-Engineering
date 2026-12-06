@@ -371,6 +371,16 @@ class RegressionChecks(unittest.TestCase):
         for lang in ('en_US', 'ru_RU'):
             self.assertIn('item.ImmersiveEngineering.fluidContainers.bucketConcrete.name=', (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text())
 
+    def test_mixer_minetweaker_actions(self):
+        root = ROOT / 'src/main/java'
+        base = root / 'blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_mt_stubs').rglob('*.java'))
+        sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java', base / 'common/blocks/metal/MixerProcess.java', base / 'common/util/inventory/MultiFluidTank.java', base / 'common/util/compat/minetweaker/Mixer.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerMineTweakerTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerMineTweakerTest'], check=True)
+        self.assertIn('MineTweakerAPI.registerClass(Mixer.class)', (base / 'common/util/compat/minetweaker/MTHelper.java').read_text())
+
     def test_mixer_nei_discovery(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_nei_stubs').rglob('*.java'))
