@@ -4,7 +4,8 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.inventory.ISidedInventory;
 import net.minecraft.item.ItemStack;
 
-/** Insert a bounded copy without altering the source stack. */
+/** Legacy API: caller must reserve the source before invoking; do not refund after an uncertain write. */
+@Deprecated
 public final class ClocheInventoryTransfer
 {
 	private ClocheInventoryTransfer() {}

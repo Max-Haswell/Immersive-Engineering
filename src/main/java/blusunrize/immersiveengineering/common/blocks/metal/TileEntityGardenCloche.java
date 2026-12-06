@@ -41,6 +41,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private int progress;
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private int facing = 2;
+	private boolean transferringOutput;
 	boolean dismantling;
 	public boolean isDummy() { return getBlockMetadata() == 1 || getBlockMetadata() == 2; }
 	public boolean isFullCloche() { return getBlockMetadata() == BlockGardenCloche.BASE; }
@@ -131,27 +132,44 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	{
 		if (worldObj != null && !worldObj.isRemote && isFullCloche()) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 	}
-	/** Push towards the back of a complete cloche, without loading chunks. */
+	/** Push towards the back without loading chunks or duplicating on receiver callbacks. */
 	private void exportOutput()
 	{
-		if (!isFullCloche() || !owner.hasOwner() || worldObj.getTotalWorldTime() % 8 != 0) return;
-		ForgeDirection back = ForgeDirection.getOrientation(facing).getOpposite();
-		int x = xCoord + back.offsetX, y = yCoord + 1, z = zCoord + back.offsetZ;
+		if (transferringOutput || !isFullCloche() || !owner.hasOwner() || worldObj.getTotalWorldTime() % 8 != 0) return;
+		final ForgeDirection back = ForgeDirection.getOrientation(facing).getOpposite();
+		final int px=xCoord, py=yCoord+1, pz=zCoord;
+		final int x=px+back.offsetX, y=py, z=pz+back.offsetZ;
 		if (!worldObj.blockExists(x, y, z)) return;
-		TileEntity target = worldObj.getTileEntity(x, y, z);
-		if (!(target instanceof IInventory)) return;
-		for (int slot = 3; slot < 7; slot++)
+		final TileEntity target = worldObj.getTileEntity(x, y, z);
+		if (!(target instanceof IInventory) || target == this) return;
+		transferringOutput = true;
+		try
 		{
-			ItemStack source = inventory[slot];
-			if (source == null || !owner.canInteract(source.copy(), x, y, z, facing)) continue;
-			int inserted = ClocheInventoryTransfer.insert((IInventory)target, source, 16, facing);
-			if (inserted > 0)
+			for (int i=3; i<7; i++)
 			{
-				source.stackSize -= inserted;
-				if (source.stackSize <= 0) inventory[slot] = null;
-				markDirty();
+				final int slot=i;
+				AutoWorkbenchItemOutput.transfer(new AutoWorkbenchItemOutput.Source()
+				{
+					public ItemStack peek() { return inventory[slot]; }
+					public boolean allowed(ItemStack stack)
+					{
+						return worldObj!=null && owner.hasOwner() && hasIntactStructure()
+								&& worldObj.blockExists(x,y,z) && worldObj.getTileEntity(x,y,z)==target
+								&& owner.canInteract(stack.copy(),px,py,pz,back.ordinal())
+								&& owner.canInteract(stack.copy(),x,y,z,back.getOpposite().ordinal());
+					}
+					public boolean reserve(ItemStack expected,int count)
+					{
+						ItemStack actual=inventory[slot];
+						if (count<=0 || actual==null || actual.stackSize!=expected.stackSize || count>actual.stackSize
+								|| !actual.isItemEqual(expected) || !ItemStack.areItemStackTagsEqual(actual,expected) || !allowed(expected)) return false;
+						actual.stackSize-=count; if(actual.stackSize==0) inventory[slot]=null;
+						markDirty(); return true;
+					}
+				},(IInventory)target,back.getOpposite().ordinal(),16);
 			}
 		}
+		finally { transferringOutput=false; }
 	}
 	/** Do not grow or export when a linked part is absent or its chunk is unloaded. */
 	public boolean hasIntactStructure()
@@ -171,8 +189,10 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override
 	public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || isDummy() || !hasIntactStructure()) return;
+		if (worldObj == null || worldObj.isRemote || transferringOutput || isDummy() || !hasIntactStructure()) return;
 		exportOutput();
+		// A receiver may have removed the cloche or unloaded its chunk while accepting items.
+		if (!hasIntactStructure()) return;
 		if (worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) return;
 		ItemStack[] results = harvest();
 		if (results == null)

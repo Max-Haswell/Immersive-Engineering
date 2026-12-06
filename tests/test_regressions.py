@@ -790,14 +790,19 @@ class RegressionChecks(unittest.TestCase):
         stubs = ROOT / 'tests/cloche_stubs/net/minecraft'
         with tempfile.TemporaryDirectory() as output:
             sources = [stubs / 'item/ItemStack.java', stubs / 'inventory/IInventory.java',
-                       stubs / 'inventory/ISidedInventory.java', METAL / 'ClocheInventoryTransfer.java',
+                       stubs / 'inventory/ISidedInventory.java', METAL / 'AutoWorkbenchItemOutput.java',
                        ROOT / 'tests/ClocheInventoryTransferTest.java']
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in sources], check=True)
             subprocess.run(['java', '-cp', output, 'ClocheInventoryTransferTest'], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
         protection = (ROOT / 'src/main/java/com/gamerforea/immersiveengineering/Protection.java').read_text()
         self.assertIn('!owner.hasOwner()', tile)
-        self.assertIn('owner.canInteract(source.copy()', tile)
+        self.assertIn('owner.canInteract(stack.copy()', tile)
+        self.assertIn('transferringOutput = true', tile)
+        self.assertIn('worldObj.isRemote || transferringOutput || isDummy()', tile)
+        self.assertIn('finally { transferringOutput=false; }', tile)
+        self.assertIn('worldObj.getTileEntity(x,y,z)==target', tile)
+        self.assertIn('AutoWorkbenchItemOutput.transfer(', tile)
         self.assertIn('worldObj.blockExists(x, y, z)', tile)
         self.assertIn('FakePlayerContainerTileEntity', protection)
         self.assertIn('fake.getProfile() != null', protection)
