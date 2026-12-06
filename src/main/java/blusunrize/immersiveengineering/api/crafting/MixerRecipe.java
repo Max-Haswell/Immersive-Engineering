@@ -84,6 +84,25 @@ public final class MixerRecipe
 			}
 		return MixerIngredientAllocation.allocate(amounts, available, matches);
 	}
+	/** A snapshot for recipe viewers; mutable stacks are copied. */
+	public static synchronized List<MixerRecipe> getRecipes() { return new ArrayList<MixerRecipe>(RECIPES); }
+	public Object[] getIngredients()
+	{
+		Object[] copy = new Object[ingredients.length];
+		for (int i=0; i<copy.length; i++) copy[i] = ingredients[i] instanceof ItemStack ? ((ItemStack)ingredients[i]).copy() : ingredients[i];
+		return copy;
+	}
+	/** Same item rules as planning, independent of the required stack size. */
+	public boolean acceptsIngredient(ItemStack stack)
+	{
+		if (stack == null || stack.getItem() == null || stack.stackSize <= 0 || stack.getItem().hasContainerItem(stack)) return false;
+		for (Object ingredient : ingredients)
+		{
+			Object match = ingredient instanceof String ? OreDictionary.getOres((String)ingredient) : ingredient;
+			if (ApiUtils.stackMatchesObject(stack, match)) return true;
+		}
+		return false;
+	}
 	public FluidStack getFluidInput() { return input.copy(); }
 	public FluidStack getFluidOutput() { return output.copy(); }
 	public int getEnergy() { return energy; }

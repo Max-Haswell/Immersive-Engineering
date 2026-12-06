@@ -1,0 +1,33 @@
+import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
+import blusunrize.immersiveengineering.client.nei.NEIMixerHandler;
+import codechicken.nei.recipe.TemplateRecipeHandler.CachedRecipe;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidContainerRegistry;
+import net.minecraftforge.oredict.OreDictionary;
+
+public class MixerNEITest {
+ static void check(boolean b){if(!b)throw new AssertionError();}
+ static FluidStack fluid(String name){return new FluidStack(name,500,"");}
+ public static void main(String[] args){
+  Item sand=new Item(), clay=new Item(), bucket=new Item();
+  OreDictionary.getOres("sand").add(new ItemStack(sand));
+  Object[] inputs={"sand",new ItemStack(clay,2),"sand","sand","sand","sand","sand","sand",new ItemStack(clay)};
+  MixerRecipe recipe=MixerRecipe.addRecipe(fluid("concrete"),fluid("water"),inputs,3200);
+  check(recipe.acceptsIngredient(new ItemStack(sand)) && recipe.acceptsIngredient(new ItemStack(clay)));
+  check(!recipe.acceptsIngredient(new ItemStack(bucket)));
+  Object[] copy=recipe.getIngredients();((ItemStack)copy[1]).stackSize=99;copy[0]="other";
+  check(((ItemStack)recipe.getIngredients()[1]).stackSize==2 && "sand".equals(recipe.getIngredients()[0]));
+  MixerRecipe.getRecipes().clear();check(MixerRecipe.getRecipes().size()==1);
+  NEIMixerHandler handler=new NEIMixerHandler();handler.loadUsageRecipes(new ItemStack(sand));check(handler.arecipes.size()==1);
+  CachedRecipe cached=handler.arecipes.get(0);check(cached.getIngredients().size()==8 && cached.getIngredients().get(1).item.stackSize==2);
+  handler.cycleticks=80;check(cached.getIngredients().size()==1 && cached.getIngredients().get(0).item.getItem()==clay);
+  handler.drawBackground(0);handler.arecipes.clear();handler.loadCraftingRecipes("liquid",fluid("concrete"));check(handler.arecipes.size()==1);
+  handler.arecipes.clear();handler.loadUsageRecipes("liquid",fluid("water"));check(handler.arecipes.size()==1);
+  handler.arecipes.clear();handler.loadUsageRecipes("liquid",fluid("concrete"));check(handler.arecipes.isEmpty());
+  FluidContainerRegistry.bucket=new ItemStack(bucket);FluidContainerRegistry.content=fluid("concrete");
+  handler.loadCraftingRecipes(new ItemStack(bucket));check(handler.arecipes.size()==1);
+  handler.arecipes.clear();handler.loadCraftingRecipes("ieMixer");check(handler.arecipes.size()==1);
+ }
+}

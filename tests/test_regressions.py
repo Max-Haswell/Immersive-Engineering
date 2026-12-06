@@ -371,6 +371,15 @@ class RegressionChecks(unittest.TestCase):
         for lang in ('en_US', 'ru_RU'):
             self.assertIn('item.ImmersiveEngineering.fluidContainers.bucketConcrete.name=', (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text())
 
+    def test_mixer_nei_discovery(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_nei_stubs').rglob('*.java'))
+        sources = [root / 'api/crafting/MixerRecipe.java', root / 'api/crafting/MixerIngredientAllocation.java', root / 'client/nei/NEIMixerHandler.java', ROOT / 'tests/MixerNEITest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerNEITest'], check=True)
+        self.assertIn('registerDualHandler(new NEIMixerHandler())', (root / 'client/nei/NEIConfig.java').read_text())
+
     def test_mixer_concrete_recipe(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
