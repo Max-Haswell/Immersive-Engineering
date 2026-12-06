@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.blocks.metal; import net.minecraft.tileentity.TileEntity; public class TileEntityConnectorLV extends TileEntity { public int facing,energyStored,currentTickAccepted; public Object limiter; public Object getCableLimiter(Object target){return limiter;} }

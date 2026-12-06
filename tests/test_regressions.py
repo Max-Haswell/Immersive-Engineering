@@ -696,6 +696,17 @@ class RegressionChecks(unittest.TestCase):
             for test in ('FluidPlacerSearchTest', 'FeedthroughPreflightTest'):
                 subprocess.run(['java', '-cp', output, test], check=True)
 
+    def test_feedthrough_world_and_fluid_transaction(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks'
+        stubs = ROOT / 'tests/feedthrough_world_stubs'
+        sources = list(stubs.rglob('*.java')) + [base / 'feedthrough/FeedthroughPreflight.java',
+                   base / 'feedthrough/FeedthroughWorldCheck.java', base / 'fluidplacer/FluidPlacementTransaction.java',
+                   ROOT / 'tests/FeedthroughWorldCheckTest.java', ROOT / 'tests/FluidPlacementTransactionTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            for test in ('FeedthroughWorldCheckTest', 'FluidPlacementTransactionTest'):
+                subprocess.run(['java', '-cp', output, test], check=True)
+
     def test_garden_cloche_integrity(self):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(METAL / 'GardenClocheIntegrity.java'), str(ROOT / 'tests/GardenClocheIntegrityTest.java')], check=True)

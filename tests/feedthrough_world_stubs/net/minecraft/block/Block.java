@@ -1,0 +1,1 @@
+package net.minecraft.block; public class Block { public boolean opaque=true, normal=true, tile=false; public boolean isOpaqueCube(){return opaque;} public boolean renderAsNormalBlock(){return normal;} public boolean hasTileEntity(int meta){return tile;} }
