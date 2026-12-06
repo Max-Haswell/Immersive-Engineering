@@ -452,6 +452,24 @@ class RegressionChecks(unittest.TestCase):
         for value in ('player.worldObj!=world', 'player.canPlayerEdit', 'Protection.cantBreak', 'Protection.cantInteract', '.setOwner(player)'):
             self.assertIn(value, item)
 
+    def test_tesla_prototype_model(self):
+        import importlib.util
+        tool = ROOT / 'tools/prepare_tesla_prototype_model.py'
+        spec = importlib.util.spec_from_file_location('tesla_prototype_model', tool)
+        module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+        models = ROOT / 'src/main/resources/assets/immersiveengineering/models/tesla_coil'
+        result = module.convert((models / 'teslacoil_upstream.obj').read_text())
+        self.assertEqual(result, (models / 'teslacoil_prototype.obj').read_text())
+        vertices = [list(map(float, line.split()[1:])) for line in result.splitlines() if line.startswith('v ')]
+        self.assertEqual(len(vertices), 112)
+        for v in vertices:
+            self.assertTrue(all(0 <= axis <= 1 for axis in v))
+        self.assertEqual(sum(line.startswith('f ') for line in result.splitlines()), 76)
+        self.assertIn('o coil', result)
+        proxy = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/ClientProxy.java').read_text()
+        self.assertIn('new blusunrize.immersiveengineering.client.render.TileRenderTeslaPrototype()', proxy)
+        self.assertIn('new blusunrize.immersiveengineering.client.render.ItemRenderTeslaPrototype()', proxy)
+
     def test_tesla_prototype_registration(self):
         content = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text()
         self.assertIn('ItemBlockTeslaCoil.class, "teslaCoilPrototype"', content)

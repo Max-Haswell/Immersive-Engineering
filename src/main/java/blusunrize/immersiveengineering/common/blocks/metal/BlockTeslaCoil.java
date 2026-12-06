@@ -19,7 +19,12 @@ public final class BlockTeslaCoil extends BlockContainer
 		setBlockTextureName("immersiveengineering:metal_device1_teslacoil"); setHardness(3f); setResistance(15f);
 	}
 	@Override public TileEntity createNewTileEntity(World world,int meta) { return new TileEntityTeslaCoil(); }
-	@Override public int getRenderType() { return 0; }
+	@Override public int getRenderType() { return -1; }
+	@Override public boolean isOpaqueCube() { return false; }
+	@Override public boolean renderAsNormalBlock() { return false; }
+	/** The original full-block prototype supported connectors on every face. */
+	public boolean isSideSolid(net.minecraft.world.IBlockAccess world,int x,int y,int z,net.minecraftforge.common.util.ForgeDirection side)
+	{ return side!=null && side!=net.minecraftforge.common.util.ForgeDirection.UNKNOWN; }
 	@Override public int getMobilityFlag() { return 2; }
 	@Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean willHarvest)
 	{

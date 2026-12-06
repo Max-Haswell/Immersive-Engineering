@@ -15,7 +15,9 @@ public class TeslaCoilBlockTest {
  public static void main(String[] args){
   BlockTeslaCoil b=new BlockTeslaCoil();World w=new World();EntityPlayer p=new EntityPlayer();p.worldObj=w;
   TileEntityTeslaCoil c=new TileEntityTeslaCoil();w.putTile(10,20,30,b,c);
-  check(b.createNewTileEntity(w,0) instanceof TileEntityTeslaCoil && b.getMobilityFlag()==2 && b.getRenderType()==0);
+  check(b.createNewTileEntity(w,0) instanceof TileEntityTeslaCoil && b.getMobilityFlag()==2 && b.getRenderType()==-1 && !b.isOpaqueCube() && !b.renderAsNormalBlock());
+  check(b.isSideSolid(null,10,20,30,net.minecraftforge.common.util.ForgeDirection.UP));
+  check(!b.isSideSolid(null,10,20,30,net.minecraftforge.common.util.ForgeDirection.UNKNOWN));
   c.empty=false;check(!b.removedByPlayer(w,p,10,20,30,true)); b.onBlockExploded(w,10,20,30,new Explosion());check(w.getTileEntity(10,20,30)==c);
   check(!b.onBlockActivated(w,10,20,30,p,1,0,0,0)); p.sneaking=true;p.held=new ItemStack(b,0);
   check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.toggles==1);
