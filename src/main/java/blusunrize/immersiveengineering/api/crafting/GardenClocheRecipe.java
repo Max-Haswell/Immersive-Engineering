@@ -12,10 +12,11 @@ public final class GardenClocheRecipe
 	private static final List<GardenClocheRecipe> RECIPES = new ArrayList<GardenClocheRecipe>();
 	private final ItemStack seed, soil;
 	private final ItemStack[] outputs;
-	private final Block renderBlock;
+	private final Block renderBlock, renderTop;
 	private final int maxStage;
-	private GardenClocheRecipe(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block renderBlock, int maxStage)
+	private GardenClocheRecipe(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block renderBlock, int maxStage, Block renderTop)
 	{
+		this.renderTop = renderTop;
 		this.seed = seed.copy(); this.soil = soil.copy();
 		this.outputs = copyOutputs(outputs);
 		this.renderBlock = renderBlock; this.maxStage = maxStage;
@@ -29,7 +30,15 @@ public final class GardenClocheRecipe
 		for (ItemStack output : outputs)
 			if (output == null || output.getItem() == null || output.stackSize <= 0 || output.stackSize > output.getMaxStackSize())
 				throw new IllegalArgumentException("Invalid garden cloche output");
-		RECIPES.add(new GardenClocheRecipe(seed, soil, outputs, renderBlock, maxStage));
+		RECIPES.add(new GardenClocheRecipe(seed, soil, outputs, renderBlock, maxStage, null));
+	}
+	/** Register a stacked plant with a distinct top block; both render blocks must exist. */
+	public static synchronized void registerStacked(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block stem, Block top)
+	{
+		if (stem == null || top == null) throw new IllegalArgumentException("Missing stacked cloche plant blocks");
+		// Reuse the normal validation, then replace only the newly appended recipe.
+		register(seed, soil, outputs, stem, 0);
+		RECIPES.set(RECIPES.size()-1, new GardenClocheRecipe(seed, soil, outputs, stem, 0, top));
 	}
 	private static ItemStack[] copyOutputs(ItemStack[] values)
 	{
@@ -62,4 +71,6 @@ public final class GardenClocheRecipe
 	public ItemStack[] getOutputs() { return copyOutputs(outputs); }
 	public Block getRenderBlock() { return renderBlock; }
 	public int getMaxStage() { return maxStage; }
+	/** Null for the original cross-plane renderer. */
+	public Block getRenderTop() { return renderTop; }
 }

@@ -60,6 +60,12 @@ public class EtFuturumHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		Block chorusFlower = GameRegistry.findBlock("etfuturum", "chorus_flower");
+		Block chorusStem = GameRegistry.findBlock("etfuturum", "chorus_plant");
+		ItemStack chorusFruit = GameRegistry.findItemStack("etfuturum", "chorus_fruit", 1);
+		if (chorusFlower != null && net.minecraft.item.Item.getItemFromBlock(chorusFlower) != null)
+			blusunrize.immersiveengineering.common.blocks.metal.GardenClocheVanillaRecipes.registerChorus(
+				new ItemStack(chorusFlower), new ItemStack(Blocks.end_stone), chorusFruit, chorusStem, chorusFlower);
 		// EFR registers these only when beetroot is enabled. Older Et Futurum
 		// variants lacking any component simply skip this optional recipe.
 		ItemStack seed = GameRegistry.findItemStack("etfuturum", "beetroot_seeds", 1);

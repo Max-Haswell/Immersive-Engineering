@@ -14,6 +14,14 @@ if not files:
     raise SystemExit('No release JARs found')
 message = subprocess.check_output(['git', 'log', '-1', '--format=%B', commit], text=True)
 subject = ' '.join(message.splitlines()[0].split())
+repository = os.environ.get('GITHUB_REPOSITORY', 'Max-Haswell/Immersive-Engineering')
+
+def change_table(entries):
+    description = '<br>'.join(line[2:].replace('|', '&#124;') for line in entries.splitlines() if line.strip())
+    return ('| # | Коммит | Описание изменения |\n'
+            '|---|---|---|\n'
+            '| 1 | [{short}](https://github.com/{repository}/commit/{commit}) | {description} |'
+            .format(short=commit[:7], repository=repository, commit=commit, description=description))
 
 
 def changes_for_version(version):
@@ -53,7 +61,7 @@ if branch in ('1.7.10', 'arena/7b85b4be-immersive-engineering'):
 4. Установите на сервер [EventHelper](https://github.com/Max-Haswell/EventHelper/releases). Клиентская сборка не требует EventHelper.
 5. Удалите предыдущие версии Immersive Engineering из соответствующих папок `mods` и перезапустите клиент и сервер.
 
-'''.format(version=version, changes=changes_for_version(version), client=clients[0], server=servers[0])
+'''.format(version=version, changes=change_table(changes_for_version(version)), client=clients[0], server=servers[0])
 else:
     if len(files) != 1:
         raise SystemExit('Expected exactly one Minecraft 1.12.2 JAR')
@@ -62,12 +70,12 @@ else:
 
 ## Внесённые изменения
 
-Последний коммит сборки: {subject} (`{short}`).
+{changes}
 
 ## Установка
 
 Установите Minecraft 1.12.2 и совместимый Forge, затем поместите `{jar}` в папку `mods` и удалите предыдущую версию мода.
 
-'''.format(subject=subject, short=commit[:7], jar=files[0].name, commit=commit, run_id=run_id, attempt=run_attempt)
+'''.format(changes=change_table('- ' + subject), jar=files[0].name)
 pathlib.Path('release-jars/RELEASE_NOTES.md').write_text(body, encoding='utf-8')
 print(title)

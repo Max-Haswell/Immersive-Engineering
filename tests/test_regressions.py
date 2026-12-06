@@ -1094,16 +1094,17 @@ class RegressionChecks(unittest.TestCase):
                        stubs / 'minecraftforge/oredict/OreDictionary.java',
                        ROOT / 'src/main/java/blusunrize/immersiveengineering/api/crafting/GardenClocheRecipe.java',
                        METAL / 'GardenClocheVanillaRecipes.java', ROOT / 'tests/GardenClocheRecipeTest.java',
-                       ROOT / 'tests/GardenClocheCocoaTest.java']
+                       ROOT / 'tests/GardenClocheCocoaTest.java', ROOT / 'tests/GardenClocheChorusTest.java']
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in sources], check=True)
             subprocess.run(['java', '-cp', output, 'GardenClocheRecipeTest'], check=True)
             subprocess.run(['java', '-cp', output, 'GardenClocheCocoaTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheChorusTest'], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
         self.assertIn('GardenClocheRecipe.find(seed, soil)', tile)
         self.assertIn('GardenClocheRecipe.isSeed(stack)', tile)
         self.assertIn('GardenClocheRecipe.isSoil(stack)', tile)
 
-    def test_release_notes_do_not_show_commit_hash(self):
+    def test_release_notes_show_commit_table(self):
         commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip()
         with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
             release = Path(tmp) / 'release-jars'
@@ -1115,18 +1116,18 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')],
                            cwd=tmp, env=env, check=True, capture_output=True)
             notes = (release / 'RELEASE_NOTES.md').read_text()
-            self.assertNotIn(commit[:7], notes)
+            self.assertIn('[{}](https://github.com/Max-Haswell/Immersive-Engineering/commit/{})'.format(commit[:7], commit), notes)
             self.assertNotIn('Последний коммит', notes)
             self.assertIn('EventHelper', notes)
             self.assertIn('Immersive.Engineering-v0.7.11-client.jar', notes)
             self.assertIn('Immersive.Engineering-v0.7.11-server.jar', notes)
-            self.assertIn('## Внесённые изменения\n\n- ', notes)
+            self.assertIn('## Внесённые изменения\n\n| # | Коммит | Описание изменения |', notes)
             custom = Path(tmp) / 'changes'; custom.mkdir()
             (custom / '0.7.11.md').write_text('- Первое изменение.\n- Второе изменение.\n', encoding='utf-8')
             env['RELEASE_NOTES_DIR'] = str(custom)
             subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')], cwd=tmp, env=env, check=True, capture_output=True)
             curated = (release / 'RELEASE_NOTES.md').read_text()
-            self.assertIn('- Первое изменение.\n- Второе изменение.', curated)
+            self.assertIn('Первое изменение.<br>Второе изменение.', curated)
             (custom / '0.7.11.md').write_text('Не список', encoding='utf-8')
             invalid = subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')], cwd=tmp, env=env, capture_output=True)
             self.assertNotEqual(invalid.returncode, 0)

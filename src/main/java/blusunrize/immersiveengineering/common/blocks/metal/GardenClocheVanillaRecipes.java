@@ -8,6 +8,14 @@ import net.minecraft.item.ItemStack;
 public final class GardenClocheVanillaRecipes
 {
     private GardenClocheVanillaRecipes() {}
+    /** Optional EFR components are independently nullable when disabled. */
+    public static boolean registerChorus(ItemStack flower, ItemStack endStone, ItemStack fruit, Block stem, Block top)
+    {
+        if (flower == null || flower.getItem() == null || endStone == null || endStone.getItem() == null
+                || fruit == null || fruit.getItem() == null || stem == null || top == null) return false;
+        GardenClocheRecipe.registerStacked(flower, endStone, new ItemStack[]{fruit}, stem, top);
+        return true;
+    }
     public static void registerCocoa(ItemStack cocoa, ItemStack jungleLog, Block cocoaPlant)
     {
         if (cocoa == null || jungleLog == null || cocoaPlant == null) throw new IllegalArgumentException("Missing cocoa recipe");

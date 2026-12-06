@@ -54,6 +54,7 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		Item item = seed.getItem();
 		float growth = tile.getProgress() / (float)TileEntityGardenCloche.MAX_PROGRESS;
 		Block plant = null;
+		GardenClocheRecipe customRecipe = null;
 		int stage = Math.min(7, Math.round(growth * 7));
 		if (item == Items.wheat_seeds) plant = Blocks.wheat;
 		else if (item == Items.carrot) plant = Blocks.carrots;
@@ -68,8 +69,8 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		else if (item == Item.getItemFromBlock(Blocks.brown_mushroom)) { plant = Blocks.brown_mushroom; stage = 0; }
 		if (plant == null)
 		{
-			GardenClocheRecipe recipe = GardenClocheRecipe.find(seed, soil);
-			if (recipe != null) { plant = recipe.getRenderBlock(); stage = Math.round(growth * recipe.getMaxStage()); }
+			customRecipe = GardenClocheRecipe.find(seed, soil);
+			if (customRecipe != null) { plant = customRecipe.getRenderBlock(); stage = Math.round(growth * customRecipe.getMaxStage()); }
 		}
 		if (plant == null) return;
 		ClientUtils.bindAtlas(0);
@@ -93,7 +94,19 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		IIcon icon = plant.getIcon(0, cocoa ? Math.min(2, stage)*4 : stage);
 		boolean cactus = item == Item.getItemFromBlock(Blocks.cactus);
 		boolean stacked = cactus || item == Items.reeds;
-		if (stacked)
+		if (customRecipe != null && customRecipe.getRenderTop() != null)
+		{
+			// A compact three-section approximation of the original chorus plant.
+			double section=.46, bottom=1.065+(growth-1)*section;
+			IIcon flower = customRecipe.getRenderTop().getIcon(2, 0);
+			for (int i=0; i<3; i++)
+			{
+				double low=Math.max(1.065,bottom+i*section), high=bottom+(i+1)*section;
+				if (high>low) drawBox(tess, i==2 ? flower : icon, i==2 ? flower : icon,
+						.30,low,.30,.70,high,.70);
+			}
+		}
+		else if (stacked)
 		{
 			// As in the 1.12 handler, two scaled sections slide upwards as growth advances.
 			double section = .6875;
