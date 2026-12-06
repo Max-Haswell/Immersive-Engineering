@@ -1001,6 +1001,22 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('tile.getFertilizerTicks()', gui)
         self.assertIn('tile.getWaterTank()', gui)
 
+    def test_cloche_custom_crop_visual_and_growth_priority(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java'))
+        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'common/blocks/metal/GardenClocheCropSelection.java', ROOT / 'tests/GardenClocheCropSelectionTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheCropSelectionTest'], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        render = (base / 'client/render/TileRenderGardenCloche.java').read_text()
+        self.assertIn('GardenClocheCropSelection.builtinStem(inventory[1], builtinHarvest(inventory[1], inventory[0]) != null)', tile)
+        self.assertIn('GardenClocheCropSelection.additional(seed, soil, builtin)', render)
+        self.assertIn('GardenClocheCropSelection.builtinStem(seed, builtin)', render)
+        self.assertIn('boolean cactus = builtin &&', render)
+        self.assertIn('builtin && item == Items.reeds', render)
+        self.assertIn('builtin && item == IEContent.itemSeeds', render)
+
     def test_cloche_nei_recipe_discovery(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java'))
@@ -1082,7 +1098,7 @@ class RegressionChecks(unittest.TestCase):
     def test_cloche_stacked_and_stem_rendering(self):
         renderer = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGardenCloche.java').read_text()
         self.assertIn('drawBox(tess, plant.getIcon(2, 0), plant.getIcon(1, 0)', renderer)
-        self.assertIn('item == Items.pumpkin_seeds || item == Items.melon_seeds) && growth > .5f', renderer)
+        self.assertIn('GardenClocheCropSelection.builtinStem(seed, builtin) && growth > .5f', renderer)
         self.assertIn('double bottom = 1.065 + (growth-1)*section', renderer)
 
     def test_cloche_et_futurum_beetroot(self):

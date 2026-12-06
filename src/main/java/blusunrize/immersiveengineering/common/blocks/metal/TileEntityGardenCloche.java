@@ -215,7 +215,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (fertilizerTicks <= 0 && (water.getFluidAmount() < 250 || liquidMultiplier <= 0f)) return;
 		float solidMultiplier = fertilizerMultiplier(inventory[2]);
 		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : Math.min(4f, liquidMultiplier * Math.max(1f, solidMultiplier));
-		boolean stem = inventory[1].getItem() == Items.pumpkin_seeds || inventory[1].getItem() == Items.melon_seeds;
+		boolean stem = GardenClocheCropSelection.builtinStem(inventory[1], builtinHarvest(inventory[1], inventory[0]) != null);
 		int nextProgress = GardenClocheLogic.grow(progress, stem, multiplier, MAX_PROGRESS);
 		List<ItemStack> planned = nextProgress >= MAX_PROGRESS ? planOutput(results) : null;
 		if (nextProgress >= MAX_PROGRESS && planned == null) return;

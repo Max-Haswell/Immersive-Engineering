@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.client.renderer.Tessellator;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
+import blusunrize.immersiveengineering.common.blocks.metal.GardenClocheCropSelection;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
@@ -54,9 +55,12 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		Item item = seed.getItem();
 		float growth = tile.getProgress() / (float)TileEntityGardenCloche.MAX_PROGRESS;
 		Block plant = null;
-		GardenClocheRecipe customRecipe = null;
+		boolean builtin = TileEntityGardenCloche.builtinHarvest(seed, soil) != null;
+		GardenClocheRecipe customRecipe = GardenClocheCropSelection.additional(seed, soil, builtin);
 		int stage = Math.min(7, Math.round(growth * 7));
-		if (item == Items.wheat_seeds) plant = Blocks.wheat;
+		if (customRecipe != null) { plant = customRecipe.getRenderBlock(); stage = Math.round(growth * customRecipe.getMaxStage()); }
+		else if (!builtin) return;
+		else if (item == Items.wheat_seeds) plant = Blocks.wheat;
 		else if (item == Items.carrot) plant = Blocks.carrots;
 		else if (item == Items.potato) plant = Blocks.potatoes;
 		else if (item == Items.nether_wart) { plant = Blocks.nether_wart; stage = Math.min(3, Math.round(growth * 3)); }
@@ -67,11 +71,6 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		else if (item == Item.getItemFromBlock(Blocks.cactus)) { plant = Blocks.cactus; stage = 0; }
 		else if (item == Item.getItemFromBlock(Blocks.red_mushroom)) { plant = Blocks.red_mushroom; stage = 0; }
 		else if (item == Item.getItemFromBlock(Blocks.brown_mushroom)) { plant = Blocks.brown_mushroom; stage = 0; }
-		if (plant == null)
-		{
-			customRecipe = GardenClocheRecipe.find(seed, soil);
-			if (customRecipe != null) { plant = customRecipe.getRenderBlock(); stage = Math.round(growth * customRecipe.getMaxStage()); }
-		}
 		if (plant == null) return;
 		ClientUtils.bindAtlas(0);
 		GL11.glDisable(GL11.GL_LIGHTING);
@@ -92,8 +91,8 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		}
 		boolean cocoa = plant == Blocks.cocoa;
 		IIcon icon = plant.getIcon(0, cocoa ? Math.min(2, stage)*4 : stage);
-		boolean cactus = item == Item.getItemFromBlock(Blocks.cactus);
-		boolean stacked = cactus || item == Items.reeds;
+		boolean cactus = builtin && item == Item.getItemFromBlock(Blocks.cactus);
+		boolean stacked = cactus || (builtin && item == Items.reeds);
 		if (customRecipe != null && customRecipe.getRenderTop() != null)
 		{
 			// A compact three-section approximation of the original chorus plant.
@@ -129,12 +128,12 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 			drawBox(tess, icon, icon, .5-size/2, 1.4, .42-size, .5+size/2, 1.4+size, .42);
 		}
 		else if (icon != null) drawCross(tess, icon, 1.065, .875);
-		if (item == IEContent.itemSeeds && stage == 4)
+		if (builtin && item == IEContent.itemSeeds && stage == 4)
 		{
 			IIcon top = plant.getIcon(0, 5);
 			if (top != null) drawCross(tess, top, 1.94, .6875);
 		}
-		if ((item == Items.pumpkin_seeds || item == Items.melon_seeds) && growth > .5f)
+		if (GardenClocheCropSelection.builtinStem(seed, builtin) && growth > .5f)
 		{
 			Block fruit = item == Items.pumpkin_seeds ? Blocks.pumpkin : Blocks.melon_block;
 			double size = (growth - .5) * .5;
