@@ -14,8 +14,8 @@ import net.minecraftforge.oredict.OreDictionary;
 public class MixerMineTweakerTest {
  static void check(boolean b){if(!b)throw new AssertionError();}
  static class Liquid implements ILiquidStack {FluidStack f;Liquid(String name){f=new FluidStack(name,500,"");}public FluidStack getFluid(){return f;} }
- static class Stack implements IItemStack {ItemStack stack;Stack(ItemStack s){stack=s;}public ItemStack getStack(){return stack;} }
- static class Ore implements IOreDictEntry {public String getName(){return "sand";} }
+ static class Stack implements IItemStack {ItemStack stack;Stack(ItemStack s){stack=s;}public ItemStack getStack(){return stack;}public int getAmount(){return stack.stackSize;} }
+ static class Ore implements IOreDictEntry {public String getName(){return "sand";}public int getAmount(){return 1;} }
  static class Energy implements IEnergyStorage {public int receiveEnergy(int n,boolean s){return 0;}public int extractEnergy(int n,boolean s){return n;}public int getEnergyStored(){return 100000;}public int getMaxEnergyStored(){return 100000;} }
  public static void main(String[] args){
   Item a=new Item(),sand=new Item();OreDictionary.getOres("sand").add(new ItemStack(sand));
@@ -27,9 +27,20 @@ public class MixerMineTweakerTest {
   check(MixerRecipe.getRecipes().size()==4);
   MixerRecipe r3=MixerRecipe.getRecipes().get(3);
   check(r3.plan(water,new ItemStack[]{new ItemStack(a,2),new ItemStack(sand,2)})!=null);
-  Mixer.addRecipe(new Liquid("bad"),new Liquid("water"),new IIngredient[]{new IIngredient(){}},800);
+  Mixer.addRecipe(new Liquid("bad"),new Liquid("water"),new IIngredient[]{new IIngredient(){public int getAmount(){return 1;}}},800);
   Mixer.addRecipe(new Liquid("bad"),new Liquid("water"),new IIngredient[]{new Ore()},0);
   check(MineTweakerAPI.actions.size()==1);
+  Mixer.addRecipe(new Liquid("counted"),new Liquid("water"),new IIngredient[]{new IngredientStack(new Ore(),3),new IngredientStack(new Stack(new ItemStack(a)),2)},400);
+  check(MineTweakerAPI.actions.size()==2);
+  MixerRecipe counted=MixerRecipe.getRecipes().get(4);
+  check(counted.plan(water,new ItemStack[]{new ItemStack(sand,3),new ItemStack(a,2)})!=null);
+  check(counted.plan(water,new ItemStack[]{new ItemStack(sand,2),new ItemStack(a,2)})==null);
+  check(counted.plan(water,new ItemStack[]{new ItemStack(sand,3),new ItemStack(a,1)})==null);
+  Mixer.addRecipe(new Liquid("bad"),new Liquid("water"),new IIngredient[]{new IngredientStack(new Ore(),0)},400);
+  Mixer.addRecipe(new Liquid("bad"),new Liquid("water"),new IIngredient[]{new IngredientStack(new Ore(),65)},400);
+  Mixer.addRecipe(new Liquid("bad"),new Liquid("water"),new IIngredient[]{new IngredientStack(new IIngredient(){public int getAmount(){return 1;}},2)},400);
+  check(MineTweakerAPI.actions.size()==2);
+  MineTweakerAPI.actions.remove(1).undo(); check(!MixerRecipe.getRecipes().contains(counted));
   Mixer.removeRecipe(new Liquid("concrete"));check(MixerRecipe.getRecipes().size()==2 && MixerRecipe.getRecipes().get(0)==r1);
   IUndoableAction remove=MineTweakerAPI.actions.get(1);remove.undo();
   check(MixerRecipe.getRecipes().get(0)==r0 && MixerRecipe.getRecipes().get(1)==r1 && MixerRecipe.getRecipes().get(2)==r2);

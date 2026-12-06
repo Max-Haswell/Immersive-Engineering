@@ -1,12 +1,16 @@
 package blusunrize.immersiveengineering.common.util.compat.minetweaker;
 
 import java.util.List;
+import java.util.ArrayList;
 import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
 import blusunrize.immersiveengineering.common.util.IELogger;
 import minetweaker.IUndoableAction;
 import minetweaker.MineTweakerAPI;
 import minetweaker.api.item.IIngredient;
 import minetweaker.api.item.IItemStack;
+import minetweaker.api.item.IngredientStack;
+import cpw.mods.fml.relauncher.ReflectionHelper;
+import net.minecraft.item.ItemStack;
 import minetweaker.api.liquid.ILiquidStack;
 import minetweaker.api.oredict.IOreDictEntry;
 import net.minecraftforge.fluids.FluidStack;
@@ -21,18 +25,38 @@ public final class Mixer
     @ZenMethod public static void addRecipe(ILiquidStack output, ILiquidStack input, IIngredient[] items, int energy)
     {
         if (output==null || input==null || items==null || items.length>64) { IELogger.error("[Mixer] Invalid recipe arguments"); return; }
-        Object[] converted=new Object[items.length];
-        for (int i=0;i<items.length;i++)
+        List<Object> converted=new ArrayList<Object>();
+        for (IIngredient item : items)
         {
-            // IngredientStack may wrap a quantity that MTHelper.toObject would discard.
-            if (!(items[i] instanceof IItemStack) && !(items[i] instanceof IOreDictEntry))
-            { IELogger.error("[Mixer] Use item stacks or individual ore dictionary entries"); return; }
-            converted[i]=MTHelper.toObject(items[i]);
+            int amount=1;
+            IIngredient base=item;
+            if (item != null && item.getClass()==IngredientStack.class)
+            {
+                amount=item.getAmount();
+                try { base=ReflectionHelper.getPrivateValue(IngredientStack.class,(IngredientStack)item,"ingredient"); }
+                catch (RuntimeException failure) { IELogger.error("[Mixer] Cannot read ingredient stack"); return; }
+                if (amount<=0) { IELogger.error("[Mixer] Ingredient amount must be positive"); return; }
+            }
+            if (!(base instanceof IItemStack) && !(base instanceof IOreDictEntry))
+            { IELogger.error("[Mixer] Use item stacks or ore dictionary entries without conditions or transformations"); return; }
+            Object value=MTHelper.toObject(base);
+            if (value instanceof ItemStack && item != base)
+            {
+                ItemStack stack=((ItemStack)value).copy(); stack.stackSize=amount; converted.add(stack);
+            }
+            else if (value instanceof String && item != base)
+            {
+                // Repeating names preserves live Ore Dictionary matching without losing the count.
+                if (amount>64-converted.size()) { IELogger.error("[Mixer] At most 64 ingredient entries are supported"); return; }
+                for (int n=0;n<amount;n++) converted.add(value);
+            }
+            else converted.add(value);
+            if (converted.size()>64) { IELogger.error("[Mixer] At most 64 ingredient entries are supported"); return; }
         }
         try
         {
             FluidStack out=MTHelper.toFluidStack(output), in=MTHelper.toFluidStack(input);
-            MixerRecipe recipe=MixerRecipe.createRecipe(out,in,converted,energy);
+            MixerRecipe recipe=MixerRecipe.createRecipe(out,in,converted.toArray(new Object[converted.size()]),energy);
             MineTweakerAPI.apply(new Add(recipe));
         }
         catch (IllegalArgumentException failure) { IELogger.error("[Mixer] Invalid recipe: "+failure.getMessage()); }
