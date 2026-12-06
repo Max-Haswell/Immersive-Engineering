@@ -11,7 +11,7 @@ public final class FluidPlacerWorldCheck
     public static boolean canTarget(World world,TileEntity machine,Protection.TileOwner owner,
             FluidPlacerSearch.Pos target,int radius)
     {
-        if(world==null || world.isRemote || machine==null || machine.worldObj!=world || owner==null || !owner.hasOwner()
+        if(world==null || world.isRemote || machine==null || machine.getWorldObj()!=world || owner==null || !owner.hasOwner()
                 || target==null || radius<1 || radius>64 || target.y<0 || target.y>=world.getActualHeight()
                 || machine.yCoord<0 || machine.yCoord>=world.getActualHeight())return false;
         final int ox=machine.xCoord,oy=machine.yCoord,oz=machine.zCoord;
@@ -21,7 +21,7 @@ public final class FluidPlacerWorldCheck
         if(!owner.canInteract(null,ox,oy,oz,1)
                 || !owner.canInteract(null,target.x,target.y,target.z,1))return false;
         // Permission callbacks can unload chunks, replace the machine or occupy the target.
-        return machine.worldObj==world && owner.hasOwner() && unchanged(world,machine,target,ox,oy,oz);
+        return machine.getWorldObj()==world && owner.hasOwner() && unchanged(world,machine,target,ox,oy,oz);
     }
     private static boolean unchanged(World world,TileEntity machine,FluidPlacerSearch.Pos target,int ox,int oy,int oz)
     {
