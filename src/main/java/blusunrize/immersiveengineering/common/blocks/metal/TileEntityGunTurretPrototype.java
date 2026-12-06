@@ -35,7 +35,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private int clientTraceSequence,clientTraceTicks,clientTraceX,clientTraceY,clientTraceZ;
     public int getClientTraceTicks(){return clientTraceTicks;}
     public boolean hasClientAim(){return clientTraceSequence!=0;}
-    @Override public AxisAlignedBB getRenderBoundingBox(){return AxisAlignedBB.getBoundingBox(xCoord-1,yCoord,zCoord-1,xCoord+2,yCoord+1,zCoord+2);}
+    @Override public AxisAlignedBB getRenderBoundingBox(){return AxisAlignedBB.getBoundingBox(xCoord-1,yCoord-1,zCoord-1,xCoord+2,yCoord+2,zCoord+2);}
     public double getClientTraceX(){return clientTraceX/256.0;}
     public double getClientTraceY(){return clientTraceY/256.0;}
     public double getClientTraceZ(){return clientTraceZ/256.0;}
@@ -236,7 +236,11 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 net.minecraft.world.World shotWorld=worldObj;int x=xCoord,y=yCoord,z=zCoord;
                 best.attackEntityFrom(new GunDamage(),4f);
                 if(worldObj==shotWorld && xCoord==x && yCoord==y && zCoord==z
-                        && worldObj.blockExists(x,y,z) && worldObj.getTileEntity(x,y,z)==this)recordTrace(tx,ty,tz);
+                        && worldObj.blockExists(x,y,z) && worldObj.getTileEntity(x,y,z)==this)
+                {
+                    recordTrace(tx,ty,tz);
+                    shotWorld.playSoundEffect(x+.5,y+.5,z+.5,"immersiveengineering:revolverFire",1f,1f);
+                }
             }
         }
         finally{firing=false;}

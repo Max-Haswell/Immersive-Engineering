@@ -4,7 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 public class World {
- public boolean isRemote,powered=true,loaded=true,blocked,air=true; public long time; public int queries;
+ public boolean isRemote,powered=true,loaded=true,blocked,air=true; public long time; public int queries, sounds; public String lastSound;
  public TileEntity tile; public final List<Entity> entities=new ArrayList<Entity>();
  public int getActualHeight(){return 256;}
  public boolean isAirBlock(int x,int y,int z){return air;}
@@ -14,6 +14,7 @@ public class World {
  public boolean isBlockIndirectlyGettingPowered(int x,int y,int z){return powered;}
  public long getTotalWorldTime(){return time;}
  public void markBlockForUpdate(int x,int y,int z){}
+ public void playSoundEffect(double x,double y,double z,String sound,float volume,float pitch){sounds++;lastSound=sound;}
  public List<Entity> getEntitiesWithinAABBExcludingEntity(Entity except,AxisAlignedBB box){
   List<Entity> out=new ArrayList<Entity>();for(Entity e:entities){e.boundingBox=AxisAlignedBB.getBoundingBox(e.posX-.3,e.posY,e.posZ-.3,e.posX+.3,e.posY+e.height,e.posZ+.3);if(e!=except && e.boundingBox.overlaps(box))out.add(e);}return out;
  }

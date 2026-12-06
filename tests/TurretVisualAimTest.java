@@ -7,8 +7,15 @@ public final class TurretVisualAimTest {
         if(Math.abs(-Math.sin(angle)-dx/length)>1e-6 || Math.abs(-Math.cos(angle)-dz/length)>1e-6)
             throw new AssertionError("yaw does not point at target");
     }
+    private static void checkPitch(double dx,double dy,double dz) {
+        double pitch=Math.toRadians(TurretVisualAim.pitch(dx,dy,dz));
+        double expected=dy/Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if(Math.abs(Math.sin(pitch)-expected)>1e-6) throw new AssertionError("pitch does not point at target");
+    }
     public static void main(String[] args) {
         check(0,-1);check(1,0);check(0,1);check(-1,0);check(5,-3);check(-7,2);
+        checkPitch(0,0,-1);checkPitch(1,1,0);checkPitch(0,-1,1);checkPitch(0,1,0);checkPitch(0,-1,0);
+        if(TurretVisualAim.pitch(Double.NaN,1,1)!=0 || TurretVisualAim.pitch(1,Double.POSITIVE_INFINITY,0)!=0) throw new AssertionError("invalid pitch");
         if(TurretVisualAim.yaw(0,0)!=0 || TurretVisualAim.yaw(Double.NaN,1)!=0 || TurretVisualAim.yaw(1,Double.POSITIVE_INFINITY)!=0)
             throw new AssertionError("invalid coordinates");
     }

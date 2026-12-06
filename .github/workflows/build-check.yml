@@ -77,7 +77,7 @@ jobs:
               for variant in ('rose', 'tesla'):
                   texture = 'assets/immersiveengineering/textures/revolvers/revolver_' + variant + '.png'
                   assert jar.read(texture) == pathlib.Path('src/main/resources', texture).read_bytes(), texture
-              for asset in ('models/belljar_legacy.obj', 'textures/models/belljar.png', 'textures/models/belljar_wood.png', 'textures/gui/belljar.png', 'models/shield_render_legacy.obj', 'textures/items/shield.png'):
+              for asset in ('models/belljar_legacy.obj', 'textures/models/belljar.png', 'textures/models/belljar_wood.png', 'textures/gui/belljar.png', 'models/shield_render_legacy.obj', 'textures/items/shield.png', 'sounds.json', 'sounds/revolver_fire.ogg'):
                   resource = 'assets/immersiveengineering/' + asset
                   assert jar.read(resource) == pathlib.Path('src/main/resources', resource).read_bytes(), resource
           PYTHON

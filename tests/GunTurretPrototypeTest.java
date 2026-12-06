@@ -48,6 +48,7 @@ public class GunTurretPrototypeTest {
   }};
   tile.updateEntity();Protection.hook=null;
   check(blocked[0] && hostile.attacks==1 && hostile.damage==4 && victim.attacks==0 && passive.attacks==0);
+  check(world.sounds==1 && "immersiveengineering:revolverFire".equals(world.lastSound));
   check(bullets.stackSize==2 && tile.getStackInSlot(1).stackSize==1 && tile.getEnergyStored(ForgeDirection.UP)==176);
   NBTTagCompound trace=new NBTTagCompound();tile.writeCustomNBT(trace,true);check(trace.getInteger("gunTraceSequence")!=0);
   World client=new World();client.isRemote=true;TileEntityGunTurretPrototype visual=new TileEntityGunTurretPrototype();visual.worldObj=client;
@@ -59,7 +60,7 @@ public class GunTurretPrototypeTest {
   final int[] calls={0};
   Protection.hook=new Runnable(){public void run(){if(++calls[0]==3)Protection.denyDamage=true;}};
   tile.updateEntity();Protection.hook=null;Protection.denyDamage=false;
-  check(hostile.attacks==1 && bullets.stackSize==1 && tile.getStackInSlot(1).stackSize==2 && tile.getEnergyStored(ForgeDirection.UP)==96);
+  check(hostile.attacks==1 && bullets.stackSize==1 && tile.getStackInSlot(1).stackSize==2 && tile.getEnergyStored(ForgeDirection.UP)==96 && world.sounds==1);
   check(!tile.canExtractItem(0,bullets,0) && tile.canExtractItem(1,tile.getStackInSlot(1),0));
   tile.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,64,0));tile.updateEntity();check(hostile.attacks==1 && bullets.stackSize==1);
   tile.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,1,0));

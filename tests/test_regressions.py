@@ -825,6 +825,12 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('MODEL.renderOnly("base")', render)
         self.assertIn('MODEL.renderOnly("gun", "action")', render)
         self.assertIn('TurretVisualAim.yaw(', render)
+        self.assertIn('TurretVisualAim.pitch(', render)
+        sounds = ROOT / 'src/main/resources/assets/immersiveengineering'
+        import json
+        self.assertEqual(json.loads((sounds / 'sounds.json').read_text())['revolverFire']['sounds'], ['revolver_fire'])
+        self.assertEqual(hashlib.sha256((sounds / 'sounds/revolver_fire.ogg').read_bytes()).hexdigest(),
+                         '3f8376c716eaee44f3925cdef078bb56be32672898bd0768b6f2e31f072e1f85')
 
     def test_gun_turret_block(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
