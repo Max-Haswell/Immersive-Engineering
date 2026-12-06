@@ -7,6 +7,9 @@ import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyHandler;
 import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.monster.IMob;
+import net.minecraft.util.DamageSource;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
@@ -17,13 +20,22 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 {
 	public final EnergyStorage energyStorage=new EnergyStorage(48000,256,48000);
 	private final Protection.TileOwner owner=new Protection.TileOwner(this);
-	private boolean lowPower,redstoneInverted,emitting,charging,energyExport;
+	private boolean lowPower,redstoneInverted,emitting,charging,energyExport,hostileMode;
+	private static final int HOSTILE_COST=512;
+	private static final class TeslaDamage extends DamageSource { TeslaDamage() { super("flux"); setDamageBypassesArmor(); } }
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
 	public boolean hasOwner() { return owner.hasOwner(); }
 	public void markEnergyChanged() { markDirty(); if(worldObj!=null && !worldObj.isRemote) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord); }
 	public boolean isLowPower() { return lowPower; }
 	public boolean isRedstoneInverted() { return redstoneInverted; }
 	public boolean isEnergyExport() { return energyExport; }
+	public boolean isHostileMode() { return hostileMode; }
+	/** Opt-in on every load: prevent newly installed or unattended machines attacking unexpectedly. */
+	public boolean toggleHostileMode(EntityPlayer player)
+	{
+		if(emitting || charging || !canManage(player)) return false;
+		hostileMode=!hostileMode; markEnergyChanged(); return true;
+	}
 	private boolean isPowered() { return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord) != redstoneInverted; }
 	/** Do not discard energy or remove the tile while a field callback is in progress. */
 	public boolean isEmptyForRemoval() { return !emitting && !charging && energyStorage.getEnergyStored()==0; }
@@ -87,10 +99,46 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	/** Require all chunks touched by the scan to be loaded; do not trigger chunk loading. */
 	private boolean scanChunksLoaded(int radius)
 	{
+		if ((long)xCoord-radius<Integer.MIN_VALUE || (long)xCoord+radius>Integer.MAX_VALUE
+				|| (long)zCoord-radius<Integer.MIN_VALUE || (long)zCoord+radius>Integer.MAX_VALUE) return false;
 		int minX=(xCoord-radius)>>4,maxX=(xCoord+radius)>>4, minZ=(zCoord-radius)>>4,maxZ=(zCoord+radius)>>4;
 		for(int x=minX;x<=maxX;x++) for(int z=minZ;z<=maxZ;z++)
 			if(!worldObj.blockExists(x<<4,yCoord,z<<4)) return false;
 		return true;
+	}
+	/** Only hostile mobs, never players or neutral entities; all checks run on the server. */
+	private boolean canShock(EntityLivingBase target,int cost)
+	{
+		if (worldObj==null || worldObj.isRemote || !hostileMode || energyExport || !owner.hasOwner()
+				|| !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.worldObj!=worldObj
+				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
+				|| !isPowered() || energyStorage.getEnergyStored()<cost) return false;
+		double radius=lowPower ? 4.5 : 9.0;
+		if (!(Math.abs(target.posX-(xCoord+.5))<=radius && Math.abs(target.posY-(yCoord+.5))<=radius
+				&& Math.abs(target.posZ-(zCoord+.5))<=radius)) return false;
+		int x=MathHelper.floor_double(target.posX), y=MathHelper.floor_double(target.posY), z=MathHelper.floor_double(target.posZ);
+		return worldObj.blockExists(x,y,z) && owner.canInteract(null,xCoord,yCoord,zCoord,1)
+				&& owner.canInteract(null,x,y,z,1) && owner.canDamage(target);
+	}
+	private void shockHostile(AxisAlignedBB box)
+	{
+		if (!hostileMode) return;
+		int cost=lowPower ? HOSTILE_COST/2 : HOSTILE_COST;
+		if (energyStorage.getEnergyStored()<cost) return;
+		List<?> targets=worldObj.getEntitiesWithinAABB(EntityLivingBase.class,box);
+		int scanned=0;
+		for (Object object:targets)
+		{
+			if (++scanned>64) break;
+			if (!(object instanceof EntityLivingBase)) continue;
+			EntityLivingBase target=(EntityLivingBase)object;
+			if (!canShock(target,cost)) continue;
+			// Recheck immediately before spending RF, then once more before applying damage.
+			if (!canShock(target,cost) || energyStorage.extractEnergy(cost,false)!=cost) return;
+			markEnergyChanged();
+			if (canShock(target,0)) target.attackEntityFrom(new TeslaDamage(),6f);
+			return; // At most one attempted strike per pulse.
+		}
 	}
 	@Override public void updateEntity()
 	{
@@ -106,6 +154,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		emitting=true;
 		try
 		{
+			shockHostile(box);
 			int scanned=0;
 			for(Object target:targets)
 			{
@@ -132,7 +181,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	@Override public void readCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{
 		energyStorage.readFromNBT(nbt); energyStorage.setEnergyStored(energyStorage.getEnergyStored()); lowPower=nbt.getBoolean("lowPower"); redstoneInverted=nbt.getBoolean("redstoneInverted");
-		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; }
+		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; hostileMode=false; }
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{

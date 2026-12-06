@@ -13,6 +13,7 @@ public class ItemStack {
     public int getMaxStackSize() { return 64; }
     public boolean isItemEqual(ItemStack other) { return other != null && item == other.item && damage == other.damage; }
     public static boolean areItemStackTagsEqual(ItemStack a, ItemStack b) { return a.energy == b.energy; }
+    public static boolean areItemStacksEqual(ItemStack a, ItemStack b) { return a==b || (a!=null && b!=null && a.stackSize==b.stackSize && a.isItemEqual(b) && areItemStackTagsEqual(a,b)); }
     public net.minecraft.nbt.NBTTagCompound writeToNBT(net.minecraft.nbt.NBTTagCompound n) { n.setInteger("item", System.identityHashCode(item)); n.setInteger("size",stackSize); n.setInteger("energy",energy); n.setInteger("damage",damage); return n; }
     public ItemStack copy() { ItemStack copy = new ItemStack(item, stackSize); copy.energy = energy; copy.damage = damage; return copy; }
     public ItemStack splitStack(int count) { ItemStack result=copy(); result.stackSize=Math.min(count,stackSize); stackSize-=result.stackSize; return result; }

@@ -495,11 +495,12 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/tesla_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/item').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/block').glob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
-        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java']
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilPrototypeTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilModesTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'TeslaCoilCombatTest'], check=True)
         protection = (root / 'com/gamerforea/immersiveengineering/Protection.java').read_text()
         self.assertIn('backend.canDamage(target)', protection)
         self.assertIn('!fake.cantDamage(target)', protection)
@@ -607,6 +608,22 @@ class RegressionChecks(unittest.TestCase):
             data = (ROOT / ('src/main/resources/assets/immersiveengineering/textures/models/armor/steel_layer_' + str(layer) + '.png')).read_bytes()
             self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
             self.assertEqual(struct.unpack('>II', data[16:24]), (64, 32))
+
+    def test_powerpack_charge_transaction(self):
+        stubs = ROOT / 'tests/mixer_stubs/net/minecraft'
+        root = ROOT / 'src/main/java'
+        sources = [stubs / 'item/Item.java', stubs / 'item/ItemStack.java', stubs / 'block/Block.java',
+                   stubs / 'nbt/NBTTagCompound.java', stubs / 'nbt/NBTTagList.java',
+                   root / 'cofh/api/energy/IEnergyContainerItem.java',
+                   root / 'blusunrize/immersiveengineering/common/items/PowerpackCharge.java', ROOT / 'tests/PowerpackChargeTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'PowerpackChargeTest'], check=True)
+        source = (root / 'blusunrize/immersiveengineering/common/items/ItemPowerpack.java').read_text()
+        for part in ('if (charging ||', 'charging = true', 'finally { charging = false; }',
+                     'player.getEquipmentInSlot(3)==pack', 'ItemStack.areItemStacksEqual(pack,expectedPack[0])',
+                     'setEnergy(pack,energy-amount)', 'PowerpackCharge.transfer'):
+            self.assertIn(part, source)
 
     def test_powerpack_registration_and_resources(self):
         import struct

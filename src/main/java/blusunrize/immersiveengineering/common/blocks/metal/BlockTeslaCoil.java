@@ -47,7 +47,8 @@ public final class BlockTeslaCoil extends BlockContainer
 		if(player==null) return false;
 		boolean hammer=Utils.isHammer(player.getHeldItem()), sneak=player.isSneaking();
 		boolean rfItem=player.getHeldItem()!=null && player.getHeldItem().getItem() instanceof cofh.api.energy.IEnergyContainerItem;
-		if(!(hammer || (sneak && (rfItem || player.getHeldItem()==null)))) return false;
+		boolean redstone=player.getHeldItem()!=null && player.getHeldItem().getItem()==net.minecraft.init.Items.redstone;
+		if(!(hammer || (sneak && (rfItem || redstone || player.getHeldItem()==null)))) return false;
 		TileEntity tile=world.getTileEntity(x,y,z); if(!(tile instanceof TileEntityTeslaCoil)) return false;
 		if(!world.isRemote)
 		{
@@ -55,6 +56,7 @@ public final class BlockTeslaCoil extends BlockContainer
 			String message=null;
 			if(hammer && sneak && coil.toggleEnergyExport(player)) message=coil.isEnergyExport()?"export":"receive";
 			else if(hammer && !sneak && coil.toggleRedstoneInverted(player)) message=coil.isRedstoneInverted()?"redstoneInverted":"redstoneNormal";
+			else if(!hammer && sneak && redstone && coil.toggleHostileMode(player)) message=coil.isHostileMode()?"hostileOn":"hostileOff";
 			else if(!hammer && sneak && rfItem && coil.chargeHeldItem(player)) message="charged";
 			else if(!hammer && sneak && player.getHeldItem()==null && coil.toggleLowPower(player)) message=coil.isLowPower()?"lowPower":"highPower";
 			if(message!=null) player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("desc.ImmersiveEngineering.teslaPrototype."+message));

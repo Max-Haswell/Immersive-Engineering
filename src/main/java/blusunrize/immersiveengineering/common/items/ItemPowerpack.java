@@ -23,6 +23,7 @@ public final class ItemPowerpack extends ItemArmor implements IEnergyContainerIt
 {
 	private static final int CAPACITY = 100000;
 	private static final int PER_ITEM = 256;
+	private boolean charging;
 	private static final ArmorMaterial MATERIAL = EnumHelper.addArmorMaterial("IE_POWERPACK", 5, new int[]{0, 0, 0, 0}, 0);
 	public static ItemPowerpack instance;
 
@@ -57,20 +58,37 @@ public final class ItemPowerpack extends ItemArmor implements IEnergyContainerIt
 	}
 
 	@Override
-	public void onArmorTick(World world, EntityPlayer player, ItemStack pack)
+	public void onArmorTick(final World world, final EntityPlayer player, final ItemStack pack)
 	{
 		if (world.isRemote) return;
-		int energy = getEnergyStored(pack);
-		int initialEnergy = energy;
-		for (int slot = 0; slot < 5 && energy > 0; slot++)
+		if (charging || player == null || pack == null || player.worldObj != world || player.getEquipmentInSlot(3) != pack) return;
+		charging = true;
+		try
 		{
-			ItemStack target = player.getEquipmentInSlot(slot);
-			if (target == null || target == pack || target.stackSize != 1 || !(target.getItem() instanceof IEnergyContainerItem)) continue;
-			int offer = Math.min(PER_ITEM, energy);
-			int accepted = ((IEnergyContainerItem)target.getItem()).receiveEnergy(target, offer, false);
-			energy -= Math.max(0, Math.min(offer, accepted));
+			for (int slot = 0; slot < 5; slot++)
+			{
+				final int targetSlot=slot;
+				ItemStack target=player.getEquipmentInSlot(slot);
+				if (target == null || target == pack || target.stackSize != 1 || !(target.getItem() instanceof IEnergyContainerItem)) continue;
+				final ItemStack[] expectedPack={pack.copy()};
+				PowerpackCharge.transfer(new PowerpackCharge.Context()
+				{
+					public boolean valid() { return player.worldObj==world && !player.isDead && player.getEquipmentInSlot(3)==pack
+							&& ItemStack.areItemStacksEqual(pack,expectedPack[0]); }
+					public int available() { return getEnergyStored(pack); }
+					public boolean reserve(int amount)
+					{
+						int energy=getEnergyStored(pack);
+						if (!valid() || amount<=0 || amount>energy) return false;
+						setEnergy(pack,energy-amount); expectedPack[0]=pack.copy(); return true;
+					}
+					public ItemStack current() { return player.getEquipmentInSlot(targetSlot); }
+					public void replace(ItemStack value) { player.setCurrentItemOrArmor(targetSlot,value); player.inventory.markDirty(); }
+				}, PER_ITEM);
+				if (player.worldObj!=world || player.isDead || player.getEquipmentInSlot(3)!=pack || getEnergyStored(pack)<=0) break;
+			}
 		}
-		if (energy != initialEnergy) setEnergy(pack, energy);
+		finally { charging = false; }
 	}
 
 	private static void setEnergy(ItemStack stack, int energy)

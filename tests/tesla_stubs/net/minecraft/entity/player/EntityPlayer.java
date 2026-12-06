@@ -1,5 +1,5 @@
 package net.minecraft.entity.player;
-public class EntityPlayer extends net.minecraft.entity.Entity {
+public class EntityPlayer extends net.minecraft.entity.EntityLivingBase {
  public boolean edit=true; public double distance;
  public double getDistanceSq(double x,double y,double z){return distance;}
  public final Inventory inventory=new Inventory();

@@ -1,0 +1,46 @@
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityTeslaCoil;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.entity.monster.IMob;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.DamageSource;
+import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
+
+public class TeslaCoilCombatTest {
+ static class Mob extends EntityLivingBase implements IMob {
+  TileEntityTeslaCoil coil; EntityPlayer actor;
+  @Override public boolean attackEntityFrom(DamageSource s,float n) {
+   check(!coil.toggleHostileMode(actor)); coil.updateEntity(); return super.attackEntityFrom(s,n);
+  }
+ }
+ static class HostilePlayer extends EntityPlayer implements IMob {}
+ static void check(boolean b){if(!b)throw new AssertionError();}
+ static void addEnergy(TileEntityTeslaCoil c,int n){while(n>0){int got=c.receiveEnergy(ForgeDirection.UP,n,false);check(got>0);n-=got;}}
+ public static void main(String[] args){
+  World w=new World(); TileEntityTeslaCoil c=new TileEntityTeslaCoil(); c.worldObj=w;c.xCoord=16;c.yCoord=64;c.zCoord=16;w.tile=c;
+  EntityPlayer actor=new EntityPlayer();actor.worldObj=w;c.setOwner(actor);
+  HostilePlayer player=new HostilePlayer();player.worldObj=w;player.posX=17;player.posY=64;player.posZ=16;w.entities.add(player);
+  EntityLivingBase peaceful=new EntityLivingBase();peaceful.worldObj=w;peaceful.posX=17;peaceful.posY=64;peaceful.posZ=16;w.entities.add(peaceful);
+  Mob mob=new Mob();mob.worldObj=w;mob.posX=17;mob.posY=64;mob.posZ=16;mob.coil=c;mob.actor=actor;w.entities.add(mob);
+  addEnergy(c,512);c.updateEntity();check(mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);
+  Protection.deny=true;check(!c.toggleHostileMode(actor));Protection.deny=false;
+  check(c.toggleHostileMode(actor) && c.isHostileMode());
+  Protection.denyDamage=true;c.updateEntity();check(mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);Protection.denyDamage=false;
+  Protection.deny=true;c.updateEntity();check(mob.attacks==0);Protection.deny=false;
+  w.powered=false;c.updateEntity();check(mob.attacks==0);w.powered=true;
+  w.loaded=false;c.updateEntity();check(mob.attacks==0);w.loaded=true;
+  mob.posX=26;c.updateEntity();check(mob.attacks==0);mob.posX=17;
+  c.updateEntity();check(mob.attacks==1 && mob.damage==6f && "flux".equals(mob.type) && c.getEnergyStored(ForgeDirection.UP)==0);
+  check(player.attacks==0 && peaceful.attacks==0);
+  addEnergy(c,256);check(c.toggleLowPower(actor));
+  mob.posX=23;c.updateEntity();check(mob.attacks==1 && c.getEnergyStored(ForgeDirection.UP)==256);
+  mob.posX=17;c.updateEntity();check(mob.attacks==2 && c.getEnergyStored(ForgeDirection.UP)==0);
+  NBTTagCompound saved=new NBTTagCompound();c.writeCustomNBT(saved,false);
+  TileEntityTeslaCoil restored=new TileEntityTeslaCoil();restored.worldObj=w;restored.xCoord=16;restored.yCoord=64;restored.zCoord=16;restored.readCustomNBT(saved,false);w.tile=restored;
+  check(!restored.isHostileMode() && restored.isLowPower());
+  addEnergy(restored,256);restored.updateEntity();check(mob.attacks==2);
+  restored.xCoord=Integer.MAX_VALUE;w.tile=restored;check(restored.toggleHostileMode(actor));restored.updateEntity();check(mob.attacks==2);
+ }
+}

@@ -28,6 +28,8 @@ public class TeslaCoilBlockTest {
   check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.charges==1);
   w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.charges==1);w.isRemote=false;
   p.held=null;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.lowToggles==1);
+  p.held=new ItemStack(net.minecraft.init.Items.redstone);check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.hostileToggles==1 && c.hostile);
+  w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && c.hostileToggles==1);w.isRemote=false;
 
   // Stale client RF must not prevent sending the break attempt to the server.
   World client=new World();client.isRemote=true;TileEntityTeslaCoil stale=new TileEntityTeslaCoil();stale.empty=false;client.putTile(10,20,30,b,stale);

@@ -1079,3 +1079,5 @@ desc.ImmersiveEngineering.teslaPrototype.charged=Прототип катушки
 desc.ImmersiveEngineering.teslaPrototype.lowPower=Прототип катушки: малый радиус (4,5 блока)
 desc.ImmersiveEngineering.teslaPrototype.highPower=Прототип катушки: большой радиус (9 блоков)
 item.ImmersiveEngineering.fluidContainers.bucketConcrete.name=Ведро жидкого бетона
+desc.ImmersiveEngineering.teslaPrototype.hostileOn=Прототип катушки: атака враждебных существ включена
+desc.ImmersiveEngineering.teslaPrototype.hostileOff=Прототип катушки: атака враждебных существ выключена
