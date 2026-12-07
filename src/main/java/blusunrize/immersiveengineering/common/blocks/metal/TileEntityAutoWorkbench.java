@@ -34,7 +34,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private ItemStack visualItem;
 	private ItemStack[] visualExtra=new ItemStack[0];
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
-	private boolean transferringOutput, updating, selectingRecipe;
+	private boolean transferringOutput, updating, selectingRecipe, redstoneInverted;
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	/** Called only after formation has captured and checked all components. */
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
@@ -127,7 +127,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		final int[] redstone=partOffset(REDSTONE_PORT,facing,mirrored);
 		ItemStack[] inputs=Arrays.copyOfRange(inventory,1,17), out={inventory[17]};
 		AutoWorkbenchProcess.Result result=AutoWorkbenchRecipeSelection.tick(process,inventory[0],selectedRecipe,inputs,out,energy,
-				!worldObj.isBlockIndirectlyGettingPowered(xCoord+redstone[0],yCoord+redstone[1],zCoord+redstone[2]), new AutoWorkbenchProcess.Context() {
+				redstoneAllowsWork(xCoord+redstone[0],yCoord+redstone[1],zCoord+redstone[2]), new AutoWorkbenchProcess.Context() {
 			public AutoWorkbenchCompletionGuard capture(ItemStack product,ItemStack[] in,ItemStack[] out,cofh.api.energy.IEnergyStorage power,int index)
 			{ return AutoWorkbenchCompletionGuard.capture(inventory,in,out,product,power,index); }
 			public boolean valid(AutoWorkbenchCompletionGuard guard,ItemStack product,ItemStack[] in,ItemStack[] out,cofh.api.energy.IEnergyStorage power,int index,int expectedEnergy)
@@ -136,7 +136,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 				return worldObj!=null && !worldObj.isRemote && controller()==TileEntityAutoWorkbench.this
 						&& worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==TileEntityAutoWorkbench.this
 						&& hasIntactStructure() && !transferringOutput && !manualCharge.isActive()
-						&& worldObj.blockExists(rx,ry,rz) && !worldObj.isBlockIndirectlyGettingPowered(rx,ry,rz)
+						&& redstoneAllowsWork(rx,ry,rz)
 						&& guard!=null && guard.unchangedWithEnergy(inventory,in,out,product,power,selectedRecipe,expectedEnergy);
 			}
 		});
@@ -245,6 +245,41 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		});
 	}
 
+	public boolean isRedstoneInverted() { TileEntityAutoWorkbench m=controller(); return m!=null && m.redstoneInverted; }
+	public void setClientRedstoneInverted(boolean value)
+	{ TileEntityAutoWorkbench m=controller(); if(m!=null && m.worldObj.isRemote && m.canModifyInventory()) m.redstoneInverted=value; }
+	private boolean redstoneAllowsWork(int x,int y,int z)
+	{ return worldObj.blockExists(x,y,z) && worldObj.isBlockIndirectlyGettingPowered(x,y,z)==redstoneInverted; }
+	private boolean redstoneChangeAllowed(EntityPlayer player,TileEntityAutoWorkbench m,int x,int y,int z)
+	{
+		return controller()==m && player!=null && m.worldObj!=null && !m.worldObj.isRemote && isUseableByPlayer(player)
+				&& m.hasIntactStructure() && m.worldObj.blockExists(x,y,z)
+				&& player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
+				&& player.canPlayerEdit(x,y,z,m.facing,player.getHeldItem())
+				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)
+				&& !Protection.cantInteract(player,player.getHeldItem(),x,y,z,m.facing)
+				&& controller()==m && isUseableByPlayer(player) && m.hasIntactStructure() && m.worldObj.blockExists(x,y,z);
+	}
+	/** Change polarity only through a checked server-side action; lock before callbacks. */
+	public boolean toggleRedstoneInverted(EntityPlayer player)
+	{
+		TileEntityAutoWorkbench m=controller();
+		if(m==null || m.worldObj==null || m.worldObj.isRemote || !canModifyInventory() || player==null) return false;
+		final net.minecraft.world.World world=m.worldObj; final int mx=m.xCoord,my=m.yCoord,mz=m.zCoord;
+		final int facing=m.facing; final boolean mirrored=m.mirrored;
+		int[] port=partOffset(REDSTONE_PORT,facing,mirrored);
+		int x=mx+port[0],y=my+port[1],z=mz+port[2];
+		m.selectingRecipe=true;
+		try
+		{
+			if(!redstoneChangeAllowed(player,m,x,y,z) || !redstoneChangeAllowed(player,m,x,y,z)
+					|| m.worldObj!=world || m.xCoord!=mx || m.yCoord!=my || m.zCoord!=mz || m.facing!=facing || m.mirrored!=mirrored) return false;
+			m.redstoneInverted=!m.redstoneInverted; m.markDirty(); world.markBlockForUpdate(mx,my,mz); return true;
+		}
+		catch(RuntimeException failure) { return false; }
+		finally { m.selectingRecipe=false; }
+	}
+
 	/** Resolve the category without trusting a client-provided value. */
 	private static String category(ItemStack blueprint)
 	{
@@ -349,6 +384,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 			} catch(RuntimeException malformedVisual) { visualExtra=new ItemStack[0]; }
 		}
 		else { visual.receive(false,0); visualItem=null; visualExtra=new ItemStack[0]; }
+		redstoneInverted=nbt.getBoolean("workbenchRedstoneInverted");
 		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
 		if (selectedRecipe < -1 || selectedRecipe >= 32766) selectedRecipe=-1;
 		energy.readFromNBT(nbt); energy.setEnergyStored(energy.getEnergyStored());
@@ -361,7 +397,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
-		super.writeCustomNBT(nbt,descPacket); nbt.setInteger("facing",facing); nbt.setInteger("selectedRecipe",selectedRecipe);
+		super.writeCustomNBT(nbt,descPacket); nbt.setBoolean("workbenchRedstoneInverted",redstoneInverted); nbt.setInteger("facing",facing); nbt.setInteger("selectedRecipe",selectedRecipe);
 		if (descPacket)
 		{
 			nbt.setBoolean("workbenchVisualActive",visual.isActive()); nbt.setInteger("workbenchVisualProgress",visual.getProgress());

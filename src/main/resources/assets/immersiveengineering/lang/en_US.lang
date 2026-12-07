@@ -1118,3 +1118,5 @@ desc.ImmersiveEngineering.gunTurretPrototype.helpRedstone=While disarmed, use re
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneInverted=Turret fires when the redstone signal is off.
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneNormal=Turret fires when the redstone signal is on.
 desc.ImmersiveEngineering.gardenCloche.noFertilizerEffect=Fertilizer does not speed growth
+desc.ImmersiveEngineering.machineRedstoneOn=Runs with redstone signal
+desc.ImmersiveEngineering.machineRedstoneOff=Stops with redstone signal

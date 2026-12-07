@@ -1,0 +1,2 @@
+package blusunrize.immersiveengineering.common.blocks.metal; import net.minecraft.item.ItemStack;import cofh.api.energy.IEnergyStorage;
+public class GuardedManualCharge { public interface Context {boolean allowed(); int selectedSlot();ItemStack held();void replace(int n,ItemStack s);void changed();}public boolean isActive(){return false;}public boolean charge(IEnergyStorage e,Context c){return false;} }

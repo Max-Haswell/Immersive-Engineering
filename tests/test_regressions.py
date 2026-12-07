@@ -108,7 +108,7 @@ class RegressionChecks(unittest.TestCase):
         for text in ('process.tick(tank, energy, inventory', 'worldObj.isRemote', 'worldObj.blockExists', 'Utils.writeInventory(inventory)', 'tank.writeToNBT', 'pos == ITEM_PORT', 'pos == ENERGY_PORT', 'pos != FLUID_INPUT', 'pos != FLUID_OUTPUT'):
             self.assertIn(text, tile)
         self.assertIn('if (!formed || offset == null || offset.length != 3', tile)
-        self.assertIn('if (controller() != this) return;', tile)
+        self.assertIn('if (controller() != this || switchingRedstone) return;', tile)
         self.assertIn('if (!hasIntactStructure() || energyExport || manualCharge.isActive() || potionTransfer.isActive()) { setVisualActive(false); return; }', tile)
         self.assertIn('!java.util.Arrays.equals(part.offset, shift)', tile)
         gui = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/gui/GuiMixer.java').read_text()
@@ -166,7 +166,7 @@ class RegressionChecks(unittest.TestCase):
         tile = (base / 'common/blocks/metal/TileEntityMixer.java').read_text()
         client = (base / 'client/ClientProxy.java').read_text()
         particle = (base / 'client/fx/EntityFXMixer.java').read_text()
-        client_tick = tile[tile.index('if (worldObj.isRemote)'):tile.index('if (controller() != this) return;')]
+        client_tick = tile[tile.index('if (worldObj.isRemote)'):tile.index('if (controller() != this || switchingRedstone) return;')]
         self.assertIn('visual.isActive() && tank.getFluidAmount()>0 && worldObj.rand.nextInt(8)==0', client_tick)
         self.assertIn('FluidStack fluid=tank.getFluid()', client_tick)
         self.assertIn('ImmersiveEngineering.proxy.spawnMixerParticle', client_tick)
@@ -617,7 +617,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('m.potionTransfer.isActive()',tile)
         self.assertIn('player.openContainer != this',container)
         self.assertIn('button == 3) return tile.emptyHeldPotion(player)',container)
-        self.assertIn('button == 4 && tile.fillHeldPotion(player)',container)
+        self.assertIn('if(button == 4) return tile.fillHeldPotion(player)',container)
         self.assertIn('canSwitchMode(player,-1,-1,0)',tile)
         self.assertIn('potionTransfer.fillBottle',tile)
 
@@ -664,6 +664,26 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if(IEContent.IEConcrete)', client)
         for name in ('concrete_still.png', 'concrete_flow.png'):
             self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/fluid' / name).is_file())
+
+    def test_mixer_container_redstone_control(self):
+        stubs=list((ROOT / 'tests/auto_gui_stubs').rglob('*.java'))+list((ROOT / 'tests/mixer_gui_stubs').rglob('*.java'))
+        sources=[ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui/ContainerMixer.java', ROOT / 'tests/MixerContainerRedstoneTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'MixerContainerRedstoneTest'],check=True)
+
+    def test_mixer_tile_redstone_control(self):
+        root = ROOT / 'src/main/java'
+        stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if '/fluids/' not in str(p) and '/blusunrize/' not in str(p)]
+        stubs += [p for p in (ROOT / 'tests/auto_tile_stubs').rglob('*.java') if p.name != 'World.java']
+        stubs += list((ROOT / 'tests/mixer_tile_stubs').rglob('*.java'))
+        sources = [root / ('cofh/api/energy/'+name+'.java') for name in ('EnergyStorage','IEnergyStorage','IEnergyConnection','IEnergyReceiver','IEnergyProvider','IEnergyHandler')]
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/multiblocks/MixerLayout.java']
+        sources += [METAL / (name+'.java') for name in ('TileEntityMixer','MixerVisualState','MixerParticleLogic','MixerEnergyAccess')]
+        sources += [ROOT / 'tests/MixerTileRedstoneTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'MixerTileRedstoneTest'],check=True)
 
     def test_mixer_container_processing(self):
         root = ROOT / 'src/main/java'

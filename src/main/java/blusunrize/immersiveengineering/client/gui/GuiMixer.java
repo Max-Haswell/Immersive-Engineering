@@ -17,7 +17,7 @@ import org.lwjgl.opengl.GL11;
 public final class GuiMixer extends GuiContainer
 {
 	private final TileEntityMixer tile;
-	private GuiButton energyMode, fluidMode;
+	private GuiButton energyMode, fluidMode, redstoneMode;
 	public GuiMixer(InventoryPlayer inventory, TileEntityMixer tile)
 	{
 		super(new ContainerMixer(inventory, tile)); this.tile = tile; ySize = 167;
@@ -32,10 +32,11 @@ public final class GuiMixer extends GuiContainer
 		buttonList.add(new GuiButton(2, guiLeft+53, guiTop+62, 23, 18, "+RF"));
 		buttonList.add(new GuiButton(3, guiLeft+79, guiTop+62, 23, 18, "+P"));
 		buttonList.add(new GuiButton(4, guiLeft+105, guiTop+62, 23, 18, "-P"));
+		redstoneMode=new GuiButton(5,guiLeft+134,guiTop+20,23,18,"RS"); buttonList.add(redstoneMode);
 	}
 	@Override protected void actionPerformed(GuiButton button)
 	{
-		if (button.id >= 0 && button.id <= 4) mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id);
+		if (button.id >= 0 && button.id <= 5) mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id);
 	}
 	@Override protected void drawGuiContainerBackgroundLayer(float partial, int mouseX, int mouseY)
 	{
@@ -56,10 +57,13 @@ public final class GuiMixer extends GuiContainer
 	}
 	@Override public void drawScreen(int x, int y, float partial)
 	{
+		if (redstoneMode != null) redstoneMode.displayString = tile.isRedstoneInverted() ? "RS+" : "RS-";
 		if (energyMode != null) energyMode.displayString = tile.isEnergyExport() ? "RF>" : "RF<";
 		if (fluidMode != null) fluidMode.displayString = tile.isOutputAllFluids() ? "*" : "1";
 		super.drawScreen(x, y, partial);
 		ArrayList<String> tooltip = new ArrayList<String>();
+		if(x>=guiLeft+134 && x<guiLeft+157 && y>=guiTop+20 && y<guiTop+38)
+			tooltip.add(StatCollector.translateToLocal(tile.isRedstoneInverted() ? "desc.ImmersiveEngineering.machineRedstoneOn" : "desc.ImmersiveEngineering.machineRedstoneOff"));
 		if (x >= guiLeft+53 && x < guiLeft+76 && y >= guiTop+62 && y < guiTop+80)
 			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.mixerChargeHeld"));
 		if (x >= guiLeft+79 && x < guiLeft+102 && y >= guiTop+62 && y < guiTop+80)

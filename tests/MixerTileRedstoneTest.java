@@ -1,0 +1,32 @@
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer;
+import blusunrize.immersiveengineering.common.blocks.multiblocks.MixerLayout;
+import com.gamerforea.immersiveengineering.Protection;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.world.World;
+public class MixerTileRedstoneTest {
+ static void check(boolean v){if(!v)throw new AssertionError();}
+ static TileEntityMixer[] create(World w){
+  TileEntityMixer[] result=new TileEntityMixer[27];
+  for(int h=-1;h<=1;h++)for(int l=-1;l<=1;l++)for(int b=-1;b<=1;b++){
+   if(MixerLayout.part(h,l,b)==MixerLayout.Part.EMPTY)continue;int i=(h+1)*9+(l+1)*3+b+1;
+   TileEntityMixer t=new TileEntityMixer();t.formed=true;t.pos=i;t.facing=2;t.offset=MixerLayout.offset(h,l,b,2,false);
+   w.put(10+t.offset[0],50+t.offset[1],10+t.offset[2],t);result[i]=t;
+  }return result;
+ }
+ public static void main(String[] args){
+  final World w=new World();final TileEntityMixer[] p=create(w);final TileEntityMixer m=p[13];final EntityPlayer player=new EntityPlayer();player.worldObj=w;
+  check(m.hasIntactStructure() && !m.isRedstoneInverted());m.updateEntity();check(m.getDisplayProgress()==10);
+  player.edit=false;check(!m.toggleRedstoneInverted(player));player.edit=true;
+  int[] d=MixerLayout.offset(0,-1,1,2,false);Protection.deniedPosition=World.key(10+d[0],50+d[1],10+d[2]);check(!m.toggleRedstoneInverted(player));Protection.deniedPosition=null;
+  final int[] revoke={0};Protection.hook=new Runnable(){public void run(){if(++revoke[0]==3)Protection.deny=true;}};
+  check(!m.toggleRedstoneInverted(player) && !m.isRedstoneInverted());Protection.hook=null;Protection.deny=false;
+  Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!m.toggleRedstoneInverted(player));Protection.hook=null;
+  final boolean[] recursive={false},blocked={false};Protection.hook=new Runnable(){public void run(){recursive[0]|=m.toggleRedstoneInverted(player);try{m.readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){blocked[0]=true;}}};
+  check(m.toggleRedstoneInverted(player));Protection.hook=null;check(!recursive[0] && blocked[0] && m.isRedstoneInverted());
+  m.updateEntity();check(m.getDisplayProgress()==10);w.powered=true;m.updateEntity();check(m.getDisplayProgress()==20);
+  NBTTagCompound saved=new NBTTagCompound();m.writeCustomNBT(saved,false);World loadWorld=new World();TileEntityMixer load=create(loadWorld)[13];load.readCustomNBT(saved,false);check(load.isRedstoneInverted());load.updateEntity();check(load.getDisplayProgress()==20);loadWorld.powered=true;load.updateEntity();check(load.getDisplayProgress()==30);
+  NBTTagCompound packet=new NBTTagCompound();load.writeCustomNBT(packet,true);World clientWorld=new World();clientWorld.isRemote=true;TileEntityMixer client=create(clientWorld)[13];client.readCustomNBT(packet,true);check(client.isRedstoneInverted());
+  saved.removeTag("mixerRedstoneInverted");load.readCustomNBT(saved,false);check(!load.isRedstoneInverted());
+ }
+}

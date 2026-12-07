@@ -5,6 +5,7 @@ import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
 import blusunrize.immersiveengineering.common.gui.ContainerGardenCloche;
 import net.minecraft.client.gui.inventory.GuiContainer;
+import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.StatCollector;
@@ -20,10 +21,20 @@ public final class GuiGardenCloche extends GuiContainer
 		super(new ContainerGardenCloche(inventory, tile));
 		this.tile = tile;
 	}
+	private GuiButton redstoneMode;
+	@Override public void initGui()
+	{
+		super.initGui(); redstoneMode=new GuiButton(0,guiLeft+38,guiTop+60,24,18,"RS"); buttonList.add(redstoneMode);
+	}
+	@Override protected void actionPerformed(GuiButton button)
+	{ if(button.id==0) mc.playerController.sendEnchantPacket(inventorySlots.windowId,0); }
 	@Override public void drawScreen(int mx, int my, float partial)
 	{
+		if(redstoneMode!=null) redstoneMode.displayString=tile.isRedstoneInverted() ? "RS+" : "RS-";
 		super.drawScreen(mx, my, partial);
 		ArrayList<String> tooltip = new ArrayList<String>();
+		if(mx>=guiLeft+38 && mx<guiLeft+62 && my>=guiTop+60 && my<guiTop+78)
+			tooltip.add(StatCollector.translateToLocal(tile.isRedstoneInverted() ? "desc.ImmersiveEngineering.machineRedstoneOn" : "desc.ImmersiveEngineering.machineRedstoneOff"));
 		ClientUtils.handleGuiTank(tile.getWaterTank(), guiLeft+8, guiTop+8, 16, 47, 176, 30, 20, 51, mx, my, TEXTURE, tooltip);
 		if (mx >= guiLeft+30 && mx < guiLeft+37 && my >= guiTop+22 && my < guiTop+68)
 			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.fertilizer") + ": " + tile.getFertilizerTicks()*100/tile.getFertilizerCapacity() + "%");

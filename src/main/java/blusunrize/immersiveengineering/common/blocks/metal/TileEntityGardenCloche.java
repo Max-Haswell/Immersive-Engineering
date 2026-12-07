@@ -46,7 +46,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private final GardenClocheVisualState visual = new GardenClocheVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private int facing = 2;
-	private boolean transferringOutput, updating;
+	private boolean transferringOutput, updating, redstoneInverted;
 	boolean dismantling;
 	public boolean isDummy() { return getBlockMetadata() == 1 || getBlockMetadata() == 2; }
 	public boolean isFullCloche() { return getBlockMetadata() == BlockGardenCloche.BASE; }
@@ -57,6 +57,27 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private static final int[] INPUT = {0, 1, 2};
 	private static final int[] OUTPUT = {3, 4, 5, 6};
 
+	public boolean isRedstoneInverted() { return redstoneInverted; }
+	public void setClientRedstoneInverted(boolean value)
+	{ if(worldObj!=null && worldObj.isRemote && canModifyInventory()) redstoneInverted=value; }
+	private boolean redstoneBlocksWork()
+	{ return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)!=redstoneInverted; }
+	/** Server-side GUI action, guarded against recursive permission callbacks. */
+	public boolean toggleRedstoneInverted(EntityPlayer player)
+	{
+		if(worldObj==null || worldObj.isRemote || !canModifyInventory() || player==null) return false;
+		final net.minecraft.world.World world=worldObj; final int x=xCoord,y=yCoord,z=zCoord;
+		updating=true;
+		try
+		{
+			if(!canAccessContainer(player) || worldObj!=world || xCoord!=x || yCoord!=y || zCoord!=z
+					|| !canAccessContainer(player) || worldObj!=world || xCoord!=x || yCoord!=y || zCoord!=z
+					|| !isUseableByPlayer(player) || !hasIntactStructure()) return false;
+			redstoneInverted=!redstoneInverted; markDirty(); syncAppearance(); return true;
+		}
+		catch(RuntimeException failure) { return false; }
+		finally { updating=false; }
+	}
 	public int getFacing() { return facing; }
 	public boolean hasOwner() { return owner.hasOwner(); }
 	public void setOwner(EntityPlayer player) { if (!canModifyInventory()) return; owner.setRealPlayer(player); markDirty(); }
@@ -234,7 +255,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		try { exportOutput(); } catch (RuntimeException failedTransfer) { return; }
 		// A receiver may have removed the cloche or unloaded its chunk while accepting items.
 		if (!hasIntactStructure()) return;
-		if (worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) return;
+		if (redstoneBlocksWork()) return;
 		GardenClocheInventorySnapshot snapshot=GardenClocheInventorySnapshot.capture(inventory);
 		if (snapshot==null) { progress=0; progressRemainder=0; progressKey=null; markDirty(); syncAppearance(); return; }
 		int energyBefore=energy.getEnergyStored(), doseBefore=fertilizerTicks, capacityBefore=fertilizerCapacity;
@@ -310,7 +331,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 					&& Float.compare(multiplier,GardenClocheLogic.doseMultiplier(currentLiquid,solidMultiplier,
 							Config.getInt("cloche_fluid_fertilizer_percent"),Config.getInt("cloche_solid_fertilizer_percent")))==0;
 		}
-		boolean intact=hasIntactStructure() && !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord);
+		boolean intact=hasIntactStructure() && !redstoneBlocksWork();
 		boolean inventoryUnchanged=snapshot.unchanged(inventory);
 		FluidStack tankNow=water.getFluid();
 		boolean tankUnchanged=tankBefore==null ? tankNow==null : tankNow!=null && tankBefore.amount==tankNow.amount && tankBefore.isFluidEqual(tankNow);
@@ -373,6 +394,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		checkNbtLoadAllowed();
 		energy.readFromNBT(nbt);
 		if (!descPacket) owner.readFromNBT(nbt.getCompoundTag("clocheOwner"));
+		redstoneInverted=nbt.getBoolean("clocheRedstoneInverted");
 		int savedFacing = nbt.getInteger("facing");
 		facing = savedFacing >= 2 && savedFacing <= 5 ? savedFacing : 2;
 		water.readFromNBT(nbt.getCompoundTag("water"));
@@ -393,6 +415,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	{
 		energy.writeToNBT(nbt);
 		nbt.setInteger("facing", facing);
+		nbt.setBoolean("clocheRedstoneInverted",redstoneInverted);
 		if (!descPacket) { NBTTagCompound ownerTag = new NBTTagCompound(); owner.writeToNBT(ownerTag); nbt.setTag("clocheOwner", ownerTag); }
 		NBTTagCompound tank = new NBTTagCompound(); water.writeToNBT(tank); nbt.setTag("water", tank);
 		nbt.setTag("inventory", Utils.writeInventory(inventory));

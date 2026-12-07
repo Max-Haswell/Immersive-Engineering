@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.blocks.metal; import net.minecraftforge.fluids.FluidStack;import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;public class MixerActiveFluidOutput {public interface Receiver{int fill(FluidStack s,boolean execute);}public static int transfer(MultiFluidTank t,Receiver r,int n){return 0;} }

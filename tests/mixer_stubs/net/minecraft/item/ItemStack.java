@@ -16,6 +16,7 @@ public class ItemStack {
     public ItemStack(Item item, int size, int damage) { this(item,size); this.damage=damage; }
     public ItemStack(Item item, int size) { this.item = item; this.stackSize = size; }
     public ItemStack(Block block) { this(new Item()); }
+    public ItemStack(Block block,int size,int meta) { this(new Item(),size,meta); }
     public Item getItem() { return item; }
     public int getMaxStackSize() { return item.getItemStackLimit(this); }
     public boolean isItemEqual(ItemStack other) { return other != null && item == other.item && damage == other.damage; }

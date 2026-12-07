@@ -1118,3 +1118,5 @@ desc.ImmersiveEngineering.gunTurretPrototype.helpRedstone=У выключенн�
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneInverted=Турель работает без сигнала редстоуна.
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneNormal=Турель работает при сигнале редстоуна.
 desc.ImmersiveEngineering.gardenCloche.noFertilizerEffect=Удобрение не ускоряет рост
+desc.ImmersiveEngineering.machineRedstoneOn=Работает при сигнале редстоуна
+desc.ImmersiveEngineering.machineRedstoneOff=Останавливается при сигнале редстоуна

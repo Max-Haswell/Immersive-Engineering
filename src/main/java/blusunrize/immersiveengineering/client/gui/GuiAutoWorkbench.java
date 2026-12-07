@@ -17,6 +17,7 @@ import org.lwjgl.opengl.GL11;
 public final class GuiAutoWorkbench extends GuiContainer
 {
 	private final TileEntityAutoWorkbench tile;
+	private GuiButton redstoneMode;
 	public GuiAutoWorkbench(InventoryPlayer inventory, TileEntityAutoWorkbench tile)
 	{
 		super(new ContainerAutoWorkbench(inventory,tile)); this.tile=tile; ySize=184;
@@ -28,10 +29,11 @@ public final class GuiAutoWorkbench extends GuiContainer
 		buttonList.add(new GuiButton(1,guiLeft+145,guiTop+8,20,18,">"));
 		buttonList.add(new GuiButton(2,guiLeft+123,guiTop+8,20,18,"X"));
 		buttonList.add(new GuiButton(3,guiLeft+124,guiTop+48,26,18,"+RF"));
+		redstoneMode=new GuiButton(4,guiLeft+124,guiTop+69,24,18,"RS"); buttonList.add(redstoneMode);
 	}
 	@Override protected void actionPerformed(GuiButton button)
 	{
-		if(button.id>=0 && button.id<=3) mc.playerController.sendEnchantPacket(inventorySlots.windowId,button.id);
+		if(button.id>=0 && button.id<=4) mc.playerController.sendEnchantPacket(inventorySlots.windowId,button.id);
 	}
 	@Override protected void drawGuiContainerBackgroundLayer(float partial,int mx,int my)
 	{
@@ -47,7 +49,10 @@ public final class GuiAutoWorkbench extends GuiContainer
 	}
 	@Override public void drawScreen(int x,int y,float partial)
 	{
+		if(redstoneMode!=null) redstoneMode.displayString=tile.isRedstoneInverted() ? "RS+" : "RS-";
 		super.drawScreen(x,y,partial); ArrayList<String> tooltip=new ArrayList<String>();
+		if(x>=guiLeft+124 && x<guiLeft+148 && y>=guiTop+69 && y<guiTop+87)
+			tooltip.add(StatCollector.translateToLocal(tile.isRedstoneInverted() ? "desc.ImmersiveEngineering.machineRedstoneOn" : "desc.ImmersiveEngineering.machineRedstoneOff"));
 		if(x>=guiLeft+80 && x<guiLeft+87 && y>=guiTop+36 && y<guiTop+82) tooltip.add(tile.getStoredEnergy()+" / 32000 RF");
 		if(x>=guiLeft+124 && x<guiLeft+150 && y>=guiTop+48 && y<guiTop+66)
 			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.autoWorkbench.charge"));

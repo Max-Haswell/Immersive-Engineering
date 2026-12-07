@@ -2,7 +2,8 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 import net.minecraft.item.ItemStack;
 import net.minecraft.entity.player.EntityPlayer;
 public class TileEntityAutoWorkbench {
- public boolean allowed=true,modify=true;
+ public boolean allowed=true,modify=true,inverted;
+ public boolean isRedstoneInverted(){return inverted;} public void setClientRedstoneInverted(boolean v){inverted=v;} public boolean toggleRedstoneInverted(EntityPlayer p){if(!allowed || !modify || p==null)return false;inverted=!inverted;return true;}
  public boolean canAccessContainer(EntityPlayer p){return p!=null && allowed;}
  public boolean canModifyInventory(){return modify;}
  public boolean isItemValidForSlot(int slot,ItemStack stack){return stack!=null && (slot!=0 || stack.blueprint);}

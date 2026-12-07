@@ -53,6 +53,24 @@ public class AutoWorkbenchTileTest {
         IEContent.itemBlueprint=new ItemEngineersBlueprint(); Item ingredient=new Item(), product=new Item();
         BlueprintCraftingRecipe recipe=new BlueprintCraftingRecipe(); recipe.inputs=new Object[]{new ItemStack(ingredient,2)};recipe.output=new ItemStack(product,3);
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
+        { // Redstone mode is checked on the controller and redstone port, persisted and reentrancy-safe.
+        final World rw=new World();final TileEntityAutoWorkbench[] rp=create(rw,2,false);final TileEntityAutoWorkbench rm=rp[13];final EntityPlayer ru=new EntityPlayer();ru.worldObj=rw;
+        rm.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));rm.setInventorySlotContents(1,new ItemStack(ingredient,2));
+        check(rm.selectRecipe(ru,0));check(rp[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);rm.updateEntity();check(rm.getProgress()==1);
+        ru.edit=false;check(!rm.toggleRedstoneInverted(ru));ru.edit=true;
+        int[] red=TileEntityAutoWorkbench.partOffset(TileEntityAutoWorkbench.REDSTONE_PORT,2,false);
+        Protection.deniedPosition=World.key(10+red[0],50+red[1],10+red[2]);check(!rm.toggleRedstoneInverted(ru));Protection.deniedPosition=null;
+        final int[] revoked={0};Protection.hook=new Runnable(){public void run(){if(++revoked[0]==3)Protection.deny=true;}};
+        check(!rm.toggleRedstoneInverted(ru) && !rm.isRedstoneInverted());Protection.hook=null;Protection.deny=false;check(rm.canModifyInventory());
+        Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rm.toggleRedstoneInverted(ru));Protection.hook=null;check(rm.canModifyInventory());
+        final boolean[] recursive={false};Protection.hook=new Runnable(){public void run(){recursive[0]|=rm.toggleRedstoneInverted(ru);}};
+        check(rm.toggleRedstoneInverted(ru));Protection.hook=null;check(!recursive[0] && rm.isRedstoneInverted());
+        rm.updateEntity();check(rm.getProgress()==1);rw.powered=true;rm.updateEntity();check(rm.getProgress()==2);
+        NBTTagCompound rsave=new NBTTagCompound();rm.writeCustomNBT(rsave,false);World rloadWorld=new World();TileEntityAutoWorkbench[] rloadParts=create(rloadWorld,2,false);TileEntityAutoWorkbench rload=rloadParts[13];rload.readCustomNBT(rsave,false);
+        check(rload.isRedstoneInverted());rloadParts[9].receiveEnergy(ForgeDirection.NORTH,256,false);rload.updateEntity();check(rload.getProgress()==2);
+        rloadWorld.powered=true;rload.updateEntity();check(rload.getProgress()==3);
+        NBTTagCompound rdesc=new NBTTagCompound();rload.writeCustomNBT(rdesc,true);World rcw=new World();rcw.isRemote=true;TileEntityAutoWorkbench rc=create(rcw,2,false)[13];rc.readCustomNBT(rdesc,true);check(rc.isRedstoneInverted());
+        rsave.removeTag("workbenchRedstoneInverted");rload.readCustomNBT(rsave,false);check(!rload.isRedstoneInverted()); }
         // Cover callbacks before process.tick(), when the recipe category is resolved.
         final ItemEngineersBlueprint originalBlueprint=IEContent.itemBlueprint;World lw=new World();final TileEntityAutoWorkbench[] lp=create(lw,2,false);
         final TileEntityAutoWorkbench lm=lp[13];final EntityPlayer lu=new EntityPlayer();lu.worldObj=lw;

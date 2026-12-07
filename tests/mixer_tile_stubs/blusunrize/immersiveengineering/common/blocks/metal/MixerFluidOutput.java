@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.blocks.metal;import net.minecraftforge.fluids.FluidStack;import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank; public class MixerFluidOutput {public static FluidStack drain(MultiFluidTank t,FluidStack f,boolean all,boolean execute){return null;} }

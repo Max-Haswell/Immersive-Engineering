@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 public final class ContainerAutoWorkbench extends Container
 {
 	private final TileEntityAutoWorkbench tile;
-	private int lastEnergy=-1, lastProgress=-1, lastRecipe=-2;
+	private int lastEnergy=-1, lastProgress=-1, lastRecipe=-2, lastRedstone=-1;
 	public ContainerAutoWorkbench(InventoryPlayer player, final TileEntityAutoWorkbench tile)
 	{
 		this.tile=tile;
@@ -32,7 +32,8 @@ public final class ContainerAutoWorkbench extends Container
 		if(button==0) return tile.cycleRecipe(player,-1);
 		if(button==1) return tile.cycleRecipe(player,1);
 		if(button==2) return tile.selectRecipe(player,-1);
-		return button==3 && tile.chargeHeldItem(player);
+		if(button==3) return tile.chargeHeldItem(player);
+		return button==4 && tile.toggleRedstoneInverted(player);
 	}
 	@Override public ItemStack slotClick(int slot,int button,int mode,EntityPlayer player)
 	{
@@ -64,23 +65,27 @@ public final class ContainerAutoWorkbench extends Container
 		crafter.sendProgressBarUpdate(this,0,tile.getStoredEnergy());
 		crafter.sendProgressBarUpdate(this,1,tile.getProgress());
 		crafter.sendProgressBarUpdate(this,2,tile.getSelectedRecipe()+1);
+		crafter.sendProgressBarUpdate(this,3,tile.isRedstoneInverted() ? 1 : 0);
 	}
 	@Override public void detectAndSendChanges()
 	{
 		super.detectAndSendChanges(); int energy=tile.getStoredEnergy(), progress=tile.getProgress(), recipe=tile.getSelectedRecipe();
+		int redstone=tile.isRedstoneInverted() ? 1 : 0;
 		for(Object value:crafters)
 		{
 			ICrafting crafter=(ICrafting)value;
+			if(redstone!=lastRedstone) crafter.sendProgressBarUpdate(this,3,redstone);
 			if(energy!=lastEnergy) crafter.sendProgressBarUpdate(this,0,energy);
 			if(progress!=lastProgress) crafter.sendProgressBarUpdate(this,1,progress);
 			if(recipe!=lastRecipe) crafter.sendProgressBarUpdate(this,2,recipe+1);
 		}
-		lastEnergy=energy; lastProgress=progress; lastRecipe=recipe;
+		lastEnergy=energy; lastProgress=progress; lastRecipe=recipe; lastRedstone=redstone;
 	}
 	@Override public void updateProgressBar(int id,int value)
 	{
 		if(id==0) tile.setClientEnergy(value);
 		else if(id==1) tile.setClientProgress(value);
 		else if(id==2) tile.setClientRecipe(value-1);
+		else if(id==3) tile.setClientRedstoneInverted(value==1);
 	}
 }

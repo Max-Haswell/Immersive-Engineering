@@ -37,6 +37,20 @@ public class GardenClocheTileTest {
   public void openInventory(){}public void closeInventory(){}public boolean isItemValidForSlot(int i,ItemStack s){return true;}
  }
  public static void main(String[] args){
+  // Redstone polarity is permission checked, saved and applied to actual progress.
+  World rsWorld=new World();final TileEntityGardenCloche rs=create(rsWorld)[0];prepare(rs);final EntityPlayer rsPlayer=new EntityPlayer();rsPlayer.worldObj=rsWorld;
+  check(!rs.isRedstoneInverted());rs.updateEntity();check(rs.getProgress()==8);
+  rsPlayer.edit=false;check(!rs.toggleRedstoneInverted(rsPlayer));rsPlayer.edit=true;Protection.deny=true;check(!rs.toggleRedstoneInverted(rsPlayer));Protection.deny=false;
+  final int[] revoke={0};Protection.hook=new Runnable(){public void run(){if(++revoke[0]==2)Protection.deny=true;}};
+  check(!rs.toggleRedstoneInverted(rsPlayer) && !rs.isRedstoneInverted());Protection.hook=null;Protection.deny=false;check(rs.canModifyInventory());
+  Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rs.toggleRedstoneInverted(rsPlayer));Protection.hook=null;check(rs.canModifyInventory());
+  final boolean[] nested={false};Protection.hook=new Runnable(){public void run(){nested[0]|=rs.toggleRedstoneInverted(rsPlayer);}};
+  check(rs.toggleRedstoneInverted(rsPlayer));Protection.hook=null;check(!nested[0] && rs.isRedstoneInverted());
+  rs.updateEntity();check(rs.getProgress()==8);rsWorld.powered=true;rs.updateEntity();check(rs.getProgress()==16);
+  NBTTagCompound rsSave=new NBTTagCompound();rs.writeCustomNBT(rsSave,false);World rsLoadedWorld=new World();TileEntityGardenCloche rsLoaded=create(rsLoadedWorld)[0];rsLoaded.readCustomNBT(rsSave,false);
+  check(rsLoaded.isRedstoneInverted());rsLoaded.updateEntity();check(rsLoaded.getProgress()==16);rsLoadedWorld.powered=true;rsLoaded.updateEntity();check(rsLoaded.getProgress()==24);
+  NBTTagCompound rsPacket=new NBTTagCompound();rsLoaded.writeCustomNBT(rsPacket,true);World rsClientWorld=new World();rsClientWorld.isRemote=true;TileEntityGardenCloche rsClient=create(rsClientWorld)[0];rsClient.readCustomNBT(rsPacket,true);check(rsClient.isRedstoneInverted());
+  rsSave.removeTag("clocheRedstoneInverted");rsLoaded.readCustomNBT(rsSave,false);check(!rsLoaded.isRedstoneInverted());
   // Dose duration is bounded, synchronized and fixed for an already-prepared dose.
   blusunrize.immersiveengineering.common.Config.duration=10;
   World durationWorld=new World();TileEntityGardenCloche duration=create(durationWorld)[0];prepare(duration);duration.updateEntity();
