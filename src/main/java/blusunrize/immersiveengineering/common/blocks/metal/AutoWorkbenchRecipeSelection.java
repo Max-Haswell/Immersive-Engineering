@@ -19,6 +19,8 @@ public final class AutoWorkbenchRecipeSelection
 	{
 		if (process == null) throw new IllegalArgumentException("Missing workbench process");
 		if (!enabled) return AutoWorkbenchProcess.Result.PAUSED;
+		try
+		{
 		if (blueprint != null && blueprint.stackSize == 1 && blueprint.getItem() == IEContent.itemBlueprint
 				&& blueprint.getItem() instanceof ItemEngineersBlueprint && index >= 0)
 		{
@@ -52,5 +54,11 @@ public final class AutoWorkbenchRecipeSelection
 			}
 		}
 		return process.tick(null, -1, null, null, inputs, output, energy, true);
+		}
+		catch (RuntimeException failedLookup)
+		{
+			// Lookup happens before the process guard; invalidate any paid progress.
+			return process.tick(null, -1, null, null, inputs, output, energy, true);
+		}
 	}
 }
