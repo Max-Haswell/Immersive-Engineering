@@ -103,15 +103,27 @@ public final class MixerRecipe
 				return recipe;
 		return null;
 	}
+	/** Internal processing lookup permitting containers; completion must return all remainders safely. */
+	public static synchronized MixerRecipe findRecipeWithRemaindersThatFits(FluidStack fluid, ItemStack[] slots, int totalFluid, int capacity)
+	{
+		if (totalFluid < 0 || capacity < 0 || totalFluid > capacity) return null;
+		for (MixerRecipe recipe : RECIPES)
+			if ((long)totalFluid-recipe.input.amount+recipe.output.amount<=capacity && recipe.planWithRemainders(fluid,slots)!=null) return recipe;
+		return null;
+	}
+	public static synchronized boolean isRegistered(MixerRecipe recipe) { return RECIPES.contains(recipe); }
+	public int[] planWithRemainders(FluidStack fluid, ItemStack[] slots) { return plan(fluid,slots,true); }
 	/** Returns per-slot consumption without changing the input; container items are excluded to avoid losing their remainder. */
 	public int[] plan(FluidStack fluid, ItemStack[] slots)
+	{ return plan(fluid,slots,false); }
+	private int[] plan(FluidStack fluid, ItemStack[] slots, boolean includeContainers)
 	{
 		if (fluid == null || !fluid.containsFluid(input) || slots == null || slots.length > 64) return null;
 		int[] available = new int[slots.length];
 		boolean[][] matches = new boolean[ingredients.length][slots.length];
 		for (int j = 0; j < slots.length; j++)
 			if (slots[j] != null && slots[j].getItem() != null && slots[j].stackSize > 0
-					&& !slots[j].getItem().hasContainerItem(slots[j]))
+					&& (includeContainers || !slots[j].getItem().hasContainerItem(slots[j])))
 			{
 				available[j] = slots[j].stackSize;
 				for (int i = 0; i < ingredients.length; i++)
@@ -134,7 +146,7 @@ public final class MixerRecipe
 	/** Same item rules as planning, independent of the required stack size. */
 	public boolean acceptsIngredient(ItemStack stack)
 	{
-		if (stack == null || stack.getItem() == null || stack.stackSize <= 0 || stack.getItem().hasContainerItem(stack)) return false;
+		if (stack == null || stack.getItem() == null || stack.stackSize <= 0) return false;
 		for (Object ingredient : ingredients)
 		{
 			Object match = ingredient instanceof String ? OreDictionary.getOres((String)ingredient) : ingredient;

@@ -2,7 +2,7 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 
 import net.minecraft.item.ItemStack;
 
-/** Prepares detached crafting remainders; not yet wired into the mixer process. */
+/** Prepares detached crafting remainders for mixer completion. */
 public final class MixerRemainderResolver
 {
     private MixerRemainderResolver() {}

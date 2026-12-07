@@ -40,11 +40,14 @@ public final class MixerCompletionGuard
      * Equality of snapshots cannot detect transient changes later reversed by a callback.
      */
     public boolean unchanged(MultiFluidTank currentTank, IEnergyStorage currentEnergy, ItemStack[] inventory)
+    { return unchangedWithEnergy(currentTank,currentEnergy,inventory,storedEnergy); }
+
+    public boolean unchangedWithEnergy(MultiFluidTank currentTank, IEnergyStorage currentEnergy, ItemStack[] inventory, int expectedEnergy)
     {
         if (currentTank!=tank || currentEnergy!=energy || inventory!=identity || inventory.length!=items.length) return false;
         try
         {
-            if (energy.getEnergyStored()!=storedEnergy) return false;
+            if (energy.getEnergyStored()!=expectedEnergy) return false;
             for (int i=0;i<items.length;i++) if (!ItemStack.areItemStacksEqual(items[i],inventory[i])) return false;
             List<FluidStack> current=tank.getFluids();
             if (current.size()!=fluids.size()) return false;

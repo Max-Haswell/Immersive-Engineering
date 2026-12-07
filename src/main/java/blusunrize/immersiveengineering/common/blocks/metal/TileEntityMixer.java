@@ -196,7 +196,15 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		int[] redstone = MixerLayout.offset(0, -1, 1, facing, mirrored);
 		int x = xCoord+redstone[0], y = yCoord+redstone[1], z = zCoord+redstone[2];
 		if (!worldObj.blockExists(x, y, z)) { setVisualActive(false); return; }
-		MixerProcess.Result result = process.tick(tank, energy, inventory, !worldObj.isBlockIndirectlyGettingPowered(x, y, z));
+		final int rx=x, ry=y, rz=z;
+		MixerProcess.Result result = process.tick(tank, energy, inventory, !worldObj.isBlockIndirectlyGettingPowered(x, y, z), new MixerProcess.Context() {
+			public boolean valid(ItemStack[] expectedInventory) {
+				return worldObj!=null && !worldObj.isRemote && inventory==expectedInventory && controller()==TileEntityMixer.this
+						&& worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==TileEntityMixer.this
+						&& hasIntactStructure() && !energyExport && !manualCharge.isActive()
+						&& worldObj.blockExists(rx,ry,rz) && !worldObj.isBlockIndirectlyGettingPowered(rx,ry,rz);
+			}
+		});
 		setVisualActive(MixerVisualState.processing(result));
 		if (result == MixerProcess.Result.RESET || result == MixerProcess.Result.PROGRESSED || result == MixerProcess.Result.COMPLETED) markDirty();
 		if (result == MixerProcess.Result.COMPLETED) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);

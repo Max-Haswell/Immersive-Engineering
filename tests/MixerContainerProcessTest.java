@@ -1,0 +1,46 @@
+import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
+import blusunrize.immersiveengineering.common.blocks.metal.MixerProcess;
+import blusunrize.immersiveengineering.common.blocks.metal.MixerProcess.Result;
+import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
+import cofh.api.energy.IEnergyStorage;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
+public class MixerContainerProcessTest {
+ static void check(boolean v){if(!v)throw new AssertionError();}
+ static FluidStack fluid(String s,int n){return new FluidStack(s,n,"");}
+ static class Energy implements IEnergyStorage {
+  int value=10;
+  public int getEnergyStored(){return value;} public int getMaxEnergyStored(){return 100;}
+  public int extractEnergy(int n,boolean sim){int take=Math.min(n,value);if(!sim)value-=take;return take;}
+  public int receiveEnergy(int n,boolean sim){if(!sim)value+=n;return n;}
+ }
+ static MultiFluidTank tank(){MultiFluidTank t=new MultiFluidTank(10);t.fill(fluid("in",1),true);return t;}
+ public static void main(String[] args){
+  final Item empty=new Item();
+  Item filled=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(empty);}};
+  MixerRecipe recipe=MixerRecipe.addRecipe(fluid("out",1),fluid("in",1),new Object[]{new ItemStack(filled,2)},2);
+  MultiFluidTank t=tank(); Energy e=new Energy();ItemStack[] inv={new ItemStack(filled,2),null};
+  check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
+  check(inv[0].getItem()==empty && inv[0].stackSize==2 && inv[1]==null && e.value==8 && t.getFluid().isFluidEqual(fluid("out",1)));
+  // Partly consumed input occupies its slot; no room for its containers.
+  t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(filled,3)};
+  check(new MixerProcess().tick(t,e,inv,true)==Result.PAUSED);
+  check(inv[0].stackSize==3 && e.value==10 && t.getFluid().isFluidEqual(fluid("in",1)));
+  // Callback changes a different live input: no output and no RF taken.
+  final ItemStack[] live=new ItemStack[2]; final MixerProcess p=new MixerProcess();
+  final MultiFluidTank[] refTank={tank()}; final Energy[] refEnergy={new Energy()}; final Result[] nested={null};
+  Item hostile=new Item(){public boolean hasContainerItem(ItemStack s){return true;}
+   public ItemStack getContainerItem(ItemStack s){live[1].stackSize--;nested[0]=p.tick(refTank[0],refEnergy[0],live,true);return new ItemStack(empty);}};
+  MixerRecipe.removeRecipe(recipe);
+  MixerRecipe hostileRecipe=MixerRecipe.addRecipe(fluid("out",1),fluid("in",1),new Object[]{new ItemStack(hostile)},2);
+  live[0]=new ItemStack(hostile);live[1]=new ItemStack(new Item(),2);
+  check(p.tick(refTank[0],refEnergy[0],live,true)==Result.RESET && nested[0]==Result.PAUSED);
+  check(live[0].getItem()==hostile && live[1].stackSize==1 && refEnergy[0].value==10 && refTank[0].getFluid().isFluidEqual(fluid("in",1)));
+  MixerRecipe.removeRecipe(hostileRecipe);
+  MixerRecipe.addRecipe(fluid("out",1),fluid("in",1),new Object[]{new ItemStack(filled,2)},2);
+  t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(filled,2)};
+  check(new MixerProcess().tick(t,e,inv,true,new MixerProcess.Context(){int n;public boolean valid(ItemStack[] i){return ++n<3;}})==Result.RESET);
+  check(inv[0].getItem()==filled && e.value==10 && t.getFluid().isFluidEqual(fluid("in",1)));
+ }
+}

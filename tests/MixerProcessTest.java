@@ -79,7 +79,7 @@ public class MixerProcessTest {
         alternatives[1] = null;
         check(containerRecipe.plan(f("containerInput",1), alternatives) == null);
         MultiFluidTank containerTank = new MultiFluidTank(2); containerTank.fill(f("containerInput",1),true);
-        check(new MixerProcess().tick(containerTank,new Energy(5),alternatives,true)==Result.IDLE);
+        check(new MixerProcess().tick(containerTank,new Energy(5),alternatives,true)==Result.PAUSED);
         check(alternatives[0].stackSize==1 && containerTank.getFluidAmount()==1);
 
         // A new allocation must clear the persisted progress even when RF is insufficient.

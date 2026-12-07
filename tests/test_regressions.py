@@ -129,7 +129,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerCompletionGuardTest'], check=True)
         process = (base / 'common/blocks/metal/MixerProcess.java').read_text()
-        self.assertNotIn('MixerCompletionGuard', process)
+        self.assertIn('MixerCompletionGuard', process)
 
     def test_mixer_remainder_resolution(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
@@ -139,7 +139,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerRemainderResolverTest'], check=True)
         process = (base / 'common/blocks/metal/MixerProcess.java').read_text()
-        self.assertNotIn('MixerRemainderResolver', process)
+        self.assertIn('MixerRemainderResolver', process)
 
     def test_mixer_remainder_planning(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
@@ -190,7 +190,7 @@ class RegressionChecks(unittest.TestCase):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
         sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java',
-                   base / 'common/blocks/metal/MixerProcess.java', base / 'common/blocks/metal/MixerVisualState.java',
+                   base / 'common/blocks/metal/MixerProcess.java', *[base / ('common/blocks/metal/' + x + '.java') for x in ('MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan')], base / 'common/blocks/metal/MixerVisualState.java',
                    base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'src/main/java/cofh/api/energy/IEnergyStorage.java',
                    ROOT / 'tests/MixerVisualStateTest.java']
         with tempfile.TemporaryDirectory() as output:
@@ -462,7 +462,7 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java'
         base = root / 'blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_mt_stubs').rglob('*.java'))
-        sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java', base / 'common/blocks/metal/MixerProcess.java', base / 'common/util/inventory/MultiFluidTank.java', base / 'common/util/compat/minetweaker/Mixer.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerMineTweakerTest.java']
+        sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java', base / 'common/blocks/metal/MixerProcess.java', *[base / ('common/blocks/metal/' + x + '.java') for x in ('MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan')], base / 'common/util/inventory/MultiFluidTank.java', base / 'common/util/compat/minetweaker/Mixer.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerMineTweakerTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerMineTweakerTest'], check=True)
@@ -480,7 +480,7 @@ class RegressionChecks(unittest.TestCase):
     def test_mixer_concrete_recipe(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
-        sources = [root / 'blusunrize/immersiveengineering/api/crafting/MixerRecipe.java', root / 'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java', root / 'blusunrize/immersiveengineering/common/util/inventory/MultiFluidTank.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerProcess.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerConcreteRecipe.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerConcreteRecipeTest.java']
+        sources = [root / 'blusunrize/immersiveengineering/api/crafting/MixerRecipe.java', root / 'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java', root / 'blusunrize/immersiveengineering/common/util/inventory/MultiFluidTank.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerProcess.java', *[root / ('blusunrize/immersiveengineering/common/blocks/metal/' + x + '.java') for x in ('MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan')], root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerConcreteRecipe.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerConcreteRecipeTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'MixerConcreteRecipeTest'], check=True)
@@ -492,10 +492,20 @@ class RegressionChecks(unittest.TestCase):
         for name in ('concrete_still.png', 'concrete_flow.png'):
             self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/fluid' / name).is_file())
 
+    def test_mixer_container_processing(self):
+        root = ROOT / 'src/main/java'
+        base = root / 'blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java', base / 'common/util/inventory/MultiFluidTank.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerContainerProcessTest.java']
+        sources += [base / ('common/blocks/metal/' + x + '.java') for x in ('MixerProcess','MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan')]
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerContainerProcessTest'], check=True)
+
     def test_mixer_processing(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
-        sources = [root / 'blusunrize/immersiveengineering/api/crafting/MixerRecipe.java', root / 'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java', root / 'blusunrize/immersiveengineering/common/util/inventory/MultiFluidTank.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerProcess.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerProcessTest.java']
+        sources = [root / 'blusunrize/immersiveengineering/api/crafting/MixerRecipe.java', root / 'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java', root / 'blusunrize/immersiveengineering/common/util/inventory/MultiFluidTank.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerProcess.java', *[root / ('blusunrize/immersiveengineering/common/blocks/metal/' + x + '.java') for x in ('MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan')], root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerProcessTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'MixerProcessTest'], check=True)
