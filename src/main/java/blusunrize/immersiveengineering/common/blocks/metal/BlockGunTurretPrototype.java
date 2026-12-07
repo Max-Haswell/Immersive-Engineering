@@ -46,8 +46,19 @@ public final class BlockGunTurretPrototype extends BlockContainer
     }
     @Override public boolean onBlockActivated(World world,int x,int y,int z,EntityPlayer player,int side,float hx,float hy,float hz)
     {
-        if(player==null || !player.isSneaking())return false;
+        if(player==null)return false;
         ItemStack held=player.getHeldItem();boolean hammer=Utils.isHammer(held);
+        if(!player.isSneaking())
+        {
+            if(!hammer)return false;
+            TileEntity tile=world.getTileEntity(x,y,z); if(!(tile instanceof TileEntityGunTurretPrototype))return false;
+            if(!world.isRemote)
+            {
+                TileEntityGunTurretPrototype turret=(TileEntityGunTurretPrototype)tile;
+                if(turret.toggleRange(player))player.addChatMessage(new ChatComponentTranslation("desc.ImmersiveEngineering.gunTurretPrototype."+(turret.isShortRange()?"rangeShort":"rangeNormal")));
+            }
+            return true;
+        }
         boolean redstone=held!=null && held.getItem()==Items.redstone;
         boolean ammo=held!=null && held.getItem()==IEContent.itemBullet && held.getItemDamage()==2;
         boolean rf=held!=null && held.getItem() instanceof cofh.api.energy.IEnergyContainerItem;

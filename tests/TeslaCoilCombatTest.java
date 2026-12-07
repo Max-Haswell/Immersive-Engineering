@@ -23,7 +23,7 @@ public class TeslaCoilCombatTest {
   EntityPlayer actor=new EntityPlayer();actor.worldObj=w;c.setOwner(actor);
   HostilePlayer player=new HostilePlayer();player.worldObj=w;player.posX=17;player.posY=64;player.posZ=16;w.entities.add(player);
   EntityLivingBase peaceful=new EntityLivingBase();peaceful.worldObj=w;peaceful.posX=17;peaceful.posY=64;peaceful.posZ=16;w.entities.add(peaceful);
-  Mob mob=new Mob();mob.worldObj=w;mob.posX=17;mob.posY=64;mob.posZ=16;mob.coil=c;mob.actor=actor;w.entities.add(mob);
+  final Mob mob=new Mob();mob.worldObj=w;mob.posX=17;mob.posY=64;mob.posZ=16;mob.coil=c;mob.actor=actor;w.entities.add(mob);
   addEnergy(c,512);c.updateEntity();check(mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);
   Protection.deny=true;check(!c.toggleHostileMode(actor));Protection.deny=false;
   check(c.toggleHostileMode(actor) && c.isHostileMode());
@@ -32,6 +32,7 @@ public class TeslaCoilCombatTest {
   w.powered=false;c.updateEntity();check(mob.attacks==0);w.powered=true;
   w.loaded=false;c.updateEntity();check(mob.attacks==0);w.loaded=true;
   mob.posX=26;c.updateEntity();check(mob.attacks==0);mob.posX=17;
+  Protection.hook=new Runnable(){public void run(){mob.posX=30;}};c.updateEntity();Protection.hook=null;check(mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);mob.posX=17;
   c.updateEntity();check(mob.attacks==1 && mob.damage==6f && "flux".equals(mob.type) && c.getEnergyStored(ForgeDirection.UP)==0);
   check(player.attacks==0 && peaceful.attacks==0);
   NBTTagCompound packet=new NBTTagCompound();c.writeCustomNBT(packet,true);

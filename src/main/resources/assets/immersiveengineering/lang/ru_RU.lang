@@ -1110,3 +1110,7 @@ desc.ImmersiveEngineering.mixerEmptyPotion=Перелить выбранную �
 desc.ImmersiveEngineering.mixerFillPotion=Наполнить выбранную стеклянную бутылку из верхнего слоя смесителя (250 мБ)
 
 desc.ImmersiveEngineering.gardenCloche.baseFluidMultiplier=Базовый множитель жидкости
+
+desc.ImmersiveEngineering.gunTurretPrototype.helpRange=Молот без приседания: переключить дальность 8 / 16 блоков.
+desc.ImmersiveEngineering.gunTurretPrototype.rangeShort=Дальность турели: 8 блоков.
+desc.ImmersiveEngineering.gunTurretPrototype.rangeNormal=Дальность турели: 16 блоков.

@@ -49,40 +49,49 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	/** Opt-in on every load: prevent newly installed or unattended machines attacking unexpectedly. */
 	public boolean toggleHostileMode(EntityPlayer player)
 	{
-		if(emitting || charging || !canManage(player)) return false;
-		hostileMode=!hostileMode; markEnergyChanged(); return true;
+		if(emitting || charging) return false;
+		charging=true;
+		try { if(!canManage(player)) return false; hostileMode=!hostileMode; markEnergyChanged(); return true; }
+		finally { charging=false; }
 	}
 	private boolean isPowered() { return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord) != redstoneInverted; }
 	/** Do not discard energy or remove the tile while a field callback is in progress. */
 	public boolean isEmptyForRemoval() { return !emitting && !charging && energyStorage.getEnergyStored()==0; }
 	private boolean canManage(EntityPlayer player)
 	{
-		return worldObj!=null && !worldObj.isRemote && player!=null && player.worldObj==worldObj
-				&& worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this
-				&& player.getDistanceSq(xCoord+.5,yCoord+.5,zCoord+.5)<=64
-				&& player.canPlayerEdit(xCoord,yCoord,zCoord,1,player.getHeldItem())
-				&& !Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,1);
+		if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj) return false;
+		net.minecraft.world.World world=worldObj; int x=xCoord,y=yCoord,z=zCoord;
+		if(!world.blockExists(x,y,z) || world.getTileEntity(x,y,z)!=this || player.getDistanceSq(x+.5,y+.5,z+.5)>64
+				|| !player.canPlayerEdit(x,y,z,1,player.getHeldItem()) || Protection.cantInteract(player,player.getHeldItem(),x,y,z,1)) return false;
+		return worldObj==world && player.worldObj==world && xCoord==x && yCoord==y && zCoord==z
+				&& world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==this && player.getDistanceSq(x+.5,y+.5,z+.5)<=64;
 	}
 	public boolean toggleEnergyExport(EntityPlayer player)
 	{
-		if(emitting || charging || !canManage(player)) return false;
-		energyExport=!energyExport; markEnergyChanged(); return true;
+		if(emitting || charging) return false;
+		charging=true;
+		try { if(!canManage(player)) return false; energyExport=!energyExport; markEnergyChanged(); return true; }
+		finally { charging=false; }
 	}
 	/** The prototype changes range and hostile strike cost; it has no idle consumption. */
 	public boolean toggleLowPower(EntityPlayer player)
 	{
-		if(emitting || charging || !canManage(player)) return false;
-		lowPower=!lowPower; markEnergyChanged(); return true;
+		if(emitting || charging) return false;
+		charging=true;
+		try { if(!canManage(player)) return false; lowPower=!lowPower; markEnergyChanged(); return true; }
+		finally { charging=false; }
 	}
 	public boolean toggleRedstoneInverted(EntityPlayer player)
 	{
-		if(emitting || charging || !canManage(player)) return false;
-		redstoneInverted=!redstoneInverted; markEnergyChanged(); return true;
+		if(emitting || charging) return false;
+		charging=true;
+		try { if(!canManage(player)) return false; redstoneInverted=!redstoneInverted; markEnergyChanged(); return true; }
+		finally { charging=false; }
 	}
 	/** Explicit player action for recovering RF into the selected item. */
 	public boolean chargeHeldItem(final EntityPlayer player)
 	{
-		if(emitting || charging || !energyExport || !canManage(player)) return false;
+		if(emitting || charging || !energyExport || player==null || worldObj==null || worldObj.isRemote) return false;
 		final int slot=player.inventory.currentItem;
 		final net.minecraft.item.ItemStack held=player.getHeldItem();
 		final net.minecraft.item.ItemStack snapshot=held==null ? null : held.copy();
@@ -114,9 +123,15 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		double radius=lowPower ? 4.5 : 9.0;
 		if(!(Math.abs(tube.posX-(xCoord+.5))<=radius && Math.abs(tube.posY-(yCoord+.5))<=radius
 				&& Math.abs(tube.posZ-(zCoord+.5))<=radius)) return false;
-		int x=MathHelper.floor_double(tube.posX), y=MathHelper.floor_double(tube.posY), z=MathHelper.floor_double(tube.posZ);
-		return worldObj.blockExists(x,y,z) && owner.canInteract(null,xCoord,yCoord,zCoord,1)
-				&& owner.canInteract(null,x,y,z,1) && owner.canDamage(tube);
+		net.minecraft.world.World world=worldObj; int cx=xCoord,cy=yCoord,cz=zCoord;
+		double tx=tube.posX,ty=tube.posY,tz=tube.posZ;
+		int x=MathHelper.floor_double(tx), y=MathHelper.floor_double(ty), z=MathHelper.floor_double(tz);
+		if(!world.blockExists(x,y,z) || !owner.canInteract(null,cx,cy,cz,1)
+				|| !owner.canInteract(null,x,y,z,1) || !owner.canDamage(tube)) return false;
+		return worldObj==world && xCoord==cx && yCoord==cy && zCoord==cz && world.blockExists(cx,cy,cz)
+				&& world.getTileEntity(cx,cy,cz)==this && world.blockExists(x,y,z) && tube.worldObj==world && !tube.isDead
+				&& tube.posX==tx && tube.posY==ty && tube.posZ==tz && owner.hasOwner() && !energyExport
+				&& lowPower==pulseLowPower && isPowered() && energyStorage.getEnergyStored()>=1;
 	}
 	/** Require all chunks touched by the scan to be loaded; do not trigger chunk loading. */
 	private boolean scanChunksLoaded(int radius)
@@ -138,9 +153,15 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		double radius=lowPower ? 4.5 : 9.0;
 		if (!(Math.abs(target.posX-(xCoord+.5))<=radius && Math.abs(target.posY-(yCoord+.5))<=radius
 				&& Math.abs(target.posZ-(zCoord+.5))<=radius)) return false;
-		int x=MathHelper.floor_double(target.posX), y=MathHelper.floor_double(target.posY), z=MathHelper.floor_double(target.posZ);
-		return worldObj.blockExists(x,y,z) && owner.canInteract(null,xCoord,yCoord,zCoord,1)
-				&& owner.canInteract(null,x,y,z,1) && owner.canDamage(target);
+		net.minecraft.world.World world=worldObj; int cx=xCoord,cy=yCoord,cz=zCoord; boolean power=lowPower;
+		double tx=target.posX,ty=target.posY,tz=target.posZ;
+		int x=MathHelper.floor_double(tx), y=MathHelper.floor_double(ty), z=MathHelper.floor_double(tz);
+		if(!world.blockExists(x,y,z) || !owner.canInteract(null,cx,cy,cz,1)
+				|| !owner.canInteract(null,x,y,z,1) || !owner.canDamage(target)) return false;
+		return worldObj==world && xCoord==cx && yCoord==cy && zCoord==cz && world.blockExists(cx,cy,cz)
+				&& world.getTileEntity(cx,cy,cz)==this && world.blockExists(x,y,z) && target.worldObj==world && !target.isDead
+				&& target.posX==tx && target.posY==ty && target.posZ==tz && owner.hasOwner() && hostileMode
+				&& !energyExport && lowPower==power && isPowered() && energyStorage.getEnergyStored()>=cost;
 	}
 	private void shockHostile(AxisAlignedBB box)
 	{
@@ -156,9 +177,9 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 			EntityLivingBase target=(EntityLivingBase)object;
 			if (!canShock(target,cost)) continue;
 			// Recheck immediately before spending RF, then once more before applying damage.
-			if (!canShock(target,cost) || energyStorage.extractEnergy(cost,false)!=cost) return;
+			if (!scanChunksLoaded(lowPower ? 5 : 9) || !canShock(target,cost) || energyStorage.extractEnergy(cost,false)!=cost) return;
 			markEnergyChanged();
-			if (canShock(target,0)) { recordArc(target); target.attackEntityFrom(new TeslaDamage(),6f); }
+			if (scanChunksLoaded(lowPower ? 5 : 9) && canShock(target,0)) { recordArc(target); target.attackEntityFrom(new TeslaDamage(),6f); }
 			return; // At most one attempted strike per pulse.
 		}
 	}
@@ -171,14 +192,14 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
 				|| !isPowered()
 				|| (worldObj.getTotalWorldTime()&31)!=((xCoord^zCoord)&31)) return;
+		emitting=true;
+		try
+		{
 		int radius=lowPower ? 5 : 9;
 		if(!scanChunksLoaded(radius) || !owner.canInteract(null,xCoord,yCoord,zCoord,1)) return;
 		AxisAlignedBB box=AxisAlignedBB.getBoundingBox(xCoord+.5-radius,yCoord+.5-radius,zCoord+.5-radius,
 				xCoord+.5+radius,yCoord+.5+radius,zCoord+.5+radius);
 		List<?> targets=worldObj.getEntitiesWithinAABB(EntityFluorescentTube.class,box);
-		emitting=true;
-		try
-		{
 			shockHostile(box);
 			int scanned=0;
 			for(Object target:targets)
@@ -193,7 +214,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	@Override public boolean canConnectEnergy(ForgeDirection from) { return from!=null && from!=ForgeDirection.UNKNOWN; }
 	@Override public int receiveEnergy(ForgeDirection from,int amount,boolean simulate)
 	{
-		if(worldObj==null || worldObj.isRemote || !canConnectEnergy(from) || energyExport || charging || amount<=0) return 0;
+		if(worldObj==null || worldObj.isRemote || !canConnectEnergy(from) || energyExport || emitting || charging || amount<=0) return 0;
 		int accepted=energyStorage.receiveEnergy(amount,simulate); if(!simulate && accepted>0) markEnergyChanged(); return accepted;
 	}
 	@Override public int extractEnergy(ForgeDirection from,int amount,boolean simulate)
@@ -203,8 +224,14 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	}
 	@Override public int getEnergyStored(ForgeDirection from) { return energyStorage.getEnergyStored(); }
 	@Override public int getMaxEnergyStored(ForgeDirection from) { return energyStorage.getMaxEnergyStored(); }
+	@Override public void readFromNBT(NBTTagCompound nbt)
+	{
+		if(emitting || charging) throw new IllegalStateException("Tesla coil is busy");
+		super.readFromNBT(nbt);
+	}
 	@Override public void readCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{
+		if(emitting || charging) throw new IllegalStateException("Tesla coil is busy");
 		energyStorage.readFromNBT(nbt); energyStorage.setEnergyStored(energyStorage.getEnergyStored()); lowPower=nbt.getBoolean("lowPower"); redstoneInverted=nbt.getBoolean("redstoneInverted");
 		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; hostileMode=false; arcLifetime=0; clientArcTicks=0; }
 		else if (worldObj!=null && worldObj.isRemote && nbt.hasKey("teslaArcSequence"))

@@ -44,7 +44,9 @@ public class GunTurretPrototypeTest {
   final boolean[] blocked={false};
   Protection.hook=new Runnable(){public void run(){
    check(!tile.toggleEnabled(player) && !tile.toggleExport(player) && tile.decrStackSize(0,1)==null);
-   check(tile.receiveEnergy(ForgeDirection.UP,50,false)==0);tile.updateEntity();blocked[0]=true;
+   check(tile.receiveEnergy(ForgeDirection.UP,50,false)==0);tile.updateEntity();
+   boolean a=false,b=false;try{tile.readCustomNBT(new NBTTagCompound(),false);}catch(IllegalStateException expected){a=true;}
+   try{tile.readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){b=true;}check(a && b);blocked[0]=true;
   }};
   tile.updateEntity();Protection.hook=null;
   check(blocked[0] && hostile.attacks==1 && hostile.damage==4 && victim.attacks==0 && passive.attacks==0);
@@ -90,5 +92,14 @@ public class GunTurretPrototypeTest {
   check(restored.toggleExport(player));final Battery battery=new Battery(); player.inventory.held=new ItemStack(battery);
   battery.hook=new Runnable(){public void run(){check(!restored.chargeHeldItem(player));check(!restored.toggleExport(player));}};
   check(restored.chargeHeldItem(player) && player.getHeldItem().energy==100 && restored.isEmptyForRemoval());
+  // Range can be reduced without widening the original footprint; it survives reload but arming does not.
+  World rw=new World();TileEntityGunTurretPrototype ranged=new TileEntityGunTurretPrototype();ranged.worldObj=rw;rw.tile=ranged;
+  EntityPlayer operator=new EntityPlayer();operator.worldObj=rw;ranged.setOwner(operator);Monster far=new Monster();far.worldObj=rw;far.posX=12;rw.entities.add(far);
+  ranged.setInventorySlotContents(0,new ItemStack(IEContent.itemBullet,2,2));ranged.receiveEnergy(ForgeDirection.UP,256,false);
+  Protection.deny=true;check(!ranged.toggleRange(operator));Protection.deny=false;
+  check(ranged.toggleRange(operator) && ranged.isShortRange() && ranged.toggleEnabled(operator));ranged.updateEntity();check(far.attacks==0 && ranged.getEnergyStored(ForgeDirection.UP)==256);
+  NBTTagCompound rangeSave=new NBTTagCompound();ranged.writeCustomNBT(rangeSave,false);TileEntityGunTurretPrototype rangeReload=new TileEntityGunTurretPrototype();rangeReload.worldObj=rw;rw.tile=rangeReload;rangeReload.readCustomNBT(rangeSave,false);
+  check(rangeReload.isShortRange() && !rangeReload.isEnabled());check(rangeReload.toggleRange(operator) && !rangeReload.isShortRange() && rangeReload.toggleEnabled(operator));rangeReload.updateEntity();check(far.attacks==1 && rangeReload.getEnergyStored(ForgeDirection.UP)==176);
+
  }
 }

@@ -7,6 +7,7 @@ public class TileEntityGunTurretPrototype extends TileEntity {
  public boolean isEmptyForRemoval(){return empty;}
  public boolean toggleEnabled(EntityPlayer p){toggles++;enabled=!enabled;return true;}
  public boolean toggleExport(EntityPlayer p){exports++;export=!export;return true;}
+ public boolean toggleRange(EntityPlayer p){return true;} public boolean isShortRange(){return true;}
  public boolean isEnabled(){return enabled;} public boolean isExport(){return export;}
  public void setOwner(EntityPlayer p){owner=p!=null;}
 }
