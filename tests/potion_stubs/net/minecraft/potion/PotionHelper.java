@@ -2,6 +2,7 @@ package net.minecraft.potion;
 public class PotionHelper {
  public static int calcPotionLiquidColor(java.util.Collection<PotionEffect> effects){return effects.iterator().next().getPotionID()*0x010101;}
  public static int applyIngredient(int meta,String effect){
+  if(effect.equals("gunpowder") && meta==16)return meta;
   if(effect.equals("gunpowder") && meta>0 && (meta&0x4000)==0)return meta|0x4000;
   if((meta&0x4000)!=0) return applyIngredient(meta&~0x4000,effect)|0x4000;
   if(meta==0 && effect.equals("wart"))return 16;

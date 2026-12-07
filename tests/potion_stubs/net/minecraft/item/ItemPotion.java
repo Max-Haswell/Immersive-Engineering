@@ -8,7 +8,7 @@ public class ItemPotion extends Item {
   if(meta==500)return Collections.singletonList(new PotionEffect(12,100,0));
   if(meta==800)return Collections.singletonList(new PotionEffect(12,200,0));
   if(meta>=501 && meta<=708){
-   int id=meta%100; int mapped=id==1?9:(id==3||id==4?10:(id==7?11:12));
+   int id=meta%100; int mapped=id==1?9:(id==3||id==4||id==8?10:(id==7?11:12));
    return Collections.singletonList(new PotionEffect(mapped,100,0));
   }
   if(meta>=101 && meta<=108)return Collections.singletonList(new PotionEffect(meta-100,100,0));
