@@ -16,6 +16,7 @@ public class PotionHelper {
   if(meta>=101 && meta<=108 && effect.equals("redstone"))return meta+100;
   if(meta>=101 && meta<=108 && effect.equals("glowstone"))return meta+200;
   if(meta>=301 && meta<=308 && effect.equals("redstone"))return meta-100;
+  if(meta>=201 && meta<=208 && effect.equals("glowstone"))return meta+100;
   return meta;
  }
 }

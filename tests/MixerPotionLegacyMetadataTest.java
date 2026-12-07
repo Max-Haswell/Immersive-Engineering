@@ -49,11 +49,29 @@ public class MixerPotionLegacyMetadataTest {
   check(transition(16386,16450,new ItemStack(Items.redstone))!=null);
   check(transition(16386,24586,new ItemStack(Items.fermented_spider_eye))!=null);
   check(PotionHelper.applyIngredient(8226,"redstone")==8258);
+  check(PotionHelper.applyIngredient(8258,"glowstone")==8226);
+  check(transition(8258,8226,new ItemStack(Items.glowstone_dust))!=null);
+  check(transition(16450,16418,new ItemStack(Items.glowstone_dust))!=null);
+  check(transition(8258,8226,new ItemStack(Items.redstone))==null);
+  MixerRecipe reverse=transition(8258,8226,new ItemStack(Items.glowstone_dust));
+  MultiFluidTank reverseTank=new MultiFluidTank(2000);reverseTank.fill(reverse.getFluidInput(),true);
+  ItemStack[] reverseItems={new ItemStack(Items.glowstone_dust)};Energy reverseEnergy=new Energy();MixerProcess reverseProcess=new MixerProcess();
+  for(int i=0;i<999;i++)check(reverseProcess.tick(reverseTank,reverseEnergy,reverseItems,true)==MixerProcess.Result.PROGRESSED);
+  check(reverseProcess.tick(reverseTank,reverseEnergy,reverseItems,true)==MixerProcess.Result.COMPLETED);
+  check(reverseEnergy.value==0 && reverseItems[0]==null && reverseTank.getFluid().isFluidEqual(reverse.getFluidOutput()));
   check(transition(8226,8258,new ItemStack(Items.redstone))!=null);
   check(transition(16418,16450,new ItemStack(Items.redstone))!=null);
   check(transition(8226,8258,new ItemStack(Items.glowstone_dust))==null);
   // Instant healing has no longer duration, so the trade-off must not be registered.
   check(transition(8229,8261,new ItemStack(Items.redstone))==null);
+  check(transition(8261,8229,new ItemStack(Items.glowstone_dust))==null);
+  int glowCount=0;
+  for(MixerRecipe r:MixerRecipe.getRecipes()) {
+   FluidStack in=r.getFluidInput();
+   if(in.tag!=null && in.tag.getInteger("IEPotionMeta")==16450 && r.getFluidOutput().tag.getInteger("IEPotionMeta")==16418
+     && r.plan(in,new ItemStack[]{new ItemStack(Items.glowstone_dust)})!=null) glowCount++;
+  }
+  check(glowCount==1);
   MixerRecipe trade=transition(8226,8258,new ItemStack(Items.redstone));
   MultiFluidTank tradeTank=new MultiFluidTank(2000);tradeTank.fill(trade.getFluidInput(),true);
   ItemStack[] tradeItems={new ItemStack(Items.redstone)};Energy tradeEnergy=new Energy();MixerProcess tradeProcess=new MixerProcess();
