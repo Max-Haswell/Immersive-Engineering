@@ -65,6 +65,23 @@ public class GardenClocheNEITest {
   check(blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.size()==2);
   check(blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.get(0).endsWith("200%") && blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.get(1).endsWith("50%"));
   GardenClocheRecipe.removeRecipe(advanced);
+  // A creative subtype above 15 can make a wildcard recipe discoverable by output.
+  final net.minecraft.item.Item subtype=new net.minecraft.item.Item(){
+   @Override public void getSubItems(net.minecraft.item.Item item,net.minecraft.creativetab.CreativeTabs tab,java.util.List list){list.add(new ItemStack(this,1,80,null));throw new RuntimeException("partially returned list");}
+  };
+  Object highSoil=new Object(),highResult=new Object();
+  for(int i=0;i<16;i++)GardenClocheRecipe.register(new ItemStack(subtype,1,i,null),new ItemStack(highSoil),new ItemStack[]{new ItemStack(new Object())},new Block(),7);
+  GardenClocheRecipe.register(new ItemStack(subtype,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack(highSoil),new ItemStack[]{new ItemStack(highResult)},new Block(),7);
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(highResult));check(h.arecipes.size()==1 && h.arecipes.get(0).getIngredients().get(0).item.getItemDamage()==80);
+  final net.minecraft.item.Item bounded=new net.minecraft.item.Item(){
+   @Override public void getSubItems(net.minecraft.item.Item item,net.minecraft.creativetab.CreativeTabs tab,java.util.List list){for(int i=0;i<32;i++)list.add(new ItemStack(this,1,i,null));list.add(new ItemStack(this,1,80,null));}
+  };
+  Object boundSoil=new Object(),boundResult=new Object();
+  for(int i=0;i<32;i++)GardenClocheRecipe.register(new ItemStack(bounded,1,i,null),new ItemStack(boundSoil),new ItemStack[]{new ItemStack(new Object())},new Block(),7);
+  GardenClocheRecipe.register(new ItemStack(bounded,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack(boundSoil),new ItemStack[]{new ItemStack(boundResult)},new Block(),7);
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(boundResult));check(h.arecipes.isEmpty());
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(bounded,1,80,null));check(h.arecipes.size()==1 && h.arecipes.get(0).getResult().item.getItem()==boundResult);
+
   Object wildcardSoil=new Object(), soilOutput=new Object();
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,0,null),new ItemStack[]{new ItemStack(first)},new Block(),7);
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack[]{new ItemStack(soilOutput)},new Block(),7);

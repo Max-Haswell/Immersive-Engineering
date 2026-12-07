@@ -4,6 +4,7 @@ import static codechicken.lib.gui.GuiDraw.changeTexture;
 import static codechicken.lib.gui.GuiDraw.drawTexturedModalRect;
 import java.awt.Rectangle;
 import java.util.ArrayList;
+import java.util.AbstractList;
 import java.util.Arrays;
 import java.util.List;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
@@ -17,6 +18,7 @@ import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Item;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.oredict.OreDictionary;
 import org.lwjgl.opengl.GL11;
@@ -48,7 +50,17 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         Entry(ItemStack seed,ItemStack soil,ItemStack[] outputs,int speed,int reset)
         {this.seed=seed;this.soil=soil;this.outputs=outputs;this.speed=speed;this.reset=reset;}
     }
-    /** Bounded examples for wildcard metadata, plus the actual item requested in usage searches. */
+    /** Limits what an Item callback can add; this does not make arbitrary mod code safe. */
+    private static final class BoundedSubItems extends AbstractList<ItemStack>
+    {
+        private final List<ItemStack> values=new ArrayList<ItemStack>();
+        @Override public ItemStack get(int index) { return values.get(index); }
+        @Override public int size() { return values.size(); }
+        @Override public void add(int index,ItemStack value) { if(values.size()<32) values.add(index,value); }
+    }
+    private static boolean hasMetadata(List<ItemStack> values,int metadata)
+    { for(ItemStack value:values) if(value.getItemDamage()==metadata) return true; return false; }
+    /** Bounded examples for wildcard metadata, plus real creative variants and the requested item. */
     private static List<ItemStack> candidates(ItemStack expected, ItemStack requested)
     {
         List<ItemStack> values=new ArrayList<ItemStack>();
@@ -59,9 +71,23 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         {
             ItemStack copy=expected.copy(); copy.setItemDamage(requested.getItemDamage()); values.add(copy);
         }
+        // Some modded variants use metadata above 15. Probe bounded creative examples,
+        // retaining exact recipe NBT and never interpreting a wildcard as a concrete item.
+        if(expected.getItem() instanceof Item)
+        {
+            Item item=(Item)expected.getItem(); BoundedSubItems variants=new BoundedSubItems();
+            try { item.getSubItems(item,item.getCreativeTab(),variants); } catch(RuntimeException ignored) { /* retain examples already returned */ }
+            for(ItemStack variant:variants)
+            {
+                if(variant==null || variant.getItem()!=item || variant.stackSize<=0
+                        || variant.getItemDamage()==OreDictionary.WILDCARD_VALUE
+                        || !ItemStack.areItemStackTagsEqual(expected,variant) || hasMetadata(values,variant.getItemDamage())) continue;
+                ItemStack copy=expected.copy();copy.setItemDamage(variant.getItemDamage());values.add(copy);
+            }
+        }
         for(int metadata=0;metadata<16;metadata++)
         {
-            if(!values.isEmpty() && values.get(0).getItemDamage()==metadata) continue;
+            if(hasMetadata(values,metadata)) continue;
             ItemStack copy=expected.copy(); copy.setItemDamage(metadata); values.add(copy);
         }
         return values;
