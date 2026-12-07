@@ -30,6 +30,15 @@ public class AutoWorkbenchRemainderPlanTest {
   check(result!=null && result[0].getItem()==container && result[0].stackSize==2);
   leftovers[0][1]=stack(container,2,"c");check(AutoWorkbenchRemainderPlan.plan(slots,used,leftovers)==null);
   check(AutoWorkbenchRemainderPlan.plan(new ItemStack[17],new int[17],new ItemStack[17][])==null);
+  // Stack-dependent limits must consider both the existing stack and the remainder.
+  Item limited=new Item(){public int getItemStackLimit(ItemStack s){return s.stackSize==1?1:64;}};
+  ItemStack[] dynamic=new ItemStack[16];int[] taken=new int[16];
+  for(int i=0;i<16;i++)dynamic[i]=stack(other,64,null);
+  dynamic[0]=stack(ingredient,2,null);taken[0]=1;dynamic[1]=stack(limited,2,null);
+  ItemStack[][] residual=empty(taken);residual[0][0]=stack(limited,1,null);
+  check(AutoWorkbenchRemainderPlan.plan(dynamic,taken,residual)==null && dynamic[1].stackSize==2);
+  dynamic[2]=null;ItemStack[] dynamicResult=AutoWorkbenchRemainderPlan.plan(dynamic,taken,residual);
+  check(dynamicResult!=null && dynamicResult[1].stackSize==2 && dynamicResult[2].stackSize==1);
   check(AutoWorkbenchRemainderPlan.plan(null,used,leftovers)==null);
  }
 }

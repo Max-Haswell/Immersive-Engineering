@@ -10,9 +10,12 @@ public final class AutoWorkbenchIngredientPlan
 {
 	private AutoWorkbenchIngredientPlan() {}
 	/** Unknown or missing recipe inputs fail closed. NBT matching follows the legacy blueprint API. */
-	public static int[] plan(Object[] inputs, ItemStack[] slots)
+	public static int[] plan(Object[] inputs, ItemStack[] slots) { return plan(inputs,slots,null); }
+	/** Exclude slots known to produce containers when seeking a complete alternative allocation. */
+	static int[] plan(Object[] inputs, ItemStack[] slots, boolean[] excluded)
 	{
-		if (inputs == null || inputs.length == 0 || inputs.length > 64 || slots == null || slots.length > 64) return null;
+		if (inputs == null || inputs.length == 0 || inputs.length > 64 || slots == null || slots.length > 64
+				|| (excluded!=null && excluded.length!=slots.length)) return null;
 		int[] required = new int[inputs.length], available = new int[slots.length];
 		boolean[][] matches = new boolean[inputs.length][slots.length];
 		for (int i = 0; i < inputs.length; i++)
@@ -27,7 +30,7 @@ public final class AutoWorkbenchIngredientPlan
 			else if (input instanceof ArrayList && !((ArrayList<?>)input).isEmpty()) required[i] = 1;
 			else return null;
 			for (int j = 0; j < slots.length; j++)
-				if (slots[j] != null && slots[j].getItem() != null && slots[j].stackSize > 0)
+				if ((excluded==null || !excluded[j]) && slots[j] != null && slots[j].getItem() != null && slots[j].stackSize > 0)
 				{
 					available[j] = slots[j].stackSize;
 					matches[i][j] = ApiUtils.stackMatchesObject(slots[j], input);

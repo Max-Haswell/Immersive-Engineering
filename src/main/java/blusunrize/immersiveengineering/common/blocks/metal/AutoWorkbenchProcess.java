@@ -104,12 +104,12 @@ public final class AutoWorkbenchProcess
 		finally { ticking=false; }
 	}
 	private static boolean valid(Context context, AutoWorkbenchCompletionGuard guard, Object[] ingredients, int[] plan,
-			ItemStack product, ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, int index, int expectedEnergy, NBTTagCompound signature)
+			ItemStack product, ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, int index, int expectedEnergy, NBTTagCompound signature, boolean[] excluded)
 	{
 		if (signature==null || !signature.equals(ingredientSignature(ingredients))) return false;
 		if (context==null) return true; // Standalone mode does not check controller state.
 		if (!context.valid(guard,product,inputs,output,energy,index,expectedEnergy)) return false;
-		if (plan!=null && !Arrays.equals(plan,AutoWorkbenchIngredientPlan.plan(ingredients,inputs))) return false;
+		if (plan!=null && !Arrays.equals(plan,AutoWorkbenchIngredientPlan.plan(ingredients,inputs,excluded))) return false;
 		return context.valid(guard,product,inputs,output,energy,index,expectedEnergy)
 				&& signature.equals(ingredientSignature(ingredients));
 	}
@@ -124,48 +124,71 @@ public final class AutoWorkbenchProcess
 		if (context!=null && guard==null) { reset(); return Result.RESET; }
 		int initialEnergy=context==null ? 0 : guard.getStoredEnergy();
 		NBTTagCompound signature=ingredientSignature(ingredients);
+		boolean[] excluded=null;
 		if (signature==null) return reset() ? Result.RESET : Result.IDLE;
-		if (!valid(context,guard,ingredients,null,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,null,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
+		boolean inputValid=true;
+		for (ItemStack stack:inputs) if (stack!=null && (stack.getItem()==null || stack.stackSize<=0
+				|| stack.stackSize>Math.min(64,stack.getMaxStackSize()))) inputValid=false;
+		if (!valid(context,guard,ingredients,null,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
+		if (!inputValid) return reset() ? Result.RESET : Result.IDLE;
 		int[] plan = AutoWorkbenchIngredientPlan.plan(ingredients, inputs);
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		if (plan == null) return reset() ? Result.RESET : Result.IDLE;
-		boolean hasContainer=false;
+		boolean hasContainer=false; boolean[] checked=new boolean[inputs.length], container=new boolean[inputs.length];
+		Arrays.fill(container,true); // Unexamined slots must never enter the preferred allocation.
 		for (int i = 0; i < plan.length; i++) if (plan[i] > 0)
 		{
 			ItemStack probe=inputs[i].copy(); probe.stackSize=1;
-			if (probe.getItem().hasContainerItem(probe)) hasContainer=true;
+			checked[i]=true; container[i]=probe.getItem().hasContainerItem(probe);
+			if (container[i]) hasContainer=true;
 		}
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
+		if (hasContainer)
+		{
+			// Only inspect unused slots that can actually match an ingredient.
+			for (int i=0;i<inputs.length;i++) if (!checked[i] && inputs[i]!=null && inputs[i].getItem()!=null && inputs[i].stackSize>0)
+			{
+				boolean matches=false;
+				for (Object ingredient:ingredients) if (blusunrize.immersiveengineering.api.ApiUtils.stackMatchesObject(inputs[i],ingredient)) { matches=true; break; }
+				if (matches) { ItemStack probe=inputs[i].copy(); probe.stackSize=1; container[i]=probe.getItem().hasContainerItem(probe); }
+			}
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
+			int[] alternative=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,container);
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
+			if (alternative!=null) { plan=alternative; excluded=container; hasContainer=false; }
+		}
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		if (hasContainer && context==null) return reset() ? Result.RESET : Result.IDLE;
 		ItemStack existing = output[0];
 		boolean outputFits=product.stackSize <= Math.min(64,product.getMaxStackSize()) && (existing == null || (existing.isItemEqual(product)
 				&& ItemStack.areItemStackTagsEqual(existing, product) && existing.stackSize > 0
 				&& (long)existing.stackSize+product.stackSize <= Math.min(64,Math.min(existing.getMaxStackSize(), product.getMaxStackSize()))));
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		NBTTagCompound current = fingerprint(category, recipeIndex, product, inputs, plan, signature);
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		boolean lostProgress = false;
 		if (!current.equals(fingerprint)) { lostProgress = progress > 0; progress = 0; fingerprint = current; }
 		if (!outputFits) return lostProgress ? Result.RESET : Result.PAUSED;
 		int cost = (int)(((long)ENERGY*(progress+1))/DURATION - ((long)ENERGY*progress)/DURATION);
 		boolean canPay=energy.extractEnergy(cost, true)==cost;
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		if (!canPay) return lostProgress ? Result.RESET : Result.PAUSED;
 		ItemStack[] finished=null; ItemStack finishedOutput=null;
 		if (progress+1==DURATION)
 		{
 			ItemStack[][] remainders=AutoWorkbenchRemainderResolver.resolve(inputs,plan);
-			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 			if (remainders==null) { reset(); return Result.RESET; }
 			finished=AutoWorkbenchRemainderPlan.plan(inputs,plan,remainders);
-			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 			if (finished==null) return lostProgress ? Result.RESET : Result.PAUSED;
 			finishedOutput=existing==null ? product.copy() : existing.copy();
 			if (existing!=null) finishedOutput.stackSize+=product.stackSize;
-			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		}
 		if (energy.extractEnergy(cost, false) != cost) { reset(); return Result.RESET; }
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy-cost,signature)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy-cost,signature,excluded)) { reset(); return Result.RESET; }
 		progress++;
 		if (progress < DURATION) return Result.PROGRESSED;
 		System.arraycopy(finished,0,inputs,0,inputs.length); output[0]=finishedOutput;

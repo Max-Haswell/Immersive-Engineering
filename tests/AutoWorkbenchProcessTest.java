@@ -48,6 +48,22 @@ public class AutoWorkbenchProcessTest {
         ItemStack one=new ItemStack(out,1){public int getMaxStackSize(){return 128;}};
         lo[0]=new ItemStack(out,64){public int getMaxStackSize(){return 128;}};
         check(limits.tick("bullet",0,lr,one,li,lo,le,true)==Result.PAUSED && le.value==256 && lo[0].stackSize==64);
+        // Overlapping alternatives use a complete container-free allocation, not a greedy partial one.
+        Item ret=new Item();Item filledChoice=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(ret);}};
+        Item plainChoice=new Item();java.util.ArrayList<ItemStack> either=new java.util.ArrayList<ItemStack>();
+        either.add(new ItemStack(filledChoice));either.add(new ItemStack(plainChoice));
+        Object[] overlap={either,new ItemStack(plainChoice)};
+        ItemStack[] overlapSlots={new ItemStack(filledChoice),new ItemStack(plainChoice),new ItemStack(plainChoice)};
+        ItemStack[] overlapOut={null};Energy overlapEnergy=new Energy(23040);AutoWorkbenchProcess overlapProcess=new AutoWorkbenchProcess();
+        for(int i=0;i<179;i++)check(overlapProcess.tick("bullet",0,overlap,product,overlapSlots,overlapOut,overlapEnergy,true)==Result.PROGRESSED);
+        check(overlapProcess.tick("bullet",0,overlap,product,overlapSlots,overlapOut,overlapEnergy,true)==Result.COMPLETED);
+        check(overlapSlots[0]!=null && overlapSlots[1]==null && overlapSlots[2]==null && overlapOut[0].stackSize==3 && overlapEnergy.value==0);
+        // Invalid input stacks must not burn RF before the final remainder planner sees them.
+        AutoWorkbenchProcess invalidInput=new AutoWorkbenchProcess();Energy ie=new Energy(512);
+        ItemStack[] invalidSlots={new ItemStack(a,2),new ItemStack(a,65)};
+        check(invalidInput.tick("bullet",0,lr,product,invalidSlots,new ItemStack[]{null},ie,true)==Result.IDLE && ie.value==512);
+        invalidSlots[1]=null;check(invalidInput.tick("bullet",0,lr,product,invalidSlots,new ItemStack[]{null},ie,true)==Result.PROGRESSED && ie.value==384);
+        invalidSlots[1]=new ItemStack(a,65);check(invalidInput.tick("bullet",0,lr,product,invalidSlots,new ItemStack[]{null},ie,true)==Result.RESET && ie.value==384);
         // Progress must be tied to recipe contents, even when allocation and output remain identical.
         AutoWorkbenchProcess signatures=new AutoWorkbenchProcess();ItemStack[] si={new ItemStack(a,2)}, so={null};
         final ItemStack requirement=new ItemStack(a,2);Object[] sr={requirement};Energy se=new Energy(1000);

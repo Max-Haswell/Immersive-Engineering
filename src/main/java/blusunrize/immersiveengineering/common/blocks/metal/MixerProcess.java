@@ -128,6 +128,11 @@ public final class MixerProcess
 		MixerCompletionGuard guard=MixerCompletionGuard.capture(tank,energy,inventory);
 		if (guard==null) { clear(); return Result.RESET; }
 		int initialEnergy=energy.getEnergyStored();
+		boolean inputValid=true;
+		for (ItemStack stack:inventory) if (stack!=null && (stack.getItem()==null || stack.stackSize<=0
+				|| stack.stackSize>Math.min(64,stack.getMaxStackSize()))) inputValid=false;
+		if (!context.valid(inventory) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+		if (!inputValid) { boolean changed=hasPaidProgress(); clear(); return changed ? Result.RESET : Result.IDLE; }
 		MixerRecipe selected = null;
 		FluidStack selectedInput = null;
 		int[] selectedPlan = null;

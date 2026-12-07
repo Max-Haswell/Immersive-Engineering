@@ -28,6 +28,11 @@ public class MixerRemainderPlanTest {
   check(MixerRemainderPlan.plan(tags,new int[]{1,0,0},rem(new ItemStack[]{s(empty,2,0)},new ItemStack[0],new ItemStack[0]))==null);
   check(MixerRemainderPlan.plan(tags,new int[]{1,0,0},rem(new ItemStack[0],new ItemStack[0],new ItemStack[0]))==null);
   check(MixerRemainderPlan.plan(new ItemStack[9],new int[9],new ItemStack[9][])==null);
+  Item dynamic=new Item(){public int getItemStackLimit(ItemStack stack){return stack.stackSize==1 ? 1 : 64;}};
+  ItemStack[] dynamicSlots={s(filled,2,0),s(dynamic,2,0)};
+  check(MixerRemainderPlan.plan(dynamicSlots,new int[]{1,0},rem(new ItemStack[]{s(dynamic,1,0)},new ItemStack[0]))==null);
+  result=MixerRemainderPlan.plan(new ItemStack[]{s(filled,2,0),s(dynamic,2,0),null},new int[]{1,0,0},rem(new ItemStack[]{s(dynamic,1,0)},new ItemStack[0],new ItemStack[0]));
+  check(result!=null && result[1].stackSize==2 && result[2].stackSize==1);
   Item limited=new Item(){public int unused(){return 0;}};
   ItemStack damaged=s(limited,1,10), more=s(limited,1,11);
   result=MixerRemainderPlan.plan(new ItemStack[]{s(filled,1,0),damaged,null},new int[]{1,0,0},rem(new ItemStack[]{more},new ItemStack[0],new ItemStack[0]));

@@ -17,7 +17,7 @@ public class ItemStack {
     public ItemStack(Item item, int size) { this.item = item; this.stackSize = size; }
     public ItemStack(Block block) { this(new Item()); }
     public Item getItem() { return item; }
-    public int getMaxStackSize() { return 64; }
+    public int getMaxStackSize() { return item.getItemStackLimit(this); }
     public boolean isItemEqual(ItemStack other) { return other != null && item == other.item && damage == other.damage; }
     public static boolean areItemStackTagsEqual(ItemStack a, ItemStack b) { return a.energy == b.energy && (a.stackTagCompound==null ? b.stackTagCompound==null : a.stackTagCompound.equals(b.stackTagCompound)); }
     public static boolean areItemStacksEqual(ItemStack a, ItemStack b) { return a==b || (a!=null && b!=null && a.stackSize==b.stackSize && a.isItemEqual(b) && areItemStackTagsEqual(a,b)); }

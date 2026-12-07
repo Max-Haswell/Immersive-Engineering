@@ -42,6 +42,13 @@ public class MixerProcessTest {
         items[0] = null; // insufficient ingredients invalidates the pending process
         check(process.tick(tank, energy, items, true) == Result.RESET && process.getProgress() == 0);
         check(tank.getFluidAmount() == 8 && items[1].stackSize == 1);
+        // Invalid unused or used stacks must not spend RF while the final plan cannot fit.
+        MultiFluidTank invalidTank=new MultiFluidTank(8);invalidTank.fill(f("water",4),true);
+        ItemStack[] invalidItems={new ItemStack(clay,2),new ItemStack(clay,65)};Energy invalidEnergy=new Energy(10);MixerProcess invalidProcess=new MixerProcess();
+        check(invalidProcess.tick(invalidTank,invalidEnergy,invalidItems,true)==Result.IDLE && invalidEnergy.value==10);
+        invalidItems[1]=null;check(invalidProcess.tick(invalidTank,invalidEnergy,invalidItems,true)==Result.PROGRESSED && invalidEnergy.value==9);
+        invalidItems[1]=new ItemStack(clay,65);check(invalidProcess.tick(invalidTank,invalidEnergy,invalidItems,true)==Result.RESET && invalidEnergy.value==9);
+        check(invalidTank.getFluidAmount()==4 && invalidItems[0].stackSize==2);
         // Insufficient space for a recipe producing more than it consumes.
         MixerRecipe.addRecipe(f("large", 5), f("other", 4), new Object[]{}, 1);
         check(process.tick(tank, energy, items, true) == Result.IDLE);

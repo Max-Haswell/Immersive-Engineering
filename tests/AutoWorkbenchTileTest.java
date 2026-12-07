@@ -187,6 +187,29 @@ public class AutoWorkbenchTileTest {
         check(cm.selectRecipe(cu,0) && cs[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
         cm.updateEntity();check(cm.getProgress()==0 && cm.getStoredEnergy()==256 && cm.getStackInSlot(17)==null);
         ItemEngineersBlueprint.categories=new String[]{"bullet","other"};
+        // Prefer a valid allocation with no container, avoiding a blocked full inventory.
+        for(int mode=0;mode<3;mode++) {
+            final int scenario=mode; World pw=new World();final TileEntityAutoWorkbench[] pp=create(pw,2,false);final TileEntityAutoWorkbench pm=pp[13];
+            EntityPlayer user=new EntityPlayer();user.worldObj=pw;final Item empty=new Item();
+            Item filled=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(empty);}};
+            Item plain=new Item(){public boolean hasContainerItem(ItemStack s){if(scenario==2)pm.getStackInSlot(1).stackSize=1;return false;}};
+            java.util.ArrayList<ItemStack> alternatives=new java.util.ArrayList<ItemStack>();alternatives.add(new ItemStack(filled));alternatives.add(new ItemStack(plain));
+            BlueprintCraftingRecipe choice=new BlueprintCraftingRecipe();choice.inputs=new Object[]{alternatives};choice.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{choice};pm.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));pm.setInventorySlotContents(1,new ItemStack(filled,2));
+            if(scenario!=1)pm.setInventorySlotContents(2,new ItemStack(plain,2));
+            if(scenario==0)for(int i=3;i<=16;i++)pm.setInventorySlotContents(i,new ItemStack(new Item(),64));
+            check(pm.selectRecipe(user,0));for(int i=0;i<90;i++)check(pp[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+            if(scenario==0){
+                for(int i=0;i<180;i++)pm.updateEntity();
+                check(pm.getStoredEnergy()==0 && pm.getProgress()==0 && pm.getStackInSlot(1).stackSize==2 && pm.getStackInSlot(2).stackSize==1 && pm.getStackInSlot(17).getItem()==product);
+            } else if(scenario==1){
+                pm.updateEntity();pm.updateEntity();check(pm.getProgress()==2 && pm.getStoredEnergy()==22784);
+                pm.setInventorySlotContents(2,new ItemStack(plain,2));pm.updateEntity();
+                check(pm.getProgress()==1 && pm.getStoredEnergy()==22656 && pm.getStackInSlot(1).stackSize==2);
+            } else {
+                pm.updateEntity();check(pm.getProgress()==0 && pm.getStoredEnergy()==23040 && pm.getStackInSlot(17)==null);
+            }
+        }
         // Full operation including Forge callbacks and the real controller commit.
         for(int scenario=0;scenario<4;scenario++) {
             final int mode=scenario; World rw=new World();final TileEntityAutoWorkbench[] rp=create(rw,2,false);

@@ -45,7 +45,7 @@ public final class MixerRemainderPlan
             {
                 ItemStack existing=result[slot];
                 if (existing!=null && existing.isItemEqual(remainder) && ItemStack.areItemStackTagsEqual(existing,remainder)
-                        && existing.stackSize<Math.min(64,existing.getMaxStackSize()))
+                        && existing.stackSize<Math.min(64,Math.min(existing.getMaxStackSize(),remainder.getMaxStackSize())))
                 { existing.stackSize++; inserted=true; break; }
             }
             if (!inserted) for (int slot=0;slot<result.length;slot++)
