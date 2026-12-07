@@ -30,7 +30,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private final EnergyStorage energy = new EnergyStorage(32000, 256, 256);
 	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
-	private boolean transferringOutput, updating;
+	private boolean transferringOutput, updating, selectingRecipe;
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	/** Called only after formation has captured and checked all components. */
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
@@ -82,7 +82,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	@Override public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || updating || transferringOutput || manualCharge.isActive() || process.isTicking() || controller()!=this) return;
+		if (worldObj == null || worldObj.isRemote || updating || selectingRecipe || transferringOutput || manualCharge.isActive() || process.isTicking() || controller()!=this) return;
 		updating=true;
 		try
 		{
@@ -159,7 +159,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	public boolean isEmptyForDismantling()
 	{
 		TileEntityAutoWorkbench m=controller();
-		if(m==null || m.updating || m.transferringOutput || m.manualCharge.isActive() || m.process.isTicking() || m.energy.getEnergyStored()!=0) return false;
+		if(m==null || m.updating || m.selectingRecipe || m.transferringOutput || m.manualCharge.isActive() || m.process.isTicking() || m.energy.getEnergyStored()!=0) return false;
 		for(ItemStack stack:m.inventory) if(stack!=null) return false;
 		return true;
 	}
@@ -181,17 +181,13 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	public boolean cycleRecipe(EntityPlayer player, int direction)
 	{
-		if (!canModifyInventory()) return false;
-		int count=getRecipeCount(); if ((direction!=1 && direction!=-1) || count==0) return false;
-		int current=getSelectedRecipe();
-		int next=current<0 || current>=count ? (direction>0 ? 0 : count-1) : (current+direction+count)%count;
-		return selectRecipe(player,next);
+		return (direction==1 || direction==-1) && changeRecipe(player,0,direction);
 	}
 	/** Manual recovery into the selected hotbar item; never modifies neighbouring machines. */
 	private boolean canChargeHeldItem(EntityPlayer player)
 	{
 		TileEntityAutoWorkbench m=controller();
-		if (m==null || m.worldObj.isRemote || m.updating || m.transferringOutput || m.process.isTicking() || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()) return false;
+		if (m==null || m.worldObj.isRemote || m.updating || m.selectingRecipe || m.transferringOutput || m.process.isTicking() || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()) return false;
 		int[] port=partOffset(ENERGY_PORT,m.facing,m.mirrored);
 		int x=m.xCoord+port[0], y=m.yCoord+port[1], z=m.zCoord+port[2];
 		return player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
@@ -214,27 +210,74 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		});
 	}
 
-	/** GUI selection must be made by a nearby player with interaction rights, not an arbitrary packet. */
-	public boolean selectRecipe(EntityPlayer player, int index)
+	/** Resolve the category without trusting a client-provided value. */
+	private static String category(ItemStack blueprint)
+	{
+		if (blueprint==null || blueprint.stackSize!=1 || blueprint.getItem()!=IEContent.itemBlueprint
+				|| !(blueprint.getItem() instanceof ItemEngineersBlueprint)) return null;
+		String[] names=((ItemEngineersBlueprint)blueprint.getItem()).getSubNames(); int meta=blueprint.getItemDamage();
+		return names==null || meta<0 || meta>=names.length || names[meta]==null || names[meta].isEmpty() ? null : names[meta];
+	}
+	private boolean selectionAllowed(EntityPlayer player, TileEntityAutoWorkbench m)
+	{
+		return controller()==m && !m.worldObj.isRemote && player!=null && isUseableByPlayer(player) && m.hasIntactStructure()
+				&& player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
+				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)
+				&& controller()==m && isUseableByPlayer(player) && m.hasIntactStructure()
+				&& player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem());
+	}
+	/** Select or cycle while locking the controller before invoking permission or recipe callbacks. */
+	private boolean changeRecipe(EntityPlayer player, int requested, int direction)
 	{
 		TileEntityAutoWorkbench m=controller();
-		if (m==null || m.worldObj.isRemote || !canModifyInventory() || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()
-				|| !player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
-				|| Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)) return false;
-		if (index < -1) return false;
-		if (index >= 0)
+		if (m==null || !canModifyInventory() || requested < -1) return false;
+		m.selectingRecipe=true;
+		try
 		{
-			BlueprintCraftingRecipe[] available=m.recipes();
-			if (index>=Math.min(32766,available.length) || available[index]==null || available[index].output==null) return false;
+			if (!selectionAllowed(player,m)) return false;
+			int previous=m.selectedRecipe, next=requested;
+			ItemStack blueprint=m.inventory[0], blueprintSnapshot=blueprint==null ? null : blueprint.copy();
+			String name=null; BlueprintCraftingRecipe selected=null; ItemStack outputSnapshot=null;
+			if (direction!=0 || next>=0)
+			{
+				name=category(blueprint); if (name==null) return false;
+				BlueprintCraftingRecipe[] available=BlueprintCraftingRecipe.findRecipes(name);
+				int count=available==null ? 0 : Math.min(32766,available.length);
+				if (direction!=0)
+				{
+					if (count==0) return false;
+					next=previous<0 || previous>=count ? (direction>0 ? 0 : count-1) : (previous+direction+count)%count;
+				}
+				if (next<0 || next>=count || available[next]==null || available[next].output==null) return false;
+				selected=available[next]; outputSnapshot=selected.output.copy();
+			}
+			if (!selectionAllowed(player,m) || m.selectedRecipe!=previous
+					|| !ItemStack.areItemStacksEqual(blueprintSnapshot,m.inventory[0])) return false;
+			if (selected!=null)
+			{
+				String current=category(m.inventory[0]);
+				BlueprintCraftingRecipe[] now=BlueprintCraftingRecipe.findRecipes(name);
+				if (!name.equals(current) || now==null || next>=now.length || now[next]!=selected
+						|| !ItemStack.areItemStacksEqual(outputSnapshot,selected.output)
+						|| !selectionAllowed(player,m) || !ItemStack.areItemStacksEqual(blueprintSnapshot,m.inventory[0])) return false;
+				current=category(m.inventory[0]); now=BlueprintCraftingRecipe.findRecipes(name);
+				if (!name.equals(current) || now==null || next>=now.length || now[next]!=selected
+						|| !ItemStack.areItemStacksEqual(outputSnapshot,selected.output)
+						|| !ItemStack.areItemStacksEqual(blueprintSnapshot,m.inventory[0])) return false;
+			}
+			if (m.selectedRecipe!=next) { m.selectedRecipe=next; m.markDirty(); m.worldObj.markBlockForUpdate(m.xCoord,m.yCoord,m.zCoord); }
+			return true;
 		}
-		if (m.selectedRecipe!=index) { m.selectedRecipe=index; m.markDirty(); m.worldObj.markBlockForUpdate(m.xCoord,m.yCoord,m.zCoord); }
-		return true;
+		catch (RuntimeException failedCallback) { return false; }
+		finally { m.selectingRecipe=false; }
 	}
+	/** GUI selection must be made by a nearby player with interaction rights, not an arbitrary packet. */
+	public boolean selectRecipe(EntityPlayer player, int index) { return changeRecipe(player,index,0); }
 	private void checkNbtLoadAllowed()
 	{
 		TileEntityAutoWorkbench m=controller();
-		if (updating || process.isTicking() || transferringOutput || manualCharge.isActive()
-				|| (m!=null && (m.updating || m.process.isTicking() || m.transferringOutput || m.manualCharge.isActive())))
+		if (updating || selectingRecipe || process.isTicking() || transferringOutput || manualCharge.isActive()
+				|| (m!=null && (m.updating || m.selectingRecipe || m.process.isTicking() || m.transferringOutput || m.manualCharge.isActive())))
 			throw new IllegalStateException("Auto-workbench is busy");
 	}
 	@Override public void readFromNBT(NBTTagCompound nbt)
@@ -273,7 +316,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	public boolean canModifyInventory()
 	{
 		TileEntityAutoWorkbench m=controller();
-		return m!=null && !m.updating && !m.process.isTicking() && !m.transferringOutput && !m.manualCharge.isActive();
+		return m!=null && !m.updating && !m.selectingRecipe && !m.process.isTicking() && !m.transferringOutput && !m.manualCharge.isActive();
 	}
 	@Override public int getSizeInventory() { return controller()==null ? 0 : 18; }
 	@Override public ItemStack getStackInSlot(int slot) { TileEntityAutoWorkbench m=controller(); return m!=null && slot>=0 && slot<18 ? m.inventory[slot] : null; }

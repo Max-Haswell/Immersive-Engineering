@@ -75,12 +75,36 @@ public class AutoWorkbenchTileTest {
         failLookup[0]=true;lm.updateEntity();check(lm.getProgress()==0 && lm.getStoredEnergy()==128 && lm.canModifyInventory());
         failLookup[0]=false;active[0]=false;lm.updateEntity();check(lm.getProgress()==1 && lm.getStoredEnergy()==0);
         IEContent.itemBlueprint=originalBlueprint;BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
-        // GUI recipe selection must use one consistent registry snapshot.
+        // A category mapping that changes during selection must fail closed.
         World sw=new World();TileEntityAutoWorkbench sm=create(sw,2,false)[13];EntityPlayer su=new EntityPlayer();su.worldObj=sw;
         final int[] selectionReads={0};IEContent.itemBlueprint=new ItemEngineersBlueprint(){public String[] getSubNames(){selectionReads[0]++;return selectionReads[0]==1 ? new String[]{"bullet"} : new String[]{"other"};}};
         sm.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));
-        check(sm.selectRecipe(su,0) && selectionReads[0]==1 && sm.getSelectedRecipe()==0);
+        check(!sm.selectRecipe(su,0) && selectionReads[0]==2 && sm.getSelectedRecipe()==-1);
         IEContent.itemBlueprint=originalBlueprint;
+        // Adversarial permission callbacks during selection, for both direct and cycle paths.
+        for(int scenario=0;scenario<7;scenario++) for(int cycle=0;cycle<2;cycle++) {
+            final int mode=scenario;final World world=new World();final TileEntityAutoWorkbench[] parts=create(world,2,false);
+            final TileEntityAutoWorkbench m=parts[13];final EntityPlayer player=new EntityPlayer();player.worldObj=world;
+            final BlueprintCraftingRecipe selected=new BlueprintCraftingRecipe();selected.inputs=new Object[]{new ItemStack(ingredient)};selected.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{selected};m.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));
+            final int[] calls={0};
+            Protection.hook=new Runnable(){public void run(){
+                calls[0]++;check(!m.canModifyInventory() && !m.selectRecipe(player,-1) && !m.cycleRecipe(player,1));
+                m.updateEntity();check(parts[9].receiveEnergy(ForgeDirection.NORTH,1,false)==0 && !m.chargeHeldItem(player));
+                check(m.decrStackSize(0,1)==null && !m.isEmptyForDismantling());
+                boolean rejected=false;try{parts[9].readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){rejected=true;}check(rejected);
+                if(mode==1 && calls[0]==2)Protection.deny=true;
+                if(mode==2 && calls[0]==2)m.getStackInSlot(0).damage=1;
+                if(mode==3)throw new IllegalStateException();
+                if(mode==4 && calls[0]==2)selected.output.stackSize=2;
+                if(mode==5 && calls[0]==2){int[] d=TileEntityAutoWorkbench.partOffset(0,2,false);world.unloaded.add(World.key(10+d[0],50+d[1],10+d[2]));}
+                if(mode==6 && calls[0]==3)BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[0];
+            }};
+            boolean result=cycle==0 ? m.selectRecipe(player,0) : m.cycleRecipe(player,1);
+            Protection.hook=null;Protection.deny=false;
+            check(result==(mode==0) && m.getSelectedRecipe()==(mode==0?0:-1) && m.canModifyInventory());
+        }
+        BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
         // Item callbacks must not re-enter the tick, inventory API, recipe selection or RF port.
         World guardedWorld=new World(); final TileEntityAutoWorkbench[] guardedParts=create(guardedWorld,2,false);
         final TileEntityAutoWorkbench guardedMaster=guardedParts[13];final EntityPlayer guardedPlayer=new EntityPlayer();guardedPlayer.worldObj=guardedWorld;
