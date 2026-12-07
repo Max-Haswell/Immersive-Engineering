@@ -536,6 +536,14 @@ class RegressionChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerPotionRecipeTest'], check=True)
+        # Second run uses independently modeled legacy metadata flags, not the
+        # simplified fixture's invented 100/200/300 potion values.
+        legacy = list((ROOT / 'tests/potion_legacy_stubs').rglob('*.java'))
+        legacy_stubs = [p for p in stubs if not (p.name == 'PotionHelper.java' or p.name == 'ItemPotion.java')] + legacy
+        legacy_sources = [p for p in sources if p.name != 'MixerPotionRecipeTest.java'] + [ROOT / 'tests/MixerPotionLegacyMetadataTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, legacy_stubs + legacy_sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerPotionLegacyMetadataTest'], check=True)
         content = (base / 'common/IEContent.java').read_text()
         self.assertIn('if (FluidRegistry.registerFluid(mixerPotion)) fluidMixerPotion=mixerPotion', content)
         self.assertIn('if (fluidMixerPotion!=null)', content)
