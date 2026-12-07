@@ -38,6 +38,11 @@ public class GardenClocheNEITest {
   h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildSeed,1,99,null)); check(h.arecipes.size()==1);
   check(h.arecipes.get(0).getIngredients().get(0).item.getItemDamage()==99);
   h.arecipes.clear(); h.loadUsageRecipes(zero); check(h.arecipes.size()==1 && h.arecipes.get(0).getResult().item.getItem()!=wildOut);
+  h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildSeed,1,OreDictionary.WILDCARD_VALUE,null)); check(h.arecipes.size()==2);
+  check(h.arecipes.get(0).getIngredients().get(0).item.getItemDamage()!=OreDictionary.WILDCARD_VALUE && h.arecipes.get(1).getIngredients().get(0).item.getItemDamage()!=OreDictionary.WILDCARD_VALUE);
+  h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildSeed,1,OreDictionary.WILDCARD_VALUE,"different")); check(h.arecipes.isEmpty());
+  h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(Items.wheat_seeds,1,OreDictionary.WILDCARD_VALUE,null)); check(h.arecipes.size()==3);
+
   h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildSeed,1,7,"different")); check(h.arecipes.isEmpty());
   h.arecipes.clear();h.loadUsageRecipes(new ItemStack(extraSand,1,27,null));check(h.arecipes.size()==1);
   check(h.arecipes.get(0).getIngredients().get(1).item.getItem()==extraSand && h.arecipes.get(0).getIngredients().get(1).item.getItemDamage()==27);

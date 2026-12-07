@@ -122,7 +122,7 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         List<ItemStack> seeds=candidates(recipe.getSeed(),requested,cache), soils=candidates(recipe.getSoil(),requested,cache);
         for(ItemStack seed:seeds) for(ItemStack soil:soils)
         {
-            if(requested!=null && !sameInput(requested,seed) && !sameInput(requested,soil)) continue;
+            if(requested!=null && !searchMatch(requested,seed) && !searchMatch(requested,soil)) continue;
             if(TileEntityGardenCloche.builtinHarvest(seed,soil)==null && GardenClocheRecipe.find(seed,soil)==recipe)
                 return new Entry(seed,soil,recipe.getOutputs(),recipe.getGrowthPercent(),recipe.getResetPercent());
         }
@@ -140,7 +140,7 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
             new ItemStack(Blocks.sand,1,0),new ItemStack(Blocks.sand,1,1),new ItemStack(Blocks.soul_sand),new ItemStack(Blocks.mycelium)};
         List<ItemStack> builtinSeeds=new ArrayList<ItemStack>(Arrays.asList(seeds));
         List<ItemStack> builtinSoils=new ArrayList<ItemStack>(Arrays.asList(soils));
-        if(requested!=null && requested.stackSize>0)
+        if(requested!=null && requested.stackSize>0 && requested.getItemDamage()!=OreDictionary.WILDCARD_VALUE)
         {
             boolean seedPresent=false, soilPresent=false;
             for(ItemStack seed:seeds) if(sameInput(requested,seed)) { seedPresent=true; break; }
@@ -150,7 +150,7 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         }
         for(ItemStack seed:builtinSeeds) for(ItemStack soil:builtinSoils)
         {
-            if(requested!=null && !sameInput(requested,seed) && !sameInput(requested,soil)) continue;
+            if(requested!=null && !searchMatch(requested,seed) && !searchMatch(requested,soil)) continue;
             ItemStack[] outputs=TileEntityGardenCloche.builtinHarvest(seed,soil);
             if(outputs!=null && (result==null || matchesOutput(result,outputs))) entries.add(new Entry(seed,soil,outputs,100,
                     seed.getItem()==Items.pumpkin_seeds || seed.getItem()==Items.melon_seeds ? 50 : 0));
