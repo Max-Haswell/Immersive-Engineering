@@ -30,7 +30,7 @@ public class MixerPotionRecipeTest {
   tag.setInteger("IEPotionMeta",-1);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
   tag.setInteger("IEPotionMeta",16);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
   tag.setInteger("IEPotionMeta",101);check(potion.getLocalizedName(new FluidStack(new Fluid("other"),1,tag)).equals("generic"));
-  check(MixerRecipe.getRecipes().size()==35 && BottlingMachineRecipe.recipes.size()==35);
+  check(MixerRecipe.getRecipes().size()==69 && BottlingMachineRecipe.recipes.size()==69);
   for(int i=1;i<=8;i++) {
    MixerRecipe r=output(100+i); BottlingMachineRecipe b=bottle(100+i);
    check(r.getFluidInput().tag.getInteger("IEPotionMeta")==16 && r.getFluidOutput().tag.getInteger("IEPotionMeta")==100+i);
@@ -71,6 +71,11 @@ public class MixerPotionRecipeTest {
   for(int i=0;i<999;i++)check(process.tick(tank,e,items,true)==MixerProcess.Result.PROGRESSED);
   check(process.tick(tank,e,items,true)==MixerProcess.Result.COMPLETED && tank.getFluid().containsFluid(bottle(201).fluid));
   check(!tank.getFluid().isFluidEqual(speed.fluid));
+  MixerRecipe splash=output(101|0x4000);BottlingMachineRecipe splashBottle=bottle(101|0x4000);
+  check(splash!=null && splashBottle!=null && splash.getFluidInput().isFluidEqual(speed.fluid));
+  check(splash.getEnergy()==6400 && splashBottle.output.getItemDamage()==(101|0x4000));
+  check(splash.plan(output(101).getFluidOutput(),new ItemStack[]{new ItemStack(Items.gunpowder)})!=null);
+  check(output(16|0x4000)==null); // No effects: no speculative splash recipe.
   MixerRecipe weakness=output(500);
   check(weakness!=null && weakness.getFluidInput().isFluidEqual(new FluidStack(FluidRegistry.WATER,1000)));
   check(bottle(500)!=null && output(800)!=null && bottle(800)!=null);
@@ -81,6 +86,9 @@ public class MixerPotionRecipeTest {
   items[0]=new ItemStack(Items.fermented_spider_eye);e.value=6400;
   for(int i=0;i<999;i++)check(process.tick(tank,e,items,true)==MixerProcess.Result.PROGRESSED);
   check(process.tick(tank,e,items,true)==MixerProcess.Result.COMPLETED && tank.getFluid().containsFluid(bottle(601).fluid));
+  items[0]=new ItemStack(Items.gunpowder);e.value=6400;
+  for(int i=0;i<999;i++)check(process.tick(tank,e,items,true)==MixerProcess.Result.PROGRESSED);
+  check(process.tick(tank,e,items,true)==MixerProcess.Result.COMPLETED && tank.getFluid().containsFluid(bottle(601|0x4000).fluid));
 
  }
 }

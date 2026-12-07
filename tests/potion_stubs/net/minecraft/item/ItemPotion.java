@@ -4,6 +4,7 @@ import java.util.Collections;
 import net.minecraft.potion.PotionEffect;
 public class ItemPotion extends Item {
  public List<?> getEffects(int meta){
+  meta=meta&~0x4000;
   if(meta==500)return Collections.singletonList(new PotionEffect(12,100,0));
   if(meta==800)return Collections.singletonList(new PotionEffect(12,200,0));
   if(meta>=501 && meta<=708){

@@ -1,7 +1,7 @@
 /* 1.7.10 adaptation of IE 1.12.2's MixerPotionHelper. */
 package blusunrize.immersiveengineering.common.blocks.metal;
 
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -27,12 +27,27 @@ public final class MixerPotionRecipe
         NBTTagCompound tag=new NBTTagCompound(); tag.setInteger("IEPotionMeta",meta);
         return new FluidStack(fluid,amount,tag);
     }
-    private static int apply(int input,ItemStack ingredient)
+    private static int applyRaw(int input,ItemStack ingredient)
     {
         String effect=ingredient.getItem().getPotionEffect(ingredient);
         if (effect==null) return -1;
         int output=PotionHelper.applyIngredient(input,effect);
-        return output>0 && output<=Short.MAX_VALUE && (output&0x4000)==0 && output!=input ? output : -1;
+        return output>0 && output<=Short.MAX_VALUE && output!=input ? output : -1;
+    }
+    private static int apply(int input,ItemStack ingredient)
+    {
+        int output=applyRaw(input,ingredient);
+        return output>0 && (output&0x4000)==0 ? output : -1;
+    }
+    /** Splash can have a shorter duration, but not a different effect or amplifier. */
+    private static boolean sameSplashEffect(int input,int output)
+    {
+        List<?> before=((ItemPotion)Items.potionitem).getEffects(input);
+        List<?> after=((ItemPotion)Items.potionitem).getEffects(output);
+        if (before==null || after==null || before.size()!=1 || after.size()!=1
+                || !(before.get(0) instanceof PotionEffect) || !(after.get(0) instanceof PotionEffect)) return false;
+        PotionEffect old=(PotionEffect)before.get(0), next=(PotionEffect)after.get(0);
+        return old.getPotionID()==next.getPotionID() && old.getAmplifier()==next.getAmplifier();
     }
     private static void bottle(Fluid fluid,int meta)
     {
@@ -83,7 +98,7 @@ public final class MixerPotionRecipe
         if (awkward<0) return false;
         MixerRecipe.addRecipe(potion(fluid,awkward,1000),new FluidStack(FluidRegistry.WATER,1000),new Object[]{wart},6400);
         bottle(fluid,awkward);
-        Set<Integer> bottled=new HashSet<Integer>(); bottled.add(awkward);
+        Set<Integer> bottled=new LinkedHashSet<Integer>(); bottled.add(awkward);
         Set<Integer> candidates=new LinkedHashSet<Integer>();
         ItemStack[] ingredients={new ItemStack(Items.sugar),new ItemStack(Items.magma_cream),
             new ItemStack(Items.speckled_melon),new ItemStack(Items.spider_eye),new ItemStack(Items.ghast_tear),
@@ -119,6 +134,15 @@ public final class MixerPotionRecipe
             corrupted.add(result);
         }
         for (int result:corrupted) upgrades(fluid,result,bottled,null);
+        // 1.7.10 represents thrown potions in metadata, unlike the 1.12 item model.
+        ItemStack powder=new ItemStack(Items.gunpowder);
+        for (int source:new ArrayList<Integer>(bottled))
+        {
+            int splash=applyRaw(source,powder);
+            if (splash<0 || (splash&0x4000)==0 || !sameSplashEffect(source,splash)) continue;
+            MixerRecipe.addRecipe(potion(fluid,splash,1000),potion(fluid,source,1000),new Object[]{powder},6400);
+            if (bottled.add(splash)) bottle(fluid,splash);
+        }
         return true;
     }
 }
