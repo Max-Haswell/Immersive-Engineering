@@ -120,6 +120,25 @@ class RegressionChecks(unittest.TestCase):
         for text in ('mixer_mirrored.obj', 'mixer_agitator.obj', 'metal_multiblock_mixer.png'):
             self.assertIn(text, renderer)
 
+    def test_mixer_client_particles(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        with tempfile.TemporaryDirectory() as output:
+            sources = [base / 'common/blocks/metal/MixerParticleLogic.java', ROOT / 'tests/MixerParticleLogicTest.java']
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerParticleLogicTest'], check=True)
+        tile = (base / 'common/blocks/metal/TileEntityMixer.java').read_text()
+        client = (base / 'client/ClientProxy.java').read_text()
+        particle = (base / 'client/fx/EntityFXMixer.java').read_text()
+        client_tick = tile[tile.index('if (worldObj.isRemote)'):tile.index('if (controller() != this) return;')]
+        self.assertIn('visual.isActive() && tank.getFluidAmount()>0 && worldObj.rand.nextInt(8)==0', client_tick)
+        self.assertIn('FluidStack fluid=tank.getFluid()', client_tick)
+        self.assertIn('ImmersiveEngineering.proxy.spawnMixerParticle', client_tick)
+        self.assertIn('!world.isRemote', client)
+        self.assertIn('gameSettings.particleSetting', client)
+        self.assertIn('bubble ? 0 : 1', particle)
+        self.assertIn('fluid.getFluid().getIcon(fluid)', particle)
+        self.assertNotIn('world.setBlock', particle)
+
     def test_mixer_fluid_surfaces(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         with tempfile.TemporaryDirectory() as output:

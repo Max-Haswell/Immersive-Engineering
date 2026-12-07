@@ -2,6 +2,7 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
 import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.ImmersiveEngineering;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MixerLayout;
 import blusunrize.immersiveengineering.common.util.Utils;
 import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
@@ -177,7 +178,17 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		if (worldObj == null) return;
 		if (worldObj.isRemote)
 		{
-			if (formed && pos == MASTER) visual.tick();
+			if (formed && pos == MASTER)
+			{
+				visual.tick();
+				if (visual.isActive() && tank.getFluidAmount()>0 && worldObj.rand.nextInt(8)==0)
+				{
+					FluidStack fluid=tank.getFluid(); // the last inserted fluid is the top layer
+					double[] point=MixerParticleLogic.position(true,tank.getFluidAmount(),tank.getCapacity(),visual.angle(1),worldObj.rand.nextFloat());
+					if (fluid!=null && point!=null)
+						ImmersiveEngineering.proxy.spawnMixerParticle(worldObj,fluid,xCoord+point[0],yCoord+point[1],zCoord+point[2],worldObj.rand.nextBoolean());
+				}
+			}
 			return;
 		}
 		if (controller() != this) return;

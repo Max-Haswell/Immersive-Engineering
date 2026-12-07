@@ -100,6 +100,10 @@ public class CommonProxy implements IGuiHandler
 	{
 	}
 
+	public void spawnMixerParticle(World world, net.minecraftforge.fluids.FluidStack fluid, double x, double y, double z, boolean bubble)
+	{
+	}
+
 	public void spawnSparkFX(World world, double x, double y, double z, double mx, double my, double mz)
 	{
 	}

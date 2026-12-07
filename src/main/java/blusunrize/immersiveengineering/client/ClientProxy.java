@@ -736,6 +736,16 @@ public class ClientProxy extends CommonProxy
 			}
 	}
 	@Override
+	public void spawnMixerParticle(World world, FluidStack fluid, double x, double y, double z, boolean bubble)
+	{
+		if (world==null || !world.isRemote || fluid==null || fluid.getFluid()==null) return;
+		int setting=Minecraft.getMinecraft().gameSettings.particleSetting;
+		if (setting>=2 || (setting==1 && world.rand.nextInt(3)!=0)) return;
+		if (!bubble && fluid.getFluid().getIcon(fluid)==null) return;
+		Minecraft.getMinecraft().effectRenderer.addEffect(new blusunrize.immersiveengineering.client.fx.EntityFXMixer(world,fluid,x,y,z,bubble));
+	}
+
+	@Override
 	public void spawnSparkFX(World world, double x, double y, double z, double mx, double my, double mz)
 	{
 		EntityFX particle = new EntityFXSparks(world, x,y,z, mx,my,mz);
