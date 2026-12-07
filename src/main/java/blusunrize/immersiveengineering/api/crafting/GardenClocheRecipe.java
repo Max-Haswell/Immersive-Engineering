@@ -14,14 +14,16 @@ public final class GardenClocheRecipe
 	private final String soilOre;
 	private final ItemStack[] outputs;
 	private final Block renderBlock, renderTop;
-	private final int maxStage, growthPercent, resetPercent;
+	private final int maxStage, growthPercent, resetPercent, growthDivisor;
 	private GardenClocheRecipe(ItemStack seed, ItemStack soil, String soilOre, ItemStack[] outputs, Block renderBlock, int maxStage, Block renderTop, int growthPercent, int resetPercent)
+	{ this(seed,soil,soilOre,outputs,renderBlock,maxStage,renderTop,growthPercent,resetPercent,1); }
+	private GardenClocheRecipe(ItemStack seed, ItemStack soil, String soilOre, ItemStack[] outputs, Block renderBlock, int maxStage, Block renderTop, int growthPercent, int resetPercent, int growthDivisor)
 	{
 		this.renderTop = renderTop;
 		this.seed = seed.copy(); this.soil = soil==null ? null : soil.copy(); this.soilOre=soilOre;
 		this.outputs = copyOutputs(outputs);
 		this.renderBlock = renderBlock; this.maxStage = maxStage;
-		this.growthPercent=growthPercent; this.resetPercent=resetPercent;
+		this.growthPercent=growthPercent; this.resetPercent=resetPercent; this.growthDivisor=growthDivisor;
 	}
 	/** Stack metadata may be OreDictionary.WILDCARD_VALUE; NBT is matched exactly. */
 	public static synchronized void register(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block renderBlock, int maxStage)
@@ -54,6 +56,12 @@ public final class GardenClocheRecipe
 		for (ItemStack output : outputs)
 			if (output == null || output.getItem() == null || output.stackSize <= 0 || output.stackSize > output.getMaxStackSize() || output.getItemDamage() == OreDictionary.WILDCARD_VALUE)
 				throw new IllegalArgumentException("Invalid garden cloche output");
+	}
+	/** Copy a recipe with fractional tick progress; divisor 1 preserves the original rate. */
+	public static GardenClocheRecipe withGrowthDivisor(GardenClocheRecipe recipe,int divisor)
+	{
+		if(recipe==null || divisor<1 || divisor>1000) throw new IllegalArgumentException("Invalid cloche growth divisor");
+		return new GardenClocheRecipe(recipe.seed,recipe.soil,recipe.soilOre,recipe.outputs,recipe.renderBlock,recipe.maxStage,recipe.renderTop,recipe.growthPercent,recipe.resetPercent,divisor);
 	}
 	public static synchronized boolean registerRecipe(GardenClocheRecipe recipe)
 	{
@@ -138,6 +146,7 @@ public final class GardenClocheRecipe
 	public Block getRenderBlock() { return renderBlock; }
 	public int getMaxStage() { return maxStage; }
 	public int getGrowthPercent() { return growthPercent; }
+	public int getGrowthDivisor() { return growthDivisor; }
 	public int getResetPercent() { return resetPercent; }
 	/** Null for the original cross-plane renderer. */
 	public Block getRenderTop() { return renderTop; }

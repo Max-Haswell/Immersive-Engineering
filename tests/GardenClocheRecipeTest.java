@@ -25,6 +25,11 @@ public final class GardenClocheRecipeTest {
         check(GardenClocheRecipe.find(emptySeed,soil)==null && GardenClocheRecipe.find(seed,emptySoil)==null);
         GardenClocheRecipe growth=GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,2,0,null)},plant,7,200,50);
         check(growth.getGrowthPercent()==200 && growth.getResetPercent()==50 && recipe.getGrowthPercent()==100 && recipe.getResetPercent()==0);
+        GardenClocheRecipe slow=GardenClocheRecipe.withGrowthDivisor(growth,250);
+        check(growth.getGrowthDivisor()==1 && slow.getGrowthDivisor()==250 && slow.getGrowthPercent()==200 && slow.getResetPercent()==50);
+        check(slow.getSeed()!=seed && slow.getRenderBlock()==plant);
+        try { GardenClocheRecipe.withGrowthDivisor(growth,0);throw new AssertionError(); } catch(IllegalArgumentException expected){}
+        try { GardenClocheRecipe.withGrowthDivisor(growth,1001);throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,24,0); throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,100,100); throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.createRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,OreDictionary.WILDCARD_VALUE,null)},plant,7); throw new AssertionError(); } catch(IllegalArgumentException expected){}

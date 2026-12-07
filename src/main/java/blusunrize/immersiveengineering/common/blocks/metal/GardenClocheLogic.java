@@ -21,10 +21,24 @@ public final class GardenClocheLogic
 	public static int grow(int progress, boolean stem, float multiplier, int speedPercent, int required)
 	{
 		if (required <= 0) return 0;
+		int amount=step(progress,stem,multiplier,speedPercent,required);
+		return (int)Math.min((long)required, (long)Math.max(0, progress) + amount);
+	}
+	private static int step(int progress,boolean stem,float multiplier,int speedPercent,int required)
+	{
 		if (Float.isNaN(multiplier) || Float.isInfinite(multiplier)) multiplier = 1f;
 		multiplier = Math.max(.25f, Math.min(4f, multiplier));
-		int amount = Math.max(1, Math.round((stem ? (progress < required / 2 ? 16 : 4) : 8) * multiplier * growthPercent(speedPercent) / 100f));
-		return (int)Math.min((long)required, (long)Math.max(0, progress) + amount);
+		return Math.max(1, Math.round((stem ? (progress < required / 2 ? 16 : 4) : 8) * multiplier * growthPercent(speedPercent) / 100f));
+	}
+	/** Progress and remainder packed as progress*divisor+remainder; one legacy step per divisor ticks. */
+	public static long growDivided(int progress,int remainder,boolean stem,float multiplier,int speedPercent,int required,int divisor)
+	{
+		if(required<=0) return 0;
+		divisor=Math.max(1,Math.min(1000,divisor));
+		progress=Math.max(0,Math.min(required,progress));
+		if(remainder<0 || remainder>=divisor || progress==required) remainder=0;
+		int amount=step(progress,stem,multiplier,speedPercent,required);
+		return Math.min((long)required*divisor,(long)progress*divisor+remainder+amount);
 	}
 	/** Limits match the cloche energy extraction and tank capacities. */
 	public static int energyCost(int value) { return Math.max(1, Math.min(256, value)); }

@@ -1195,7 +1195,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('worldObj.isRemote', code)
         self.assertIn('ClocheOutputPlanner.plan', code)
         closing = code[code.index('ItemStack getStackInSlotOnClosing'):code.index('void setInventorySlotContents')]
-        self.assertIn('if (slot == 0 || slot == 1) { progress = 0; progressKey=null; visual.updateServer(false,0,false,1f); syncAppearance(); }', closing)
+        self.assertIn('if (slot == 0 || slot == 1) { progress = 0; progressRemainder=0; progressKey=null; visual.updateServer(false,0,false,1f); syncAppearance(); }', closing)
         self.assertIn('water.drain(fluidCost, true)', code)
         self.assertIn('energy.extractEnergy(energyCost, true) != energyCost', code)
         self.assertIn('energy.extractEnergy(energyCost, false)', code)
@@ -1287,7 +1287,7 @@ class RegressionChecks(unittest.TestCase):
             for name in ('GardenClocheProgressKeyTest', 'GardenClocheInventorySnapshotTest'):
                 subprocess.run(['java', '-cp', output, name], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
-        self.assertIn('GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem,cropSpeed,cropReset)', tile)
+        self.assertIn('GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem,cropSpeed,cropReset,cropDivisor)', tile)
         self.assertIn('boolean inventoryUnchanged=snapshot.unchanged(inventory)', tile)
         self.assertIn('tankBefore.isFluidEqual(tankNow)', tile)
         self.assertIn('nbt.setTag("clocheProgressKey",progressKey.copy())', tile)

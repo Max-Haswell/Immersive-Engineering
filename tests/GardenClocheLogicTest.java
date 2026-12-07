@@ -35,6 +35,13 @@ public class GardenClocheLogicTest {
         int stem = 0;
         for (int i=0; i<400; i++) stem = GardenClocheLogic.grow(stem, true, false, 2560);
         check(stem == 2560);
+        long fraction=0;
+        for(int i=0;i<3199;i++) fraction=GardenClocheLogic.growDivided((int)(fraction/10),(int)(fraction%10),false,1f,100,2560,10);
+        check(fraction==25592);
+        fraction=GardenClocheLogic.growDivided((int)(fraction/10),(int)(fraction%10),false,1f,100,2560,10);check(fraction==25600);
+        check(GardenClocheLogic.growDivided(2559,0,false,1f,100,2560,1000)==2559008);
+        check(GardenClocheLogic.growDivided(2559,999,false,4f,400,2560,1000)==2560000);
+        for(int p=0;p<2560;p+=37) check(GardenClocheLogic.growDivided(p,0,true,1.25f,100,2560,1)==GardenClocheLogic.grow(p,true,1.25f,100,2560));
         check(GardenClocheLogic.advance(0, false, 200) == 1);
         check(GardenClocheLogic.advance(0, true, 200) == 2);
         check(GardenClocheLogic.advance(199, true, 200) == 200);

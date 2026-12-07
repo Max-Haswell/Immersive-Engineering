@@ -20,6 +20,11 @@ public class GardenClocheVisualStateTest {
   client.read(true,10,false,1f,25);client.tickClient();check(client.frame(0)==12);
   check(client.updateServer(true,12,false,1f,400) && client.frame(1)==44);
   client.read(true,8,false,.5f,100);client.tickClient();check(client.frame(0)==12 && client.getMultiplier()==.5f);
+  client.read(true,0,false,1f,100,100,8);check(Math.abs(client.frame(0)-.08f)<.0001f);
+  check(Math.abs(client.frame(.5f)-.12f)<.0001f);client.tickClient();check(Math.abs(client.frame(0)-.16f)<.0001f);
+  client.read(false,2,false,1f,100,100,60);check(Math.abs(client.frame(1)-2.6f)<.0001f);
+  client.read(true,2559,false,1f,100,1000,999);client.tickClient();check(client.frame(1)==2560f);
+
 
  }
 }

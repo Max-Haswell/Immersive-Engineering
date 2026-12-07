@@ -100,6 +100,12 @@ public class GardenClocheNEITest {
   check(blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.size()==2);
   check(blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.get(0).endsWith("200%") && blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.get(1).endsWith("50%"));
   GardenClocheRecipe.removeRecipe(advanced);
+  GardenClocheRecipe slow=GardenClocheRecipe.withGrowthDivisor(advanced,250);GardenClocheRecipe.registerRecipe(slow);
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(advancedFruit));check(h.arecipes.size()==1);
+  blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.clear();h.drawBackground(0);
+  check(blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.get(0).endsWith("200% / 250"));
+  GardenClocheRecipe.removeRecipe(slow);
+
   // A creative subtype above 15 can make a wildcard recipe discoverable by output.
   final net.minecraft.item.Item subtype=new net.minecraft.item.Item(){
    @Override public void getSubItems(net.minecraft.item.Item item,net.minecraft.creativetab.CreativeTabs tab,java.util.List list){list.add(new ItemStack(this,1,80,null));throw new RuntimeException("partially returned list");}

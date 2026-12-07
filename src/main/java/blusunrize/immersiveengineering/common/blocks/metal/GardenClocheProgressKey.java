@@ -10,9 +10,11 @@ public final class GardenClocheProgressKey
     public static NBTTagCompound create(ItemStack seed, ItemStack soil, ItemStack[] harvest, boolean stem)
     { return create(seed,soil,harvest,stem,100,0); }
     public static NBTTagCompound create(ItemStack seed, ItemStack soil, ItemStack[] harvest, boolean stem, int growthPercent, int resetPercent)
+    { return create(seed,soil,harvest,stem,growthPercent,resetPercent,1); }
+    public static NBTTagCompound create(ItemStack seed, ItemStack soil, ItemStack[] harvest, boolean stem, int growthPercent, int resetPercent,int divisor)
     {
         if (seed==null || soil==null || seed.getItem()==null || soil.getItem()==null || seed.stackSize<=0 || soil.stackSize<=0
-                || harvest==null || harvest.length==0 || harvest.length>4 || growthPercent<25 || growthPercent>400 || resetPercent<0 || resetPercent>99) return null;
+                || divisor<1 || divisor>1000 || harvest==null || harvest.length==0 || harvest.length>4 || growthPercent<25 || growthPercent>400 || resetPercent<0 || resetPercent>99) return null;
         NBTTagCompound key=new NBTTagCompound();
         key.setTag("seed",seed.copy().writeToNBT(new NBTTagCompound()));
         key.setTag("soil",soil.copy().writeToNBT(new NBTTagCompound()));
@@ -20,6 +22,7 @@ public final class GardenClocheProgressKey
         // Keep old default snapshots byte-for-byte compatible with existing worlds.
         if(growthPercent!=100 || resetPercent!=0)
         { key.setInteger("cropGrowth",growthPercent); key.setInteger("cropReset",resetPercent); }
+        if(divisor!=1) key.setInteger("growthDivisor",divisor);
         for(int i=0;i<harvest.length;i++)
         {
             ItemStack result=harvest[i];

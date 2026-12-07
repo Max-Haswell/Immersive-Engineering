@@ -192,6 +192,26 @@ public class GardenClocheTileTest {
   World oreReloadWorld=new World();TileEntityGardenCloche oreReload=create(oreReloadWorld)[0];oreReload.readCustomNBT(oreSave,false);
   for(int i=40;i<320;i++)oreReload.updateEntity();check(oreReload.getProgress()==0 && oreReload.getStackInSlot(3).getItem()==oreFruit);
   GardenClocheRecipe.removeRecipe(oreCrop);
+  // Slow crop preserves sub-unit paid progress and does not transfer it across recipes.
+  Item slowSeed=new Item(),slowSoil=new Item(),slowFruit=new Item();
+  GardenClocheRecipe slowBase=GardenClocheRecipe.createRecipe(new ItemStack(slowSeed),new ItemStack(slowSoil),new ItemStack[]{new ItemStack(slowFruit)},null,0);
+  GardenClocheRecipe slowRecipe=GardenClocheRecipe.withGrowthDivisor(slowBase,100);
+  GardenClocheRecipe.registerRecipe(slowRecipe);World slowWorld=new World();TileEntityGardenCloche slow=create(slowWorld)[0];
+  slow.setInventorySlotContents(0,new ItemStack(slowSoil));slow.setInventorySlotContents(1,new ItemStack(slowSeed));slow.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);slow.setClientEnergy(10000);
+  slow.updateEntity();check(slow.getProgress()==0 && slow.getEnergy()==9992);
+  NBTTagCompound slowSave=new NBTTagCompound();slow.writeCustomNBT(slowSave,false);
+  check(slowSave.getInteger("clocheProgressRemainder")==8 && slowSave.hasKey("clocheProgressKey",10));
+  NBTTagCompound slowPacket=new NBTTagCompound();slow.writeCustomNBT(slowPacket,true);check(slowPacket.getInteger("clocheVisualDivisor")==100 && slowPacket.getInteger("clocheProgressRemainder")==8);
+  World slowClientWorld=new World();slowClientWorld.isRemote=true;TileEntityGardenCloche slowClient=create(slowClientWorld)[0];slowClient.readCustomNBT(slowPacket,true);
+  check(Math.abs(slowClient.getVisualProgress(0)-.08f)<.0001f);slowClient.updateEntity();check(Math.abs(slowClient.getVisualProgress(0)-.16f)<.0001f);
+  World slowReloadWorld=new World();TileEntityGardenCloche slowReload=create(slowReloadWorld)[0];slowReload.readCustomNBT(slowSave,false);
+  slowReloadWorld.powered=true;slowReload.updateEntity();NBTTagCompound paused=new NBTTagCompound();slowReload.writeCustomNBT(paused,false);check(paused.getInteger("clocheProgressRemainder")==8);
+  slowReloadWorld.powered=false;for(int i=0;i<12;i++)slowReload.updateEntity();
+  NBTTagCompound slowNext=new NBTTagCompound();slowReload.writeCustomNBT(slowNext,false);check(slowReload.getProgress()==1 && slowNext.getInteger("clocheProgressRemainder")==4);
+  GardenClocheRecipe.removeRecipe(slowRecipe);GardenClocheRecipe half=GardenClocheRecipe.withGrowthDivisor(slowBase,2);GardenClocheRecipe.registerRecipe(half);
+  slowReload.updateEntity();check(slowReload.getProgress()==4);
+  for(int i=1;i<640;i++)slowReload.updateEntity();check(slowReload.getProgress()==0 && slowReload.getStackInSlot(3).getItem()==slowFruit);
+  GardenClocheRecipe.removeRecipe(half);
   // An advanced crop has independent speed and retains part of its growth after harvest.
   Item fastSeed=new Item(),fastSoil=new Item(),fastFruit=new Item();
   net.minecraft.block.Block stackedStem=new net.minecraft.block.Block(),stackedTop=new net.minecraft.block.Block();
