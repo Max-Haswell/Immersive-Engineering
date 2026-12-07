@@ -1377,9 +1377,20 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('Protection.cantBreak(player, x, py, z)', item)
         self.assertIn('Protection.cantInteract(player, stack, x, py, z, side)', item)
         self.assertIn('BlockGardenCloche.BASE', item)
-        self.assertIn('isDummy() || !canModifyInventory() ? new int[0]', tile)
+        self.assertIn('GardenClochePorts.middleOutput(getBlockMetadata(),base.facing,side)', tile)
         self.assertIn('if (!cloche.isFullCloche()) return;', renderer)
         self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/garden_cloche_blank.png').is_file())
+
+    def test_cloche_middle_output_port(self):
+        with tempfile.TemporaryDirectory() as output:
+            sources = [METAL / 'GardenClochePorts.java', ROOT / 'tests/GardenClochePortsTest.java']
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str,sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClochePortsTest'], check=True)
+        tile=(METAL / 'TileEntityGardenCloche.java').read_text()
+        self.assertIn('base.isFullCloche() && base.hasIntactStructure() ? base : null',tile)
+        self.assertIn('base!=null && slot>=3 && slot<7 ? base.decrStackSize(slot,amount) : null',tile)
+        self.assertIn('if (isDummy() || !canModifyInventory()) return null;',tile)
+        self.assertIn('base.canModifyInventory() && GardenClochePorts.middleOutput',tile)
 
     def test_cloche_inventory_transfer(self):
         stubs = ROOT / 'tests/cloche_stubs/net/minecraft'

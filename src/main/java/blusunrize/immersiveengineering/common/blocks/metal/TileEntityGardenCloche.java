@@ -357,16 +357,35 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			nbt.removeTag("clocheVisualActive"); nbt.removeTag("clocheVisualStem"); nbt.removeTag("clocheVisualMultiplier");
 		}
 	}
-	@Override public int getSizeInventory() { return isDummy() ? 0 : inventory.length; }
+	@Override public int getSizeInventory() { return isDummy() ? (outputMaster()!=null ? 7 : 0) : inventory.length; }
 	public boolean canModifyInventory() { return !updating && !transferringOutput; }
+	/** Resolve only a fully loaded middle segment belonging to an intact modern cloche. */
+	private TileEntityGardenCloche outputMaster()
+	{
+		if (worldObj==null || getBlockMetadata()!=1 || yCoord<=0 || !worldObj.blockExists(xCoord,yCoord-1,zCoord)) return null;
+		TileEntity candidate=worldObj.getTileEntity(xCoord,yCoord-1,zCoord);
+		if (!(candidate instanceof TileEntityGardenCloche)) return null;
+		TileEntityGardenCloche base=(TileEntityGardenCloche)candidate;
+		return base.isFullCloche() && base.hasIntactStructure() ? base : null;
+	}
 	@Override public ItemStack getStackInSlot(int slot)
 	{
-		ItemStack stack=!isDummy() && slot>=0 && slot<inventory.length ? inventory[slot] : null;
+		if (isDummy())
+		{
+			TileEntityGardenCloche base=outputMaster();
+			return base!=null && slot>=3 && slot<7 ? base.getStackInSlot(slot) : null;
+		}
+		ItemStack stack=slot>=0 && slot<inventory.length ? inventory[slot] : null;
 		if (stack==null || canModifyInventory()) return stack;
 		try { return stack.copy(); } catch (RuntimeException failed) { return null; }
 	}
 	@Override public ItemStack decrStackSize(int slot, int amount)
 	{
+		if (isDummy())
+		{
+			TileEntityGardenCloche base=outputMaster();
+			return base!=null && slot>=3 && slot<7 ? base.decrStackSize(slot,amount) : null;
+		}
 		if (!canModifyInventory()) return null;
 		ItemStack stack = getStackInSlot(slot);
 		if (stack == null || amount <= 0) return null;
@@ -378,7 +397,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
 	{
-		if (!canModifyInventory()) return null;
+		// Breaking a segment must never drop the controller's inventory twice.
+		if (isDummy() || !canModifyInventory()) return null;
 		ItemStack stack = getStackInSlot(slot);
 		if (stack != null)
 		{
@@ -433,9 +453,23 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (slot == 2) return fertilizerMultiplier(stack) > 0;
 		return false;
 	}
-	@Override public int[] getAccessibleSlotsFromSide(int side) { return isDummy() || !canModifyInventory() ? new int[0] : side == 0 ? OUTPUT.clone() : INPUT.clone(); }
+	@Override public int[] getAccessibleSlotsFromSide(int side)
+	{
+		if (isDummy())
+		{
+			TileEntityGardenCloche base=outputMaster();
+			return base!=null && base.canModifyInventory() && GardenClochePorts.middleOutput(getBlockMetadata(),base.facing,side) ? OUTPUT.clone() : new int[0];
+		}
+		return !canModifyInventory() ? new int[0] : side == 0 ? OUTPUT.clone() : INPUT.clone();
+	}
 	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return side != 0 && isItemValidForSlot(slot, stack); }
-	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return !isDummy() && canModifyInventory() && side == 0 && slot >= 3 && slot < 7; }
+	@Override public boolean canExtractItem(int slot, ItemStack stack, int side)
+	{
+		if (slot<3 || slot>=7) return false;
+		if (!isDummy()) return canModifyInventory() && side==0;
+		TileEntityGardenCloche base=outputMaster();
+		return base!=null && base.canModifyInventory() && GardenClochePorts.middleOutput(getBlockMetadata(),base.facing,side);
+	}
 	@Override public int receiveEnergy(ForgeDirection from, int amount, boolean simulate)
 	{
 		if (isDummy() || !canModifyInventory()) return 0;
