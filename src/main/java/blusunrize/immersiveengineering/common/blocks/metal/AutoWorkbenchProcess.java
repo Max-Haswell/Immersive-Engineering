@@ -53,7 +53,7 @@ public final class AutoWorkbenchProcess
 	/**
 	 * The caller validates the real blueprint and selected recipe, invokes only on the server,
 	 * and marks dirty for RESET, PROGRESSED and COMPLETED. Output is a one-element internal buffer.
-	 * Inputs with container items are refused until remainder handling is implemented.
+	 * Container remainders are accepted only with a validating controller context.
 	 */
 	public Result tick(String category, int recipeIndex, Object[] ingredients, ItemStack product,
 			ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, boolean enabled)
@@ -97,7 +97,7 @@ public final class AutoWorkbenchProcess
 			if (probe.getItem().hasContainerItem(probe)) hasContainer=true;
 		}
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
-		if (hasContainer) return reset() ? Result.RESET : Result.IDLE;
+		if (hasContainer && context==null) return reset() ? Result.RESET : Result.IDLE;
 		ItemStack existing = output[0];
 		boolean outputFits=product.stackSize <= product.getMaxStackSize() && (existing == null || (existing.isItemEqual(product)
 				&& ItemStack.areItemStackTagsEqual(existing, product) && existing.stackSize > 0
@@ -114,12 +114,12 @@ public final class AutoWorkbenchProcess
 		ItemStack[] finished=null; ItemStack finishedOutput=null;
 		if (progress+1==DURATION)
 		{
-			finished=new ItemStack[inputs.length];
-			for (int i=0;i<inputs.length;i++) if (inputs[i]!=null)
-			{
-				finished[i]=inputs[i].copy(); finished[i].stackSize-=plan[i];
-				if (finished[i].stackSize==0) finished[i]=null;
-			}
+			ItemStack[][] remainders=AutoWorkbenchRemainderResolver.resolve(inputs,plan);
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
+			if (remainders==null) { reset(); return Result.RESET; }
+			finished=AutoWorkbenchRemainderPlan.plan(inputs,plan,remainders);
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
+			if (finished==null) return lostProgress ? Result.RESET : Result.PAUSED;
 			finishedOutput=existing==null ? product.copy() : existing.copy();
 			if (existing!=null) finishedOutput.stackSize+=product.stackSize;
 			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }

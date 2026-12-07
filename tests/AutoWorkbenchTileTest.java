@@ -81,6 +81,33 @@ public class AutoWorkbenchTileTest {
             machine.updateEntity();
             check(machine.getProgress()==0 && machine.getStoredEnergy()==256 && machine.getStackInSlot(17)==null);
         }
+        // Full operation including Forge callbacks and the real controller commit.
+        for(int scenario=0;scenario<4;scenario++) {
+            final int mode=scenario; World rw=new World();final TileEntityAutoWorkbench[] rp=create(rw,2,false);
+            final TileEntityAutoWorkbench rm=rp[13];EntityPlayer player=new EntityPlayer();player.worldObj=rw;
+            final Item empty=new Item();final int[] callbacks={0};
+            Item filled=new Item(){
+                public boolean hasContainerItem(ItemStack s){return true;}
+                public ItemStack getContainerItem(ItemStack s){
+                    callbacks[0]++;check(s.stackSize==1);rm.updateEntity();
+                    if(mode==2)return null;
+                    if(mode==3)rm.getStackInSlot(1).stackSize=3;
+                    return new ItemStack(empty);
+                }
+            };
+            BlueprintCraftingRecipe rr=new BlueprintCraftingRecipe();rr.inputs=new Object[]{new ItemStack(filled)};rr.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{rr};
+            rm.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));rm.setInventorySlotContents(1,new ItemStack(filled,2));
+            if(mode==1)for(int i=2;i<=16;i++)rm.setInventorySlotContents(i,new ItemStack(new Item()));
+            check(rm.selectRecipe(player,0));for(int i=0;i<90;i++)check(rp[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+            for(int i=0;i<179;i++)rm.updateEntity();
+            check(rm.getProgress()==179 && rm.getStoredEnergy()==128 && callbacks[0]==0);
+            rm.updateEntity(); check(callbacks[0]==1 && rm.getStoredEnergy()==(mode==0?0:128));
+            if(mode==0)check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==1 && rm.getStackInSlot(2).getItem()==empty && rm.getStackInSlot(17).getItem()==product);
+            if(mode==1)check(rm.getProgress()==179 && rm.getStackInSlot(1).stackSize==2 && rm.getStackInSlot(17)==null);
+            if(mode==2)check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==2 && rm.getStackInSlot(17)==null);
+            if(mode==3)check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==3 && rm.getStackInSlot(17)==null);
+        }
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
         for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
             World w=new World(); TileEntityAutoWorkbench[] parts=create(w,facing,mirror); TileEntityAutoWorkbench m=parts[13];
