@@ -50,6 +50,14 @@ public class GardenClocheNEITest {
   h.arecipes.clear();h.loadUsageRecipes(new ItemStack(taggedSeed,1,0,"wrong"));check(h.arecipes.isEmpty());
   h.arecipes.clear();h.loadUsageRecipes(new ItemStack(taggedSeed,1,0,"seed"));check(h.arecipes.size()==1);
   h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(taggedOutput,0,0,"result"));check(h.arecipes.isEmpty());
+  Object fertilizer=new Object();
+  blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche.testFertilizer=new ItemStack(fertilizer,1,5,"fert");
+  h.arecipes.clear();h.loadCraftingRecipes("ieGardenCloche");int total=h.arecipes.size();
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(fertilizer,20,5,"fert"));check(h.arecipes.size()==total && total>0);
+  check(h.arecipes.get(0).getIngredients().size()==3 && h.arecipes.get(0).getIngredients().get(2).item.stackSize==1);
+  check(h.arecipes.get(0).getIngredients().get(2).x==3 && h.arecipes.get(0).getIngredients().get(2).y==51);
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(fertilizer,1,5,"wrong"));check(h.arecipes.isEmpty());
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(fertilizer,0,5,"fert"));check(h.arecipes.isEmpty());
   Object wildcardSoil=new Object(), soilOutput=new Object();
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,0,null),new ItemStack[]{new ItemStack(first)},new Block(),7);
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack[]{new ItemStack(soilOutput)},new Block(),7);

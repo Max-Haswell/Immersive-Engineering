@@ -13,6 +13,7 @@ import net.minecraft.util.IIcon;
 import net.minecraft.client.renderer.Tessellator;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
 import blusunrize.immersiveengineering.common.blocks.metal.GardenClocheCropSelection;
+import blusunrize.immersiveengineering.common.blocks.metal.GardenClocheSoil;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
@@ -60,7 +61,8 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		ItemStack soil=tile.getStackInSlot(0);
 		if (soil==null || soil.stackSize<=0 || soil.getItem()==null) return;
 		Block block=Block.getBlockFromItem(soil.getItem());
-		IIcon ground=block==null ? null : block.getIcon(1,soil.getItemDamage());
+		IIcon ground=GardenClocheSoil.dirt(soil) ? Blocks.farmland.getIcon(1,7)
+				: block==null ? null : block.getIcon(1,soil.getItemDamage());
 		if (ground==null) return;
 		ClientUtils.bindAtlas(0);
 		GL11.glDisable(GL11.GL_LIGHTING); GL11.glDisable(GL11.GL_CULL_FACE);

@@ -25,15 +25,17 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
 {
     private final class CachedCloche extends CachedRecipe
     {
-        private final PositionedStack seed,soil,output;
+        private final PositionedStack seed,soil,output,fertilizer;
         private final List<PositionedStack> other=new ArrayList<PositionedStack>();
-        CachedCloche(ItemStack seed,ItemStack soil,ItemStack[] outputs)
+        CachedCloche(ItemStack seed,ItemStack soil,ItemStack[] outputs,ItemStack fertilizer)
         {
             this.seed=new PositionedStack(seed,57,26); this.soil=new PositionedStack(soil,57,46);
+            this.fertilizer=fertilizer==null ? null : new PositionedStack(fertilizer,3,51);
             output=new PositionedStack(outputs[0],111,26);
             for(int i=1;i<outputs.length;i++) other.add(new PositionedStack(outputs[i],111+(i%2)*18,26+(i/2)*18));
         }
-        @Override public List<PositionedStack> getIngredients(){return getCycledIngredients(cycleticks/20,Arrays.asList(seed,soil));}
+        @Override public List<PositionedStack> getIngredients()
+        { return getCycledIngredients(cycleticks/20,fertilizer==null ? Arrays.asList(seed,soil) : Arrays.asList(seed,soil,fertilizer)); }
         @Override public PositionedStack getResult(){return output;}
         @Override public List<PositionedStack> getOtherStacks(){return other;}
     }
@@ -118,7 +120,12 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         }
         return entries;
     }
-    private void add(Entry entry){arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs));}
+    private void add(Entry entry){arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null));}
+    private void addWithFertilizer(Entry entry,ItemStack fertilizer)
+    {
+        ItemStack one=fertilizer.copy();one.stackSize=1;
+        arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,one));
+    }
     @Override public void loadCraftingRecipes(String id,Object... results)
     {
         if(getOverlayIdentifier().equals(id)){for(Entry entry:recipes(null)) add(entry);}
@@ -135,6 +142,8 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         if(ingredient==null) return;
         for(Entry entry:recipes(ingredient))
             if(searchMatch(ingredient,entry.seed) || searchMatch(ingredient,entry.soil)) add(entry);
+        if(TileEntityGardenCloche.fertilizerMultiplier(ingredient)>0f)
+            for(Entry entry:recipes(null)) addWithFertilizer(entry,ingredient);
     }
     @Override public String getRecipeName(){return StatCollector.translateToLocal("tile.ImmersiveEngineering.gardenCloche.name");}
     @Override public String getGuiTexture(){return "immersiveengineering:textures/gui/belljar.png";}

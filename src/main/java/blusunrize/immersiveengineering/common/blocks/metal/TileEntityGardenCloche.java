@@ -496,7 +496,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}
-	private static float fertilizerMultiplier(ItemStack stack)
+	/** Shared with NEI; returns zero for unregistered or invalid fertilizer. */
+	public static float fertilizerMultiplier(ItemStack stack)
 	{
 		if (stack == null || stack.stackSize <= 0) return 0f;
 		if (stack.getItem() == Items.dye && stack.getItemDamage() == 15) return 1.25f;

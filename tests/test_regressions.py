@@ -1308,6 +1308,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('nbt.removeTag("clocheVisualActive")', tile)
         self.assertIn('tile.getVisualProgress(partialTicks)', render)
         self.assertLess(render.index('renderSoil(cloche);'), render.index('renderPlant(cloche, partialTicks);'))
+        self.assertIn('GardenClocheSoil.dirt(soil) ? Blocks.farmland.getIcon(1,7)', render)
 
     def test_cloche_builtin_soil_rules(self):
         stubs = list((ROOT / 'tests/cloche_soil_stubs').rglob('*.java'))
