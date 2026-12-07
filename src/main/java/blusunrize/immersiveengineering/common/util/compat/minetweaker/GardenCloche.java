@@ -232,6 +232,77 @@ public final class GardenCloche
         public String describeUndo(){return "Restoring matching Garden Cloche recipes";}
         public Object getOverrideKey(){return null;}
     }
+    /** Remove matching optional solid entries; the built-in bone meal is unaffected. */
+    @ZenMethod public static void removeFertilizer(IItemStack ingredient)
+    {
+        ItemStack stack=ingredient==null ? null : MTHelper.toStack(ingredient);
+        if(stack==null || stack.getItem()==null || stack.stackSize<=0 || stack.getItemDamage()==net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)
+        { IELogger.error("[GardenCloche] Removal requires a concrete fertilizer"); return; }
+        MineTweakerAPI.apply(new RemoveFertilizer(stack.copy()));
+    }
+    private static final class RemoveFertilizer implements IUndoableAction
+    {
+        private final ItemStack ingredient;
+        private final java.util.List<GardenClocheFertilizer> removed=new java.util.ArrayList<GardenClocheFertilizer>();
+        private final java.util.List<Integer> indices=new java.util.ArrayList<Integer>();
+        private boolean applied;
+        RemoveFertilizer(ItemStack ingredient){this.ingredient=ingredient;}
+        public void apply()
+        {
+            if(applied) return;
+            removed.clear(); indices.clear();
+            java.util.List<GardenClocheFertilizer> snapshot=GardenClocheFertilizer.getEntries();
+            for(int i=0;i<snapshot.size();i++)
+            {
+                GardenClocheFertilizer entry=snapshot.get(i);
+                if(entry.matches(ingredient) && GardenClocheFertilizer.removeEntry(entry))
+                { removed.add(entry); indices.add(i); }
+            }
+            applied=true;
+        }
+        public void undo()
+        {
+            if(!applied) return;
+            for(int i=0;i<removed.size();i++) GardenClocheFertilizer.restoreEntryAt(removed.get(i),indices.get(i));
+            removed.clear(); indices.clear(); applied=false;
+        }
+        public boolean canUndo(){return true;}
+        public String describe(){return "Removing matching Garden Cloche fertilizers";}
+        public String describeUndo(){return "Restoring matching Garden Cloche fertilizers";}
+        public Object getOverrideKey(){return null;}
+    }
+    /** Remove one optional fluid registration; water is an immutable baseline. */
+    @ZenMethod public static void removeFluidFertilizer(ILiquidStack ingredient)
+    {
+        FluidStack stack=ingredient==null ? null : MTHelper.toFluidStack(ingredient);
+        if(stack==null || stack.getFluid()==null || stack.amount<=0 || stack.tag!=null || stack.getFluid()==net.minecraftforge.fluids.FluidRegistry.WATER)
+        { IELogger.error("[GardenCloche] Removal requires an untagged optional fertilizer fluid"); return; }
+        MineTweakerAPI.apply(new RemoveFluidFertilizer(stack.getFluid()));
+    }
+    private static final class RemoveFluidFertilizer implements IUndoableAction
+    {
+        private final net.minecraftforge.fluids.Fluid fluid;
+        private GardenClocheFluidFertilizer.Entry removed;
+        private boolean applied;
+        RemoveFluidFertilizer(net.minecraftforge.fluids.Fluid fluid){this.fluid=fluid;}
+        public void apply()
+        {
+            if(applied) return;
+            removed=GardenClocheFluidFertilizer.getEntry(fluid);
+            if(!GardenClocheFluidFertilizer.removeEntry(removed)) removed=null;
+            applied=true;
+        }
+        public void undo()
+        {
+            if(!applied) return;
+            if(removed!=null) GardenClocheFluidFertilizer.registerEntry(removed);
+            removed=null; applied=false;
+        }
+        public boolean canUndo(){return true;}
+        public String describe(){return "Removing Garden Cloche fluid fertilizer";}
+        public String describeUndo(){return "Restoring Garden Cloche fluid fertilizer";}
+        public Object getOverrideKey(){return null;}
+    }
     /** One item is consumed for each nutrient batch; existing entries have priority. */
     @ZenMethod public static void addFertilizer(IItemStack ingredient, float multiplier)
     {

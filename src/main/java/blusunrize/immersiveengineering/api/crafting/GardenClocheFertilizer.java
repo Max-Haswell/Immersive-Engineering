@@ -49,20 +49,29 @@ public final class GardenClocheFertilizer
 	/** Removes only this entry, leaving matching registrations from other mods intact. */
 	public static synchronized boolean removeEntry(GardenClocheFertilizer entry) { return ENTRIES.remove(entry); }
 
+	/** Snapshot and priority-preserving restoration for reversible integrations. */
+	public static synchronized List<GardenClocheFertilizer> getEntries() { return new ArrayList<GardenClocheFertilizer>(ENTRIES); }
+	public static synchronized boolean restoreEntryAt(GardenClocheFertilizer entry,int index)
+	{
+		if(entry==null || index<0 || ENTRIES.contains(entry)) return false;
+		ENTRIES.add(Math.min(index,ENTRIES.size()),entry); return true;
+	}
+	public boolean matches(ItemStack stack)
+	{
+		if(stack==null || stack.getItem()==null || stack.stackSize<=0) return false;
+		if(oreName!=null)
+		{
+			for(int id:OreDictionary.getOreIDs(stack)) if(oreName.equals(OreDictionary.getOreName(id))) return true;
+			return false;
+		}
+		return ingredient.getItem()==stack.getItem()
+				&& (ingredient.getItemDamage()==OreDictionary.WILDCARD_VALUE || ingredient.getItemDamage()==stack.getItemDamage())
+				&& ItemStack.areItemStackTagsEqual(ingredient,stack);
+	}
 	/** Returns zero when no registered fertilizer matches. */
 	public static synchronized float findMultiplier(ItemStack stack)
 	{
-		if (stack == null || stack.stackSize <= 0) return 0f;
-		for (GardenClocheFertilizer entry : ENTRIES)
-		{
-			if(entry.oreName!=null)
-			{
-				for(int id:OreDictionary.getOreIDs(stack)) if(entry.oreName.equals(OreDictionary.getOreName(id))) return entry.multiplier;
-			}
-			else if (entry.ingredient.getItem() == stack.getItem()
-					&& (entry.ingredient.getItemDamage() == OreDictionary.WILDCARD_VALUE || entry.ingredient.getItemDamage() == stack.getItemDamage())
-					&& ItemStack.areItemStackTagsEqual(entry.ingredient, stack)) return entry.multiplier;
-		}
+		for(GardenClocheFertilizer entry:ENTRIES) if(entry.matches(stack)) return entry.multiplier;
 		return 0f;
 	}
 }

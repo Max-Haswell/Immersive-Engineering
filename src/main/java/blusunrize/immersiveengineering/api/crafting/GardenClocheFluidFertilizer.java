@@ -40,6 +40,9 @@ public final class GardenClocheFluidFertilizer
 		ENTRIES.remove(entry.fluid); return true;
 	}
 
+	/** Registration token for an optional fluid, or null for water and unknown fluids. */
+	public static synchronized Entry getEntry(Fluid fluid) { return fluid==null ? null : ENTRIES.get(fluid); }
+
 	/** Zero means that this fluid cannot be used by the cloche. */
 	public static synchronized float findMultiplier(Fluid fluid)
 	{

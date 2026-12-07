@@ -158,6 +158,29 @@ public class GardenClocheMineTweakerTest {
   oreRemoveAction.undo();check(GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack)==oreRemoval);GardenClocheRecipe.removeRecipe(oreRemoval);
   GardenCloche.removeRecipes(new Stack(new ItemStack(slowSeedItem,1,net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE,null)),slowSoil);
   GardenCloche.removeRecipes(null,slowSoil);check(MineTweakerAPI.actions.size()==28);
+  // Optional fertilizer removal includes wildcard and ore entries and restores their order.
+  Object special=new Object(),unrelated=new Object();
+  GardenClocheFertilizer fFirst=GardenClocheFertilizer.createEntry(new ItemStack(special,1,net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE,null),1.25f);
+  GardenClocheFertilizer fOther=GardenClocheFertilizer.createEntry(new ItemStack(unrelated),1.4f);
+  GardenClocheFertilizer fOre=GardenClocheFertilizer.createOreEntry("removeFertTest",2f);
+  net.minecraftforge.oredict.OreDictionary.registerOre("removeFertTest",new ItemStack(special,1,2,null));
+  GardenClocheFertilizer.registerEntry(fFirst);GardenClocheFertilizer.registerEntry(fOther);GardenClocheFertilizer.registerEntry(fOre);
+  Stack specialVariant=new Stack(new ItemStack(special,1,2,null));GardenCloche.removeFertilizer(specialVariant);
+  IUndoableAction removeFert=MineTweakerAPI.actions.get(28);check(GardenClocheFertilizer.findMultiplier(specialVariant.stack)==0f);
+  removeFert.undo();java.util.List<GardenClocheFertilizer> ferts=GardenClocheFertilizer.getEntries();
+  check(GardenClocheFertilizer.findMultiplier(specialVariant.stack)==1.25f && ferts.indexOf(fFirst)<ferts.indexOf(fOther) && ferts.indexOf(fOther)<ferts.indexOf(fOre));
+  removeFert.apply();check(GardenClocheFertilizer.findMultiplier(specialVariant.stack)==0f);removeFert.undo();
+  GardenClocheFertilizer.removeEntry(fFirst);GardenClocheFertilizer.removeEntry(fOther);GardenClocheFertilizer.removeEntry(fOre);
+  Fluid customFluid=new Fluid("remove-fluid");GardenClocheFluidFertilizer.Entry fluidEntry=GardenClocheFluidFertilizer.createEntry(customFluid,2f);
+  GardenClocheFluidFertilizer.registerEntry(fluidEntry);GardenCloche.removeFluidFertilizer(new Liquid(customFluid,100));
+  IUndoableAction removeFluid=MineTweakerAPI.actions.get(29);check(GardenClocheFluidFertilizer.findMultiplier(customFluid)==0f);
+  removeFluid.undo();check(GardenClocheFluidFertilizer.getEntry(customFluid)==fluidEntry);removeFluid.apply();
+  GardenClocheFluidFertilizer.Entry replacement=GardenClocheFluidFertilizer.createEntry(customFluid,1.5f);GardenClocheFluidFertilizer.registerEntry(replacement);
+  removeFluid.undo();check(GardenClocheFluidFertilizer.getEntry(customFluid)==replacement && GardenClocheFluidFertilizer.findMultiplier(customFluid)==1.5f);
+  GardenClocheFluidFertilizer.removeEntry(replacement);
+  GardenCloche.removeFluidFertilizer(new Liquid(FluidRegistry.WATER,100));GardenCloche.removeFertilizer(null);
+  check(MineTweakerAPI.actions.size()==30 && GardenClocheFluidFertilizer.findMultiplier(FluidRegistry.WATER)==1f);
+
 
 
 
