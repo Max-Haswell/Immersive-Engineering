@@ -9,6 +9,7 @@ public class ItemStack {
     public int getMaxDamage() { return item.getMaxDamage(); }
     public int getItemDamage() { return damage; }
     public ItemStack(Item item) { this(item, 1); }
+    public ItemStack(Item item, int size, int damage) { this(item,size); this.damage=damage; }
     public ItemStack(Item item, int size) { this.item = item; this.stackSize = size; }
     public ItemStack(Block block) { this(new Item()); }
     public Item getItem() { return item; }

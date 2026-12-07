@@ -230,6 +230,7 @@ public class IEContent
 	public static Fluid fluidBiodiesel;
 	public static boolean IEBiodiesel=false;
 	public static Fluid fluidConcrete;
+	public static Fluid fluidMixerPotion;
 	public static boolean IEConcrete=false;
 
 	public static void preInit()
@@ -377,6 +378,10 @@ public class IEContent
 			FluidRegistry.registerFluid(fluidConcrete);
 			IEConcrete=true;
 		}
+
+		// A private fluid identifier avoids claiming another mod's potion format.
+		Fluid mixerPotion = new Fluid("immersiveengineering_potion");
+		if (FluidRegistry.registerFluid(mixerPotion)) fluidMixerPotion=mixerPotion;
 
 		//Ore Dict
 		registerToOreDict("ore", blockOres);
@@ -635,6 +640,7 @@ public class IEContent
 
 		DieselHandler.addRefineryRecipe(new FluidStack(fluidPlantoil,8), new FluidStack(fluidEthanol,8), new FluidStack(fluidBiodiesel,16));
 		blusunrize.immersiveengineering.common.blocks.metal.MixerConcreteRecipe.register(new FluidStack(FluidRegistry.WATER,500), new FluidStack(fluidConcrete,500), new ItemStack(Items.clay_ball), new ItemStack(Blocks.gravel));
+		if (fluidMixerPotion!=null) blusunrize.immersiveengineering.common.blocks.metal.MixerPotionRecipe.register(fluidMixerPotion);
 
 		ThermoelectricHandler.registerSourceInKelvin("blockIce", 273);
 		ThermoelectricHandler.registerSourceInKelvin("blockPackedIce", 200);

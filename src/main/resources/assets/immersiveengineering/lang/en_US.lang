@@ -1099,3 +1099,5 @@ desc.ImmersiveEngineering.gunTurretPrototype.charged=RF item charged.
 tile.ImmersiveEngineering.mixerPart.name=Mixer (technical part)
 desc.ImmersiveEngineering.multiblockPart.help=Technical part only. Build the multiblock shown in the Engineer's Manual.
 desc.ImmersiveEngineering.multiblockPart.unformed=This is an unformed technical part. Build the structure shown in the Engineer's Manual.
+
+fluid.immersiveengineering_potion=Potion Fluid

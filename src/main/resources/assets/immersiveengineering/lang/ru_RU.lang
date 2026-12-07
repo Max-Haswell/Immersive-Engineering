@@ -1099,3 +1099,5 @@ desc.ImmersiveEngineering.gunTurretPrototype.charged=RF-предмет заря�
 tile.ImmersiveEngineering.mixerPart.name=Смеситель (техническая часть)
 desc.ImmersiveEngineering.multiblockPart.help=Техническая часть. Соберите конструкцию по руководству инженера.
 desc.ImmersiveEngineering.multiblockPart.unformed=Это несобранная техническая часть. Соберите конструкцию по руководству инженера.
+
+fluid.immersiveengineering_potion=Жидкое зелье

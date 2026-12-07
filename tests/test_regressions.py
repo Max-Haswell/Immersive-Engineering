@@ -478,6 +478,21 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerNEITest'], check=True)
         self.assertIn('registerDualHandler(new NEIMixerHandler())', (root / 'client/nei/NEIConfig.java').read_text())
 
+    def test_mixer_potion_recipe(self):
+        root = ROOT / 'src/main/java'
+        base = root / 'blusunrize/immersiveengineering'
+        stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name != 'FluidStack.java'] + list((ROOT / 'tests/potion_stubs').rglob('*.java'))
+        sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java', base / 'common/util/inventory/MultiFluidTank.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerPotionRecipeTest.java']
+        sources += [base / ('common/blocks/metal/' + x + '.java') for x in ('MixerProcess','MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan','MixerPotionRecipe')]
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerPotionRecipeTest'], check=True)
+        content = (base / 'common/IEContent.java').read_text()
+        self.assertIn('if (FluidRegistry.registerFluid(mixerPotion)) fluidMixerPotion=mixerPotion', content)
+        self.assertIn('if (fluidMixerPotion!=null)', content)
+        for name in ('potion_still.png','potion_flow.png'):
+            self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/fluid' / name).is_file())
+
     def test_mixer_concrete_recipe(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
