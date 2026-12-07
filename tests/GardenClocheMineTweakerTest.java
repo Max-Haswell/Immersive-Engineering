@@ -161,7 +161,7 @@ public class GardenClocheMineTweakerTest {
   // Optional fertilizer removal includes wildcard and ore entries and restores their order.
   Object special=new Object(),unrelated=new Object();
   GardenClocheFertilizer fFirst=GardenClocheFertilizer.createEntry(new ItemStack(special,1,net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE,null),1.25f);
-  GardenClocheFertilizer fOther=GardenClocheFertilizer.createEntry(new ItemStack(unrelated),1.4f);
+  GardenClocheFertilizer fOther=GardenClocheFertilizer.createEntry(new ItemStack(unrelated,1,0,null),1.4f);
   GardenClocheFertilizer fOre=GardenClocheFertilizer.createOreEntry("removeFertTest",2f);
   net.minecraftforge.oredict.OreDictionary.registerOre("removeFertTest",new ItemStack(special,1,2,null));
   GardenClocheFertilizer.registerEntry(fFirst);GardenClocheFertilizer.registerEntry(fOther);GardenClocheFertilizer.registerEntry(fOre);
