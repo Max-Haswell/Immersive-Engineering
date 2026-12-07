@@ -155,6 +155,18 @@ public class GardenClocheTileTest {
   custom.updateEntity();custom.updateEntity();check(custom.getProgress()==16);
   GardenClocheRecipe.removeRecipe(a);GardenClocheRecipe.registerRecipe(bRecipe);custom.updateEntity();check(custom.getProgress()==8 && custom.getEnergy()==476);
   GardenClocheRecipe.removeRecipe(bRecipe);
+  // Actually Additions registration uses the 1.7 metadata and fertilizer during the real tile cycle.
+  Item aaSeed=new Item(),aaMisc=new Item(),aaFert=new Item();net.minecraft.block.Block aaPlant=new net.minecraft.block.Block();
+  cpw.mods.fml.common.registry.GameRegistry.items.put("ActuallyAdditions:itemCanolaSeed",aaSeed);
+  cpw.mods.fml.common.registry.GameRegistry.items.put("ActuallyAdditions:itemMisc",aaMisc);
+  cpw.mods.fml.common.registry.GameRegistry.items.put("ActuallyAdditions:itemFertilizer",aaFert);
+  cpw.mods.fml.common.registry.GameRegistry.blocks.put("ActuallyAdditions:blockCanola",aaPlant);
+  check(blusunrize.immersiveengineering.common.util.compat.GardenClocheActuallyAdditions.register()==1);
+  World aaWorld=new World();TileEntityGardenCloche aaFarm=create(aaWorld)[0];
+  aaFarm.setInventorySlotContents(0,new ItemStack(Blocks.dirt));aaFarm.setInventorySlotContents(1,new ItemStack(aaSeed));aaFarm.setInventorySlotContents(2,new ItemStack(aaFert));
+  aaFarm.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);aaFarm.setClientEnergy(5000);
+  for(int i=0;i<256;i++)aaFarm.updateEntity();
+  check(aaFarm.getProgress()==0 && aaFarm.getStackInSlot(2)==null && aaFarm.getStackInSlot(3).getItem()==aaMisc && aaFarm.getStackInSlot(3).getItemDamage()==13 && aaFarm.getStackInSlot(3).stackSize==3 && aaFarm.getStackInSlot(4).getItem()==aaSeed);
   // HarvestCraft discovery feeds the real tile recipe path and survives reload.
   Item hcSeed=new Item(),hcFood=new Item();net.minecraft.block.Block hcCrop=new net.minecraft.block.Block();
   cpw.mods.fml.common.registry.GameRegistry.items.put("harvestcraft:blackberryseedItem",hcSeed);

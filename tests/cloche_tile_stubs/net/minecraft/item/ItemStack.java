@@ -12,6 +12,7 @@ public class ItemStack {
     public int getMaxDamage() { return item.getMaxDamage(); }
     public String getDisplayName() { return "potion-"+damage; }
     public int getItemDamage() { return damage; }
+    public void setItemDamage(int value) { damage=value; }
     public ItemStack(Item item) { this(item, 1); }
     public ItemStack(Item item, int size, int damage) { this(item,size); this.damage=damage; }
     public ItemStack(Item item, int size) { this.item = item; this.stackSize = size; }
