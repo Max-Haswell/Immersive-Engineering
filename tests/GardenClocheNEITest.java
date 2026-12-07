@@ -11,6 +11,8 @@ public class GardenClocheNEITest {
  static void check(boolean value){if(!value)throw new AssertionError();}
  public static void main(String[] args){
   Object seed=new Object(),soil=new Object(),first=new Object(),second=new Object();
+  Object extraSand=new Object();
+  blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche.extraSand=extraSand;
   ItemStack s=new ItemStack(seed),d=new ItemStack(soil);
   GardenClocheRecipe.register(s,d,new ItemStack[]{new ItemStack(first),new ItemStack(second)},new Block(),7);
   GardenClocheRecipe.register(s,d,new ItemStack[]{new ItemStack(new Object())},new Block(),7);
@@ -37,6 +39,8 @@ public class GardenClocheNEITest {
   check(h.arecipes.get(0).getIngredients().get(0).item.getItemDamage()==99);
   h.arecipes.clear(); h.loadUsageRecipes(zero); check(h.arecipes.size()==1 && h.arecipes.get(0).getResult().item.getItem()!=wildOut);
   h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildSeed,1,7,"different")); check(h.arecipes.isEmpty());
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(extraSand,1,27,null));check(h.arecipes.size()==1);
+  check(h.arecipes.get(0).getIngredients().get(1).item.getItem()==extraSand && h.arecipes.get(0).getIngredients().get(1).item.getItemDamage()==27);
   Object wildcardSoil=new Object(), soilOutput=new Object();
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,0,null),new ItemStack[]{new ItemStack(first)},new Block(),7);
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack[]{new ItemStack(soilOutput)},new Block(),7);

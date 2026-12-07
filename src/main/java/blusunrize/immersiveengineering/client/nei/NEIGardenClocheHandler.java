@@ -87,7 +87,14 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
             new ItemStack(Blocks.red_mushroom),new ItemStack(Blocks.brown_mushroom)};
         ItemStack[] soils={new ItemStack(Blocks.dirt,1,0),new ItemStack(Blocks.dirt,1,1),new ItemStack(Blocks.dirt,1,2),
             new ItemStack(Blocks.sand,1,0),new ItemStack(Blocks.sand,1,1),new ItemStack(Blocks.soul_sand),new ItemStack(Blocks.mycelium)};
-        for(ItemStack seed:seeds) for(ItemStack soil:soils)
+        List<ItemStack> builtinSoils=new ArrayList<ItemStack>(Arrays.asList(soils));
+        if(requested!=null)
+        {
+            boolean present=false;
+            for(ItemStack soil:soils) if(sameInput(requested,soil)) { present=true; break; }
+            if(!present) builtinSoils.add(requested.copy());
+        }
+        for(ItemStack seed:seeds) for(ItemStack soil:builtinSoils)
         {
             ItemStack[] outputs=TileEntityGardenCloche.builtinHarvest(seed,soil);
             if(outputs!=null) entries.add(new Entry(seed,soil,outputs));

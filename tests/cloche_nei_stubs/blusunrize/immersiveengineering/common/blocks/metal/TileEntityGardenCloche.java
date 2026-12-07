@@ -3,5 +3,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.init.Items;
 import net.minecraft.init.Blocks;
 public class TileEntityGardenCloche {
- public static ItemStack[] builtinHarvest(ItemStack seed,ItemStack soil){return seed.getItem()==Items.wheat_seeds && soil.getItem()==Blocks.dirt ? new ItemStack[]{new ItemStack(Items.wheat),new ItemStack(Items.wheat_seeds)} : null;}
+ public static Object extraSand;
+ public static ItemStack[] builtinHarvest(ItemStack seed,ItemStack soil){if(seed.getItem()==Items.reeds && soil.getItem()==extraSand) return new ItemStack[]{new ItemStack(Items.reeds,2,0)};return seed.getItem()==Items.wheat_seeds && soil.getItem()==Blocks.dirt ? new ItemStack[]{new ItemStack(Items.wheat),new ItemStack(Items.wheat_seeds)} : null;}
 }

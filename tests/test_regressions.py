@@ -1261,6 +1261,16 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('tile.getFertilizerTicks()', gui)
         self.assertIn('tile.getWaterTank()', gui)
 
+    def test_cloche_builtin_soil_rules(self):
+        stubs = list((ROOT / 'tests/cloche_soil_stubs').rglob('*.java'))
+        sources = [METAL / 'GardenClocheSoil.java', ROOT / 'tests/GardenClocheSoilTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheSoilTest'], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        for rule in ('dirt', 'sand', 'mushrooms', 'soulSand', 'builtin'):
+            self.assertIn('GardenClocheSoil.'+rule+'(', tile)
+
     def test_cloche_custom_crop_visual_and_growth_priority(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java'))
@@ -1294,8 +1304,9 @@ class RegressionChecks(unittest.TestCase):
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
         for crop in ('pumpkin_seeds', 'melon_seeds', 'nether_wart', 'reeds', 'cactus', 'red_mushroom', 'brown_mushroom'):
             self.assertIn(crop, tile)
+        soil_rules = (METAL / 'GardenClocheSoil.java').read_text()
         for soil in ('Blocks.dirt', 'Blocks.sand', 'Blocks.soul_sand', 'Blocks.mycelium'):
-            self.assertIn(soil, tile)
+            self.assertIn(soil, soil_rules)
         lang = (ROOT / 'src/main/resources/assets/immersiveengineering/lang/ru_RU.lang').read_text()
         self.assertIn('item.ImmersiveEngineering.seed.hemp.name=Семена технической конопли', lang)
 
