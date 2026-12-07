@@ -28,6 +28,7 @@ import net.minecraft.util.StatCollector;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidContainerRegistry;
+import net.minecraftforge.fluids.IFluidContainerItem;
 import org.lwjgl.opengl.GL11;
 
 /** Discovery only: soil and seed remain in the machine and are not crafting ingredients. */
@@ -38,11 +39,13 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         private final PositionedStack seed,soil,output,fertilizer;
         private final int speed,reset;
         private final FluidStack fluid;
+        private final float fluidMultiplier;
         private final List<PositionedStack> other=new ArrayList<PositionedStack>();
         CachedCloche(ItemStack seed,ItemStack soil,ItemStack[] outputs,ItemStack fertilizer,FluidStack fluid,int speed,int reset)
         {
             this.seed=new PositionedStack(seed,57,26); this.soil=new PositionedStack(soil,57,46);
             this.speed=speed; this.reset=reset; this.fluid=fluid==null ? null : fluid.copy();
+            this.fluidMultiplier=fluid==null ? 0f : GardenClocheFluidFertilizer.findMultiplier(fluid.getFluid());
             this.fertilizer=fertilizer==null ? null : new PositionedStack(fertilizer,3,51);
             output=new PositionedStack(outputs[0],111,26);
             for(int i=1;i<outputs.length;i++) other.add(new PositionedStack(outputs[i],111+(i%2)*18,26+(i/2)*18));
@@ -235,7 +238,13 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         // Registry lookup is discovery only; it does not drain or insert the container.
         if(ingredient.stackSize>0)
         {
-            try { addFluidUsage(FluidContainerRegistry.getFluidForFilledItem(ingredient)); }
+            try
+            {
+                FluidStack fluid=FluidContainerRegistry.getFluidForFilledItem(ingredient);
+                if(fluid==null && ingredient.getItem() instanceof IFluidContainerItem)
+                    fluid=((IFluidContainerItem)ingredient.getItem()).getFluid(ingredient.copy());
+                addFluidUsage(fluid);
+            }
             catch(RuntimeException ignored) { /* a broken container must not hide item recipes */ }
         }
     }
@@ -252,7 +261,10 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
             CachedCloche cached=(CachedCloche)arecipes.get(recipe);
             Point mouse=gui.getRecipeMousePosition(recipe);
             if(cached.fluid!=null && mouse.x>=3 && mouse.x<19 && mouse.y>=0 && mouse.y<47)
+            {
                 tooltip.add(cached.fluid.getLocalizedName());
+                tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.baseFluidMultiplier")+": ×"+cached.fluidMultiplier);
+            }
         }
         return super.handleTooltip(gui,tooltip,recipe);
     }

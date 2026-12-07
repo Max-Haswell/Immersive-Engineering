@@ -64,7 +64,7 @@ public class GardenClocheNEITest {
   fluid.amount=1;fluid.tag="changed";h.drawBackground(0);
   check(blusunrize.immersiveengineering.client.ClientUtils.drawnFluid.amount==1000 && blusunrize.immersiveengineering.client.ClientUtils.drawnFluid.tag.equals("custom"));
   codechicken.nei.recipe.GuiRecipe<Object> gui=new codechicken.nei.recipe.GuiRecipe<Object>();gui.mouse=new java.awt.Point(3,0);
-  java.util.List<String> tip=h.handleTooltip(gui,new java.util.ArrayList<String>(),0);check(tip.size()==1 && tip.get(0).equals("nutrient"));
+  java.util.List<String> tip=h.handleTooltip(gui,new java.util.ArrayList<String>(),0);check(tip.size()==2 && tip.get(0).equals("nutrient") && tip.get(1).endsWith("×1.5"));
   gui.mouse=new java.awt.Point(19,0);check(h.handleTooltip(gui,new java.util.ArrayList<String>(),0).isEmpty());
   h.arecipes.clear();h.loadUsageRecipes("liquid",new net.minecraftforge.fluids.FluidStack(invalidFluid,1000));check(h.arecipes.isEmpty());
   h.arecipes.clear();h.loadUsageRecipes("liquid",new net.minecraftforge.fluids.FluidStack(nutrient,0));check(h.arecipes.isEmpty());
@@ -73,6 +73,18 @@ public class GardenClocheNEITest {
   ItemStack bucket=new ItemStack(fullBucket,5,0,null);h.arecipes.clear();h.loadUsageRecipes(bucket);check(h.arecipes.size()==recipesBeforeFluid && bucket.stackSize==5);
   h.arecipes.clear();h.loadUsageRecipes("item",bucket);check(h.arecipes.size()==recipesBeforeFluid);
   h.arecipes.clear();h.loadUsageRecipes(new ItemStack(fullBucket,0,0,null));check(h.arecipes.isEmpty());
+  final net.minecraftforge.fluids.FluidStack dynamicFluid=new net.minecraftforge.fluids.FluidStack(nutrient,750);
+  class DynamicContainer extends net.minecraft.item.Item implements net.minecraftforge.fluids.IFluidContainerItem {
+   boolean fail;
+   public net.minecraftforge.fluids.FluidStack getFluid(ItemStack copy){copy.stackSize=0;if(fail)throw new RuntimeException("probe");return dynamicFluid;}
+   public int getCapacity(ItemStack s){return 1000;}public int fill(ItemStack s,net.minecraftforge.fluids.FluidStack f,boolean real){throw new AssertionError();}
+   public net.minecraftforge.fluids.FluidStack drain(ItemStack s,int n,boolean real){throw new AssertionError();}
+  }
+  DynamicContainer dynamic=new DynamicContainer();ItemStack container=new ItemStack(dynamic,3,0,"tag");
+  h.arecipes.clear();h.loadUsageRecipes(container);check(h.arecipes.size()==recipesBeforeFluid && container.stackSize==3);
+  dynamicFluid.amount=1;h.drawBackground(0);check(blusunrize.immersiveengineering.client.ClientUtils.drawnFluid.amount==750);
+  dynamic.fail=true;h.arecipes.clear();h.loadUsageRecipes(container);check(h.arecipes.isEmpty() && container.stackSize==3);
+
   Object fertilizer=new Object();
   blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche.testFertilizer=new ItemStack(fertilizer,1,5,"fert");
   h.arecipes.clear();h.loadCraftingRecipes("ieGardenCloche");int total=h.arecipes.size();

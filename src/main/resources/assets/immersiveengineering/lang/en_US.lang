@@ -1108,3 +1108,5 @@ fluid.immersiveengineering_potion.variant=Potion Fluid: %s
 desc.ImmersiveEngineering.mixerEmptyPotion=Empty the selected water or known potion bottle into the mixer (250 mB)
 
 desc.ImmersiveEngineering.mixerFillPotion=Fill the selected glass bottle from the top mixer layer (250 mB)
+
+desc.ImmersiveEngineering.gardenCloche.baseFluidMultiplier=Base fluid multiplier
