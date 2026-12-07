@@ -1342,7 +1342,7 @@ class RegressionChecks(unittest.TestCase):
     def test_cloche_actually_additions_recipes(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java')) + list((ROOT / 'tests/cloche_harvest_stubs').rglob('*.java'))
-        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'api/crafting/GardenClocheFertilizer.java', base / 'client/nei/NEIGardenClocheHandler.java', base / 'common/util/compat/GardenClocheActuallyAdditions.java', ROOT / 'tests/GardenClocheActuallyAdditionsTest.java']
+        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'api/crafting/GardenClocheFertilizer.java', base / 'api/crafting/GardenClocheFluidFertilizer.java', base / 'client/nei/NEIGardenClocheHandler.java', base / 'common/util/compat/GardenClocheActuallyAdditions.java', ROOT / 'tests/GardenClocheActuallyAdditionsTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'GardenClocheActuallyAdditionsTest'], check=True)
@@ -1352,7 +1352,7 @@ class RegressionChecks(unittest.TestCase):
     def test_cloche_harvestcraft_recipes(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java')) + list((ROOT / 'tests/cloche_harvest_stubs').rglob('*.java'))
-        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'client/nei/NEIGardenClocheHandler.java', base / 'common/util/compat/GardenClocheHarvestCraft.java', ROOT / 'tests/GardenClocheHarvestCraftTest.java']
+        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'api/crafting/GardenClocheFluidFertilizer.java', base / 'client/nei/NEIGardenClocheHandler.java', base / 'common/util/compat/GardenClocheHarvestCraft.java', ROOT / 'tests/GardenClocheHarvestCraftTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'GardenClocheHarvestCraftTest'], check=True)
@@ -1362,7 +1362,7 @@ class RegressionChecks(unittest.TestCase):
     def test_cloche_nei_recipe_discovery(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java'))
-        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'client/nei/NEIGardenClocheHandler.java', ROOT / 'tests/GardenClocheNEITest.java']
+        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'api/crafting/GardenClocheFluidFertilizer.java', base / 'client/nei/NEIGardenClocheHandler.java', ROOT / 'tests/GardenClocheNEITest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'GardenClocheNEITest'], check=True)

@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.client.nei;
 import static codechicken.lib.gui.GuiDraw.changeTexture;
 import static codechicken.lib.gui.GuiDraw.drawTexturedModalRect;
 import java.awt.Rectangle;
+import java.awt.Point;
 import java.util.ArrayList;
 import java.util.AbstractList;
 import java.util.Arrays;
@@ -10,12 +11,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.IdentityHashMap;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFluidFertilizer;
 import blusunrize.immersiveengineering.client.gui.GuiGardenCloche;
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.TemplateRecipeHandler;
+import codechicken.nei.recipe.GuiRecipe;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -23,6 +26,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Item;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.oredict.OreDictionary;
+import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidContainerRegistry;
 import org.lwjgl.opengl.GL11;
 
 /** Discovery only: soil and seed remain in the machine and are not crafting ingredients. */
@@ -32,11 +37,12 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
     {
         private final PositionedStack seed,soil,output,fertilizer;
         private final int speed,reset;
+        private final FluidStack fluid;
         private final List<PositionedStack> other=new ArrayList<PositionedStack>();
-        CachedCloche(ItemStack seed,ItemStack soil,ItemStack[] outputs,ItemStack fertilizer,int speed,int reset)
+        CachedCloche(ItemStack seed,ItemStack soil,ItemStack[] outputs,ItemStack fertilizer,FluidStack fluid,int speed,int reset)
         {
             this.seed=new PositionedStack(seed,57,26); this.soil=new PositionedStack(soil,57,46);
-            this.speed=speed; this.reset=reset;
+            this.speed=speed; this.reset=reset; this.fluid=fluid==null ? null : fluid.copy();
             this.fertilizer=fertilizer==null ? null : new PositionedStack(fertilizer,3,51);
             output=new PositionedStack(outputs[0],111,26);
             for(int i=1;i<outputs.length;i++) other.add(new PositionedStack(outputs[i],111+(i%2)*18,26+(i/2)*18));
@@ -182,11 +188,32 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         for(ItemStack output:outputs) if(searchMatch(requested,output)) return true;
         return false;
     }
-    private void add(Entry entry){arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null,entry.speed,entry.reset));}
+    private void add(Entry entry){arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null,null,entry.speed,entry.reset));}
     private void addWithFertilizer(Entry entry,ItemStack fertilizer)
     {
         ItemStack one=fertilizer.copy();one.stackSize=1;
-        arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,one,entry.speed,entry.reset));
+        arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,one,null,entry.speed,entry.reset));
+    }
+    private void addWithFluid(Entry entry,FluidStack fluid)
+    { arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null,fluid,entry.speed,entry.reset)); }
+    private void addFluidUsage(FluidStack fluid)
+    {
+        if(fluid==null || fluid.amount<=0 || GardenClocheFluidFertilizer.findMultiplier(fluid.getFluid())<=0f) return;
+        for(Entry entry:recipes(null,null)) addWithFluid(entry,fluid);
+    }
+    @Override public void loadUsageRecipes(String id,Object... values)
+    {
+        if("liquid".equals(id))
+        {
+            if(values!=null && values.length>0 && values[0] instanceof FluidStack) addFluidUsage((FluidStack)values[0]);
+            return;
+        }
+        if("item".equals(id))
+        {
+            if(values!=null && values.length>0 && values[0] instanceof ItemStack) loadUsageRecipes((ItemStack)values[0]);
+            return;
+        }
+        super.loadUsageRecipes(id,values);
     }
     @Override public void loadCraftingRecipes(String id,Object... results)
     {
@@ -205,6 +232,12 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
             if(searchMatch(ingredient,entry.seed) || searchMatch(ingredient,entry.soil)) add(entry);
         if(TileEntityGardenCloche.fertilizerMultiplier(ingredient)>0f)
             for(Entry entry:recipes(null,null)) addWithFertilizer(entry,ingredient);
+        // Registry lookup is discovery only; it does not drain or insert the container.
+        if(ingredient.stackSize>0)
+        {
+            try { addFluidUsage(FluidContainerRegistry.getFluidForFilledItem(ingredient)); }
+            catch(RuntimeException ignored) { /* a broken container must not hide item recipes */ }
+        }
     }
     @Override public String getRecipeName(){return StatCollector.translateToLocal("tile.ImmersiveEngineering.gardenCloche.name");}
     @Override public String getGuiTexture(){return "immersiveengineering:textures/gui/belljar.png";}
@@ -212,10 +245,22 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
     @Override public Class<? extends GuiContainer> getGuiClass(){return GuiGardenCloche.class;}
     @Override public int recipiesPerPage(){return 2;}
     @Override public void loadTransferRects(){transferRects.add(new RecipeTransferRect(new Rectangle(78,24,24,22),getOverlayIdentifier()));}
+    @Override public List<String> handleTooltip(GuiRecipe<?> gui,List<String> tooltip,int recipe)
+    {
+        if(recipe>=0 && recipe<arecipes.size())
+        {
+            CachedCloche cached=(CachedCloche)arecipes.get(recipe);
+            Point mouse=gui.getRecipeMousePosition(recipe);
+            if(cached.fluid!=null && mouse.x>=3 && mouse.x<19 && mouse.y>=0 && mouse.y<47)
+                tooltip.add(cached.fluid.getLocalizedName());
+        }
+        return super.handleTooltip(gui,tooltip,recipe);
+    }
     @Override public void drawBackground(int recipe)
     {
         GL11.glColor4f(1,1,1,1);changeTexture(getGuiTexture());drawTexturedModalRect(-5,0,0,8,176,68);
         CachedCloche cached=(CachedCloche)arecipes.get(recipe);
+        if(cached.fluid!=null) ClientUtils.drawRepeatedFluidStackIcon(cached.fluid,3,0,16,47);
         if(cached.speed!=100 || cached.reset!=0)
         {
             ClientUtils.font().drawString(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.cropSpeed")+" "+cached.speed+"%",72,2,0xffffff,true);
