@@ -1195,7 +1195,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('worldObj.isRemote', code)
         self.assertIn('ClocheOutputPlanner.plan', code)
         closing = code[code.index('ItemStack getStackInSlotOnClosing'):code.index('void setInventorySlotContents')]
-        self.assertIn('if (slot == 0 || slot == 1) { progress = 0; visual.updateServer(false,0,false,1f); syncAppearance(); }', closing)
+        self.assertIn('if (slot == 0 || slot == 1) { progress = 0; progressKey=null; visual.updateServer(false,0,false,1f); syncAppearance(); }', closing)
         self.assertIn('water.drain(fluidCost, true)', code)
         self.assertIn('energy.extractEnergy(energyCost, true) != energyCost', code)
         self.assertIn('energy.extractEnergy(energyCost, false)', code)
@@ -1261,6 +1261,23 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('tile.getFertilizerTicks()', gui)
         self.assertIn('tile.getWaterTank()', gui)
 
+    def test_cloche_progress_and_inventory_snapshots(self):
+        stubs = ROOT / 'tests/mixer_stubs/net/minecraft'
+        sources = [stubs / 'block/Block.java', stubs / 'item/Item.java', stubs / 'item/ItemStack.java',
+                   stubs / 'nbt/NBTTagCompound.java', stubs / 'nbt/NBTTagList.java',
+                   METAL / 'GardenClocheProgressKey.java', METAL / 'GardenClocheInventorySnapshot.java',
+                   ROOT / 'tests/GardenClocheProgressKeyTest.java', ROOT / 'tests/GardenClocheInventorySnapshotTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            for name in ('GardenClocheProgressKeyTest', 'GardenClocheInventorySnapshotTest'):
+                subprocess.run(['java', '-cp', output, name], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        self.assertIn('GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem)', tile)
+        self.assertIn('!snapshot.unchanged(inventory)', tile)
+        self.assertIn('tankBefore.isFluidEqual(tankNow)', tile)
+        self.assertIn('nbt.setTag("clocheProgressKey",progressKey.copy())', tile)
+        self.assertIn('catch (RuntimeException failedCallback)', tile)
+
     def test_cloche_visual_prediction(self):
         stubs = list((ROOT / 'tests/cloche_visual_stubs').rglob('*.java'))
         sources = [METAL / 'GardenClocheLogic.java', METAL / 'GardenClocheVisualState.java', ROOT / 'tests/GardenClocheVisualStateTest.java']
@@ -1271,7 +1288,7 @@ class RegressionChecks(unittest.TestCase):
         render = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGardenCloche.java').read_text()
         self.assertIn('visual.tickClient()', tile)
         self.assertIn('worldObj.spawnParticle("reddust"', tile)
-        self.assertIn('changed || completed ||', tile)
+        self.assertIn('changed || completed || newDose ||', tile)
         self.assertIn('if (descPacket) visual.read(', tile)
         self.assertIn('nbt.removeTag("clocheVisualActive")', tile)
         self.assertIn('tile.getVisualProgress(partialTicks)', render)

@@ -40,6 +40,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private final FluidTank water = new FluidTank(4000);
 	private ItemStack[] inventory = new ItemStack[7];
 	private int progress;
+	private NBTTagCompound progressKey;
 	private final GardenClocheVisualState visual = new GardenClocheVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private int facing = 2;
@@ -214,7 +215,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		}
 		if (updating || transferringOutput) return;
 		updating=true;
-		boolean active=false, visualStem=false, completed=false;
+		boolean active=false, visualStem=false, completed=false, newDose=false;
 		float visualMultiplier=1f;
 		try
 		{
@@ -224,11 +225,25 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		// A receiver may have removed the cloche or unloaded its chunk while accepting items.
 		if (!hasIntactStructure()) return;
 		if (worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) return;
+		GardenClocheInventorySnapshot snapshot=GardenClocheInventorySnapshot.capture(inventory);
+		if (snapshot==null) { progress=0; progressKey=null; markDirty(); syncAppearance(); return; }
+		int energyBefore=energy.getEnergyStored(), doseBefore=fertilizerTicks;
+		float doseMultiplierBefore=fertilizerMultiplier;
+		FluidStack tankBefore=water.getFluid()==null ? null : water.getFluid().copy();
 		ItemStack[] results = harvest();
 		if (results == null)
 		{
-			if (progress != 0) { progress = 0; markDirty(); syncAppearance(); }
+			if (progress != 0 || progressKey!=null) { progress = 0; progressKey=null; markDirty(); syncAppearance(); }
 			return;
+		}
+		boolean stem = GardenClocheCropSelection.builtinStem(inventory[1], builtinHarvest(inventory[1], inventory[0]) != null);
+		NBTTagCompound currentKey=GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem);
+		if (currentKey==null) { if (progress!=0 || progressKey!=null) { progress=0; progressKey=null; markDirty(); syncAppearance(); } return; }
+		if (!GardenClocheProgressKey.same(progressKey,currentKey))
+		{
+			boolean hadProgress=progress!=0;
+			progress=0; progressKey=currentKey;
+			if (hadProgress) { markDirty(); syncAppearance(); }
 		}
 		int energyCost = GardenClocheLogic.energyCost(Config.getInt("cloche_consumption"));
 		int fluidCost = GardenClocheLogic.fluidCost(Config.getInt("cloche_fluid"));
@@ -238,15 +253,26 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (fertilizerTicks <= 0 && (water.getFluidAmount() < fluidCost || liquidMultiplier <= 0f)) return;
 		float solidMultiplier = fertilizerMultiplier(inventory[2]);
 		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : Math.min(4f, liquidMultiplier * Math.max(1f, solidMultiplier));
-		boolean stem = GardenClocheCropSelection.builtinStem(inventory[1], builtinHarvest(inventory[1], inventory[0]) != null);
 		int nextProgress = GardenClocheLogic.grow(progress, stem, multiplier, MAX_PROGRESS);
 		visualStem=stem; visualMultiplier=multiplier;
 		List<ItemStack> planned = nextProgress >= MAX_PROGRESS ? planOutput(results) : null;
 		if (nextProgress >= MAX_PROGRESS && planned == null) return;
+		// Re-check callbacks used by output planning before spending resources.
+		ItemStack[] verify=harvest();
+		boolean verifyStem=GardenClocheCropSelection.builtinStem(inventory[1], builtinHarvest(inventory[1], inventory[0]) != null);
+		FluidStack tankNow=water.getFluid();
+		boolean tankUnchanged=tankBefore==null ? tankNow==null : tankNow!=null && tankBefore.amount==tankNow.amount && tankBefore.isFluidEqual(tankNow);
+		if (!snapshot.unchanged(inventory) || energy.getEnergyStored()!=energyBefore || fertilizerTicks!=doseBefore
+				|| Float.compare(fertilizerMultiplier,doseMultiplierBefore)!=0 || !tankUnchanged
+				|| !GardenClocheProgressKey.same(currentKey,GardenClocheProgressKey.create(inventory[1],inventory[0],verify,verifyStem))
+				|| !hasIntactStructure() || worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord))
+		{
+			progress=0; progressKey=null; markDirty(); syncAppearance(); return;
+		}
 		if (fertilizerTicks <= 0)
 		{
 			water.drain(fluidCost, true);
-			worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+			newDose=true;
 			fertilizerTicks = FERTILIZER_DURATION;
 			fertilizerMultiplier = multiplier;
 			if (solidMultiplier > 0 && --inventory[2].stackSize <= 0) inventory[2] = null;
@@ -263,12 +289,17 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		}
 		markDirty();
 		}
+		catch (RuntimeException failedCallback)
+		{
+			// Third-party callbacks cannot be rolled back; never award stale progress.
+			progress=0; progressKey=null; active=false; markDirty();
+		}
 		finally
 		{
 			try
 			{
 				boolean changed=visual.updateServer(active,progress,visualStem,visualMultiplier);
-				if (changed || completed || (active && worldObj!=null && worldObj.getTotalWorldTime() % 20 == 0)) syncAppearance();
+				if (changed || completed || newDose || (active && worldObj!=null && worldObj.getTotalWorldTime() % 20 == 0)) syncAppearance();
 			}
 			finally { updating=false; }
 		}
@@ -295,6 +326,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		int savedProgress = nbt.getInteger("progress");
 		if (!nbt.hasKey("progressScale")) savedProgress = Math.max(0, Math.min(200, savedProgress)) * MAX_PROGRESS / 200;
 		progress = Math.max(0, Math.min(MAX_PROGRESS, savedProgress));
+		if (!descPacket) progressKey=nbt.hasKey("clocheProgressKey",10) ? (NBTTagCompound)nbt.getCompoundTag("clocheProgressKey").copy() : null;
 		fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, nbt.getInteger("fertilizerTicks")));
 		float savedMultiplier = nbt.hasKey("fertilizerMultiplier") ? nbt.getFloat("fertilizerMultiplier") : (nbt.getBoolean("fertilizerBoost") ? 1.25f : 1f);
 		fertilizerMultiplier = Float.isNaN(savedMultiplier) || Float.isInfinite(savedMultiplier) ? 1f : Math.max(1f, Math.min(4f, savedMultiplier));
@@ -310,6 +342,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		nbt.setTag("inventory", Utils.writeInventory(inventory));
 		nbt.setInteger("progress", progress);
 		nbt.setInteger("progressScale", MAX_PROGRESS);
+		if (!descPacket && progress>0 && progressKey!=null) nbt.setTag("clocheProgressKey",progressKey.copy());
+		else nbt.removeTag("clocheProgressKey");
 		nbt.setInteger("fertilizerTicks", fertilizerTicks);
 		nbt.setFloat("fertilizerMultiplier", fertilizerMultiplier);
 		if (descPacket)
@@ -339,7 +373,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		ItemStack removed;
 		if (stack.stackSize <= amount) { removed = stack; inventory[slot] = null; }
 		else { removed = stack.splitStack(amount); }
-		if (slot == 0 || slot == 1) { progress = 0; visual.updateServer(false,0,false,1f); syncAppearance(); }
+		if (slot == 0 || slot == 1) { progress = 0; progressKey=null; visual.updateServer(false,0,false,1f); syncAppearance(); }
 		markDirty(); return removed;
 	}
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
@@ -349,7 +383,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (stack != null)
 		{
 			inventory[slot] = null;
-			if (slot == 0 || slot == 1) { progress = 0; visual.updateServer(false,0,false,1f); syncAppearance(); }
+			if (slot == 0 || slot == 1) { progress = 0; progressKey=null; visual.updateServer(false,0,false,1f); syncAppearance(); }
 			markDirty();
 		}
 		return stack;
@@ -358,7 +392,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	{
 		if (!canModifyInventory() || isDummy() || slot < 0 || slot >= inventory.length) return;
 		boolean plantChanged = (slot == 0 || slot == 1) && !ItemStack.areItemStacksEqual(inventory[slot], stack);
-		if (plantChanged) { progress = 0; visual.updateServer(false,0,false,1f); }
+		if (plantChanged) { progress = 0; progressKey=null; visual.updateServer(false,0,false,1f); }
 		inventory[slot] = stack;
 		if (stack != null && stack.stackSize > getInventoryStackLimit()) stack.stackSize = getInventoryStackLimit();
 		markDirty();
