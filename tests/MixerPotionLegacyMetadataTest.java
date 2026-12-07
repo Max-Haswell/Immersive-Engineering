@@ -20,6 +20,13 @@ public class MixerPotionLegacyMetadataTest {
   }
   return null;
  }
+ static int transitionCount(int in,int out,ItemStack item){
+  int n=0;for(MixerRecipe r:MixerRecipe.getRecipes()) {
+   FluidStack f=r.getFluidInput();
+   if(f.tag!=null && f.tag.getInteger("IEPotionMeta")==in && r.getFluidOutput().tag.getInteger("IEPotionMeta")==out && r.plan(f,new ItemStack[]{item})!=null)n++;
+  }
+  return n;
+ }
  static MixerRecipe water(int out,ItemStack item){
   FluidStack input=new FluidStack(FluidRegistry.WATER,1000);
   for(MixerRecipe r:MixerRecipe.getRecipes()) if(r.getFluidOutput().tag.getInteger("IEPotionMeta")==out && r.plan(input,new ItemStack[]{item})!=null) return r;
@@ -45,6 +52,12 @@ public class MixerPotionLegacyMetadataTest {
   check(transition(16,8194,new ItemStack(Items.sugar))!=null);
   check(transition(16,8200,new ItemStack(Items.fermented_spider_eye))!=null);
   check(transition(16,8200,new ItemStack(Items.sugar))==null && bottles(8200)==1);
+  // Weakness can be obtained from water, awkward potion, regeneration or strength,
+  // but those distinct sources must not duplicate weakness -> extended weakness.
+  check(transitionCount(8200,8264,new ItemStack(Items.redstone))==1);
+  check(transitionCount(8193,8200,new ItemStack(Items.fermented_spider_eye))==1);
+  check(transitionCount(8201,8200,new ItemStack(Items.fermented_spider_eye))==1);
+  check(transitionCount(16,8200,new ItemStack(Items.fermented_spider_eye))==1);
   check(transition(8194,16386,new ItemStack(Items.gunpowder))!=null);
   check(transition(16386,16450,new ItemStack(Items.redstone))!=null);
   check(transition(16386,24586,new ItemStack(Items.fermented_spider_eye))!=null);

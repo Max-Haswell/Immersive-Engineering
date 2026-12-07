@@ -95,16 +95,20 @@ public final class MixerPotionRecipe
         if (id==Potion.nightVision.id) return Potion.invisibility.id;
         return -1;
     }
-    private static void upgrades(Fluid fluid,int result,Set<Integer> bottled,Set<Integer> candidates,Set<Integer> glowstoneSources)
+    private static void upgrades(Fluid fluid,int result,Set<Integer> bottled,Set<Integer> candidates,Set<Integer> glowstoneSources,Set<Integer> upgradedSources)
     {
+        boolean first=upgradedSources.add(result);
         ItemStack[] modifiers={new ItemStack(Items.redstone),new ItemStack(Items.glowstone_dust)};
         for (int i=0;i<modifiers.length;i++)
         {
             boolean splash=(result&0x4000)!=0;
             int upgraded=splash ? applyRaw(result,modifiers[i]) : apply(result,modifiers[i]);
             if (upgraded<0 || ((upgraded&0x4000)!=0)!=splash || !improves(result,upgraded,i==1)) continue;
-            MixerRecipe.addRecipe(potion(fluid,upgraded,1000),potion(fluid,result,1000),new Object[]{modifiers[i]},6400);
-            if (bottled.add(upgraded)) bottle(fluid,upgraded);
+            if (first)
+            {
+                MixerRecipe.addRecipe(potion(fluid,upgraded,1000),potion(fluid,result,1000),new Object[]{modifiers[i]},6400);
+                if (bottled.add(upgraded)) bottle(fluid,upgraded);
+            }
             if (i==1) glowstoneSources.add(result);
             if (candidates!=null) candidates.add(upgraded);
         }
@@ -120,6 +124,7 @@ public final class MixerPotionRecipe
         Set<Integer> bottled=new LinkedHashSet<Integer>(); bottled.add(awkward);
         Set<Integer> candidates=new LinkedHashSet<Integer>();
         Set<Integer> glowstoneSources=new LinkedHashSet<Integer>();
+        Set<Integer> upgradedSources=new LinkedHashSet<Integer>();
         ItemStack[] ingredients={new ItemStack(Items.sugar),new ItemStack(Items.magma_cream),
             new ItemStack(Items.speckled_melon),new ItemStack(Items.spider_eye),new ItemStack(Items.ghast_tear),
             new ItemStack(Items.blaze_powder),new ItemStack(Items.golden_carrot),new ItemStack(Items.fish,1,3)};
@@ -132,7 +137,7 @@ public final class MixerPotionRecipe
             MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,awkward,1000),new Object[]{ingredient},6400);
             if (bottled.add(result)) bottle(fluid,result);
             candidates.add(result);
-            upgrades(fluid,result,bottled,candidates,glowstoneSources);
+            upgrades(fluid,result,bottled,candidates,glowstoneSources,upgradedSources);
         }
         ItemStack fermented=new ItemStack(Items.fermented_spider_eye);
         int weakness=apply(0,fermented);
@@ -140,7 +145,7 @@ public final class MixerPotionRecipe
         {
             MixerRecipe.addRecipe(potion(fluid,weakness,1000),new FluidStack(FluidRegistry.WATER,1000),new Object[]{fermented},6400);
             if (bottled.add(weakness)) bottle(fluid,weakness);
-            upgrades(fluid,weakness,bottled,null,glowstoneSources);
+            upgrades(fluid,weakness,bottled,null,glowstoneSources,upgradedSources);
         }
         // In 1.7.10, awkward potion can also be corrupted into weakness.
         int awkwardWeakness=apply(awkward,fermented);
@@ -150,7 +155,7 @@ public final class MixerPotionRecipe
             if (bottled.add(awkwardWeakness))
             {
                 bottle(fluid,awkwardWeakness);
-                upgrades(fluid,awkwardWeakness,bottled,null,glowstoneSources);
+                upgrades(fluid,awkwardWeakness,bottled,null,glowstoneSources,upgradedSources);
             }
         }
         // The legacy brewing system has several effectless intermediate potions.
@@ -185,7 +190,7 @@ public final class MixerPotionRecipe
             if (bottled.add(result))
             {
                 bottle(fluid,result);
-                upgrades(fluid,result,bottled,null,glowstoneSources);
+                upgrades(fluid,result,bottled,null,glowstoneSources,upgradedSources);
             }
         }
         Set<Integer> corrupted=new LinkedHashSet<Integer>();
@@ -199,7 +204,7 @@ public final class MixerPotionRecipe
             if (bottled.add(result)) bottle(fluid,result);
             corrupted.add(result);
         }
-        for (int result:corrupted) upgrades(fluid,result,bottled,null,glowstoneSources);
+        for (int result:corrupted) upgrades(fluid,result,bottled,null,glowstoneSources,upgradedSources);
         // 1.7.10 represents thrown potions in metadata, unlike the 1.12 item model.
         ItemStack powder=new ItemStack(Items.gunpowder);
         for (int source:new ArrayList<Integer>(bottled))
@@ -215,7 +220,7 @@ public final class MixerPotionRecipe
         for (int source:new ArrayList<Integer>(bottled))
         {
             if ((source&0x4000)==0 || effectId(source)<0) continue;
-            upgrades(fluid,source,bottled,null,glowstoneSources);
+            upgrades(fluid,source,bottled,null,glowstoneSources,upgradedSources);
             int expected=corruptedEffect(effectId(source));
             if (expected<0) continue;
             int result=applyRaw(source,fermented);
