@@ -38,6 +38,11 @@ public final class GardenClocheRecipeTest {
         OreDictionary.registerOre("testSoil",new ItemStack(oreB,1,OreDictionary.WILDCARD_VALUE,null));
         check(ore.matchesSoil(a) && ore.matchesSoil(b) && !ore.matchesSoil(new ItemStack(oreA,1,4,null)));
         check(GardenClocheRecipe.isSoil(a) && GardenClocheRecipe.find(new ItemStack(oreSeed,1,0,null),a)==ore);
+        GardenClocheRecipe overlap=GardenClocheRecipe.createRecipe(new ItemStack(oreSeed,1,0,null),a,new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7);
+        GardenClocheRecipe.registerRecipe(overlap);check(GardenClocheRecipe.find(new ItemStack(oreSeed,1,0,null),a)==ore);
+        GardenClocheRecipe.removeRecipe(ore);check(GardenClocheRecipe.find(new ItemStack(oreSeed,1,0,null),a)==overlap);
+        GardenClocheRecipe.removeRecipe(overlap);GardenClocheRecipe.registerRecipe(ore);
+
         check(ore.getSoilExamples().size()==2);ore.getSoilExamples().get(0).stackSize=0;check(ore.getSoilExamples().get(0).stackSize==1);
         GardenClocheRecipe stackedOre=GardenClocheRecipe.createOreSoilStackedGrowthRecipe(new ItemStack(oreSeed,1,0,null),"testSoil",new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,new Block(),100,0);
         check(stackedOre.matchesSoil(a) && stackedOre.getRenderTop()!=null);

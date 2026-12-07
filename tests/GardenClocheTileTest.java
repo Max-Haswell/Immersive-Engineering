@@ -58,6 +58,15 @@ public class GardenClocheTileTest {
   World solidBoostWorld=new World();TileEntityGardenCloche solidBoost=create(solidBoostWorld)[0];prepare(solidBoost);solidBoost.setInventorySlotContents(2,new ItemStack(Items.dye,1,15));solidBoost.updateEntity();
   check(solidBoost.getProgress()==20 && solidBoost.getStackInSlot(2)==null);
   blusunrize.immersiveengineering.common.Config.solidPercent=100;
+  // Ore fertilizer late-registration consumes one item, preserves NBT-independent membership and dose multiplier.
+  Item oreFertilizerItem=new Item();GardenClocheFertilizer oreFertilizer=GardenClocheFertilizer.createOreEntry("tileFertilizer",2f);
+  GardenClocheFertilizer.registerEntry(oreFertilizer);net.minecraftforge.oredict.OreDictionary.registerOre("tileFertilizer",new ItemStack(oreFertilizerItem,1,7));
+  World oreFertWorld=new World();TileEntityGardenCloche oreFertFarm=create(oreFertWorld)[0];prepare(oreFertFarm);
+  ItemStack taggedOreFert=new ItemStack(oreFertilizerItem,2,7);taggedOreFert.energy=1;oreFertFarm.setInventorySlotContents(2,taggedOreFert);
+  oreFertFarm.updateEntity();check(oreFertFarm.getProgress()==16 && oreFertFarm.getStackInSlot(2).stackSize==1);
+  NBTTagCompound oreFertSave=new NBTTagCompound();oreFertFarm.writeCustomNBT(oreFertSave,false);GardenClocheFertilizer.removeEntry(oreFertilizer);
+  World oreFertReloadWorld=new World();TileEntityGardenCloche oreFertReload=create(oreFertReloadWorld)[0];oreFertReload.readCustomNBT(oreFertSave,false);
+  oreFertReload.updateEntity();check(oreFertReload.getProgress()==32 && oreFertReload.getStackInSlot(2).stackSize==1);
   // Container fertilizers reserve output space before spending resources.
   final Item emptyJar=new Item();Item filledJar=new Item(){
    public boolean hasContainerItem(ItemStack stack){return true;}

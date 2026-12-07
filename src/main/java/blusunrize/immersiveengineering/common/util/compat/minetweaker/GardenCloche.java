@@ -118,6 +118,12 @@ public final class GardenCloche
         try { MineTweakerAPI.apply(new AddFertilizer(GardenClocheFertilizer.createEntry(stack,multiplier))); }
         catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid fertilizer: "+failure.getMessage()); }
     }
+    /** Registers a dynamic Ore Dictionary group as a solid fertilizer. */
+    @ZenMethod public static void addOreFertilizer(String oreName,float multiplier)
+    {
+        try { MineTweakerAPI.apply(new AddFertilizer(GardenClocheFertilizer.createOreEntry(oreName,multiplier))); }
+        catch(IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid ore fertilizer: "+failure.getMessage()); }
+    }
     /** Registers a fluid type, not a tagged variant or a per-recipe amount. */
     @ZenMethod public static void addFluidFertilizer(ILiquidStack ingredient, float multiplier)
     {

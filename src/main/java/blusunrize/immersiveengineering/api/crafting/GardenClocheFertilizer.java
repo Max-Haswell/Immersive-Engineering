@@ -10,10 +10,12 @@ public final class GardenClocheFertilizer
 {
 	private static final List<GardenClocheFertilizer> ENTRIES = new ArrayList<GardenClocheFertilizer>();
 	private final ItemStack ingredient;
+	private final String oreName;
 	private final float multiplier;
-	private GardenClocheFertilizer(ItemStack ingredient, float multiplier)
+	private GardenClocheFertilizer(ItemStack ingredient, String oreName, float multiplier)
 	{
-		this.ingredient = ingredient.copy();
+		this.ingredient = ingredient==null ? null : ingredient.copy();
+		this.oreName=oreName;
 		this.multiplier = multiplier;
 	}
 	/** Matches item, metadata (wildcard supported), and exact NBT. First registration wins. */
@@ -24,11 +26,21 @@ public final class GardenClocheFertilizer
 	/** Create an immutable entry without registering it, for reversible integrations. */
 	public static GardenClocheFertilizer createEntry(ItemStack ingredient, float multiplier)
 	{
-		if (ingredient == null || ingredient.getItem() == null || ingredient.stackSize <= 0
-				|| Float.isNaN(multiplier) || Float.isInfinite(multiplier) || multiplier < 1f || multiplier > 4f)
+		if (ingredient == null || ingredient.getItem() == null || ingredient.stackSize <= 0 || !validMultiplier(multiplier))
 			throw new IllegalArgumentException("Invalid cloche fertilizer");
-		return new GardenClocheFertilizer(ingredient, multiplier);
+		return new GardenClocheFertilizer(ingredient,null,multiplier);
 	}
+	/** Ore entries are looked up dynamically and follow Forge's NBT-insensitive membership. */
+	public static GardenClocheFertilizer createOreEntry(String oreName,float multiplier)
+	{
+		if(oreName==null || oreName.trim().length()==0 || !oreName.equals(oreName.trim()) || !validMultiplier(multiplier))
+			throw new IllegalArgumentException("Invalid cloche ore fertilizer");
+		return new GardenClocheFertilizer(null,oreName,multiplier);
+	}
+	public static synchronized void registerOre(String oreName,float multiplier)
+	{ registerEntry(createOreEntry(oreName,multiplier)); }
+	private static boolean validMultiplier(float value)
+	{ return !Float.isNaN(value) && !Float.isInfinite(value) && value>=1f && value<=4f; }
 	public static synchronized boolean registerEntry(GardenClocheFertilizer entry)
 	{
 		if (entry == null || ENTRIES.contains(entry)) return false;
@@ -42,9 +54,15 @@ public final class GardenClocheFertilizer
 	{
 		if (stack == null || stack.stackSize <= 0) return 0f;
 		for (GardenClocheFertilizer entry : ENTRIES)
-			if (entry.ingredient.getItem() == stack.getItem()
+		{
+			if(entry.oreName!=null)
+			{
+				for(int id:OreDictionary.getOreIDs(stack)) if(entry.oreName.equals(OreDictionary.getOreName(id))) return entry.multiplier;
+			}
+			else if (entry.ingredient.getItem() == stack.getItem()
 					&& (entry.ingredient.getItemDamage() == OreDictionary.WILDCARD_VALUE || entry.ingredient.getItemDamage() == stack.getItemDamage())
 					&& ItemStack.areItemStackTagsEqual(entry.ingredient, stack)) return entry.multiplier;
+		}
 		return 0f;
 	}
 }

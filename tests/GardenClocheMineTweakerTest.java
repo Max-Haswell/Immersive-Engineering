@@ -110,6 +110,14 @@ public class GardenClocheMineTweakerTest {
   GardenClocheRecipe oreStacked=GardenClocheRecipe.find(stack(oreSeed,1).stack,stack(oreSoil,1).stack);
   check(oreStacked!=null && oreStacked.getRenderTop()==top && oreStacked.getGrowthPercent()==200);MineTweakerAPI.actions.get(12).undo();
   GardenCloche.addOreSoilRecipe(new IItemStack[]{stack(fruit,1)},stack(oreSeed,1)," ");check(MineTweakerAPI.actions.size()==13);
+  Object oreFertilizer=new Object();GardenCloche.addOreFertilizer("scriptFert",1.75f);
+  IUndoableAction oreFertAction=MineTweakerAPI.actions.get(13);
+  net.minecraftforge.oredict.OreDictionary.registerOre("scriptFert",stack(oreFertilizer,1).stack);
+  check(GardenClocheFertilizer.findMultiplier(stack(oreFertilizer,1).stack)==1.75f);
+  oreFertAction.undo();check(GardenClocheFertilizer.findMultiplier(stack(oreFertilizer,1).stack)==0f);
+  oreFertAction.apply();check(GardenClocheFertilizer.findMultiplier(stack(oreFertilizer,1).stack)==1.75f);oreFertAction.undo();
+  GardenCloche.addOreFertilizer("",2f);GardenCloche.addOreFertilizer("scriptFert",Float.NaN);check(MineTweakerAPI.actions.size()==14);
+
 
  }
 }
