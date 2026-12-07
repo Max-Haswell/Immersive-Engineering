@@ -294,7 +294,13 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		return pos==INPUT_PORT ? INPUTS.clone() : pos==OUTPUT_PORT ? OUTPUT.clone() : NONE.clone();
 	}
 	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return pos==INPUT_PORT && slot>=1 && slot<=16 && isItemValidForSlot(slot,stack); }
-	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { TileEntityAutoWorkbench m=controller(); return m!=null && !m.process.isTicking() && pos==OUTPUT_PORT && slot==17; }
+	/** Input port permits external extraction of any input, not only container remainders. */
+	@Override public boolean canExtractItem(int slot, ItemStack stack, int side)
+	{
+		TileEntityAutoWorkbench m=controller();
+		return m!=null && !m.process.isTicking() && !m.transferringOutput && !m.manualCharge.isActive()
+				&& m.hasIntactStructure() && ((pos==INPUT_PORT && slot>=1 && slot<=16) || (pos==OUTPUT_PORT && slot==17));
+	}
 	@Override public boolean canConnectEnergy(ForgeDirection side) { return side!=null && side!=ForgeDirection.UNKNOWN && pos==ENERGY_PORT && controller()!=null; }
 	@Override public int receiveEnergy(ForgeDirection side, int amount, boolean simulate)
 	{

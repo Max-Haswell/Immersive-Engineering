@@ -52,7 +52,7 @@ public class AutoWorkbenchTileTest {
         final Item callbackItem=new Item(){public boolean hasContainerItem(ItemStack stack){
             callbackCalls[0]++;guardedMaster.updateEntity();
             check(!guardedMaster.selectRecipe(guardedPlayer,-1));
-            check(!guardedParts[9].canInsertItem(1,stack,0) && !guardedParts[14].canExtractItem(17,null,0));
+            check(!guardedParts[9].canInsertItem(1,stack,0) && !guardedParts[9].canExtractItem(1,stack,0) && !guardedParts[14].canExtractItem(17,null,0));
             check(guardedParts[9].receiveEnergy(ForgeDirection.NORTH,1,false)==0);
             check(guardedMaster.decrStackSize(1,1)==null && guardedMaster.getStackInSlotOnClosing(1)==null);
             guardedMaster.setInventorySlotContents(1,null);
@@ -104,7 +104,13 @@ public class AutoWorkbenchTileTest {
             check(rm.getProgress()==179 && rm.getStoredEnergy()==128 && callbacks[0]==0);
             rm.updateEntity(); check(callbacks[0]==1 && rm.getStoredEnergy()==(mode==0?0:128));
             if(mode==0)check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==1 && rm.getStackInSlot(2).getItem()==empty && rm.getStackInSlot(17).getItem()==product);
-            if(mode==1)check(rm.getProgress()==179 && rm.getStackInSlot(1).stackSize==2 && rm.getStackInSlot(17)==null);
+            if(mode==1) {
+                check(rm.getProgress()==179 && rm.getStackInSlot(1).stackSize==2 && rm.getStackInSlot(17)==null);
+                check(rp[9].canExtractItem(2,rp[9].getStackInSlot(2),0));
+                check(rp[9].decrStackSize(2,1)!=null);
+                rm.updateEntity();
+                check(rm.getProgress()==0 && rm.getStoredEnergy()==0 && callbacks[0]==2 && rm.getStackInSlot(2).getItem()==empty && rm.getStackInSlot(17).getItem()==product);
+            }
             if(mode==2)check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==2 && rm.getStackInSlot(17)==null);
             if(mode==3)check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==3 && rm.getStackInSlot(17)==null);
         }
@@ -121,7 +127,17 @@ public class AutoWorkbenchTileTest {
             check(!m.isEmptyForDismantling());
             check(!m.selectRecipe(player,1) && m.selectRecipe(player,0));
             check(parts[9].canInsertItem(1,new ItemStack(ingredient),0) && !parts[9].canInsertItem(0,new ItemStack(ingredient),0));
-            check(parts[14].canExtractItem(17,null,0) && !parts[14].canExtractItem(1,null,0));
+            for(int side=0;side<6;side++) {
+                int[] slots=parts[9].getAccessibleSlotsFromSide(side); check(slots.length==16 && slots[0]==1 && slots[15]==16);
+                check(parts[9].canExtractItem(1,m.getStackInSlot(1),side) && parts[9].canExtractItem(16,null,side));
+                check(!parts[9].canExtractItem(0,null,side) && !parts[9].canExtractItem(17,null,side));
+                check(parts[14].canExtractItem(17,null,side) && !parts[14].canExtractItem(1,null,side));
+                check(!parts[0].canExtractItem(1,null,side));
+            }
+            int[] missingPort=TileEntityAutoWorkbench.partOffset(0,facing,mirror);
+            w.unloaded.add(World.key(10+missingPort[0],50+missingPort[1],10+missingPort[2]));
+            check(!parts[9].canExtractItem(1,m.getStackInSlot(1),0) && !parts[14].canExtractItem(17,null,0));
+            w.unloaded.clear();
             check(parts[9].receiveEnergy(ForgeDirection.NORTH,1000,true)==256 && m.getStoredEnergy()==0);
             for(int i=0;i<90;i++) check(parts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
             w.powered=true; m.updateEntity(); check(m.getProgress()==0 && m.getStoredEnergy()==23040);
