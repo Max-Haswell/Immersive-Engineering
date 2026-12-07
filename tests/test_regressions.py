@@ -1301,7 +1301,7 @@ class RegressionChecks(unittest.TestCase):
             for name in ('GardenClocheProgressKeyTest', 'GardenClocheInventorySnapshotTest'):
                 subprocess.run(['java', '-cp', output, name], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
-        self.assertIn('GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem,cropSpeed,cropReset,cropDivisor)', tile)
+        self.assertIn('GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem,cropSpeed,cropReset,cropDivisor,fertilizerEffective)', tile)
         self.assertIn('boolean inventoryUnchanged=snapshot.unchanged(inventory)', tile)
         self.assertIn('tankBefore.isFluidEqual(tankNow)', tile)
         self.assertIn('nbt.setTag("clocheProgressKey",progressKey.copy())', tile)
