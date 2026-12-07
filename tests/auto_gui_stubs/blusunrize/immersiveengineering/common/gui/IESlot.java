@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.gui; import net.minecraft.inventory.Slot; public class IESlot { public static class Output extends Slot { public Output(Object c,Object inv,int id,int x,int y){super(inv,id,x,y);} } }

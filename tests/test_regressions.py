@@ -373,6 +373,14 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'AutoWorkbenchTileTest'], check=True)
 
+    def test_auto_workbench_gui_mutation(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui'
+        stubs = list((ROOT / 'tests/auto_gui_stubs').rglob('*.java'))
+        sources = [root / 'ContainerAutoWorkbench.java', ROOT / 'tests/AutoWorkbenchContainerTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'AutoWorkbenchContainerTest'], check=True)
+
     def test_auto_workbench_gui_contract(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         container = (root / 'common/gui/ContainerAutoWorkbench.java').read_text()

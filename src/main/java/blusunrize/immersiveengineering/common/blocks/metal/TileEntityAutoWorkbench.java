@@ -261,21 +261,27 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 			NBTTagCompound ownerTag=new NBTTagCompound(); owner.writeToNBT(ownerTag); nbt.setTag("workbenchOwner",ownerTag);
 		}
 	}
+	/** GUI mutations must not re-enter an active operation through live Slot references. */
+	public boolean canModifyInventory()
+	{
+		TileEntityAutoWorkbench m=controller();
+		return m!=null && !m.process.isTicking() && !m.transferringOutput && !m.manualCharge.isActive();
+	}
 	@Override public int getSizeInventory() { return controller()==null ? 0 : 18; }
 	@Override public ItemStack getStackInSlot(int slot) { TileEntityAutoWorkbench m=controller(); return m!=null && slot>=0 && slot<18 ? m.inventory[slot] : null; }
 	@Override public ItemStack decrStackSize(int slot, int count)
 	{
-		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || m.process.isTicking() || stack==null || count<=0) return null;
+		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || !canModifyInventory() || stack==null || count<=0) return null;
 		ItemStack result; if(count>=stack.stackSize) { result=stack; m.inventory[slot]=null; } else result=stack.splitStack(count);
 		m.markDirty(); return result;
 	}
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
 	{
-		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || m.process.isTicking()) return null; if(stack!=null) { m.inventory[slot]=null; m.markDirty(); } return stack;
+		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || !canModifyInventory()) return null; if(stack!=null) { m.inventory[slot]=null; m.markDirty(); } return stack;
 	}
 	@Override public void setInventorySlotContents(int slot, ItemStack stack)
 	{
-		TileEntityAutoWorkbench m=controller(); if(m==null || m.process.isTicking() || slot<0 || slot>=18) return;
+		TileEntityAutoWorkbench m=controller(); if(m==null || !canModifyInventory() || slot<0 || slot>=18) return;
 		m.inventory[slot]=stack; if(stack!=null && stack.stackSize>64) stack.stackSize=64; m.markDirty();
 	}
 	@Override public String getInventoryName() { return "container.ImmersiveEngineering.autoWorkbench"; }
@@ -301,7 +307,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
 		TileEntityAutoWorkbench m=controller();
-		return m!=null && !m.process.isTicking() && stack!=null && stack.stackSize>0 && (slot==0 ? stack.getItem()==IEContent.itemBlueprint : slot>=1 && slot<=16);
+		return m!=null && canModifyInventory() && stack!=null && stack.stackSize>0 && (slot==0 ? stack.getItem()==IEContent.itemBlueprint : slot>=1 && slot<=16);
 	}
 	@Override public int[] getAccessibleSlotsFromSide(int side)
 	{

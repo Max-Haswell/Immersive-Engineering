@@ -13,7 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import org.lwjgl.opengl.GL11;
 
-/** Prepared 1.7.10 GUI; registration and in-game testing are still pending. */
+/** 1.7.10 GUI; in-game testing is still pending. */
 public final class GuiAutoWorkbench extends GuiContainer
 {
 	private final TileEntityAutoWorkbench tile;

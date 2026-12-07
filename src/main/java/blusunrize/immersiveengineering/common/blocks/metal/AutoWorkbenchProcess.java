@@ -99,9 +99,9 @@ public final class AutoWorkbenchProcess
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
 		if (hasContainer && context==null) return reset() ? Result.RESET : Result.IDLE;
 		ItemStack existing = output[0];
-		boolean outputFits=product.stackSize <= product.getMaxStackSize() && (existing == null || (existing.isItemEqual(product)
+		boolean outputFits=product.stackSize <= Math.min(64,product.getMaxStackSize()) && (existing == null || (existing.isItemEqual(product)
 				&& ItemStack.areItemStackTagsEqual(existing, product) && existing.stackSize > 0
-				&& (long)existing.stackSize+product.stackSize <= Math.min(existing.getMaxStackSize(), product.getMaxStackSize())));
+				&& (long)existing.stackSize+product.stackSize <= Math.min(64,Math.min(existing.getMaxStackSize(), product.getMaxStackSize()))));
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
 		if (!outputFits) return Result.PAUSED;
 		NBTTagCompound current = fingerprint(category, recipeIndex, product, inputs, plan);

@@ -24,7 +24,8 @@ public class AutoWorkbenchTileTest {
         public ItemStack decrStackSize(int i,int n){return null;} public ItemStack getStackInSlotOnClosing(int i){return null;}
         public void setInventorySlotContents(int i,ItemStack s){
             value=s; if(reenter) {
-                guarded=!machine.isEmptyForDismantling(); machine.updateEntity();
+                guarded=!machine.isEmptyForDismantling() && !machine.canModifyInventory(); machine.updateEntity();
+                check(machine.decrStackSize(17,1)==null);machine.setInventorySlotContents(17,null);
                 boolean a=false,b=false;try { machine.readCustomNBT(new NBTTagCompound(),false); } catch(IllegalStateException expected) { a=true; }
                 try { part.readCustomNBT(new NBTTagCompound(),true); } catch(IllegalStateException expected) { b=true; }
                 nbtGuarded=a && b;
@@ -56,7 +57,7 @@ public class AutoWorkbenchTileTest {
         final int[] callbackCalls={0};
         final Item callbackItem=new Item(){public boolean hasContainerItem(ItemStack stack){
             callbackCalls[0]++;guardedMaster.updateEntity();
-            check(!guardedMaster.selectRecipe(guardedPlayer,-1));
+            check(!guardedMaster.canModifyInventory() && !guardedMaster.selectRecipe(guardedPlayer,-1));
             check(!guardedParts[9].canInsertItem(1,stack,0) && !guardedParts[9].canExtractItem(1,stack,0) && !guardedParts[14].canExtractItem(17,null,0));
             check(guardedParts[9].receiveEnergy(ForgeDirection.NORTH,1,false)==0);
             check(guardedMaster.decrStackSize(1,1)==null && guardedMaster.getStackInSlotOnClosing(1)==null);
@@ -202,6 +203,7 @@ public class AutoWorkbenchTileTest {
                     if (!simulate) {
                         check(!restored.chargeHeldItem(player));
                         check(newParts[9].receiveEnergy(ForgeDirection.NORTH,1,false)==0);
+                        check(!restored.canModifyInventory() && restored.getStackInSlotOnClosing(17)==null);
                         boolean blocked=false;try { newParts[9].readCustomNBT(new NBTTagCompound(),false); } catch(IllegalStateException expected) { blocked=true; }
                         check(blocked && restored.hasIntactStructure());
                         player.inventory.currentItem=1;

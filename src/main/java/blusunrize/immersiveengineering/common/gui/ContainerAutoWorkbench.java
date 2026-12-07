@@ -8,7 +8,7 @@ import net.minecraft.inventory.ICrafting;
 import net.minecraft.inventory.Slot;
 import net.minecraft.item.ItemStack;
 
-/** Prepared GUI container; the machine and its GUI are not registered yet. */
+/** Server-validated GUI container for the auto-workbench. */
 public final class ContainerAutoWorkbench extends Container
 {
 	private final TileEntityAutoWorkbench tile;
@@ -34,13 +34,25 @@ public final class ContainerAutoWorkbench extends Container
 		if(button==2) return tile.selectRecipe(player,-1);
 		return button==3 && tile.chargeHeldItem(player);
 	}
+	@Override public ItemStack slotClick(int slot,int button,int mode,EntityPlayer player)
+	{
+		if(!canInteractWith(player) || !tile.canModifyInventory()) return null;
+		return super.slotClick(slot,button,mode,player);
+	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player,int index)
 	{
-		if(index<0 || index>=inventorySlots.size()) return null;
+		if(!canInteractWith(player) || !tile.canModifyInventory() || index<0 || index>=inventorySlots.size()) return null;
 		Slot slot=(Slot)inventorySlots.get(index); if(slot==null || !slot.getHasStack()) return null;
 		ItemStack stack=slot.getStack(), original=stack.copy();
 		if(index<18) { if(!mergeItemStack(stack,18,54,true)) return null; }
-		else if(tile.isItemValidForSlot(0,stack)) { if(!mergeItemStack(stack,0,1,false)) return null; }
+		else if(tile.isItemValidForSlot(0,stack))
+		{
+			// Legacy mergeItemStack may ignore Slot.getSlotStackLimit().
+			Slot blueprint=(Slot)inventorySlots.get(0);
+			if(blueprint.getHasStack() || stack.stackSize<=0) return null;
+			ItemStack single=stack.copy(); single.stackSize=1;
+			blueprint.putStack(single); stack.stackSize--;
+		}
 		else if(!mergeItemStack(stack,1,17,false)) return null;
 		if(stack.stackSize==0) slot.putStack(null); else slot.onSlotChanged();
 		if(stack.stackSize==original.stackSize) return null;

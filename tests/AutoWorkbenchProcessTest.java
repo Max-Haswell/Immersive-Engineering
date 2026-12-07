@@ -40,6 +40,14 @@ public class AutoWorkbenchProcessTest {
         inputs[0]=new ItemStack(container); recipe=new Object[]{new ItemStack(container)};
         check(p.tick("bullet",0,recipe,product,inputs,output,e,true)==Result.IDLE);
         check(inputs[0]!=null && output[0]==null);
+        // The inventory has a hard 64-item limit even for unusually stackable items.
+        AutoWorkbenchProcess limits=new AutoWorkbenchProcess(); ItemStack[] li={new ItemStack(a,2)}, lo={null};
+        Object[] lr={new ItemStack(a,2)}; Energy le=new Energy(256);
+        ItemStack oversized=new ItemStack(out,65){public int getMaxStackSize(){return 128;}};
+        check(limits.tick("bullet",0,lr,oversized,li,lo,le,true)==Result.PAUSED && le.value==256 && limits.getProgress()==0);
+        ItemStack one=new ItemStack(out,1){public int getMaxStackSize(){return 128;}};
+        lo[0]=new ItemStack(out,64){public int getMaxStackSize(){return 128;}};
+        check(limits.tick("bullet",0,lr,one,li,lo,le,true)==Result.PAUSED && le.value==256 && lo[0].stackSize==64);
         final AutoWorkbenchProcess guarded=new AutoWorkbenchProcess();
         final ItemStack[] guardedInputs={new ItemStack(a,2)}, guardedOutput={null};
         final Object[] guardedRecipe={new ItemStack(a,2)};final ItemStack guardedProduct=new ItemStack(out,3);
