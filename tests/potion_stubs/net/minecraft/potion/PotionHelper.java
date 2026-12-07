@@ -2,9 +2,12 @@ package net.minecraft.potion;
 public class PotionHelper {
  public static int applyIngredient(int meta,String effect){
   if(meta==0 && effect.equals("wart"))return 16;
-  if(meta!=16)return meta;
-  String[] effects={"sugar","magma","melon","spider","ghast","blaze","carrot","fish"};
-  for(int i=0;i<effects.length;i++)if(effects[i].equals(effect))return 101+i;
+  if(meta==16){
+   String[] effects={"sugar","magma","melon","spider","ghast","blaze","carrot","fish"};
+   for(int i=0;i<effects.length;i++)if(effects[i].equals(effect))return 101+i;
+  }
+  if(meta>=101 && meta<=108 && effect.equals("redstone"))return meta+100;
+  if(meta>=101 && meta<=108 && effect.equals("glowstone"))return meta+200;
   return meta;
  }
 }

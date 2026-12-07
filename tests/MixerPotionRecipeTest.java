@@ -9,6 +9,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.*;
 public class MixerPotionRecipeTest {
  static void check(boolean b){if(!b)throw new AssertionError();}
+ static MixerRecipe output(int meta){for(MixerRecipe r:MixerRecipe.getRecipes())if(r.getFluidOutput().tag.getInteger("IEPotionMeta")==meta)return r;return null;}
+ static BottlingMachineRecipe bottle(int meta){for(BottlingMachineRecipe b:BottlingMachineRecipe.recipes)if(b.output.getItemDamage()==meta)return b;return null;}
  static class Energy implements IEnergyStorage {
   int value=6400;public int getEnergyStored(){return value;}public int getMaxEnergyStored(){return 6400;}
   public int extractEnergy(int n,boolean s){int v=Math.min(value,n);if(!s)value-=v;return v;}public int receiveEnergy(int n,boolean s){return 0;}
@@ -16,9 +18,9 @@ public class MixerPotionRecipeTest {
  public static void main(String[] args){
   check(!MixerPotionRecipe.register(null));
   Fluid potion=new Fluid("ie_potion");check(MixerPotionRecipe.register(potion));
-  check(MixerRecipe.getRecipes().size()==9 && BottlingMachineRecipe.recipes.size()==9);
+  check(MixerRecipe.getRecipes().size()==23 && BottlingMachineRecipe.recipes.size()==23);
   for(int i=1;i<=8;i++) {
-   MixerRecipe r=MixerRecipe.getRecipes().get(i); BottlingMachineRecipe b=BottlingMachineRecipe.recipes.get(i);
+   MixerRecipe r=output(100+i); BottlingMachineRecipe b=bottle(100+i);
    check(r.getFluidInput().tag.getInteger("IEPotionMeta")==16 && r.getFluidOutput().tag.getInteger("IEPotionMeta")==100+i);
    check(r.getEnergy()==6400 && b.fluid.isFluidEqual(r.getFluidOutput()) && b.output.getItemDamage()==100+i);
   }
@@ -38,13 +40,25 @@ public class MixerPotionRecipeTest {
   items[0]=new ItemStack(Items.sugar);e.value=6400;
   for(int i=0;i<999;i++)check(process.tick(tank,e,items,true)==MixerProcess.Result.PROGRESSED);
   check(process.tick(tank,e,items,true)==MixerProcess.Result.COMPLETED && e.value==0);
-  BottlingMachineRecipe speed=BottlingMachineRecipe.recipes.get(1);
+  BottlingMachineRecipe speed=bottle(101);
   check(speed.output.getItemDamage()==101 && tank.getFluid().containsFluid(speed.fluid));
   check(!tank.getFluid().isFluidEqual(bottle.fluid));
-  MixerRecipe fish=MixerRecipe.getRecipes().get(8);
+  MixerRecipe fish=output(108);
   check(fish.plan(recipe.getFluidOutput(),new ItemStack[]{new ItemStack(Items.fish,1,0)})==null);
   check(fish.plan(recipe.getFluidOutput(),new ItemStack[]{new ItemStack(Items.fish,1,3)})!=null);
   check(fish.plan(changed,new ItemStack[]{new ItemStack(Items.fish,1,3)})==null);
+  for(int i=1;i<=8;i++) {
+   MixerRecipe extended=output(200+i), strong=output(300+i);
+   if(i==3){check(extended==null && strong==null);continue;}
+   check(extended!=null && strong!=null && bottle(200+i)!=null && bottle(300+i)!=null);
+   check(extended.getFluidInput().tag.getInteger("IEPotionMeta")==100+i && strong.getFluidInput().tag.getInteger("IEPotionMeta")==100+i);
+   check(extended.plan(extended.getFluidInput(),new ItemStack[]{new ItemStack(Items.redstone)})!=null);
+   check(strong.plan(strong.getFluidInput(),new ItemStack[]{new ItemStack(Items.glowstone_dust)})!=null);
+  }
+  items[0]=new ItemStack(Items.redstone);e.value=6400;
+  for(int i=0;i<999;i++)check(process.tick(tank,e,items,true)==MixerProcess.Result.PROGRESSED);
+  check(process.tick(tank,e,items,true)==MixerProcess.Result.COMPLETED && tank.getFluid().containsFluid(bottle(201).fluid));
+  check(!tank.getFluid().isFluidEqual(speed.fluid));
 
  }
 }

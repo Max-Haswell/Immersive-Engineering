@@ -11,6 +11,7 @@ import net.minecraft.item.ItemPotion;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionHelper;
+import net.minecraft.potion.PotionEffect;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -35,6 +36,18 @@ public final class MixerPotionRecipe
     {
         BottlingMachineRecipe.addRecipe(new ItemStack(Items.potionitem,1,meta),new ItemStack(Items.glass_bottle),potion(fluid,meta,250));
     }
+    /** Accept only genuine upgrades, not metadata-only changes or unrelated effects. */
+    private static boolean improves(int base,int result,boolean stronger)
+    {
+        List<?> before=((ItemPotion)Items.potionitem).getEffects(base);
+        List<?> after=((ItemPotion)Items.potionitem).getEffects(result);
+        if (before==null || after==null || before.size()!=1 || after.size()!=1
+                || !(before.get(0) instanceof PotionEffect) || !(after.get(0) instanceof PotionEffect)) return false;
+        PotionEffect old=(PotionEffect)before.get(0), next=(PotionEffect)after.get(0);
+        if (old.getPotionID()!=next.getPotionID()) return false;
+        return stronger ? next.getAmplifier()>old.getAmplifier()
+                : next.getAmplifier()==old.getAmplifier() && next.getDuration()>old.getDuration();
+    }
     public static boolean register(Fluid fluid)
     {
         if (fluid==null || FluidRegistry.WATER==null || !(Items.potionitem instanceof ItemPotion)) return false;
@@ -55,6 +68,14 @@ public final class MixerPotionRecipe
             if (effects==null || effects.isEmpty()) continue;
             MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,awkward,1000),new Object[]{ingredient},6400);
             if (bottled.add(result)) bottle(fluid,result);
+            ItemStack[] modifiers={new ItemStack(Items.redstone),new ItemStack(Items.glowstone_dust)};
+            for (int i=0;i<modifiers.length;i++)
+            {
+                int upgraded=apply(result,modifiers[i]);
+                if (upgraded<0 || !improves(result,upgraded,i==1)) continue;
+                MixerRecipe.addRecipe(potion(fluid,upgraded,1000),potion(fluid,result,1000),new Object[]{modifiers[i]},6400);
+                if (bottled.add(upgraded)) bottle(fluid,upgraded);
+            }
         }
         return true;
     }
