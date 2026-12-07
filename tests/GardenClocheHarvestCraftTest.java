@@ -24,7 +24,14 @@ public class GardenClocheHarvestCraftTest {
   register("mustard","mustardseeds",mustardSeed,mustardFood,mustard);
   Object absentSeed=new Object();register("barley","barley",absentSeed,new Object(),null);
   Object excluded=new Object();register("rice","rice",excluded,new Object(),new Block());
-  check(GardenClocheHarvestCraft.registerCrops()==4);
+  Object cactusSeed=new Object(),mushroomSeed=new Object();
+  register("cactusfruit","cactusfruit",cactusSeed,new Object(),new Block());
+  register("whitemushroom","whitemushroom",mushroomSeed,new Object(),new Block());
+  check(GardenClocheHarvestCraft.registerCrops()==6);
+  check(GardenClocheRecipe.find(new ItemStack(cactusSeed),new ItemStack(Blocks.sand,1,1,null))!=null);
+  check(GardenClocheRecipe.find(new ItemStack(cactusSeed),new ItemStack(Blocks.dirt))==null);
+  check(GardenClocheRecipe.find(new ItemStack(mushroomSeed),new ItemStack(Blocks.log,1,3,null))!=null);
+  check(GardenClocheRecipe.find(new ItemStack(mushroomSeed),new ItemStack(Blocks.dirt))==null);
   ItemStack soil=new ItemStack(Blocks.dirt),seed=new ItemStack(berrySeed);
   GardenClocheRecipe recipe=GardenClocheRecipe.find(seed,soil);
   check(recipe!=null && recipe.getRenderBlock()==berry && recipe.getMaxStage()==7);
@@ -36,5 +43,7 @@ public class GardenClocheHarvestCraftTest {
   NEIGardenClocheHandler nei=new NEIGardenClocheHandler();nei.loadCraftingRecipes(new ItemStack(berryFood));
   check(nei.arecipes.size()==1 && nei.arecipes.get(0).getResult().item.getItem()==berryFood);
   nei.arecipes.clear();nei.loadUsageRecipes(seed);check(nei.arecipes.size()==1);
+  nei.arecipes.clear();nei.loadUsageRecipes(new ItemStack(cactusSeed));check(nei.arecipes.size()==1 && nei.arecipes.get(0).getIngredients().get(1).item.getItem()==Blocks.sand);
+  nei.arecipes.clear();nei.loadUsageRecipes(new ItemStack(mushroomSeed));check(nei.arecipes.size()==1 && nei.arecipes.get(0).getIngredients().get(1).item.getItem()==Blocks.log);
  }
 }

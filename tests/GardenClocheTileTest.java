@@ -155,6 +155,19 @@ public class GardenClocheTileTest {
   custom.updateEntity();custom.updateEntity();check(custom.getProgress()==16);
   GardenClocheRecipe.removeRecipe(a);GardenClocheRecipe.registerRecipe(bRecipe);custom.updateEntity();check(custom.getProgress()==8 && custom.getEnergy()==476);
   GardenClocheRecipe.removeRecipe(bRecipe);
+  // HarvestCraft discovery feeds the real tile recipe path and survives reload.
+  Item hcSeed=new Item(),hcFood=new Item();net.minecraft.block.Block hcCrop=new net.minecraft.block.Block();
+  cpw.mods.fml.common.registry.GameRegistry.items.put("harvestcraft:blackberryseedItem",hcSeed);
+  cpw.mods.fml.common.registry.GameRegistry.items.put("harvestcraft:blackberryItem",hcFood);
+  cpw.mods.fml.common.registry.GameRegistry.blocks.put("harvestcraft:pamblackberryCrop",hcCrop);
+  check(blusunrize.immersiveengineering.common.util.compat.GardenClocheHarvestCraft.registerCrops()==1);
+  World hcWorld=new World();TileEntityGardenCloche hcFarm=create(hcWorld)[0];
+  hcFarm.setInventorySlotContents(0,new ItemStack(Blocks.dirt));hcFarm.setInventorySlotContents(1,new ItemStack(hcSeed));
+  hcFarm.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);hcFarm.setClientEnergy(5000);
+  for(int i=0;i<100;i++)hcFarm.updateEntity();NBTTagCompound hcSave=new NBTTagCompound();hcFarm.writeCustomNBT(hcSave,false);
+  World hcReloadWorld=new World();TileEntityGardenCloche hcReload=create(hcReloadWorld)[0];hcReload.readCustomNBT(hcSave,false);
+  for(int i=100;i<320;i++)hcReload.updateEntity();
+  check(hcReload.getProgress()==0 && hcReload.getStackInSlot(3).getItem()==hcFood && hcReload.getStackInSlot(3).stackSize==3 && hcReload.getStackInSlot(4).getItem()==hcSeed);
   // An ore-soil recipe resolves late registrations and survives a world save.
   Item oreSeed=new Item(),oreSoil=new Item(),oreFruit=new Item();
   GardenClocheRecipe oreCrop=GardenClocheRecipe.createOreSoilGrowthRecipe(new ItemStack(oreSeed),"testClocheSoil",new ItemStack[]{new ItemStack(oreFruit)},null,0,100,0);

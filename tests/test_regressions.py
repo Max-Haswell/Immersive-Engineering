@@ -1271,7 +1271,7 @@ class RegressionChecks(unittest.TestCase):
         sources=[base / ('cofh/api/energy/'+name+'.java') for name in ('EnergyStorage','IEnergyStorage','IEnergyConnection','IEnergyReceiver')]
         sources += [base / ('blusunrize/immersiveengineering/api/crafting/'+name+'.java') for name in ('GardenClocheRecipe','GardenClocheFertilizer','GardenClocheFluidFertilizer')]
         sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','ClocheOutputPlanner','AutoWorkbenchItemOutput','MixerRemainderResolver')]
-        sources += [ROOT / 'tests/GardenClocheTileTest.java']
+        sources += [base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheHarvestCraft.java', ROOT / 'tests/GardenClocheTileTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GardenClocheTileTest'],check=True)
