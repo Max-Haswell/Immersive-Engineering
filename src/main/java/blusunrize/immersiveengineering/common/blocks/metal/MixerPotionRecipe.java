@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.LinkedHashSet;
 import java.util.Set;
 import blusunrize.immersiveengineering.api.crafting.BottlingMachineRecipe;
 import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
@@ -12,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionHelper;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.potion.Potion;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -48,6 +50,31 @@ public final class MixerPotionRecipe
         return stronger ? next.getAmplifier()>old.getAmplifier()
                 : next.getAmplifier()==old.getAmplifier() && next.getDuration()>old.getDuration();
     }
+    private static int effectId(int meta)
+    {
+        List<?> effects=((ItemPotion)Items.potionitem).getEffects(meta);
+        return effects!=null && effects.size()==1 && effects.get(0) instanceof PotionEffect
+                ? ((PotionEffect)effects.get(0)).getPotionID() : -1;
+    }
+    private static int corruptedEffect(int id)
+    {
+        if (id==Potion.moveSpeed.id) return Potion.moveSlowdown.id;
+        if (id==Potion.heal.id || id==Potion.poison.id) return Potion.harm.id;
+        if (id==Potion.nightVision.id) return Potion.invisibility.id;
+        return -1;
+    }
+    private static void upgrades(Fluid fluid,int result,Set<Integer> bottled,Set<Integer> candidates)
+    {
+        ItemStack[] modifiers={new ItemStack(Items.redstone),new ItemStack(Items.glowstone_dust)};
+        for (int i=0;i<modifiers.length;i++)
+        {
+            int upgraded=apply(result,modifiers[i]);
+            if (upgraded<0 || !improves(result,upgraded,i==1)) continue;
+            MixerRecipe.addRecipe(potion(fluid,upgraded,1000),potion(fluid,result,1000),new Object[]{modifiers[i]},6400);
+            if (bottled.add(upgraded)) bottle(fluid,upgraded);
+            if (candidates!=null) candidates.add(upgraded);
+        }
+    }
     public static boolean register(Fluid fluid)
     {
         if (fluid==null || FluidRegistry.WATER==null || !(Items.potionitem instanceof ItemPotion)) return false;
@@ -57,6 +84,7 @@ public final class MixerPotionRecipe
         MixerRecipe.addRecipe(potion(fluid,awkward,1000),new FluidStack(FluidRegistry.WATER,1000),new Object[]{wart},6400);
         bottle(fluid,awkward);
         Set<Integer> bottled=new HashSet<Integer>(); bottled.add(awkward);
+        Set<Integer> candidates=new LinkedHashSet<Integer>();
         ItemStack[] ingredients={new ItemStack(Items.sugar),new ItemStack(Items.magma_cream),
             new ItemStack(Items.speckled_melon),new ItemStack(Items.spider_eye),new ItemStack(Items.ghast_tear),
             new ItemStack(Items.blaze_powder),new ItemStack(Items.golden_carrot),new ItemStack(Items.fish,1,3)};
@@ -68,15 +96,29 @@ public final class MixerPotionRecipe
             if (effects==null || effects.isEmpty()) continue;
             MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,awkward,1000),new Object[]{ingredient},6400);
             if (bottled.add(result)) bottle(fluid,result);
-            ItemStack[] modifiers={new ItemStack(Items.redstone),new ItemStack(Items.glowstone_dust)};
-            for (int i=0;i<modifiers.length;i++)
-            {
-                int upgraded=apply(result,modifiers[i]);
-                if (upgraded<0 || !improves(result,upgraded,i==1)) continue;
-                MixerRecipe.addRecipe(potion(fluid,upgraded,1000),potion(fluid,result,1000),new Object[]{modifiers[i]},6400);
-                if (bottled.add(upgraded)) bottle(fluid,upgraded);
-            }
+            candidates.add(result);
+            upgrades(fluid,result,bottled,candidates);
         }
+        ItemStack fermented=new ItemStack(Items.fermented_spider_eye);
+        int weakness=apply(0,fermented);
+        if (weakness>0 && effectId(weakness)==Potion.weakness.id)
+        {
+            MixerRecipe.addRecipe(potion(fluid,weakness,1000),new FluidStack(FluidRegistry.WATER,1000),new Object[]{fermented},6400);
+            if (bottled.add(weakness)) bottle(fluid,weakness);
+            upgrades(fluid,weakness,bottled,null);
+        }
+        Set<Integer> corrupted=new LinkedHashSet<Integer>();
+        for (int source:candidates)
+        {
+            int expected=corruptedEffect(effectId(source));
+            if (expected<0) continue;
+            int result=apply(source,fermented);
+            if (result<0 || effectId(result)!=expected) continue;
+            MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,source,1000),new Object[]{fermented},6400);
+            if (bottled.add(result)) bottle(fluid,result);
+            corrupted.add(result);
+        }
+        for (int result:corrupted) upgrades(fluid,result,bottled,null);
         return true;
     }
 }

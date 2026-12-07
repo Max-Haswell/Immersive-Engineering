@@ -18,7 +18,7 @@ public class MixerPotionRecipeTest {
  public static void main(String[] args){
   check(!MixerPotionRecipe.register(null));
   Fluid potion=new Fluid("ie_potion");check(MixerPotionRecipe.register(potion));
-  check(MixerRecipe.getRecipes().size()==23 && BottlingMachineRecipe.recipes.size()==23);
+  check(MixerRecipe.getRecipes().size()==35 && BottlingMachineRecipe.recipes.size()==35);
   for(int i=1;i<=8;i++) {
    MixerRecipe r=output(100+i); BottlingMachineRecipe b=bottle(100+i);
    check(r.getFluidInput().tag.getInteger("IEPotionMeta")==16 && r.getFluidOutput().tag.getInteger("IEPotionMeta")==100+i);
@@ -59,6 +59,16 @@ public class MixerPotionRecipeTest {
   for(int i=0;i<999;i++)check(process.tick(tank,e,items,true)==MixerProcess.Result.PROGRESSED);
   check(process.tick(tank,e,items,true)==MixerProcess.Result.COMPLETED && tank.getFluid().containsFluid(bottle(201).fluid));
   check(!tank.getFluid().isFluidEqual(speed.fluid));
+  MixerRecipe weakness=output(500);
+  check(weakness!=null && weakness.getFluidInput().isFluidEqual(new FluidStack(FluidRegistry.WATER,1000)));
+  check(bottle(500)!=null && output(800)!=null && bottle(800)!=null);
+  check(output(501)!=null && output(601)!=null && output(701)!=null);
+  check(output(502)==null && output(503)!=null && output(504)!=null && output(507)!=null);
+  check(output(501).plan(speed.fluid,new ItemStack[]{new ItemStack(Items.fermented_spider_eye)})==null); // only 250 mB
+  check(output(501).plan(output(101).getFluidOutput(),new ItemStack[]{new ItemStack(Items.fermented_spider_eye)})!=null);
+  items[0]=new ItemStack(Items.fermented_spider_eye);e.value=6400;
+  for(int i=0;i<999;i++)check(process.tick(tank,e,items,true)==MixerProcess.Result.PROGRESSED);
+  check(process.tick(tank,e,items,true)==MixerProcess.Result.COMPLETED && tank.getFluid().containsFluid(bottle(601).fluid));
 
  }
 }
