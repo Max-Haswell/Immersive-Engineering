@@ -235,6 +235,19 @@ public class GardenClocheTileTest {
   magic.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);magic.setClientEnergy(5000);for(int i=0;i<100;i++)magic.updateEntity();
   NBTTagCompound magicSave=new NBTTagCompound();magic.writeCustomNBT(magicSave,false);World magicReloadWorld=new World();TileEntityGardenCloche magicReload=create(magicReloadWorld)[0];magicReload.readCustomNBT(magicSave,false);
   for(int i=100;i<320;i++)magicReload.updateEntity();check(magicReload.getProgress()==0 && magicReload.getStackInSlot(3).getItem()==magicalEssence && magicReload.getStackInSlot(1).getItem()==magicalSeed);
+  // Ender Lily ignores nutrient speed, preserves fractional progress across reload and yields one pearl.
+  Item lilySeed=new Item();Block lilyPlant=new Block();
+  cpw.mods.fml.common.registry.GameRegistry.items.put("ExtraUtilities:plant/ender_lilly",lilySeed);
+  cpw.mods.fml.common.registry.GameRegistry.blocks.put("ExtraUtilities:plant/ender_lilly",lilyPlant);
+  check(blusunrize.immersiveengineering.common.util.compat.GardenClocheExtraUtilities.register());
+  World lilyWorld=new World();TileEntityGardenCloche lily=create(lilyWorld)[0];
+  lily.setInventorySlotContents(0,new ItemStack(Blocks.end_stone));lily.setInventorySlotContents(1,new ItemStack(lilySeed));lily.setInventorySlotContents(2,new ItemStack(Items.dye,1,15));
+  lily.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);lily.setClientEnergy(16000);lily.updateEntity();
+  NBTTagCompound lilySave=new NBTTagCompound();lily.writeCustomNBT(lilySave,false);
+  check(lilySave.getInteger("clocheProgressRemainder")==8 && lily.getStackInSlot(2)==null);
+  World lilyReloadWorld=new World();TileEntityGardenCloche lilyReload=create(lilyReloadWorld)[0];lilyReload.readCustomNBT(lilySave,false);
+  for(int i=1;i<80000;i++){if(i%1000==0)lilyReload.setClientEnergy(16000);if(i%6000==0)lilyReload.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,250),true);lilyReload.updateEntity();}
+  check(lilyReload.getProgress()==0 && lilyReload.getStackInSlot(3).getItem()==Items.ender_pearl && lilyReload.getStackInSlot(3).stackSize==1 && lilyReload.getStackInSlot(1).getItem()==lilySeed);
   // Slow crop preserves sub-unit paid progress and does not transfer it across recipes.
   Item slowSeed=new Item(),slowSoil=new Item(),slowFruit=new Item();
   GardenClocheRecipe slowBase=GardenClocheRecipe.createRecipe(new ItemStack(slowSeed),new ItemStack(slowSoil),new ItemStack[]{new ItemStack(slowFruit)},null,0);

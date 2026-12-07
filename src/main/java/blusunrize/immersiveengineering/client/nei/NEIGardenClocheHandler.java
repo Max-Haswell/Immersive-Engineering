@@ -38,13 +38,14 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
     {
         private final PositionedStack seed,soil,output,fertilizer;
         private final int speed,reset,divisor;
+        private final boolean fertilizerEffective;
         private final FluidStack fluid;
         private final float fluidMultiplier;
         private final List<PositionedStack> other=new ArrayList<PositionedStack>();
-        CachedCloche(ItemStack seed,ItemStack soil,ItemStack[] outputs,ItemStack fertilizer,FluidStack fluid,int speed,int reset,int divisor)
+        CachedCloche(ItemStack seed,ItemStack soil,ItemStack[] outputs,ItemStack fertilizer,FluidStack fluid,int speed,int reset,int divisor,boolean fertilizerEffective)
         {
             this.seed=new PositionedStack(seed,57,26); this.soil=new PositionedStack(soil,57,46);
-            this.speed=speed; this.reset=reset; this.divisor=divisor; this.fluid=fluid==null ? null : fluid.copy();
+            this.speed=speed; this.reset=reset; this.divisor=divisor; this.fertilizerEffective=fertilizerEffective; this.fluid=fluid==null ? null : fluid.copy();
             this.fluidMultiplier=fluid==null ? 0f : GardenClocheFluidFertilizer.findMultiplier(fluid.getFluid());
             this.fertilizer=fertilizer==null ? null : new PositionedStack(fertilizer,3,51);
             output=new PositionedStack(outputs[0],111,26);
@@ -57,9 +58,9 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
     }
     private static final class Entry
     {
-        final ItemStack seed,soil; final ItemStack[] outputs; final int speed,reset,divisor;
-        Entry(ItemStack seed,ItemStack soil,ItemStack[] outputs,int speed,int reset,int divisor)
-        {this.seed=seed;this.soil=soil;this.outputs=outputs;this.speed=speed;this.reset=reset;this.divisor=divisor;}
+        final ItemStack seed,soil; final ItemStack[] outputs; final int speed,reset,divisor; final boolean fertilizerEffective;
+        Entry(ItemStack seed,ItemStack soil,ItemStack[] outputs,int speed,int reset,int divisor,boolean fertilizerEffective)
+        {this.seed=seed;this.soil=soil;this.outputs=outputs;this.speed=speed;this.reset=reset;this.divisor=divisor;this.fertilizerEffective=fertilizerEffective;}
     }
     /** Limits what an Item callback can add; this does not make arbitrary mod code safe. */
     private static final class BoundedSubItems extends AbstractList<ItemStack>
@@ -144,7 +145,7 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         {
             if(requested!=null && !searchMatch(requested,seed) && !searchMatch(requested,soil)) continue;
             if(TileEntityGardenCloche.builtinHarvest(seed,soil)==null && GardenClocheRecipe.find(seed,soil)==recipe)
-                return new Entry(seed,soil,recipe.getOutputs(),recipe.getGrowthPercent(),recipe.getResetPercent(),recipe.getGrowthDivisor());
+                return new Entry(seed,soil,recipe.getOutputs(),recipe.getGrowthPercent(),recipe.getResetPercent(),recipe.getGrowthDivisor(),recipe.isFertilizerEffective());
         }
         return null;
     }
@@ -173,7 +174,7 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
             if(requested!=null && !searchMatch(requested,seed) && !searchMatch(requested,soil)) continue;
             ItemStack[] outputs=TileEntityGardenCloche.builtinHarvest(seed,soil);
             if(outputs!=null && (result==null || matchesOutput(result,outputs))) entries.add(new Entry(seed,soil,outputs,100,
-                    seed.getItem()==Items.pumpkin_seeds || seed.getItem()==Items.melon_seeds ? 50 : 0,1));
+                    seed.getItem()==Items.pumpkin_seeds || seed.getItem()==Items.melon_seeds ? 50 : 0,1,true));
         }
         for(GardenClocheRecipe recipe:GardenClocheRecipe.getRecipes())
         {
@@ -191,14 +192,14 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         for(ItemStack output:outputs) if(searchMatch(requested,output)) return true;
         return false;
     }
-    private void add(Entry entry){arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null,null,entry.speed,entry.reset,entry.divisor));}
+    private void add(Entry entry){arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null,null,entry.speed,entry.reset,entry.divisor,entry.fertilizerEffective));}
     private void addWithFertilizer(Entry entry,ItemStack fertilizer)
     {
         ItemStack one=fertilizer.copy();one.stackSize=1;
-        arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,one,null,entry.speed,entry.reset,entry.divisor));
+        arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,one,null,entry.speed,entry.reset,entry.divisor,entry.fertilizerEffective));
     }
     private void addWithFluid(Entry entry,FluidStack fluid)
-    { arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null,fluid,entry.speed,entry.reset,entry.divisor)); }
+    { arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null,fluid,entry.speed,entry.reset,entry.divisor,entry.fertilizerEffective)); }
     private void addFluidUsage(FluidStack fluid)
     {
         if(fluid==null || fluid.amount<=0 || GardenClocheFluidFertilizer.findMultiplier(fluid.getFluid())<=0f) return;
@@ -273,6 +274,7 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         GL11.glColor4f(1,1,1,1);changeTexture(getGuiTexture());drawTexturedModalRect(-5,0,0,8,176,68);
         CachedCloche cached=(CachedCloche)arecipes.get(recipe);
         if(cached.fluid!=null) ClientUtils.drawRepeatedFluidStackIcon(cached.fluid,3,0,16,47);
+        if(!cached.fertilizerEffective) ClientUtils.font().drawString(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.noFertilizerEffect"),72,22,0xffffff,true);
         if(cached.speed!=100 || cached.reset!=0 || cached.divisor!=1)
         {
             ClientUtils.font().drawString(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.cropSpeed")+" "+cached.speed+"%"+(cached.divisor==1 ? "" : " / "+cached.divisor),72,2,0xffffff,true);

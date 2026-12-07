@@ -1117,3 +1117,4 @@ desc.ImmersiveEngineering.gunTurretPrototype.rangeNormal=Turret range: 16 blocks
 desc.ImmersiveEngineering.gunTurretPrototype.helpRedstone=While disarmed, use redstone without sneaking to invert the control signal.
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneInverted=Turret fires when the redstone signal is off.
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneNormal=Turret fires when the redstone signal is on.
+desc.ImmersiveEngineering.gardenCloche.noFertilizerEffect=Fertilizer does not speed growth

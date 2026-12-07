@@ -24,6 +24,6 @@ public class ExtraUtilsHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
-
+		GardenClocheExtraUtilities.register();
 	}
 }

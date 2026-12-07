@@ -1285,7 +1285,7 @@ class RegressionChecks(unittest.TestCase):
         sources=[base / ('cofh/api/energy/'+name+'.java') for name in ('EnergyStorage','IEnergyStorage','IEnergyConnection','IEnergyReceiver')]
         sources += [base / ('blusunrize/immersiveengineering/api/crafting/'+name+'.java') for name in ('GardenClocheRecipe','GardenClocheFertilizer','GardenClocheFluidFertilizer')]
         sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','ClocheOutputPlanner','AutoWorkbenchItemOutput','MixerRemainderResolver')]
-        sources += [base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheHarvestCraft.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheActuallyAdditions.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMagicalCrops.java', ROOT / 'tests/GardenClocheTileTest.java']
+        sources += [base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheHarvestCraft.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheActuallyAdditions.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMagicalCrops.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheExtraUtilities.java', ROOT / 'tests/GardenClocheTileTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GardenClocheTileTest'],check=True)
@@ -1362,6 +1362,15 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'GardenClocheActuallyAdditionsTest'], check=True)
         self.assertIn('moduleClasses.put("ActuallyAdditions", ActuallyAdditionsHelper.class)', (base / 'common/util/compat/IECompatModule.java').read_text())
         self.assertIn('GardenClocheActuallyAdditions.register()', (base / 'common/util/compat/ActuallyAdditionsHelper.java').read_text())
+
+    def test_cloche_extra_utilities_ender_lily(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java')) + list((ROOT / 'tests/cloche_harvest_stubs').rglob('*.java'))
+        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'api/crafting/GardenClocheFluidFertilizer.java', base / 'client/nei/NEIGardenClocheHandler.java', base / 'common/util/compat/GardenClocheExtraUtilities.java', ROOT / 'tests/GardenClocheExtraUtilitiesTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheExtraUtilitiesTest'], check=True)
+        self.assertIn('GardenClocheExtraUtilities.register()', (base / 'common/util/compat/ExtraUtilsHelper.java').read_text())
 
     def test_cloche_magical_crops_recipes(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'

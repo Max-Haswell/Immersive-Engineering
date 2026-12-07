@@ -252,8 +252,9 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		int cropSpeed=crop==null ? 100 : crop.getGrowthPercent();
 		int cropReset=crop==null ? 0 : crop.getResetPercent();
 		int cropDivisor=crop==null ? 1 : crop.getGrowthDivisor();
+		boolean fertilizerEffective=crop==null || crop.isFertilizerEffective();
 		visualDivisor=cropDivisor;
-		NBTTagCompound currentKey=GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem,cropSpeed,cropReset,cropDivisor);
+		NBTTagCompound currentKey=GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem,cropSpeed,cropReset,cropDivisor,fertilizerEffective);
 		if (currentKey==null) { if (progress!=0 || progressRemainder!=0 || progressKey!=null) { progress=0; progressRemainder=0; progressKey=null; markDirty(); syncAppearance(); } return; }
 		if (!GardenClocheProgressKey.same(progressKey,currentKey))
 		{
@@ -273,9 +274,10 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : GardenClocheLogic.doseMultiplier(liquidMultiplier,solidMultiplier,
 				fluidPercent,solidPercent);
 		int growthSpeed=GardenClocheLogic.combinedGrowthPercent(Config.getInt("cloche_growth_percent"),cropSpeed);
-		long nextScaled=GardenClocheLogic.growDivided(progress,progressRemainder,stem,multiplier,growthSpeed,MAX_PROGRESS,cropDivisor);
+		float effectiveMultiplier=fertilizerEffective ? multiplier : 1f;
+		long nextScaled=GardenClocheLogic.growDivided(progress,progressRemainder,stem,effectiveMultiplier,growthSpeed,MAX_PROGRESS,cropDivisor);
 		int nextProgress=(int)(nextScaled/cropDivisor), nextRemainder=(int)(nextScaled%cropDivisor);
-		visualStem=stem; visualMultiplier=multiplier; visualSpeed=growthSpeed;
+		visualStem=stem; visualMultiplier=effectiveMultiplier; visualSpeed=growthSpeed;
 		List<ItemStack> products=new ArrayList<ItemStack>();
 		if (nextProgress >= MAX_PROGRESS) products.addAll(Arrays.asList(results));
 		if (fertilizerTicks<=0 && solidMultiplier>0)
@@ -293,7 +295,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		boolean verifyStem=GardenClocheCropSelection.builtinStem(inventory[1],verifyBuiltin);
 		GardenClocheRecipe verifyCrop=GardenClocheCropSelection.additional(inventory[1],inventory[0],verifyBuiltin);
 		NBTTagCompound verifyKey=GardenClocheProgressKey.create(inventory[1],inventory[0],verify,verifyStem,
-				verifyCrop==null ? 100 : verifyCrop.getGrowthPercent(),verifyCrop==null ? 0 : verifyCrop.getResetPercent(),verifyCrop==null ? 1 : verifyCrop.getGrowthDivisor());
+				verifyCrop==null ? 100 : verifyCrop.getGrowthPercent(),verifyCrop==null ? 0 : verifyCrop.getResetPercent(),verifyCrop==null ? 1 : verifyCrop.getGrowthDivisor(),verifyCrop==null || verifyCrop.isFertilizerEffective());
 		// Registries and config may be changed reentrantly by the container callback.
 		boolean settingsUnchanged=energyCost==GardenClocheLogic.energyCost(Config.getInt("cloche_consumption"))
 				&& growthSpeed==GardenClocheLogic.combinedGrowthPercent(Config.getInt("cloche_growth_percent"),cropSpeed);

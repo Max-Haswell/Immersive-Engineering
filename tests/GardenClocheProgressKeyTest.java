@@ -16,6 +16,8 @@ public class GardenClocheProgressKeyTest {
   check(GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false,100,0,1)));
   check(!GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false,100,0,100)));
   check(GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false,100,0,1001)==null);
+  check(GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false,100,0,1,true)));
+  check(!GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false,100,0,1,false)));
 
   check(GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false)));
   check(!GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},true)));

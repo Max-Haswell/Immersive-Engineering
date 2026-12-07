@@ -133,6 +133,15 @@ public class GardenClocheMineTweakerTest {
   check(GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack).getGrowthDivisor()==9);MineTweakerAPI.actions.get(19).undo();
   GardenCloche.addSlowGrowthRecipe(new IItemStack[]{stack(fruit,1)},slowSeed,slowSoil,100,0,0);
   GardenCloche.addSlowGrowthRecipe(new IItemStack[]{stack(fruit,1)},slowSeed,slowSoil,100,0,1001);check(MineTweakerAPI.actions.size()==20);
+  GardenCloche.addSlowGrowthRecipeWithFertilizer(new IItemStack[]{stack(fruit,1)},slowSeed,slowSoil,100,0,250,false);
+  GardenClocheRecipe inert=GardenClocheRecipe.find(slowSeed.stack,slowSoil.stack);check(inert!=null && !inert.isFertilizerEffective() && inert.getGrowthDivisor()==250);
+  IUndoableAction inertAction=MineTweakerAPI.actions.get(20);inertAction.undo();check(GardenClocheRecipe.find(slowSeed.stack,slowSoil.stack)==null);inertAction.apply();check(GardenClocheRecipe.find(slowSeed.stack,slowSoil.stack)==inert);inertAction.undo();
+  GardenCloche.addRenderedSlowGrowthRecipeWithFertilizer(new IItemStack[]{stack(fruit,1)},slowSeed,slowSoil,stack(plant,1),7,100,0,5,false);check(!GardenClocheRecipe.find(slowSeed.stack,slowSoil.stack).isFertilizerEffective());MineTweakerAPI.actions.get(21).undo();
+  GardenCloche.addStackedSlowGrowthRecipeWithFertilizer(new IItemStack[]{stack(fruit,1)},slowSeed,slowSoil,stack(stem,1),stack(top,1),100,0,5,false);check(!GardenClocheRecipe.find(slowSeed.stack,slowSoil.stack).isFertilizerEffective());MineTweakerAPI.actions.get(22).undo();
+  GardenCloche.addSlowOreSoilGrowthRecipeWithFertilizer(new IItemStack[]{stack(fruit,1)},slowSeed,"soilTest",100,0,5,false);check(!GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack).isFertilizerEffective());MineTweakerAPI.actions.get(23).undo();
+  GardenCloche.addRenderedSlowOreSoilGrowthRecipeWithFertilizer(new IItemStack[]{stack(fruit,1)},slowSeed,"soilTest",stack(plant,1),7,100,0,5,false);check(!GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack).isFertilizerEffective());MineTweakerAPI.actions.get(24).undo();
+  GardenCloche.addStackedSlowOreSoilGrowthRecipeWithFertilizer(new IItemStack[]{stack(fruit,1)},slowSeed,"soilTest",stack(stem,1),stack(top,1),100,0,5,false);check(!GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack).isFertilizerEffective());MineTweakerAPI.actions.get(25).undo();
+
 
 
 

@@ -27,6 +27,11 @@ public final class GardenClocheRecipeTest {
         check(growth.getGrowthPercent()==200 && growth.getResetPercent()==50 && recipe.getGrowthPercent()==100 && recipe.getResetPercent()==0);
         GardenClocheRecipe slow=GardenClocheRecipe.withGrowthDivisor(growth,250);
         check(growth.getGrowthDivisor()==1 && slow.getGrowthDivisor()==250 && slow.getGrowthPercent()==200 && slow.getResetPercent()==50);
+        GardenClocheRecipe inert=GardenClocheRecipe.withFertilizerEffect(slow,false);
+        check(!inert.isFertilizerEffective() && slow.isFertilizerEffective() && inert.getGrowthDivisor()==250);
+        check(!GardenClocheRecipe.withGrowthDivisor(inert,5).isFertilizerEffective());
+        check(GardenClocheRecipe.withFertilizerEffect(inert,true).isFertilizerEffective());
+
         check(slow.getSeed()!=seed && slow.getRenderBlock()==plant);
         try { GardenClocheRecipe.withGrowthDivisor(growth,0);throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.withGrowthDivisor(growth,1001);throw new AssertionError(); } catch(IllegalArgumentException expected){}

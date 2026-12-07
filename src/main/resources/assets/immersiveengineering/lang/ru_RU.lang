@@ -1117,3 +1117,4 @@ desc.ImmersiveEngineering.gunTurretPrototype.rangeNormal=Дальность ту
 desc.ImmersiveEngineering.gunTurretPrototype.helpRedstone=У выключенной турели красная пыль без приседания меняет инверсию сигнала.
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneInverted=Турель работает без сигнала редстоуна.
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneNormal=Турель работает при сигнале редстоуна.
+desc.ImmersiveEngineering.gardenCloche.noFertilizerEffect=Удобрение не ускоряет рост
