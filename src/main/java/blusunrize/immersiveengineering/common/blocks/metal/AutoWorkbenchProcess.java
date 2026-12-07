@@ -74,6 +74,14 @@ public final class AutoWorkbenchProcess
 		}
 		signature.setTag("ingredients",entries); return signature;
 	}
+	private static ItemStack representative(ItemStack[] inputs,int[] plan)
+	{
+		for (int i=0;i<plan.length;i++) if (plan[i]>0)
+		{
+			ItemStack result=inputs[i].copy(); result.stackSize=1; return result;
+		}
+		return null;
+	}
 	private static NBTTagCompound fingerprint(String category, int index, ItemStack output, ItemStack[] inputs, int[] plan, NBTTagCompound recipeSignature)
 	{
 		NBTTagCompound result = new NBTTagCompound(); result.setString("category", category); result.setInteger("recipe", index);
@@ -172,6 +180,14 @@ public final class AutoWorkbenchProcess
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		boolean lostProgress = false;
 		if (!current.equals(fingerprint)) { lostProgress = progress > 0; progress = 0; fingerprint = current; visualItem=null; }
+		// After a reload, recover the display only after validating the current fingerprint.
+		// This does not consume RF or change the paid progress when the output or power is blocked.
+		if (progress>0 && visualItem==null)
+		{
+			ItemStack restored=representative(inputs,plan);
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
+			visualItem=restored;
+		}
 		if (!outputFits) return lostProgress ? Result.RESET : Result.PAUSED;
 		int cost = (int)(((long)ENERGY*(progress+1))/DURATION - ((long)ENERGY*progress)/DURATION);
 		boolean canPay=energy.extractEnergy(cost, true)==cost;
@@ -180,7 +196,7 @@ public final class AutoWorkbenchProcess
 		ItemStack visualCandidate=null;
 		if (progress+1<DURATION)
 		{
-			for (int i=0;i<plan.length;i++) if (plan[i]>0) { visualCandidate=inputs[i].copy(); visualCandidate.stackSize=1; break; }
+			visualCandidate=representative(inputs,plan);
 			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		}
 		ItemStack[] finished=null; ItemStack finishedOutput=null;

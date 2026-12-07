@@ -24,6 +24,16 @@ public class AutoWorkbenchProcessTest {
         displayed.energy=22;check(p.getVisualItem().energy==0 && inputs[0].energy==0 && inputs[0].stackSize==2);
         check(p.tick("bullet",0,recipe,product,inputs,output,e,false)==Result.PAUSED && p.getProgress()==1 && p.getVisualItem()!=null);
         NBTTagCompound saved=p.writeToNBT(); p=new AutoWorkbenchProcess(); p.readFromNBT(saved);check(p.getVisualItem()==null);
+        // Recover only the render copy from validated inputs, even if RF/output blocks processing.
+        AutoWorkbenchProcess emptyRF=new AutoWorkbenchProcess();emptyRF.readFromNBT(saved);Energy noRF=new Energy(0);
+        check(emptyRF.tick("bullet",0,recipe,product,inputs,output,noRF,true)==Result.PAUSED && emptyRF.getProgress()==1 && noRF.value==0);
+        check(emptyRF.getVisualItem()!=null && emptyRF.getVisualItem().getItem()==a && inputs[0].stackSize==2);
+        AutoWorkbenchProcess fullOut=new AutoWorkbenchProcess();fullOut.readFromNBT(saved);ItemStack[] blockedOutput={new ItemStack(out,64)};
+        check(fullOut.tick("bullet",0,recipe,product,inputs,blockedOutput,noRF,true)==Result.PAUSED && fullOut.getProgress()==1 && fullOut.getVisualItem()!=null);
+        AutoWorkbenchProcess stale=new AutoWorkbenchProcess();stale.readFromNBT(saved);ItemStack[] changedInputs={new ItemStack(a,3)};
+        check(stale.tick("bullet",0,recipe,product,changedInputs,output,noRF,true)==Result.RESET && stale.getVisualItem()==null && noRF.value==0);
+        AutoWorkbenchProcess poweredOff=new AutoWorkbenchProcess();poweredOff.readFromNBT(saved);
+        check(poweredOff.tick("bullet",0,recipe,product,inputs,output,noRF,false)==Result.PAUSED && poweredOff.getVisualItem()==null);
         for(int i=1;i<179;i++) check(p.tick("bullet",0,recipe,product,inputs,output,e,true)==Result.PROGRESSED);
         output[0]=new ItemStack(out,62);
         check(p.tick("bullet",0,recipe,product,inputs,output,e,true)==Result.PAUSED && p.getProgress()==179 && p.getVisualItem()!=null);

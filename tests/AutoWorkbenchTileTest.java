@@ -130,6 +130,11 @@ public class AutoWorkbenchTileTest {
         NBTTagCompound disk=(NBTTagCompound)visualPacket.copy();vm.writeCustomNBT(disk,false);check(!disk.hasKey("workbenchVisualActive") && !disk.hasKey("workbenchVisualItem"));
         World diskWorld=new World();TileEntityAutoWorkbench diskTile=create(diskWorld,2,false)[13];diskTile.readCustomNBT(disk,false);
         check(diskTile.getVisualFrame(0)==0 && diskTile.getVisualItem()==null && diskTile.getProgress()==2);
+        int beforeRestore=diskWorld.updates;diskTile.updateEntity();
+        check(diskTile.getProgress()==2 && diskTile.getStoredEnergy()==0 && diskTile.getVisualItem().getItem()==ingredient && diskWorld.updates==beforeRestore+1);
+        NBTTagCompound restoredVisual=new NBTTagCompound();diskTile.writeCustomNBT(restoredVisual,true);
+        check(!restoredVisual.getBoolean("workbenchVisualActive") && restoredVisual.hasKey("workbenchVisualItem",10));
+        client.readCustomNBT(restoredVisual,true);check(client.getVisualItem().getItem()==ingredient && client.getVisualFrame(.5f)==2);
         vw.powered=false;vm.updateEntity();check(vm.getProgress()==2); // no RF: remains paused
         vm.setInventorySlotContents(0,null);check(vw.updates>beforeAnimation+1);
         vm.updateEntity();check(vm.getProgress()==0 && vm.getVisualItem()==null);
