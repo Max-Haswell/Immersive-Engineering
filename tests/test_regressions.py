@@ -1270,7 +1270,7 @@ class RegressionChecks(unittest.TestCase):
         stubs=list((ROOT / 'tests/cloche_tile_stubs').rglob('*.java'))
         sources=[base / ('cofh/api/energy/'+name+'.java') for name in ('EnergyStorage','IEnergyStorage','IEnergyConnection','IEnergyReceiver')]
         sources += [base / ('blusunrize/immersiveengineering/api/crafting/'+name+'.java') for name in ('GardenClocheRecipe','GardenClocheFertilizer','GardenClocheFluidFertilizer')]
-        sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','ClocheOutputPlanner','AutoWorkbenchItemOutput')]
+        sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','ClocheOutputPlanner','AutoWorkbenchItemOutput','MixerRemainderResolver')]
         sources += [ROOT / 'tests/GardenClocheTileTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
@@ -1288,7 +1288,7 @@ class RegressionChecks(unittest.TestCase):
                 subprocess.run(['java', '-cp', output, name], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
         self.assertIn('GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem)', tile)
-        self.assertIn('!snapshot.unchanged(inventory)', tile)
+        self.assertIn('boolean inventoryUnchanged=snapshot.unchanged(inventory)', tile)
         self.assertIn('tankBefore.isFluidEqual(tankNow)', tile)
         self.assertIn('nbt.setTag("clocheProgressKey",progressKey.copy())', tile)
         self.assertIn('catch (RuntimeException failedCallback)', tile)

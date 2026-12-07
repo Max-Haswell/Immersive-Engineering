@@ -1,5 +1,6 @@
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -57,6 +58,33 @@ public class GardenClocheTileTest {
   World solidBoostWorld=new World();TileEntityGardenCloche solidBoost=create(solidBoostWorld)[0];prepare(solidBoost);solidBoost.setInventorySlotContents(2,new ItemStack(Items.dye,1,15));solidBoost.updateEntity();
   check(solidBoost.getProgress()==20 && solidBoost.getStackInSlot(2)==null);
   blusunrize.immersiveengineering.common.Config.solidPercent=100;
+  // Container fertilizers reserve output space before spending resources.
+  final Item emptyJar=new Item();Item filledJar=new Item(){
+   public boolean hasContainerItem(ItemStack stack){return true;}
+   public ItemStack getContainerItem(ItemStack stack){return new ItemStack(emptyJar);}
+  };
+  GardenClocheFertilizer.register(new ItemStack(filledJar),1.25f);
+  World jarWorld=new World();TileEntityGardenCloche jarFarm=create(jarWorld)[0];prepare(jarFarm);
+  jarFarm.setInventorySlotContents(2,new ItemStack(filledJar,2));Item junk=new Item();
+  for(int i=3;i<7;i++)jarFarm.setInventorySlotContents(i,new ItemStack(junk,64));
+  jarFarm.updateEntity();check(jarFarm.getProgress()==0 && jarFarm.getEnergy()==5000 && jarFarm.getWater()==1000 && jarFarm.getStackInSlot(2).stackSize==2);
+  jarFarm.setInventorySlotContents(3,null);jarFarm.updateEntity();
+  check(jarFarm.getProgress()==10 && jarFarm.getEnergy()==4992 && jarFarm.getWater()==750 && jarFarm.getStackInSlot(2).stackSize==1);
+  check(jarFarm.getStackInSlot(3).getItem()==emptyJar && jarFarm.getStackInSlot(3).stackSize==1);
+  Item badJar=new Item(){public boolean hasContainerItem(ItemStack stack){return true;}public ItemStack getContainerItem(ItemStack stack){return null;}};
+  GardenClocheFertilizer.register(new ItemStack(badJar),1.25f);World badJarWorld=new World();TileEntityGardenCloche badJarFarm=create(badJarWorld)[0];prepare(badJarFarm);badJarFarm.setInventorySlotContents(2,new ItemStack(badJar));
+  badJarFarm.updateEntity();check(badJarFarm.getProgress()==0 && badJarFarm.getEnergy()==5000 && badJarFarm.getWater()==1000 && badJarFarm.getStackInSlot(2)!=null);
+  // Container and harvest must both fit when a new dose begins on the final tick.
+  blusunrize.immersiveengineering.common.Config.duration=319;
+  World combinedWorld=new World();TileEntityGardenCloche combined=create(combinedWorld)[0];prepare(combined);
+  for(int i=0;i<319;i++)combined.updateEntity();check(combined.getProgress()==2552 && combined.getFertilizerTicks()==0);
+  combined.setInventorySlotContents(2,new ItemStack(filledJar));for(int i=3;i<7;i++)combined.setInventorySlotContents(i,new ItemStack(junk,64));
+  combined.setInventorySlotContents(3,null);combined.setInventorySlotContents(4,null);
+  int combinedRF=combined.getEnergy(),combinedWater=combined.getWater();combined.updateEntity();
+  check(combined.getProgress()==2552 && combined.getEnergy()==combinedRF && combined.getWater()==combinedWater && combined.getStackInSlot(2)!=null);
+  combined.setInventorySlotContents(5,null);combined.updateEntity();
+  check(combined.getProgress()==0 && combined.getStackInSlot(2)==null && combined.getStackInSlot(3).getItem()==Items.wheat && combined.getStackInSlot(4).getItem()==Items.wheat_seeds && combined.getStackInSlot(5).getItem()==emptyJar);
+  blusunrize.immersiveengineering.common.Config.duration=6000;
   // Server speed is sent to clients and does not use the client's local configuration.
   blusunrize.immersiveengineering.common.Config.growth=200;
   World speedWorld=new World();TileEntityGardenCloche speed=create(speedWorld)[0];prepare(speed);speed.updateEntity();

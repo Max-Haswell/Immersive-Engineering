@@ -145,11 +145,11 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		public void add(ItemStack stack, int amount) { stack.stackSize += amount; }
 		public void setSize(ItemStack stack, int size) { stack.stackSize = size; }
 	};
-	private List<ItemStack> planOutput(ItemStack[] results)
+	private List<ItemStack> planOutput(List<ItemStack> results)
 	{
 		List<ItemStack> slots = new ArrayList<ItemStack>();
 		for (int slot = 3; slot < 7; slot++) slots.add(inventory[slot]);
-		return ClocheOutputPlanner.plan(slots, Arrays.asList(results), STACK_OPS);
+		return ClocheOutputPlanner.plan(slots, results, STACK_OPS);
 	}
 	private void syncAppearance()
 	{
@@ -266,17 +266,28 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		int growthSpeed=GardenClocheLogic.growthPercent(Config.getInt("cloche_growth_percent"));
 		int nextProgress = GardenClocheLogic.grow(progress, stem, multiplier, growthSpeed, MAX_PROGRESS);
 		visualStem=stem; visualMultiplier=multiplier; visualSpeed=growthSpeed;
-		List<ItemStack> planned = nextProgress >= MAX_PROGRESS ? planOutput(results) : null;
-		if (nextProgress >= MAX_PROGRESS && planned == null) return;
-		// Re-check callbacks used by output planning before spending resources.
+		List<ItemStack> products=new ArrayList<ItemStack>();
+		if (nextProgress >= MAX_PROGRESS) products.addAll(Arrays.asList(results));
+		if (fertilizerTicks<=0 && solidMultiplier>0)
+		{
+			// Resolve on copies; the single container joins the same atomic output plan as the harvest.
+			ItemStack[][] remainder=MixerRemainderResolver.resolveBounded(new ItemStack[]{inventory[2]},new int[]{1},1);
+			if (remainder==null) return;
+			if (remainder[0][0]!=null) products.add(remainder[0][0]);
+		}
+		List<ItemStack> planned=products.isEmpty() ? null : planOutput(products);
+		if (!products.isEmpty() && planned==null) return;
+		// Complete all callback-bearing work before the final live-state comparison.
 		ItemStack[] verify=harvest();
 		boolean verifyStem=GardenClocheCropSelection.builtinStem(inventory[1], builtinHarvest(inventory[1], inventory[0]) != null);
+		NBTTagCompound verifyKey=GardenClocheProgressKey.create(inventory[1],inventory[0],verify,verifyStem);
+		boolean intact=hasIntactStructure() && !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord);
+		boolean inventoryUnchanged=snapshot.unchanged(inventory);
 		FluidStack tankNow=water.getFluid();
 		boolean tankUnchanged=tankBefore==null ? tankNow==null : tankNow!=null && tankBefore.amount==tankNow.amount && tankBefore.isFluidEqual(tankNow);
-		if (!snapshot.unchanged(inventory) || energy.getEnergyStored()!=energyBefore || fertilizerTicks!=doseBefore
+		if (!inventoryUnchanged || energy.getEnergyStored()!=energyBefore || fertilizerTicks!=doseBefore
 				|| fertilizerCapacity!=capacityBefore || Float.compare(fertilizerMultiplier,doseMultiplierBefore)!=0 || !tankUnchanged
-				|| !GardenClocheProgressKey.same(currentKey,GardenClocheProgressKey.create(inventory[1],inventory[0],verify,verifyStem))
-				|| !hasIntactStructure() || worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord))
+				|| !GardenClocheProgressKey.same(currentKey,verifyKey) || !intact)
 		{
 			progress=0; progressKey=null; markDirty(); syncAppearance(); return;
 		}
@@ -294,9 +305,10 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		fertilizerTicks--;
 		progress = nextProgress;
 		if (planned != null)
+			for (int i = 0; i < planned.size(); i++) inventory[3+i] = planned.get(i);
+		if (nextProgress >= MAX_PROGRESS)
 		{
 			completed=true;
-			for (int i = 0; i < planned.size(); i++) inventory[3+i] = planned.get(i);
 			progress = stem ? MAX_PROGRESS / 2 : 0;
 		}
 		markDirty();
