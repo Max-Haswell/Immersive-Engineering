@@ -40,6 +40,26 @@ public class AutoWorkbenchProcessTest {
         inputs[0]=new ItemStack(container); recipe=new Object[]{new ItemStack(container)};
         check(p.tick("bullet",0,recipe,product,inputs,output,e,true)==Result.IDLE);
         check(inputs[0]!=null && output[0]==null);
+        final AutoWorkbenchProcess guarded=new AutoWorkbenchProcess();
+        final ItemStack[] guardedInputs={new ItemStack(a,2)}, guardedOutput={null};
+        final Object[] guardedRecipe={new ItemStack(a,2)};final ItemStack guardedProduct=new ItemStack(out,3);
+        final NBTTagCompound replacement=new NBTTagCompound();replacement.setInteger("progress",1);
+        final boolean[] rejected={false};
+        Energy recursive=new Energy(23040) {
+            public int extractEnergy(int amount,boolean sim) {
+                check(guarded.isTicking());
+                check(guarded.tick("bullet",0,guardedRecipe,guardedProduct,guardedInputs,guardedOutput,this,true)==Result.PAUSED);
+                try { guarded.readFromNBT(replacement); throw new AssertionError(); }
+                catch(IllegalStateException expected) { rejected[0]=true; }
+                return super.extractEnergy(amount,sim);
+            }
+        };
+        check(guarded.tick("bullet",0,guardedRecipe,guardedProduct,guardedInputs,guardedOutput,recursive,true)==Result.PROGRESSED);
+        check(rejected[0] && !guarded.isTicking() && guarded.getProgress()==1 && recursive.value==22912);
+        Energy failing=new Energy(23040) { public int extractEnergy(int n,boolean sim) { throw new IllegalStateException(); } };
+        check(guarded.tick("bullet",0,guardedRecipe,guardedProduct,guardedInputs,guardedOutput,failing,true)==Result.RESET);
+        check(!guarded.isTicking() && guarded.getProgress()==0 && guardedInputs[0].stackSize==2 && guardedOutput[0]==null);
+        guarded.readFromNBT(new NBTTagCompound());
         NBTTagCompound invalid=new NBTTagCompound(); invalid.setInteger("progress",180); invalid.setTag("fingerprint",new NBTTagCompound());
         p.readFromNBT(invalid); check(p.getProgress()==0);
     }

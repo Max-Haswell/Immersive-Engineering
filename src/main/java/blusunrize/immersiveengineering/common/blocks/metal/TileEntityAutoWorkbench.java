@@ -82,7 +82,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	@Override public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || transferringOutput || manualCharge.isActive() || controller()!=this || !hasIntactStructure()) return;
+		if (worldObj == null || worldObj.isRemote || transferringOutput || manualCharge.isActive() || process.isTicking() || controller()!=this || !hasIntactStructure()) return;
 		pushOutput();
 		if (controller()!=this || !hasIntactStructure()) return;
 		int[] redstone=partOffset(REDSTONE_PORT,facing,mirrored);
@@ -99,7 +99,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	/** Push one bounded stack towards the outside of the output port; never spawn leftovers. */
 	private void pushOutput()
 	{
-		if(transferringOutput || !owner.hasOwner() || inventory[17]==null) return;
+		if(transferringOutput || process.isTicking() || !owner.hasOwner() || inventory[17]==null) return;
 		int[] port=partOffset(OUTPUT_PORT,facing,mirrored);
 		final int px=xCoord+port[0], py=yCoord+port[1], pz=zCoord+port[2];
 		int direction=port[0]>0 ? 5 : port[0]<0 ? 4 : port[2]>0 ? 3 : 2;
@@ -140,7 +140,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	public boolean isEmptyForDismantling()
 	{
 		TileEntityAutoWorkbench m=controller();
-		if(m==null || m.transferringOutput || m.manualCharge.isActive() || m.energy.getEnergyStored()!=0) return false;
+		if(m==null || m.transferringOutput || m.manualCharge.isActive() || m.process.isTicking() || m.energy.getEnergyStored()!=0) return false;
 		for(ItemStack stack:m.inventory) if(stack!=null) return false;
 		return true;
 	}
@@ -171,7 +171,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private boolean canChargeHeldItem(EntityPlayer player)
 	{
 		TileEntityAutoWorkbench m=controller();
-		if (m==null || m.worldObj.isRemote || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()) return false;
+		if (m==null || m.worldObj.isRemote || m.process.isTicking() || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()) return false;
 		int[] port=partOffset(ENERGY_PORT,m.facing,m.mirrored);
 		int x=m.xCoord+port[0], y=m.yCoord+port[1], z=m.zCoord+port[2];
 		return player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
@@ -198,7 +198,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	public boolean selectRecipe(EntityPlayer player, int index)
 	{
 		TileEntityAutoWorkbench m=controller();
-		if (m==null || m.worldObj.isRemote || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()
+		if (m==null || m.worldObj.isRemote || m.process.isTicking() || player==null || !isUseableByPlayer(player) || !m.hasIntactStructure()
 				|| !player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
 				|| Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)) return false;
 		if (index < -1) return false;
@@ -238,17 +238,17 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	@Override public ItemStack getStackInSlot(int slot) { TileEntityAutoWorkbench m=controller(); return m!=null && slot>=0 && slot<18 ? m.inventory[slot] : null; }
 	@Override public ItemStack decrStackSize(int slot, int count)
 	{
-		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || stack==null || count<=0) return null;
+		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || m.process.isTicking() || stack==null || count<=0) return null;
 		ItemStack result; if(count>=stack.stackSize) { result=stack; m.inventory[slot]=null; } else result=stack.splitStack(count);
 		m.markDirty(); return result;
 	}
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
 	{
-		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m!=null && stack!=null) { m.inventory[slot]=null; m.markDirty(); } return stack;
+		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || m.process.isTicking()) return null; if(stack!=null) { m.inventory[slot]=null; m.markDirty(); } return stack;
 	}
 	@Override public void setInventorySlotContents(int slot, ItemStack stack)
 	{
-		TileEntityAutoWorkbench m=controller(); if(m==null || slot<0 || slot>=18) return;
+		TileEntityAutoWorkbench m=controller(); if(m==null || m.process.isTicking() || slot<0 || slot>=18) return;
 		m.inventory[slot]=stack; if(stack!=null && stack.stackSize>64) stack.stackSize=64; m.markDirty();
 	}
 	@Override public String getInventoryName() { return "container.ImmersiveEngineering.autoWorkbench"; }
@@ -273,7 +273,8 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	@Override public void closeInventory() {}
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
-		return controller()!=null && stack!=null && stack.stackSize>0 && (slot==0 ? stack.getItem()==IEContent.itemBlueprint : slot>=1 && slot<=16);
+		TileEntityAutoWorkbench m=controller();
+		return m!=null && !m.process.isTicking() && stack!=null && stack.stackSize>0 && (slot==0 ? stack.getItem()==IEContent.itemBlueprint : slot>=1 && slot<=16);
 	}
 	@Override public int[] getAccessibleSlotsFromSide(int side)
 	{
@@ -281,11 +282,11 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		return pos==INPUT_PORT ? INPUTS.clone() : pos==OUTPUT_PORT ? OUTPUT.clone() : NONE.clone();
 	}
 	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return pos==INPUT_PORT && slot>=1 && slot<=16 && isItemValidForSlot(slot,stack); }
-	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return controller()!=null && pos==OUTPUT_PORT && slot==17; }
+	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { TileEntityAutoWorkbench m=controller(); return m!=null && !m.process.isTicking() && pos==OUTPUT_PORT && slot==17; }
 	@Override public boolean canConnectEnergy(ForgeDirection side) { return side!=null && side!=ForgeDirection.UNKNOWN && pos==ENERGY_PORT && controller()!=null; }
 	@Override public int receiveEnergy(ForgeDirection side, int amount, boolean simulate)
 	{
-		TileEntityAutoWorkbench m=controller(); if (m==null || m.worldObj.isRemote || m.manualCharge.isActive() || !canConnectEnergy(side) || amount<=0 || !m.hasIntactStructure()) return 0;
+		TileEntityAutoWorkbench m=controller(); if (m==null || m.worldObj.isRemote || m.manualCharge.isActive() || m.process.isTicking() || !canConnectEnergy(side) || amount<=0 || !m.hasIntactStructure()) return 0;
 		int accepted=m.energy.receiveEnergy(amount,simulate); if(!simulate && accepted>0) m.markDirty(); return accepted;
 	}
 	@Override public int extractEnergy(ForgeDirection side,int amount,boolean simulate) { return 0; }

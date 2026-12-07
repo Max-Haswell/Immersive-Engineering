@@ -45,6 +45,26 @@ public class AutoWorkbenchTileTest {
         IEContent.itemBlueprint=new ItemEngineersBlueprint(); Item ingredient=new Item(), product=new Item();
         BlueprintCraftingRecipe recipe=new BlueprintCraftingRecipe(); recipe.inputs=new Object[]{new ItemStack(ingredient,2)};recipe.output=new ItemStack(product,3);
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
+        // Item callbacks must not re-enter the tick, inventory API, recipe selection or RF port.
+        World guardedWorld=new World(); final TileEntityAutoWorkbench[] guardedParts=create(guardedWorld,2,false);
+        final TileEntityAutoWorkbench guardedMaster=guardedParts[13];final EntityPlayer guardedPlayer=new EntityPlayer();guardedPlayer.worldObj=guardedWorld;
+        final int[] callbackCalls={0};
+        final Item callbackItem=new Item(){public boolean hasContainerItem(ItemStack stack){
+            callbackCalls[0]++;guardedMaster.updateEntity();
+            check(!guardedMaster.selectRecipe(guardedPlayer,-1));
+            check(!guardedParts[9].canInsertItem(1,stack,0) && !guardedParts[14].canExtractItem(17,null,0));
+            check(guardedParts[9].receiveEnergy(ForgeDirection.NORTH,1,false)==0);
+            check(guardedMaster.decrStackSize(1,1)==null && guardedMaster.getStackInSlotOnClosing(1)==null);
+            guardedMaster.setInventorySlotContents(1,null);
+            return false;
+        }};
+        BlueprintCraftingRecipe guardedRecipe=new BlueprintCraftingRecipe();guardedRecipe.inputs=new Object[]{new ItemStack(callbackItem)};guardedRecipe.output=new ItemStack(product);
+        BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{guardedRecipe};
+        guardedMaster.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));guardedMaster.setInventorySlotContents(1,new ItemStack(callbackItem));
+        check(guardedMaster.selectRecipe(guardedPlayer,0) && guardedParts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+        guardedMaster.updateEntity();
+        check(callbackCalls[0]==1 && guardedMaster.getProgress()==1 && guardedMaster.getStoredEnergy()==128 && guardedMaster.getStackInSlot(1)!=null);
+        BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
         for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
             World w=new World(); TileEntityAutoWorkbench[] parts=create(w,facing,mirror); TileEntityAutoWorkbench m=parts[13];
             EntityPlayer player=new EntityPlayer(); player.worldObj=w;

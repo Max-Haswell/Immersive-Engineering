@@ -12,7 +12,9 @@ public final class AutoWorkbenchProcess
 	public enum Result { IDLE, RESET, PAUSED, PROGRESSED, COMPLETED }
 	private int progress;
 	private NBTTagCompound fingerprint;
+	private boolean ticking;
 
+	public boolean isTicking() { return ticking; }
 	public int getProgress() { return progress; }
 	private boolean reset() { boolean changed = progress != 0 || fingerprint != null; progress = 0; fingerprint = null; return changed; }
 	public NBTTagCompound writeToNBT()
@@ -23,6 +25,7 @@ public final class AutoWorkbenchProcess
 	}
 	public void readFromNBT(NBTTagCompound tag)
 	{
+		if (ticking) throw new IllegalStateException("Auto-workbench process is ticking");
 		reset();
 		if (tag == null) return;
 		int saved = tag.getInteger("progress");
@@ -48,6 +51,15 @@ public final class AutoWorkbenchProcess
 	 * Inputs with container items are refused until remainder handling is implemented.
 	 */
 	public Result tick(String category, int recipeIndex, Object[] ingredients, ItemStack product,
+			ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, boolean enabled)
+	{
+		if (ticking) return Result.PAUSED;
+		ticking=true;
+		try { return tickInternal(category,recipeIndex,ingredients,product,inputs,output,energy,enabled); }
+		catch (RuntimeException failed) { reset(); return Result.RESET; }
+		finally { ticking=false; }
+	}
+	private Result tickInternal(String category, int recipeIndex, Object[] ingredients, ItemStack product,
 			ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, boolean enabled)
 	{
 		if (!enabled) return Result.PAUSED;
