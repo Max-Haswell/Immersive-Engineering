@@ -120,6 +120,16 @@ class RegressionChecks(unittest.TestCase):
         for text in ('mixer_mirrored.obj', 'mixer_agitator.obj', 'metal_multiblock_mixer.png'):
             self.assertIn(text, renderer)
 
+    def test_mixer_remainder_resolution(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [base / 'common/blocks/metal/MixerRemainderResolver.java', ROOT / 'tests/MixerRemainderResolverTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerRemainderResolverTest'], check=True)
+        process = (base / 'common/blocks/metal/MixerProcess.java').read_text()
+        self.assertNotIn('MixerRemainderResolver', process)
+
     def test_mixer_remainder_planning(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))

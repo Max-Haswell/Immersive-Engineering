@@ -5,6 +5,8 @@ public class ItemStack {
     public int stackSize;
     public int energy;
     public int damage;
+    public boolean isItemStackDamageable() { return getMaxDamage()>0; }
+    public int getMaxDamage() { return item.getMaxDamage(); }
     public int getItemDamage() { return damage; }
     public ItemStack(Item item) { this(item, 1); }
     public ItemStack(Item item, int size) { this.item = item; this.stackSize = size; }
