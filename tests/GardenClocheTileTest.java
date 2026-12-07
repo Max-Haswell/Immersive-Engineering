@@ -47,6 +47,15 @@ public class GardenClocheTileTest {
   NBTTagCompound legacyDose=(NBTTagCompound)durationSave.copy();legacyDose.removeTag("fertilizerCapacity");
   World legacyDoseWorld=new World();TileEntityGardenCloche legacyDoseTile=create(legacyDoseWorld)[0];legacyDoseTile.readCustomNBT(legacyDose,false);check(legacyDoseTile.getFertilizerCapacity()==6000 && legacyDoseTile.getFertilizerTicks()==9);
   blusunrize.immersiveengineering.common.Config.duration=6000;
+  // Server speed is sent to clients and does not use the client's local configuration.
+  blusunrize.immersiveengineering.common.Config.growth=200;
+  World speedWorld=new World();TileEntityGardenCloche speed=create(speedWorld)[0];prepare(speed);speed.updateEntity();
+  check(speed.getProgress()==16 && speed.getEnergy()==4992);
+  NBTTagCompound speedPacket=new NBTTagCompound();speed.writeCustomNBT(speedPacket,true);check(speedPacket.getInteger("clocheVisualSpeed")==200);
+  World speedRemoteWorld=new World();speedRemoteWorld.isRemote=true;TileEntityGardenCloche speedRemote=create(speedRemoteWorld)[0];speedRemote.readCustomNBT(speedPacket,true);
+  blusunrize.immersiveengineering.common.Config.growth=25;speedRemote.updateEntity();check(speedRemote.getVisualProgress(0)==32);
+  speed.updateEntity();check(speed.getProgress()==18);speed.writeCustomNBT(speedPacket,true);speedRemote.readCustomNBT(speedPacket,true);speedRemote.updateEntity();check(speedRemote.getVisualProgress(0)==20);
+  blusunrize.immersiveengineering.common.Config.growth=100;
   // Full harvest waits without charging when the output is blocked.
   World farmWorld=new World();TileEntityGardenCloche farm=create(farmWorld)[0];prepare(farm);
   Item block=new Item();for(int i=3;i<7;i++)farm.setInventorySlotContents(i,new ItemStack(block,64));

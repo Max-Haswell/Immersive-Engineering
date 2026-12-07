@@ -225,6 +225,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		updating=true;
 		boolean active=false, visualStem=false, completed=false, newDose=false;
 		float visualMultiplier=1f;
+		int visualSpeed=100;
 		try
 		{
 		if (!hasIntactStructure()) return;
@@ -261,8 +262,9 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (fertilizerTicks <= 0 && (water.getFluidAmount() < fluidCost || liquidMultiplier <= 0f)) return;
 		float solidMultiplier = fertilizerMultiplier(inventory[2]);
 		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : Math.min(4f, liquidMultiplier * Math.max(1f, solidMultiplier));
-		int nextProgress = GardenClocheLogic.grow(progress, stem, multiplier, MAX_PROGRESS);
-		visualStem=stem; visualMultiplier=multiplier;
+		int growthSpeed=GardenClocheLogic.growthPercent(Config.getInt("cloche_growth_percent"));
+		int nextProgress = GardenClocheLogic.grow(progress, stem, multiplier, growthSpeed, MAX_PROGRESS);
+		visualStem=stem; visualMultiplier=multiplier; visualSpeed=growthSpeed;
 		List<ItemStack> planned = nextProgress >= MAX_PROGRESS ? planOutput(results) : null;
 		if (nextProgress >= MAX_PROGRESS && planned == null) return;
 		// Re-check callbacks used by output planning before spending resources.
@@ -307,7 +309,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		{
 			try
 			{
-				boolean changed=visual.updateServer(active,progress,visualStem,visualMultiplier);
+				boolean changed=visual.updateServer(active,progress,visualStem,visualMultiplier,visualSpeed);
 				if (changed || completed || newDose || (active && worldObj!=null && worldObj.getTotalWorldTime() % 20 == 0)) syncAppearance();
 			}
 			finally { updating=false; }
@@ -340,7 +342,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		fertilizerTicks = Math.max(0, Math.min(fertilizerCapacity, nbt.getInteger("fertilizerTicks")));
 		float savedMultiplier = nbt.hasKey("fertilizerMultiplier") ? nbt.getFloat("fertilizerMultiplier") : (nbt.getBoolean("fertilizerBoost") ? 1.25f : 1f);
 		fertilizerMultiplier = Float.isNaN(savedMultiplier) || Float.isInfinite(savedMultiplier) ? 1f : Math.max(1f, Math.min(4f, savedMultiplier));
-		if (descPacket) visual.read(nbt.getBoolean("clocheVisualActive"),progress,nbt.getBoolean("clocheVisualStem"),nbt.getFloat("clocheVisualMultiplier"));
+		if (descPacket) visual.read(nbt.getBoolean("clocheVisualActive"),progress,nbt.getBoolean("clocheVisualStem"),nbt.getFloat("clocheVisualMultiplier"),nbt.hasKey("clocheVisualSpeed") ? nbt.getInteger("clocheVisualSpeed") : 100);
 		else visual.read(false,progress,false,1f);
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
@@ -362,10 +364,11 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			nbt.setBoolean("clocheVisualActive",visual.isActive());
 			nbt.setBoolean("clocheVisualStem",visual.isStem());
 			nbt.setFloat("clocheVisualMultiplier",visual.getMultiplier());
+			nbt.setInteger("clocheVisualSpeed",visual.getSpeedPercent());
 		}
 		else
 		{
-			nbt.removeTag("clocheVisualActive"); nbt.removeTag("clocheVisualStem"); nbt.removeTag("clocheVisualMultiplier");
+			nbt.removeTag("clocheVisualActive"); nbt.removeTag("clocheVisualStem"); nbt.removeTag("clocheVisualMultiplier"); nbt.removeTag("clocheVisualSpeed");
 		}
 	}
 	@Override public int getSizeInventory() { return isDummy() ? (outputMaster()!=null ? 7 : 0) : inventory.length; }

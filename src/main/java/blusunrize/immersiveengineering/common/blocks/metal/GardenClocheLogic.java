@@ -17,11 +17,13 @@ public final class GardenClocheLogic
 		return grow(progress, stem, fertilized ? 1.25f : 1f, required);
 	}
 	public static int grow(int progress, boolean stem, float multiplier, int required)
+	{ return grow(progress,stem,multiplier,100,required); }
+	public static int grow(int progress, boolean stem, float multiplier, int speedPercent, int required)
 	{
 		if (required <= 0) return 0;
 		if (Float.isNaN(multiplier) || Float.isInfinite(multiplier)) multiplier = 1f;
 		multiplier = Math.max(1f, Math.min(4f, multiplier));
-		int amount = Math.max(1, Math.round((stem ? (progress < required / 2 ? 16 : 4) : 8) * multiplier));
+		int amount = Math.max(1, Math.round((stem ? (progress < required / 2 ? 16 : 4) : 8) * multiplier * growthPercent(speedPercent) / 100f));
 		return (int)Math.min((long)required, (long)Math.max(0, progress) + amount);
 	}
 	/** Limits match the cloche energy extraction and tank capacities. */
@@ -29,6 +31,7 @@ public final class GardenClocheLogic
 	public static int fluidCost(int value) { return Math.max(1, Math.min(4000, value)); }
 	/** GUI progress uses a signed short; never exceed 32767. */
 	public static int doseDuration(int value) { return Math.max(1, Math.min(32767, value)); }
+	public static int growthPercent(int value) { return Math.max(25, Math.min(400, value)); }
 	public static boolean canFit(int existing, int add, int maximum)
 	{
 		return existing >= 0 && add > 0 && maximum > 0 && existing <= maximum && add <= maximum - existing;
