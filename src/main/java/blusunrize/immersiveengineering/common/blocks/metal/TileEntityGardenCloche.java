@@ -43,7 +43,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private final GardenClocheVisualState visual = new GardenClocheVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private int facing = 2;
-	private boolean transferringOutput;
+	private boolean transferringOutput, updating;
 	boolean dismantling;
 	public boolean isDummy() { return getBlockMetadata() == 1 || getBlockMetadata() == 2; }
 	public boolean isFullCloche() { return getBlockMetadata() == BlockGardenCloche.BASE; }
@@ -56,22 +56,29 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 
 	public int getFacing() { return facing; }
 	public boolean hasOwner() { return owner.hasOwner(); }
-	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
-	public void setFacing(int side) { if (side >= 2 && side <= 5) { facing = side; markDirty(); } }
+	public void setOwner(EntityPlayer player) { if (!canModifyInventory()) return; owner.setRealPlayer(player); markDirty(); }
+	public void setFacing(int side) { if (canModifyInventory() && side >= 2 && side <= 5) { facing = side; markDirty(); } }
 	public int getProgress() { return progress; }
 	/** Client-side interpolation is visual only and never writes paid progress. */
 	public float getVisualProgress(float partialTicks) { return visual.frame(partialTicks); }
 	public int getFertilizerTicks() { return fertilizerTicks; }
-	public void setClientFertilizerTicks(int value) { fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, value)); }
+	public void setClientFertilizerTicks(int value) { if (!canModifyInventory()) return; fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, value)); }
 	public boolean hasValidPlant() { return harvest() != null; }
 	public int getWater() { return water.getFluidAmount(); }
-	public FluidTank getWaterTank() { return water; }
+	/** Display snapshot: filling is available only through IFluidHandler. */
+	public FluidTank getWaterTank()
+	{
+		FluidTank copy=new FluidTank(4000);
+		if (water.getFluid()!=null) copy.setFluid(water.getFluid().copy());
+		return copy;
+	}
 	public int getEnergy() { return energy.getEnergyStored(); }
-	public void setClientProgress(int value) { progress = Math.max(0, Math.min(MAX_PROGRESS, value)); }
-	public void setClientEnergy(int value) { energy.setEnergyStored(value); }
+	public void setClientProgress(int value) { if (!canModifyInventory()) return; progress = Math.max(0, Math.min(MAX_PROGRESS, value)); }
+	public void setClientEnergy(int value) { if (canModifyInventory()) energy.setEnergyStored(value); }
 	/** Container progress carries only the amount; the TE description carries fluid type and NBT. */
 	public void setClientWater(int value)
 	{
+		if (!canModifyInventory()) return;
 		if (value <= 0) water.setFluid(null);
 		else if (water.getFluid() != null)
 		{
@@ -205,13 +212,15 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 				worldObj.spawnParticle("reddust",xCoord+.5,yCoord+2.6875,zCoord+.5,.55,.1,.1);
 			return;
 		}
-		if (transferringOutput) return;
+		if (updating || transferringOutput) return;
+		updating=true;
 		boolean active=false, visualStem=false, completed=false;
 		float visualMultiplier=1f;
 		try
 		{
 		if (!hasIntactStructure()) return;
-		exportOutput();
+		// A receiver may write and then throw; the output helper keeps the reservation.
+		try { exportOutput(); } catch (RuntimeException failedTransfer) { return; }
 		// A receiver may have removed the cloche or unloaded its chunk while accepting items.
 		if (!hasIntactStructure()) return;
 		if (worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) return;
@@ -256,13 +265,27 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		}
 		finally
 		{
-			boolean changed=visual.updateServer(active,progress,visualStem,visualMultiplier);
-			if (changed || completed || (active && worldObj!=null && worldObj.getTotalWorldTime() % 20 == 0)) syncAppearance();
+			try
+			{
+				boolean changed=visual.updateServer(active,progress,visualStem,visualMultiplier);
+				if (changed || completed || (active && worldObj!=null && worldObj.getTotalWorldTime() % 20 == 0)) syncAppearance();
+			}
+			finally { updating=false; }
 		}
 	}
 
+	private void checkNbtLoadAllowed()
+	{
+		if (!canModifyInventory()) throw new IllegalStateException("Garden cloche is busy");
+	}
+	@Override public void readFromNBT(NBTTagCompound nbt)
+	{
+		checkNbtLoadAllowed();
+		super.readFromNBT(nbt);
+	}
 	@Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
+		checkNbtLoadAllowed();
 		energy.readFromNBT(nbt);
 		if (!descPacket) owner.readFromNBT(nbt.getCompoundTag("clocheOwner"));
 		int savedFacing = nbt.getInteger("facing");
@@ -276,6 +299,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		float savedMultiplier = nbt.hasKey("fertilizerMultiplier") ? nbt.getFloat("fertilizerMultiplier") : (nbt.getBoolean("fertilizerBoost") ? 1.25f : 1f);
 		fertilizerMultiplier = Float.isNaN(savedMultiplier) || Float.isInfinite(savedMultiplier) ? 1f : Math.max(1f, Math.min(4f, savedMultiplier));
 		if (descPacket) visual.read(nbt.getBoolean("clocheVisualActive"),progress,nbt.getBoolean("clocheVisualStem"),nbt.getFloat("clocheVisualMultiplier"));
+		else visual.read(false,progress,false,1f);
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
@@ -300,9 +324,16 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		}
 	}
 	@Override public int getSizeInventory() { return isDummy() ? 0 : inventory.length; }
-	@Override public ItemStack getStackInSlot(int slot) { return !isDummy() && slot >= 0 && slot < inventory.length ? inventory[slot] : null; }
+	public boolean canModifyInventory() { return !updating && !transferringOutput; }
+	@Override public ItemStack getStackInSlot(int slot)
+	{
+		ItemStack stack=!isDummy() && slot>=0 && slot<inventory.length ? inventory[slot] : null;
+		if (stack==null || canModifyInventory()) return stack;
+		try { return stack.copy(); } catch (RuntimeException failed) { return null; }
+	}
 	@Override public ItemStack decrStackSize(int slot, int amount)
 	{
+		if (!canModifyInventory()) return null;
 		ItemStack stack = getStackInSlot(slot);
 		if (stack == null || amount <= 0) return null;
 		ItemStack removed;
@@ -313,6 +344,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
 	{
+		if (!canModifyInventory()) return null;
 		ItemStack stack = getStackInSlot(slot);
 		if (stack != null)
 		{
@@ -324,7 +356,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public void setInventorySlotContents(int slot, ItemStack stack)
 	{
-		if (isDummy() || slot < 0 || slot >= inventory.length) return;
+		if (!canModifyInventory() || isDummy() || slot < 0 || slot >= inventory.length) return;
 		boolean plantChanged = (slot == 0 || slot == 1) && !ItemStack.areItemStacksEqual(inventory[slot], stack);
 		if (plantChanged) { progress = 0; visual.updateServer(false,0,false,1f); }
 		inventory[slot] = stack;
@@ -359,7 +391,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
-		if (isDummy() || stack == null || stack.stackSize <= 0 || stack.getItem() == null) return false;
+		if (!canModifyInventory() || isDummy() || stack == null || stack.stackSize <= 0 || stack.getItem() == null) return false;
 		if (slot == 0) return GardenClocheSoil.builtin(stack) || GardenClocheRecipe.isSoil(stack);
 		if (slot == 1) return stack.getItem() == Items.wheat_seeds || stack.getItem() == Items.carrot || stack.getItem() == Items.potato || stack.getItem() == IEContent.itemSeeds
 				|| stack.getItem() == Items.pumpkin_seeds || stack.getItem() == Items.melon_seeds || stack.getItem() == Items.nether_wart || stack.getItem() == Items.reeds
@@ -367,12 +399,12 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (slot == 2) return fertilizerMultiplier(stack) > 0;
 		return false;
 	}
-	@Override public int[] getAccessibleSlotsFromSide(int side) { return isDummy() ? new int[0] : side == 0 ? OUTPUT.clone() : INPUT.clone(); }
+	@Override public int[] getAccessibleSlotsFromSide(int side) { return isDummy() || !canModifyInventory() ? new int[0] : side == 0 ? OUTPUT.clone() : INPUT.clone(); }
 	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return side != 0 && isItemValidForSlot(slot, stack); }
-	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return !isDummy() && side == 0 && slot >= 3 && slot < 7; }
+	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return !isDummy() && canModifyInventory() && side == 0 && slot >= 3 && slot < 7; }
 	@Override public int receiveEnergy(ForgeDirection from, int amount, boolean simulate)
 	{
-		if (isDummy()) return 0;
+		if (isDummy() || !canModifyInventory()) return 0;
 		int received = energy.receiveEnergy(Math.max(0, amount), simulate); if (!simulate && received > 0) markDirty(); return received;
 	}
 	@Override public int getEnergyStored(ForgeDirection from) { return getEnergy(); }
@@ -380,7 +412,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override public boolean canConnectEnergy(ForgeDirection from) { return !isDummy(); }
 	@Override public int fill(ForgeDirection from, FluidStack fluid, boolean doFill)
 	{
-		if (isDummy() || fluid == null || GardenClocheFluidFertilizer.findMultiplier(fluid.getFluid()) <= 0f || fluid.amount <= 0) return 0;
+		if (isDummy() || !canModifyInventory() || fluid == null || GardenClocheFluidFertilizer.findMultiplier(fluid.getFluid()) <= 0f || fluid.amount <= 0) return 0;
 		int received = water.fill(fluid, doFill);
 		if (doFill && received > 0)
 		{
@@ -391,7 +423,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public FluidStack drain(ForgeDirection from, FluidStack fluid, boolean doDrain) { return null; }
 	@Override public FluidStack drain(ForgeDirection from, int maxDrain, boolean doDrain) { return null; }
-	@Override public boolean canFill(ForgeDirection from, Fluid fluid) { return !isDummy() && GardenClocheFluidFertilizer.findMultiplier(fluid) > 0f; }
+	@Override public boolean canFill(ForgeDirection from, Fluid fluid) { return !isDummy() && canModifyInventory() && GardenClocheFluidFertilizer.findMultiplier(fluid) > 0f; }
 	@Override public boolean canDrain(ForgeDirection from, Fluid fluid) { return false; }
-	@Override public FluidTankInfo[] getTankInfo(ForgeDirection from) { return isDummy() ? new FluidTankInfo[0] : new FluidTankInfo[]{water.getInfo()}; }
+	@Override public FluidTankInfo[] getTankInfo(ForgeDirection from) { return isDummy() ? new FluidTankInfo[0] : new FluidTankInfo[]{getWaterTank().getInfo()}; }
 }

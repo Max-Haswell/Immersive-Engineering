@@ -13,7 +13,15 @@ public class GardenClocheContainerTest {
         tile.allowed=false; check(!c.canInteractWith(player));
         check(c.slotClick(0,0,0,player)==null && c.clicks==1);
         check(c.transferStackInSlot(player,0)==null && c.merges==0 && c.inventorySlots.get(0).item.stackSize==1);
-        tile.allowed=true; check(c.transferStackInSlot(player,0)!=null && c.merges==1);
+        tile.allowed=true; tile.modify=false;check(c.slotClick(0,0,0,player)==null && c.transferStackInSlot(player,0)==null);
+        tile.modify=true;check(c.transferStackInSlot(player,0)!=null && c.merges==1);
+        check(c.inventorySlots.get(0).getSlotStackLimit()==1 && c.inventorySlots.get(1).getSlotStackLimit()==1 && c.inventorySlots.get(2).getSlotStackLimit()==64);
+        tile.valid[0]=true;tile.valid[1]=false;tile.valid[2]=false;
+        ItemStack input=new ItemStack();input.stackSize=4;c.inventorySlots.get(7).putStack(input);
+        check(c.transferStackInSlot(player,7)!=null && c.inventorySlots.get(0).item.stackSize==1 && c.inventorySlots.get(7).item.stackSize==3);
+        check(c.transferStackInSlot(player,7)==null && c.inventorySlots.get(0).item.stackSize==1 && c.inventorySlots.get(7).item.stackSize==3);
+        tile.valid[0]=false;tile.valid[1]=true;check(c.transferStackInSlot(player,7)!=null && c.inventorySlots.get(1).item.stackSize==1 && c.inventorySlots.get(7).item.stackSize==2);
+        tile.valid[1]=false;tile.valid[2]=true;check(c.transferStackInSlot(player,7)!=null && c.merges==2 && c.inventorySlots.get(7).item==null);
         check(c.slotClick(0,0,0,null)==null && c.clicks==1);
     }
 }

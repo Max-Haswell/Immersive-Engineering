@@ -21,6 +21,7 @@ public final class ContainerGardenCloche extends Container
 			final int index = i;
 			addSlotToContainer(new Slot(tile, i, xs[i], ys[i]) {
 				@Override public boolean isItemValid(ItemStack item) { return tile.isItemValidForSlot(index, item); }
+				@Override public int getSlotStackLimit() { return index<2 ? 1 : 64; }
 			});
 		}
 		for (int i = 0; i < 4; i++)
@@ -32,12 +33,12 @@ public final class ContainerGardenCloche extends Container
 	@Override public boolean canInteractWith(EntityPlayer player) { return tile.canAccessContainer(player); }
 	@Override public ItemStack slotClick(int slot, int button, int mode, EntityPlayer player)
 	{
-		if (!canInteractWith(player)) return null;
+		if (!canInteractWith(player) || !tile.canModifyInventory()) return null;
 		return super.slotClick(slot, button, mode, player);
 	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player, int index)
 	{
-		if (!canInteractWith(player) || index < 0 || index >= inventorySlots.size()) return null;
+		if (!canInteractWith(player) || !tile.canModifyInventory() || index < 0 || index >= inventorySlots.size()) return null;
 		Slot slot = (Slot)inventorySlots.get(index);
 		if (slot == null || !slot.getHasStack()) return null;
 		ItemStack original = slot.getStack(), copy = original.copy();
@@ -49,7 +50,18 @@ public final class ContainerGardenCloche extends Container
 		{
 			boolean moved = false;
 			for (int i = 0; i < 3; i++)
-				if (tile.isItemValidForSlot(i, original) && mergeItemStack(original, i, i + 1, false)) { moved = true; break; }
+			{
+				if (!tile.isItemValidForSlot(i, original)) continue;
+				if (i<2)
+				{
+					// 1.7 mergeItemStack does not reliably honour slot-specific limits.
+					Slot target=(Slot)inventorySlots.get(i);
+					if (target.getHasStack() || original.stackSize<=0) continue;
+					ItemStack single=original.copy(); single.stackSize=1;
+					target.putStack(single); original.stackSize--; moved=true; break;
+				}
+				if (mergeItemStack(original, i, i + 1, false)) { moved = true; break; }
+			}
 			if (!moved) return null;
 		}
 		if (original.stackSize == 0) slot.putStack(null); else slot.onSlotChanged();
