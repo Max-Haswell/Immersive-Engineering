@@ -29,9 +29,9 @@ public class GardenClocheMagicalCropsTest {
   nei.arecipes.clear();nei.loadUsageRecipes(new ItemStack(minicioSeed));check(nei.arecipes.size()==1);
   // Exercise all supported type/name pairs, including the exceptional Minicio name.
   for(GardenClocheRecipe recipe:GardenClocheRecipe.getRecipes())GardenClocheRecipe.removeRecipe(recipe);
-  String[] types={"Air","Coal","Dye","Earth","Fire","Nature","Minicio","Water","Redstone","Glowstone","Obsidian","Nether","Iron","Gold","Lapis","Experience","Quartz","Diamond","Emerald","Blaze","Creeper","Enderman","Ghast","Skeleton","Slime","Spider","Wither","Chicken","Cow","Pig","Sheep"};
+  String[] types={"Air","Coal","Dye","Earth","Fire","Nature","Minicio","Water","Redstone","Glowstone","Obsidian","Nether","Iron","Gold","Lapis","Experience","Quartz","Diamond","Emerald","Blaze","Creeper","Enderman","Ghast","Skeleton","Slime","Spider","Wither","Chicken","Cow","Pig","Sheep", "Aluminium","Ardite","Cobalt","Copper","CertusQuartz","Lead","Nickel","Osmium","Peridot","Ruby","Sapphire","Platinum","Rubber","Silver","Tin","Sulfur","Yellorite","Alumite","Blizz","Bronze","Electrum","Enderium","Fluix","Invar","Lumium","Manasteel","Manyullyn","Saltpeter","Signalum","Steel","Terrasteel"};
   for(String type:types){GameRegistry.items.put(key(type+"Seeds"),new Object());GameRegistry.items.put(key((type.equals("Minicio")?"1Minicio":type)+"Essence"),new Object());GameRegistry.blocks.put(key(type+"Crop"),new Block());}
-  check(GardenClocheMagicalCrops.register()==31);
+  check(GardenClocheMagicalCrops.register()==62);
   for(String type:types){GardenClocheRecipe r=GardenClocheRecipe.find(new ItemStack(GameRegistry.items.get(key(type+"Seeds"))),new ItemStack(Blocks.dirt));
    check(r!=null && r.getOutputs()[0].getItem()==GameRegistry.items.get(key((type.equals("Minicio")?"1Minicio":type)+"Essence")) && r.getRenderBlock()==GameRegistry.blocks.get(key(type+"Crop")));}
  }

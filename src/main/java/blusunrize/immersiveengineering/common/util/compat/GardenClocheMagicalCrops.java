@@ -13,7 +13,11 @@ public final class GardenClocheMagicalCrops
     private static final String[] TYPES={"Air","Coal","Dye","Earth","Fire","Nature","Minicio","Water",
             "Redstone","Glowstone","Obsidian","Nether","Iron","Gold","Lapis","Experience","Quartz",
             "Diamond","Emerald","Blaze","Creeper","Enderman","Ghast","Skeleton","Slime","Spider",
-            "Wither","Chicken","Cow","Pig","Sheep"};
+            "Wither","Chicken","Cow","Pig","Sheep",
+            "Aluminium","Ardite","Cobalt","Copper","CertusQuartz","Lead","Nickel","Osmium","Peridot",
+            "Ruby","Sapphire","Platinum","Rubber","Silver","Tin","Sulfur","Yellorite","Alumite","Blizz",
+            "Bronze","Electrum","Enderium","Fluix","Invar","Lumium","Manasteel","Manyullyn","Saltpeter",
+            "Signalum","Steel","Terrasteel"};
     private GardenClocheMagicalCrops() {}
 
     /** Call once in postInit. Disabled or absent entries are skipped independently. */
