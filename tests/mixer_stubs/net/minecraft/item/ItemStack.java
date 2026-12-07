@@ -4,6 +4,8 @@ public class ItemStack {
     private final Item item;
     public int stackSize;
     public int energy;
+    public net.minecraft.nbt.NBTTagCompound stackTagCompound;
+    public boolean hasTagCompound() { return stackTagCompound!=null; }
     public int damage;
     public boolean isItemStackDamageable() { return getMaxDamage()>0; }
     public int getMaxDamage() { return item.getMaxDamage(); }
@@ -19,6 +21,6 @@ public class ItemStack {
     public static boolean areItemStackTagsEqual(ItemStack a, ItemStack b) { return a.energy == b.energy; }
     public static boolean areItemStacksEqual(ItemStack a, ItemStack b) { return a==b || (a!=null && b!=null && a.stackSize==b.stackSize && a.isItemEqual(b) && areItemStackTagsEqual(a,b)); }
     public net.minecraft.nbt.NBTTagCompound writeToNBT(net.minecraft.nbt.NBTTagCompound n) { n.setInteger("item", System.identityHashCode(item)); n.setInteger("size",stackSize); n.setInteger("energy",energy); n.setInteger("damage",damage); return n; }
-    public ItemStack copy() { ItemStack copy = new ItemStack(item, stackSize); copy.energy = energy; copy.damage = damage; return copy; }
+    public ItemStack copy() { ItemStack copy = new ItemStack(item, stackSize); copy.energy = energy; copy.damage = damage; copy.stackTagCompound=stackTagCompound==null?null:stackTagCompound.copy(); return copy; }
     public ItemStack splitStack(int count) { ItemStack result=copy(); result.stackSize=Math.min(count,stackSize); stackSize-=result.stackSize; return result; }
 }

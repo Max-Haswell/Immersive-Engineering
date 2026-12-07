@@ -69,14 +69,18 @@ public final class NEIMixerHandler extends TemplateRecipeHandler
     @Override public void loadCraftingRecipes(ItemStack output)
     {
         FluidStack fluid=output==null?null:FluidContainerRegistry.getFluidForFilledItem(output);
-        if(fluid!=null) for(MixerRecipe recipe:MixerRecipe.getRecipes()) if(recipe.getFluidOutput().isFluidEqual(fluid)) add(recipe);
+        FluidStack potion=MixerPotionNEILookup.fluidForBottle(output);
+        for(MixerRecipe recipe:MixerRecipe.getRecipes())
+            if((fluid!=null && recipe.getFluidOutput().isFluidEqual(fluid)) || (potion!=null && recipe.getFluidOutput().isFluidEqual(potion))) add(recipe);
     }
     @Override public void loadUsageRecipes(ItemStack input)
     {
         if(input==null) return;
         FluidStack fluid=FluidContainerRegistry.getFluidForFilledItem(input);
+        FluidStack potion=MixerPotionNEILookup.fluidForBottle(input);
         for(MixerRecipe recipe:MixerRecipe.getRecipes())
-            if(recipe.acceptsIngredient(input) || (fluid!=null && recipe.getFluidInput().isFluidEqual(fluid))) add(recipe);
+            if(recipe.acceptsIngredient(input) || (fluid!=null && recipe.getFluidInput().isFluidEqual(fluid))
+                    || (potion!=null && recipe.getFluidInput().isFluidEqual(potion))) add(recipe);
     }
     @Override public String getRecipeName(){return StatCollector.translateToLocal("ie.manual.entry.mixer.name");}
     @Override public String getGuiTexture(){return "immersiveengineering:textures/gui/mixer.png";}

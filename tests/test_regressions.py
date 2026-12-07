@@ -469,6 +469,18 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerMineTweakerTest'], check=True)
         self.assertIn('MineTweakerAPI.registerClass(Mixer.class)', (base / 'common/util/compat/minetweaker/MTHelper.java').read_text())
 
+    def test_mixer_nei_potion_bottle_discovery(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name not in ('FluidStack.java','ApiUtils.java')]
+        stubs += [p for p in (ROOT / 'tests/mixer_nei_stubs').rglob('*.java') if p.name not in ('StatCollector.java','MixerPotionNEILookup.java')]
+        stubs += list((ROOT / 'tests/potion_stubs').rglob('*.java'))
+        sources = [root / 'api/crafting/MixerRecipe.java', root / 'api/crafting/MixerIngredientAllocation.java', root / 'client/nei/MixerPotionNEILookup.java', root / 'client/nei/NEIMixerHandler.java', ROOT / 'tests/MixerPotionNEITest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerPotionNEITest'], check=True)
+        lookup = (root / 'client/nei/MixerPotionNEILookup.java').read_text()
+        self.assertNotIn('registerFluidContainer', lookup)
+
     def test_mixer_nei_discovery(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_nei_stubs').rglob('*.java'))
