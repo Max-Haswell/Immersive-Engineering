@@ -416,6 +416,14 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'AutoWorkbenchRemainderResolverTest'], check=True)
 
+    def test_auto_workbench_completion_guard(self):
+        base = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [base / 'cofh/api/energy/IEnergyStorage.java', base / 'blusunrize/immersiveengineering/common/blocks/metal/AutoWorkbenchCompletionGuard.java', ROOT / 'tests/AutoWorkbenchCompletionGuardTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'AutoWorkbenchCompletionGuardTest'], check=True)
+
     def test_auto_workbench_process(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
