@@ -83,8 +83,9 @@ public final class MixerPotionRecipe
         ItemStack[] modifiers={new ItemStack(Items.redstone),new ItemStack(Items.glowstone_dust)};
         for (int i=0;i<modifiers.length;i++)
         {
-            int upgraded=apply(result,modifiers[i]);
-            if (upgraded<0 || !improves(result,upgraded,i==1)) continue;
+            boolean splash=(result&0x4000)!=0;
+            int upgraded=splash ? applyRaw(result,modifiers[i]) : apply(result,modifiers[i]);
+            if (upgraded<0 || ((upgraded&0x4000)!=0)!=splash || !improves(result,upgraded,i==1)) continue;
             MixerRecipe.addRecipe(potion(fluid,upgraded,1000),potion(fluid,result,1000),new Object[]{modifiers[i]},6400);
             if (bottled.add(upgraded)) bottle(fluid,upgraded);
             if (candidates!=null) candidates.add(upgraded);
@@ -142,6 +143,19 @@ public final class MixerPotionRecipe
             if (splash<0 || (splash&0x4000)==0 || !sameSplashEffect(source,splash)) continue;
             MixerRecipe.addRecipe(potion(fluid,splash,1000),potion(fluid,source,1000),new Object[]{powder},6400);
             if (bottled.add(splash)) bottle(fluid,splash);
+        }
+        // Vanilla may also apply modifiers after a potion has become splash.
+        // Only register transformations whose splash flag and effects survive validation.
+        for (int source:new ArrayList<Integer>(bottled))
+        {
+            if ((source&0x4000)==0 || effectId(source)<0) continue;
+            upgrades(fluid,source,bottled,null);
+            int expected=corruptedEffect(effectId(source));
+            if (expected<0) continue;
+            int result=applyRaw(source,fermented);
+            if (result<0 || (result&0x4000)==0 || effectId(result)!=expected) continue;
+            MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,source,1000),new Object[]{fermented},6400);
+            if (bottled.add(result)) bottle(fluid,result);
         }
         return true;
     }

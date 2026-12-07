@@ -12,6 +12,10 @@ import net.minecraftforge.fluids.*;
 public class MixerPotionRecipeTest {
  static void check(boolean b){if(!b)throw new AssertionError();}
  static MixerRecipe output(int meta){for(MixerRecipe r:MixerRecipe.getRecipes())if(r.getFluidOutput().tag.getInteger("IEPotionMeta")==meta)return r;return null;}
+ static MixerRecipe transition(FluidStack input, int out, ItemStack item) {
+  for(MixerRecipe r:MixerRecipe.getRecipes()) if(r.getFluidOutput().tag.getInteger("IEPotionMeta")==out && r.plan(input,new ItemStack[]{item})!=null) return r;
+  return null;
+ }
  static BottlingMachineRecipe bottle(int meta){for(BottlingMachineRecipe b:BottlingMachineRecipe.recipes)if(b.output.getItemDamage()==meta)return b;return null;}
  static class Energy implements IEnergyStorage {
   int value=6400;public int getEnergyStored(){return value;}public int getMaxEnergyStored(){return 6400;}
@@ -30,7 +34,7 @@ public class MixerPotionRecipeTest {
   tag.setInteger("IEPotionMeta",-1);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
   tag.setInteger("IEPotionMeta",16);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
   tag.setInteger("IEPotionMeta",101);check(potion.getLocalizedName(new FluidStack(new Fluid("other"),1,tag)).equals("generic"));
-  check(MixerRecipe.getRecipes().size()==69 && BottlingMachineRecipe.recipes.size()==69);
+  check(MixerRecipe.getRecipes().size()>69 && BottlingMachineRecipe.recipes.size()==69);
   for(int i=1;i<=8;i++) {
    MixerRecipe r=output(100+i); BottlingMachineRecipe b=bottle(100+i);
    check(r.getFluidInput().tag.getInteger("IEPotionMeta")==16 && r.getFluidOutput().tag.getInteger("IEPotionMeta")==100+i);
@@ -75,6 +79,17 @@ public class MixerPotionRecipeTest {
   check(splash!=null && splashBottle!=null && splash.getFluidInput().isFluidEqual(speed.fluid));
   check(splash.getEnergy()==6400 && splashBottle.output.getItemDamage()==(101|0x4000));
   check(splash.plan(output(101).getFluidOutput(),new ItemStack[]{new ItemStack(Items.gunpowder)})!=null);
+  FluidStack splashSpeed=output(101|0x4000).getFluidOutput();
+  check(transition(splashSpeed,201|0x4000,new ItemStack(Items.redstone))!=null);
+  MultiFluidTank splashTank=new MultiFluidTank(2000); splashTank.fill(splashSpeed,true);
+  ItemStack[] splashItems={new ItemStack(Items.redstone)}; Energy splashEnergy=new Energy(); MixerProcess splashProcess=new MixerProcess();
+  for(int i=0;i<999;i++)check(splashProcess.tick(splashTank,splashEnergy,splashItems,true)==MixerProcess.Result.PROGRESSED);
+  check(splashProcess.tick(splashTank,splashEnergy,splashItems,true)==MixerProcess.Result.COMPLETED);
+  check(splashItems[0]==null && splashEnergy.value==0 && splashTank.getFluid().isFluidEqual(bottle(201|0x4000).fluid));
+  check(transition(splashSpeed,301|0x4000,new ItemStack(Items.glowstone_dust))!=null);
+  check(transition(splashSpeed,501|0x4000,new ItemStack(Items.fermented_spider_eye))!=null);
+  check(transition(splashSpeed,201,new ItemStack(Items.redstone))==null);
+  check(transition(output(103|0x4000).getFluidOutput(),203|0x4000,new ItemStack(Items.redstone))==null);
   check(output(16|0x4000)==null); // No effects: no speculative splash recipe.
   MixerRecipe weakness=output(500);
   check(weakness!=null && weakness.getFluidInput().isFluidEqual(new FluidStack(FluidRegistry.WATER,1000)));
