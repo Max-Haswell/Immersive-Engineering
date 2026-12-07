@@ -13,7 +13,6 @@ import codechicken.nei.recipe.TemplateRecipeHandler;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.fluids.FluidContainerRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 import org.lwjgl.opengl.GL11;
@@ -47,7 +46,7 @@ public final class NEIMixerHandler extends TemplateRecipeHandler
         if(values==null || values.length==0) return null;
         if("liquid".equals(id) && values[0] instanceof FluidStack) return (FluidStack)values[0];
         if("item".equals(id) && values[0] instanceof ItemStack)
-            return FluidContainerRegistry.getFluidForFilledItem((ItemStack)values[0]);
+            return FluidContainerNEILookup.fluid((ItemStack)values[0]);
         return null;
     }
     @Override public void loadCraftingRecipes(String id,Object... values)
@@ -68,7 +67,7 @@ public final class NEIMixerHandler extends TemplateRecipeHandler
     }
     @Override public void loadCraftingRecipes(ItemStack output)
     {
-        FluidStack fluid=output==null?null:FluidContainerRegistry.getFluidForFilledItem(output);
+        FluidStack fluid=output==null?null:FluidContainerNEILookup.fluid(output);
         FluidStack potion=MixerPotionNEILookup.fluidForBottle(output);
         for(MixerRecipe recipe:MixerRecipe.getRecipes())
             if((fluid!=null && recipe.getFluidOutput().isFluidEqual(fluid)) || (potion!=null && recipe.getFluidOutput().isFluidEqual(potion))) add(recipe);
@@ -76,7 +75,7 @@ public final class NEIMixerHandler extends TemplateRecipeHandler
     @Override public void loadUsageRecipes(ItemStack input)
     {
         if(input==null) return;
-        FluidStack fluid=FluidContainerRegistry.getFluidForFilledItem(input);
+        FluidStack fluid=FluidContainerNEILookup.fluid(input);
         FluidStack potion=MixerPotionNEILookup.fluidForBottle(input);
         for(MixerRecipe recipe:MixerRecipe.getRecipes())
             if(recipe.acceptsIngredient(input) || (fluid!=null && recipe.getFluidInput().isFluidEqual(fluid))

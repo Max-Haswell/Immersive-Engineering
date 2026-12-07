@@ -5,7 +5,6 @@ import static codechicken.lib.gui.GuiDraw.drawTexturedModalRect;
 
 import java.awt.Rectangle;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import org.lwjgl.opengl.GL11;
@@ -24,17 +23,12 @@ public class NEIBlueprintHandler extends TemplateRecipeHandler
 	public class CachedBlueprintCraftingRecipe extends CachedRecipe
 	{
 		PositionedStack blueprint;
-		PositionedStack[] inputs;
+		final ArrayList<Object> inputs;
 		PositionedStack output;
 		public CachedBlueprintCraftingRecipe(int blueprintMeta, BlueprintCraftingRecipe recipe)
 		{
 			blueprint = new PositionedStack(new ItemStack(IEContent.itemBlueprint,1,blueprintMeta), 19,11);
-			ArrayList<Object> formattedInputs = recipe.getFormattedInputs();
-			inputs = new PositionedStack[formattedInputs.size()];
-			for(int i=0; i<inputs.length; i++)
-				if(recipe.inputs[i]!=null)
-					inputs[i] = new PositionedStack(formattedInputs.get(i), 75+i%2*18,10+i/2*18);
-
+			inputs = recipe.getFormattedInputs();
 			output = new PositionedStack(recipe.output, 128,28);
 		}
 		@Override
@@ -45,9 +39,15 @@ public class NEIBlueprintHandler extends TemplateRecipeHandler
 		@Override
 		public List<PositionedStack> getIngredients()
 		{
-			if(inputs.length<1)
-				return new ArrayList();
-			return getCycledIngredients(cycleticks/20, Arrays.asList(inputs));
+			List<PositionedStack> visible=new ArrayList<PositionedStack>();
+			int pages=Math.max(1,(inputs.size()+5)/6), start=(cycleticks/80%pages)*6;
+			for(int i=start;i<Math.min(start+6,inputs.size());i++)
+			{
+				Object input=inputs.get(i);
+				if(input==null || (input instanceof List && ((List<?>)input).isEmpty())) continue;
+				visible.add(new PositionedStack(input,75+(i-start)%2*18,10+(i-start)/2*18));
+			}
+			return getCycledIngredients(cycleticks/20,visible);
 		}
 		@Override
 		public PositionedStack getResult()
@@ -64,11 +64,11 @@ public class NEIBlueprintHandler extends TemplateRecipeHandler
 	@Override
 	public void loadCraftingRecipes(String outputId, Object... results)
 	{
-		if(outputId == getOverlayIdentifier())
+		if(getOverlayIdentifier().equals(outputId))
 		{
 			for(int s=0; s<BlueprintCraftingRecipe.blueprintCategories.size(); s++)
 				for(BlueprintCraftingRecipe r : BlueprintCraftingRecipe.recipeList.get(BlueprintCraftingRecipe.blueprintCategories.get(s)))
-					this.arecipes.add(new CachedBlueprintCraftingRecipe(s,r));
+					if(r!=null && r.output!=null && r.inputs!=null) this.arecipes.add(new CachedBlueprintCraftingRecipe(s,r));
 		}
 		else
 			super.loadCraftingRecipes(outputId, results);
@@ -99,7 +99,7 @@ public class NEIBlueprintHandler extends TemplateRecipeHandler
 		if(result!=null)
 			for(int s=0; s<BlueprintCraftingRecipe.blueprintCategories.size(); s++)
 				for(BlueprintCraftingRecipe r : BlueprintCraftingRecipe.recipeList.get(BlueprintCraftingRecipe.blueprintCategories.get(s)))
-					if(r!=null && (Utils.stackMatchesObject(result, r.output)))
+					if(r!=null && r.output!=null && r.inputs!=null && (Utils.stackMatchesObject(result, r.output)))
 						this.arecipes.add(new CachedBlueprintCraftingRecipe(s, r));
 	}
 	@Override
@@ -108,13 +108,21 @@ public class NEIBlueprintHandler extends TemplateRecipeHandler
 		if(ingredient!=null)
 			if(IEContent.itemBlueprint.equals(ingredient.getItem()))
 			{
-				for(BlueprintCraftingRecipe r : BlueprintCraftingRecipe.recipeList.get(BlueprintCraftingRecipe.blueprintCategories.get(ingredient.getItemDamage())))
-					this.arecipes.add(new CachedBlueprintCraftingRecipe(ingredient.getItemDamage(),r));
+				int meta=ingredient.getItemDamage();
+				if(meta==net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)
+				{
+					for(int s=0;s<BlueprintCraftingRecipe.blueprintCategories.size();s++)
+						for(BlueprintCraftingRecipe r:BlueprintCraftingRecipe.recipeList.get(BlueprintCraftingRecipe.blueprintCategories.get(s)))
+							if(r!=null && r.output!=null && r.inputs!=null) this.arecipes.add(new CachedBlueprintCraftingRecipe(s,r));
+				}
+				else if(meta>=0 && meta<BlueprintCraftingRecipe.blueprintCategories.size())
+					for(BlueprintCraftingRecipe r : BlueprintCraftingRecipe.recipeList.get(BlueprintCraftingRecipe.blueprintCategories.get(meta)))
+						if(r!=null && r.output!=null && r.inputs!=null) this.arecipes.add(new CachedBlueprintCraftingRecipe(meta,r));
 			}
 			else
 				for(int s=0; s<BlueprintCraftingRecipe.blueprintCategories.size(); s++)
 					for(BlueprintCraftingRecipe r : BlueprintCraftingRecipe.recipeList.get(BlueprintCraftingRecipe.blueprintCategories.get(s)))
-						if(r!=null)
+						if(r!=null && r.output!=null && r.inputs!=null)
 							for(Object o : r.inputs)
 								if(Utils.stackMatchesObject(ingredient, o))
 								{
@@ -143,6 +151,8 @@ public class NEIBlueprintHandler extends TemplateRecipeHandler
 			ClientUtils.drawSlot(93,46, 16,16, 0x33);
 
 			ClientUtils.drawSlot(128,28, 16,16, 0x33);
+			int pages=(r.inputs.size()+5)/6;
+			if(pages>1) ClientUtils.font().drawString((cycleticks/80%pages+1)+"/"+pages,112,47,0xffffff,true);
 		}
 	}
 

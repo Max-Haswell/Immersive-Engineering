@@ -37,5 +37,19 @@ public class MixerNEITest {
   handler.arecipes.clear();handler.loadCraftingRecipes("item",new ItemStack(bucket));check(handler.arecipes.size()==1);
   handler.arecipes.clear();handler.loadUsageRecipes("item",new ItemStack(clay));check(handler.arecipes.size()==1);
   handler.arecipes.clear();handler.loadUsageRecipes("item");handler.loadCraftingRecipes("item",(Object)null);check(handler.arecipes.isEmpty());
+  // Dynamic containers are queried on a detached copy, never filled or drained.
+  final class Tank extends Item implements net.minecraftforge.fluids.IFluidContainerItem {
+   boolean fail; public FluidStack getFluid(ItemStack stack){stack.energy=99;if(fail)throw new RuntimeException();return fluid("water");}
+   public int getCapacity(ItemStack stack){return 1000;}public int fill(ItemStack stack,FluidStack f,boolean execute){throw new AssertionError();}
+   public FluidStack drain(ItemStack stack,int amount,boolean execute){throw new AssertionError();}
+  }
+  Tank tank=new Tank();ItemStack held=new ItemStack(tank);handler.arecipes.clear();handler.loadUsageRecipes(held);
+  check(handler.arecipes.size()==1 && held.energy==0);handler.arecipes.clear();handler.loadCraftingRecipes(held);check(handler.arecipes.isEmpty());
+  MixerRecipe.addRecipe(fluid("water"),fluid("oil"),new Object[]{new ItemStack(tank)},200);
+  handler.arecipes.clear();handler.loadCraftingRecipes(held);check(handler.arecipes.size()==1);
+  handler.arecipes.clear();handler.loadUsageRecipes(held);check(handler.arecipes.size()==2);
+  tank.fail=true;handler.arecipes.clear();handler.loadUsageRecipes(held);check(handler.arecipes.size()==1 && held.energy==0);
+  handler.arecipes.clear();handler.loadCraftingRecipes(held);check(handler.arecipes.isEmpty());
+
  }
 }

@@ -366,6 +366,19 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'AutoWorkbenchStructureCheckTest'], check=True)
 
+    def test_auto_workbench_nei_blueprints(self):
+        root=ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT / 'tests/blueprint_nei_stubs').rglob('*.java'))
+        shared=ROOT / 'tests/cloche_nei_stubs'
+        stubs += [shared / x for x in ('net/minecraft/item/ItemStack.java','net/minecraft/client/gui/inventory/GuiContainer.java','net/minecraft/util/StatCollector.java','net/minecraftforge/oredict/OreDictionary.java','org/lwjgl/opengl/GL11.java','codechicken/lib/gui/GuiDraw.java')]
+        # The ore dictionary stub depends on Item and NBT helpers from the same fixture.
+        stubs += [shared / 'net/minecraft/item/Item.java',shared / 'net/minecraft/creativetab/CreativeTabs.java']
+        sources=[root / 'client/nei/NEIBlueprintHandler.java',root / 'client/nei/NEIAutoWorkbenchHandler.java',ROOT / 'tests/BlueprintNEITest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'BlueprintNEITest'],check=True)
+        self.assertIn('registerDualHandler(new NEIAutoWorkbenchHandler())',(root / 'client/nei/NEIConfig.java').read_text())
+
     def test_auto_workbench_mock_world(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java')) + list((ROOT / 'tests/autoworkbench_stubs').rglob('*.java')) + list((ROOT / 'tests/auto_tile_stubs').rglob('*.java'))
@@ -562,6 +575,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('"liquid".equals(inputId)',handler)
         self.assertIn('getOverlayIdentifier().equals(outputId)',handler)
         self.assertIn('BottlingNEIMatches.usage(r,ingredient,registered,potion)',handler)
+        self.assertIn('FluidContainerNEILookup.fluid(ingredient)',handler)
         self.assertIn('BottlingNEIMatches.output(r,result)',handler)
         self.assertIn('drawRepeatedFluidStackIcon(r.fluid,',handler)
         self.assertNotIn('inputId ==',handler)
@@ -571,7 +585,7 @@ class RegressionChecks(unittest.TestCase):
         stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name not in ('FluidStack.java','ApiUtils.java')]
         stubs += [p for p in (ROOT / 'tests/mixer_nei_stubs').rglob('*.java') if p.name not in ('StatCollector.java','MixerPotionNEILookup.java')]
         stubs += list((ROOT / 'tests/potion_stubs').rglob('*.java'))
-        sources = [root / 'api/crafting/MixerRecipe.java', root / 'api/crafting/MixerIngredientAllocation.java', root / 'client/nei/MixerPotionNEILookup.java', root / 'client/nei/NEIMixerHandler.java', ROOT / 'tests/MixerPotionNEITest.java']
+        sources = [root / 'api/crafting/MixerRecipe.java', root / 'api/crafting/MixerIngredientAllocation.java', root / 'client/nei/MixerPotionNEILookup.java', root / 'client/nei/FluidContainerNEILookup.java', root / 'client/nei/NEIMixerHandler.java', ROOT / 'tests/MixerPotionNEITest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerPotionNEITest'], check=True)
@@ -581,7 +595,7 @@ class RegressionChecks(unittest.TestCase):
     def test_mixer_nei_discovery(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_nei_stubs').rglob('*.java'))
-        sources = [root / 'api/crafting/MixerRecipe.java', root / 'api/crafting/MixerIngredientAllocation.java', root / 'client/nei/NEIMixerHandler.java', ROOT / 'tests/MixerNEITest.java']
+        sources = [root / 'api/crafting/MixerRecipe.java', root / 'api/crafting/MixerIngredientAllocation.java', root / 'client/nei/FluidContainerNEILookup.java', root / 'client/nei/NEIMixerHandler.java', ROOT / 'tests/MixerNEITest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerNEITest'], check=True)

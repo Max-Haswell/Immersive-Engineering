@@ -122,7 +122,7 @@ public class NEIBottlingMachineHandler extends TemplateRecipeHandler
 	public void loadUsageRecipes(ItemStack ingredient)
 	{
 		if (ingredient==null) return;
-		FluidStack registered=FluidContainerRegistry.getFluidForFilledItem(ingredient);
+		FluidStack registered=FluidContainerNEILookup.fluid(ingredient);
 		FluidStack potion=MixerPotionNEILookup.fluidForBottle(ingredient);
 		for (BottlingMachineRecipe r : BottlingMachineRecipe.recipeList)
 			if (BottlingNEIMatches.usage(r,ingredient,registered,potion)) this.arecipes.add(new CachedBottlingMachineRecipe(r));
