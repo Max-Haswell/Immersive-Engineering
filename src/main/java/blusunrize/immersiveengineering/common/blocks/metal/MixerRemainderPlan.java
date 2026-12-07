@@ -15,7 +15,13 @@ public final class MixerRemainderPlan
      */
     public static ItemStack[] plan(ItemStack[] inventory, int[] consumed, ItemStack[][] remainders)
     {
-        if (inventory==null || consumed==null || remainders==null || inventory.length>8
+        return planBounded(inventory,consumed,remainders,8);
+    }
+
+    /** Shared implementation for fixed-size machines; caller supplies a strict slot limit. */
+    static ItemStack[] planBounded(ItemStack[] inventory, int[] consumed, ItemStack[][] remainders, int slotLimit)
+    {
+        if (slotLimit<0 || slotLimit>16 || inventory==null || consumed==null || remainders==null || inventory.length>slotLimit
                 || consumed.length!=inventory.length || remainders.length!=inventory.length) return null;
         ItemStack[] result=new ItemStack[inventory.length];
         for (int i=0;i<inventory.length;i++)

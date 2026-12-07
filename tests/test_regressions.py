@@ -399,6 +399,14 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'AutoWorkbenchRecipeSelectionTest'], check=True)
 
+    def test_auto_workbench_remainder_preflight(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/metal'
+        stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        sources = [base / 'MixerRemainderPlan.java', base / 'AutoWorkbenchRemainderPlan.java', ROOT / 'tests/AutoWorkbenchRemainderPlanTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'AutoWorkbenchRemainderPlanTest'], check=True)
+
     def test_auto_workbench_process(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
