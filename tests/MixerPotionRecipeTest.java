@@ -71,6 +71,9 @@ public class MixerPotionRecipeTest {
    check(extended.plan(extended.getFluidInput(),new ItemStack[]{new ItemStack(Items.redstone)})!=null);
    check(strong.plan(strong.getFluidInput(),new ItemStack[]{new ItemStack(Items.glowstone_dust)})!=null);
   }
+  check(transition(output(301).getFluidOutput(),201,new ItemStack(Items.redstone))!=null);
+  check(transition(output(301|0x4000).getFluidOutput(),201|0x4000,new ItemStack(Items.redstone))!=null);
+  check(transition(output(301).getFluidOutput(),201,new ItemStack(Items.glowstone_dust))==null);
   items[0]=new ItemStack(Items.redstone);e.value=6400;
   for(int i=0;i<999;i++)check(process.tick(tank,e,items,true)==MixerProcess.Result.PROGRESSED);
   check(process.tick(tank,e,items,true)==MixerProcess.Result.COMPLETED && tank.getFluid().containsFluid(bottle(201).fluid));

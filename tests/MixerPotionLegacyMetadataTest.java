@@ -48,6 +48,19 @@ public class MixerPotionLegacyMetadataTest {
   check(transition(8194,16386,new ItemStack(Items.gunpowder))!=null);
   check(transition(16386,16450,new ItemStack(Items.redstone))!=null);
   check(transition(16386,24586,new ItemStack(Items.fermented_spider_eye))!=null);
+  check(PotionHelper.applyIngredient(8226,"redstone")==8258);
+  check(transition(8226,8258,new ItemStack(Items.redstone))!=null);
+  check(transition(16418,16450,new ItemStack(Items.redstone))!=null);
+  check(transition(8226,8258,new ItemStack(Items.glowstone_dust))==null);
+  // Instant healing has no longer duration, so the trade-off must not be registered.
+  check(transition(8229,8261,new ItemStack(Items.redstone))==null);
+  MixerRecipe trade=transition(8226,8258,new ItemStack(Items.redstone));
+  MultiFluidTank tradeTank=new MultiFluidTank(2000);tradeTank.fill(trade.getFluidInput(),true);
+  ItemStack[] tradeItems={new ItemStack(Items.redstone)};Energy tradeEnergy=new Energy();MixerProcess tradeProcess=new MixerProcess();
+  for(int i=0;i<999;i++)check(tradeProcess.tick(tradeTank,tradeEnergy,tradeItems,true)==MixerProcess.Result.PROGRESSED);
+  check(tradeProcess.tick(tradeTank,tradeEnergy,tradeItems,true)==MixerProcess.Result.COMPLETED);
+  check(tradeEnergy.value==0 && tradeItems[0]==null && tradeTank.getFluid().isFluidEqual(trade.getFluidOutput()));
+
   check(bottles(16386)==1 && bottles(16450)==1 && bottles(24586)==1);
   check(bottles(16400)==0);
   // 1.7.10 mundane (8192), extended mundane (64), thick (32).

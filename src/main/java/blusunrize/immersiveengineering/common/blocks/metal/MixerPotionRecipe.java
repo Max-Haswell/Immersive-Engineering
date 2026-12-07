@@ -65,6 +65,17 @@ public final class MixerPotionRecipe
         return stronger ? next.getAmplifier()>old.getAmplifier()
                 : next.getAmplifier()==old.getAmplifier() && next.getDuration()>old.getDuration();
     }
+    /** A valid redstone trade-off keeps the effect but exchanges strength for duration. */
+    private static boolean weakerAndLonger(int base,int result)
+    {
+        List<?> before=((ItemPotion)Items.potionitem).getEffects(base);
+        List<?> after=((ItemPotion)Items.potionitem).getEffects(result);
+        if (before==null || after==null || before.size()!=1 || after.size()!=1
+                || !(before.get(0) instanceof PotionEffect) || !(after.get(0) instanceof PotionEffect)) return false;
+        PotionEffect old=(PotionEffect)before.get(0), next=(PotionEffect)after.get(0);
+        return old.getPotionID()==next.getPotionID() && next.getAmplifier()<old.getAmplifier()
+                && next.getDuration()>old.getDuration();
+    }
     private static int effectId(int meta)
     {
         List<?> effects=((ItemPotion)Items.potionitem).getEffects(meta);
@@ -209,6 +220,17 @@ public final class MixerPotionRecipe
             if (result<0 || (result&0x4000)==0 || effectId(result)!=expected) continue;
             MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,source,1000),new Object[]{fermented},6400);
             if (bottled.add(result)) bottle(fluid,result);
+        }
+        // Redstone can trade an existing level II effect for an extended level I.
+        // The target must already be a known bottled variant, not arbitrary metadata.
+        ItemStack redstone=new ItemStack(Items.redstone);
+        for (int source:new ArrayList<Integer>(bottled))
+        {
+            boolean splash=(source&0x4000)!=0;
+            int result=splash ? applyRaw(source,redstone) : apply(source,redstone);
+            if (result<0 || ((result&0x4000)!=0)!=splash || !bottled.contains(result)
+                    || !weakerAndLonger(source,result)) continue;
+            MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,source,1000),new Object[]{redstone},6400);
         }
         return true;
     }

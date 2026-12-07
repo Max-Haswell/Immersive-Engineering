@@ -15,7 +15,8 @@ public class ItemPotion extends Item {
   boolean canAmplify=kind==1||kind==2||kind==4||kind==5||kind==9||kind==12;
   int amplifier=canAmplify && (meta&32)!=0?1:0;
   int duration=(meta&64)!=0?200:100;
-  if ((meta&16384)!=0) duration=duration*3/4;
+  if (id==3 || id==10) duration=1; // instant effects do not become longer
+  else if ((meta&16384)!=0) duration=duration*3/4;
   return Collections.singletonList(new PotionEffect(id,duration,amplifier));
  }
 }
