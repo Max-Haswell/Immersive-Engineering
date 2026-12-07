@@ -1261,6 +1261,17 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('tile.getFertilizerTicks()', gui)
         self.assertIn('tile.getWaterTank()', gui)
 
+    def test_cloche_real_tile_with_world_stubs(self):
+        base=ROOT / 'src/main/java'
+        stubs=list((ROOT / 'tests/cloche_tile_stubs').rglob('*.java'))
+        sources=[base / ('cofh/api/energy/'+name+'.java') for name in ('EnergyStorage','IEnergyStorage','IEnergyConnection','IEnergyReceiver')]
+        sources += [base / ('blusunrize/immersiveengineering/api/crafting/'+name+'.java') for name in ('GardenClocheRecipe','GardenClocheFertilizer','GardenClocheFluidFertilizer')]
+        sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','ClocheOutputPlanner','AutoWorkbenchItemOutput')]
+        sources += [ROOT / 'tests/GardenClocheTileTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'GardenClocheTileTest'],check=True)
+
     def test_cloche_progress_and_inventory_snapshots(self):
         stubs = ROOT / 'tests/mixer_stubs/net/minecraft'
         sources = [stubs / 'block/Block.java', stubs / 'item/Item.java', stubs / 'item/ItemStack.java',

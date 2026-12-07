@@ -1,0 +1,91 @@
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
+import com.gamerforea.immersiveengineering.Protection;
+
+public class GardenClocheTileTest {
+ static void check(boolean value){if(!value)throw new AssertionError();}
+ static TileEntityGardenCloche[] create(World w){
+  TileEntityGardenCloche[] p={new TileEntityGardenCloche(),new TileEntityGardenCloche(),new TileEntityGardenCloche()};
+  for(int i=0;i<3;i++)w.put(0,10+i,0,i==0?3:i,p[i]);return p;
+ }
+ static void prepare(TileEntityGardenCloche base){
+  base.setInventorySlotContents(0,new ItemStack(Blocks.dirt));base.setInventorySlotContents(1,new ItemStack(Items.wheat_seeds));
+  base.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);base.setClientEnergy(5000);
+ }
+ static final class Target extends TileEntity implements IInventory {
+  ItemStack[] stacks=new ItemStack[2];
+  public int getSizeInventory(){return 2;}public ItemStack getStackInSlot(int i){return stacks[i];}
+  public ItemStack decrStackSize(int i,int n){return null;}public ItemStack getStackInSlotOnClosing(int i){return null;}
+  public void setInventorySlotContents(int i,ItemStack s){stacks[i]=s;}
+  public String getInventoryName(){return "target";}public boolean hasCustomInventoryName(){return false;}
+  public int getInventoryStackLimit(){return 64;}public boolean isUseableByPlayer(EntityPlayer p){return true;}
+  public void openInventory(){}public void closeInventory(){}public boolean isItemValidForSlot(int i,ItemStack s){return true;}
+ }
+ public static void main(String[] args){
+  // Paid progress persists for the same inputs, including the first nutrient dose.
+  World w=new World();TileEntityGardenCloche[] parts=create(w);TileEntityGardenCloche b=parts[0];prepare(b);
+  b.updateEntity();check(b.getProgress()==8 && b.getEnergy()==4992 && b.getWater()==750 && b.getFertilizerTicks()==5999);
+  NBTTagCompound saved=new NBTTagCompound();b.writeCustomNBT(saved,false);check(saved.hasKey("clocheProgressKey",10));
+  World w2=new World();TileEntityGardenCloche[] p2=create(w2);p2[0].readCustomNBT(saved,false);p2[0].updateEntity();
+  check(p2[0].getProgress()==16 && p2[0].getWater()==750 && p2[0].getEnergy()==4984);
+  // Old worlds do not inherit unsnapshotted progress and do not refund RF.
+  NBTTagCompound legacy=(NBTTagCompound)saved.copy();legacy.removeTag("clocheProgressKey");
+  World w3=new World();TileEntityGardenCloche old=create(w3)[0];old.readCustomNBT(legacy,false);
+  w3.powered=true;old.updateEntity();check(old.getProgress()==8);w3.powered=false;old.updateEntity();check(old.getProgress()==8 && old.getEnergy()==4984);
+  // External live-stack mutation is noticed even without a setter.
+  p2[0].getStackInSlot(1).energy=1;p2[0].updateEntity();check(p2[0].getProgress()==8 && p2[0].getEnergy()==4976);
+  // Recipe registry changes invalidate existing paid progress.
+  Item seed=new Item(),soil=new Item(),fruitA=new Item(),fruitB=new Item();
+  GardenClocheRecipe a=GardenClocheRecipe.createRecipe(new ItemStack(seed),new ItemStack(soil),new ItemStack[]{new ItemStack(fruitA)},null,0);
+  GardenClocheRecipe bRecipe=GardenClocheRecipe.createRecipe(new ItemStack(seed),new ItemStack(soil),new ItemStack[]{new ItemStack(fruitB)},null,0);
+  GardenClocheRecipe.registerRecipe(a);
+  World w4=new World();TileEntityGardenCloche custom=create(w4)[0];custom.setInventorySlotContents(0,new ItemStack(soil));custom.setInventorySlotContents(1,new ItemStack(seed));custom.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,500),true);custom.setClientEnergy(500);
+  custom.updateEntity();custom.updateEntity();check(custom.getProgress()==16);
+  GardenClocheRecipe.removeRecipe(a);GardenClocheRecipe.registerRecipe(bRecipe);custom.updateEntity();check(custom.getProgress()==8 && custom.getEnergy()==476);
+  GardenClocheRecipe.removeRecipe(bRecipe);
+  // Middle output is rear-only, delegates output mutations and never drops on segment closing.
+  p2[0].setInventorySlotContents(3,new ItemStack(Items.wheat,5));
+  for(int facing=2;facing<=5;facing++){
+   p2[0].setFacing(facing);int back=facing==2?3:facing==3?2:facing==4?5:4;
+   for(int side=0;side<=5;side++){
+    check((p2[1].getAccessibleSlotsFromSide(side).length==4)==(side==back));
+    check(p2[1].canExtractItem(3,p2[0].getStackInSlot(3),side)==(side==back));
+    check(!p2[1].canExtractItem(0,p2[0].getStackInSlot(0),side));
+    check(p2[2].getAccessibleSlotsFromSide(side).length==0);
+   }
+  }
+  check(p2[1].getStackInSlot(0)==null && p2[1].getStackInSlotOnClosing(3)==null);
+  check(p2[1].decrStackSize(3,2).stackSize==2 && p2[0].getStackInSlot(3).stackSize==3);
+  w2.unloaded.add(World.key(0,12,0));check(p2[1].getSizeInventory()==0 && p2[1].decrStackSize(3,1)==null);w2.unloaded.clear();
+  // A malicious callback during export cannot re-enter or mutate through public APIs.
+  World w5=new World();final TileEntityGardenCloche[] p5=create(w5);final TileEntityGardenCloche source=p5[0];prepare(source);
+  source.setOwner(new EntityPlayer());source.setInventorySlotContents(3,new ItemStack(Items.wheat,20));source.setFacing(2);w5.time=8;
+  Target target=new Target();w5.put(0,11,1,0,target);final int[] invoked={0};
+  Protection.hook=new Runnable(){public void run(){
+   if(invoked[0]++>0)return;
+   check(!source.canModifyInventory());source.updateEntity();
+   ItemStack peek=source.getStackInSlot(3);peek.stackSize=1;check(source.getStackInSlot(3).stackSize==20);
+   check(source.decrStackSize(3,1)==null && p5[1].decrStackSize(3,1)==null);
+   source.setInventorySlotContents(3,null);check(source.getStackInSlot(3).stackSize==20);
+   check(source.receiveEnergy(ForgeDirection.UP,20,false)==0 && source.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,20),true)==0);
+   source.getWaterTank().getFluid().amount=0;source.getTankInfo(ForgeDirection.UP)[0].fluid.amount=0;check(source.getWater()==1000);
+   NBTTagCompound bad=new NBTTagCompound();bad.setInteger("x",99);try{source.readFromNBT(bad);throw new AssertionError();}catch(IllegalStateException expected){}
+   check(source.xCoord==0);
+  }};
+  source.updateEntity();Protection.hook=null;
+  check(invoked[0]>0 && source.canModifyInventory() && source.getStackInSlot(3).stackSize==4 && target.stacks[0].stackSize==16);
+  check(source.getProgress()==8 && source.getWater()==750);
+ }
+}
