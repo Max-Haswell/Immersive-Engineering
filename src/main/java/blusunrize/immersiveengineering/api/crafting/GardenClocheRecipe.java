@@ -76,6 +76,15 @@ public final class GardenClocheRecipe
 		RECIPES.add(recipe); return true;
 	}
 	public static synchronized boolean removeRecipe(GardenClocheRecipe recipe) { return RECIPES.remove(recipe); }
+	/** Restores a removed entry at its previous priority, bounded by the current registry size. */
+	public static synchronized boolean restoreRecipeAt(GardenClocheRecipe recipe,int index)
+	{
+		if(recipe==null || RECIPES.contains(recipe) || index<0) return false;
+		RECIPES.add(Math.min(index,RECIPES.size()),recipe); return true;
+	}
+	/** Tests a concrete input pair with the same semantics as the normal lookup. */
+	public boolean matchesInputs(ItemStack seed,ItemStack soil) { return matches(this.seed,seed) && matchesSoil(soil); }
+
 
 	/** Construct a stacked plant on copies without modifying the recipe registry. */
 	public static GardenClocheRecipe createStackedGrowthRecipe(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block stem, Block top, int growthPercent, int resetPercent)

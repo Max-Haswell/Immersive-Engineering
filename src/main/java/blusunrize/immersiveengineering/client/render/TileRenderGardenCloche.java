@@ -62,6 +62,7 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		if (soil==null || soil.stackSize<=0 || soil.getItem()==null) return;
 		Block block=Block.getBlockFromItem(soil.getItem());
 		IIcon ground=GardenClocheSoil.dirt(soil) ? Blocks.farmland.getIcon(1,7)
+                : soil.getItem()==Items.water_bucket && soil.getItemDamage()==0 ? Blocks.water.getIcon(1,0)
 				: block==null ? null : block.getIcon(1,soil.getItemDamage());
 		if (ground==null) return;
 		ClientUtils.bindAtlas(0);

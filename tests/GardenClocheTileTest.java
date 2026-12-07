@@ -213,6 +213,25 @@ public class GardenClocheTileTest {
   World hcReloadWorld=new World();TileEntityGardenCloche hcReload=create(hcReloadWorld)[0];hcReload.readCustomNBT(hcSave,false);
   for(int i=100;i<320;i++)hcReload.updateEntity();
   check(hcReload.getProgress()==0 && hcReload.getStackInSlot(3).getItem()==hcFood && hcReload.getStackInSlot(3).stackSize==3 && hcReload.getStackInSlot(4).getItem()==hcSeed);
+  // The HarvestCraft product itself can be planted without awarding an extra seed.
+  World foodWorld=new World();TileEntityGardenCloche foodFarm=create(foodWorld)[0];
+  foodFarm.setInventorySlotContents(0,new ItemStack(Blocks.dirt));foodFarm.setInventorySlotContents(1,new ItemStack(hcFood));
+  foodFarm.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);foodFarm.setClientEnergy(5000);
+  for(int i=0;i<320;i++)foodFarm.updateEntity();
+  check(foodFarm.getStackInSlot(3).getItem()==hcFood && foodFarm.getStackInSlot(3).stackSize==3 && foodFarm.getStackInSlot(4)==null && foodFarm.getStackInSlot(1).getItem()==hcFood);
+  // Water-crop substrate is a retained water bucket, distinct from consumed tank water.
+  Item riceSeed=new Item(),riceFood=new Item();Block ricePlant=new Block();
+  cpw.mods.fml.common.registry.GameRegistry.items.put("harvestcraft:riceseedItem",riceSeed);
+  cpw.mods.fml.common.registry.GameRegistry.items.put("harvestcraft:riceItem",riceFood);
+  cpw.mods.fml.common.registry.GameRegistry.blocks.put("harvestcraft:pamriceCrop",ricePlant);
+  check(blusunrize.immersiveengineering.common.util.compat.GardenClocheHarvestCraft.registerCrops()==2);
+  World riceWorld=new World();TileEntityGardenCloche riceFarm=create(riceWorld)[0];
+  riceFarm.setInventorySlotContents(0,new ItemStack(Items.water_bucket));riceFarm.setInventorySlotContents(1,new ItemStack(riceFood));
+  riceFarm.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);riceFarm.setClientEnergy(5000);
+  for(int i=0;i<100;i++)riceFarm.updateEntity();NBTTagCompound riceSave=new NBTTagCompound();riceFarm.writeCustomNBT(riceSave,false);
+  World riceReloadWorld=new World();TileEntityGardenCloche riceReload=create(riceReloadWorld)[0];riceReload.readCustomNBT(riceSave,false);
+  for(int i=100;i<320;i++)riceReload.updateEntity();
+  check(riceReload.getStackInSlot(0).getItem()==Items.water_bucket && riceReload.getStackInSlot(1).getItem()==riceFood && riceReload.getStackInSlot(3).getItem()==riceFood && riceReload.getStackInSlot(3).stackSize==3 && riceReload.getWater()==750);
   // An ore-soil recipe resolves late registrations and survives a world save.
   Item oreSeed=new Item(),oreSoil=new Item(),oreFruit=new Item();
   GardenClocheRecipe oreCrop=GardenClocheRecipe.createOreSoilGrowthRecipe(new ItemStack(oreSeed),"testClocheSoil",new ItemStack[]{new ItemStack(oreFruit)},null,0,100,0);

@@ -191,6 +191,47 @@ public final class GardenCloche
         if(stem==null || top==null || stem==Blocks.air || top==Blocks.air) { IELogger.error("[GardenCloche] Missing stacked render blocks"); return; }
         addOreSoil(outputs,seed,soilOre,stem,0,top,speedPercent,resetPercent,divisor,fertilizerEffective);
     }
+    /** Remove matching registered recipes; built-in crops are not registered here. */
+    @ZenMethod public static void removeRecipes(IItemStack seed,IItemStack soil)
+    {
+        ItemStack s=seed==null ? null : MTHelper.toStack(seed), ground=soil==null ? null : MTHelper.toStack(soil);
+        if(s==null || ground==null || s.getItem()==null || ground.getItem()==null || s.stackSize<=0 || ground.stackSize<=0
+                || s.getItemDamage()==net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE
+                || ground.getItemDamage()==net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)
+        { IELogger.error("[GardenCloche] Removal requires a concrete seed and soil"); return; }
+        MineTweakerAPI.apply(new RemoveRecipes(s.copy(),ground.copy()));
+    }
+    private static final class RemoveRecipes implements IUndoableAction
+    {
+        private final ItemStack seed,soil;
+        private final java.util.List<GardenClocheRecipe> removed=new java.util.ArrayList<GardenClocheRecipe>();
+        private final java.util.List<Integer> indices=new java.util.ArrayList<Integer>();
+        private boolean applied;
+        RemoveRecipes(ItemStack seed,ItemStack soil) { this.seed=seed; this.soil=soil; }
+        public void apply()
+        {
+            if(applied) return;
+            removed.clear(); indices.clear();
+            java.util.List<GardenClocheRecipe> snapshot=GardenClocheRecipe.getRecipes();
+            for(int i=0;i<snapshot.size();i++)
+            {
+                GardenClocheRecipe recipe=snapshot.get(i);
+                if(recipe.matchesInputs(seed,soil) && GardenClocheRecipe.removeRecipe(recipe))
+                { removed.add(recipe); indices.add(i); }
+            }
+            applied=true;
+        }
+        public void undo()
+        {
+            if(!applied) return;
+            for(int i=0;i<removed.size();i++) GardenClocheRecipe.restoreRecipeAt(removed.get(i),indices.get(i));
+            removed.clear(); indices.clear(); applied=false;
+        }
+        public boolean canUndo(){return true;}
+        public String describe(){return "Removing matching Garden Cloche recipes";}
+        public String describeUndo(){return "Restoring matching Garden Cloche recipes";}
+        public Object getOverrideKey(){return null;}
+    }
     /** One item is consumed for each nutrient batch; existing entries have priority. */
     @ZenMethod public static void addFertilizer(IItemStack ingredient, float multiplier)
     {

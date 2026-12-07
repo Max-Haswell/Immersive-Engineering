@@ -141,6 +141,25 @@ public class GardenClocheMineTweakerTest {
   GardenCloche.addSlowOreSoilGrowthRecipeWithFertilizer(new IItemStack[]{stack(fruit,1)},slowSeed,"soilTest",100,0,5,false);check(!GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack).isFertilizerEffective());MineTweakerAPI.actions.get(23).undo();
   GardenCloche.addRenderedSlowOreSoilGrowthRecipeWithFertilizer(new IItemStack[]{stack(fruit,1)},slowSeed,"soilTest",stack(plant,1),7,100,0,5,false);check(!GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack).isFertilizerEffective());MineTweakerAPI.actions.get(24).undo();
   GardenCloche.addStackedSlowOreSoilGrowthRecipeWithFertilizer(new IItemStack[]{stack(fruit,1)},slowSeed,"soilTest",stack(stem,1),stack(top,1),100,0,5,false);check(!GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack).isFertilizerEffective());MineTweakerAPI.actions.get(25).undo();
+  // Removal is reversible and restores the priority of overlapping and unrelated recipes.
+  GardenClocheRecipe firstCrop=GardenClocheRecipe.createRecipe(slowSeed.stack,slowSoil.stack,new ItemStack[]{stack(fruit,1).stack},null,0);
+  GardenClocheRecipe middle=GardenClocheRecipe.createRecipe(stack(new Object(),1).stack,slowSoil.stack,new ItemStack[]{stack(fruit,1).stack},null,0);
+  GardenClocheRecipe secondCrop=GardenClocheRecipe.createRecipe(slowSeed.stack,slowSoil.stack,new ItemStack[]{stack(fruit,2).stack},null,0);
+  GardenClocheRecipe.registerRecipe(firstCrop);GardenClocheRecipe.registerRecipe(middle);GardenClocheRecipe.registerRecipe(secondCrop);
+  GardenCloche.removeRecipes(slowSeed,slowSoil);IUndoableAction removal=MineTweakerAPI.actions.get(26);
+  check(GardenClocheRecipe.find(slowSeed.stack,slowSoil.stack)==null && GardenClocheRecipe.getRecipes().contains(middle));
+  removal.undo();java.util.List<GardenClocheRecipe> restored=GardenClocheRecipe.getRecipes();
+  check(GardenClocheRecipe.find(slowSeed.stack,slowSoil.stack)==firstCrop && restored.indexOf(firstCrop)<restored.indexOf(middle) && restored.indexOf(middle)<restored.indexOf(secondCrop));
+  removal.apply();check(GardenClocheRecipe.find(slowSeed.stack,slowSoil.stack)==null);removal.undo();
+  GardenClocheRecipe.removeRecipe(firstCrop);GardenClocheRecipe.removeRecipe(middle);GardenClocheRecipe.removeRecipe(secondCrop);
+  GardenClocheRecipe oreRemoval=GardenClocheRecipe.createOreSoilGrowthRecipe(slowSeed.stack,"soilTest",new ItemStack[]{stack(fruit,1).stack},null,0,100,0);
+  GardenClocheRecipe.registerRecipe(oreRemoval);GardenCloche.removeRecipes(slowSeed,stack(oreSoil,1));
+  IUndoableAction oreRemoveAction=MineTweakerAPI.actions.get(27);check(GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack)==null);
+  oreRemoveAction.undo();check(GardenClocheRecipe.find(slowSeed.stack,stack(oreSoil,1).stack)==oreRemoval);GardenClocheRecipe.removeRecipe(oreRemoval);
+  GardenCloche.removeRecipes(new Stack(new ItemStack(slowSeedItem,1,net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE,null)),slowSoil);
+  GardenCloche.removeRecipes(null,slowSoil);check(MineTweakerAPI.actions.size()==28);
+
+
 
 
 
