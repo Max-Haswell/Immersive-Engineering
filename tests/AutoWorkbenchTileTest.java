@@ -117,6 +117,14 @@ public class AutoWorkbenchTileTest {
         NBTTagCompound multiPacket=new NBTTagCompound();multi.writeCustomNBT(multiPacket,true);check(multiPacket.hasKey("workbenchVisualExtra",9));
         World multiClientWorld=new World();multiClientWorld.isRemote=true;TileEntityAutoWorkbench multiClient=create(multiClientWorld,2,false)[13];multiClient.readCustomNBT(multiPacket,true);
         check(multiClient.getVisualItems().length==2 && multiClient.getVisualItems()[1].getItem()==secondVisual);
+        NBTTagCompound oversizedPacket=new NBTTagCompound();oversizedPacket.setTag("workbenchVisualItem",new ItemStack(ingredient).writeToNBT(new NBTTagCompound()));
+        net.minecraft.nbt.NBTTagList tooMany=new net.minecraft.nbt.NBTTagList();for(int i=0;i<20;i++)tooMany.appendTag(new ItemStack(secondVisual).writeToNBT(new NBTTagCompound()));
+        oversizedPacket.setTag("workbenchVisualExtra",tooMany);multiClient.readCustomNBT(oversizedPacket,true);check(multiClient.getVisualItems().length==16);
+        NBTTagCompound malformedPacket=new NBTTagCompound();malformedPacket.setTag("workbenchVisualItem",new ItemStack(ingredient).writeToNBT(new NBTTagCompound()));
+        net.minecraft.nbt.NBTTagList malformedExtra=new net.minecraft.nbt.NBTTagList();NBTTagCompound invalidItem=new ItemStack(secondVisual).writeToNBT(new NBTTagCompound());invalidItem.setInteger("size",0);malformedExtra.appendTag(invalidItem);
+        malformedExtra.appendTag(new ItemStack(secondVisual,8).writeToNBT(new NBTTagCompound()));malformedPacket.setTag("workbenchVisualExtra",malformedExtra);multiClient.readCustomNBT(malformedPacket,true);
+        check(multiClient.getVisualItems().length==2 && multiClient.getVisualItems()[1].stackSize==1);
+        multiClient.readCustomNBT(multiPacket,true);
         NBTTagCompound multiDisk=new NBTTagCompound();multi.writeCustomNBT(multiDisk,false);check(!multiDisk.hasKey("workbenchVisualExtra"));
         World multiReloadWorld=new World();TileEntityAutoWorkbench multiReload=create(multiReloadWorld,2,false)[13];multiReload.readCustomNBT(multiDisk,false);check(multiReload.getVisualItems().length==0);
         multiReload.updateEntity();check(multiReload.getVisualItems().length==2);
