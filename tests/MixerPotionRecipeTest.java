@@ -92,6 +92,15 @@ public class MixerPotionRecipeTest {
   check(transition(output(103|0x4000).getFluidOutput(),203|0x4000,new ItemStack(Items.redstone))==null);
   // Splash awkward brewing was introduced after 1.7.10.
   check(output(16|0x4000)==null && bottle(16|0x4000)==null);
+  MixerRecipe awkwardWeakness=transition(recipe.getFluidOutput(),500,new ItemStack(Items.fermented_spider_eye));
+  check(awkwardWeakness!=null && awkwardWeakness.getEnergy()==6400 && bottle(500)!=null);
+  check(transition(changed,500,new ItemStack(Items.fermented_spider_eye))==null);
+  check(transition(recipe.getFluidOutput(),500,new ItemStack(Items.sugar))==null);
+  MultiFluidTank weakTank=new MultiFluidTank(2000);weakTank.fill(recipe.getFluidOutput(),true);
+  ItemStack[] weakItems={new ItemStack(Items.fermented_spider_eye)};Energy weakEnergy=new Energy();MixerProcess weakProcess=new MixerProcess();
+  for(int i=0;i<999;i++)check(weakProcess.tick(weakTank,weakEnergy,weakItems,true)==MixerProcess.Result.PROGRESSED);
+  check(weakProcess.tick(weakTank,weakEnergy,weakItems,true)==MixerProcess.Result.COMPLETED);
+  check(weakItems[0]==null && weakEnergy.value==0 && weakTank.getFluid().isFluidEqual(bottle(500).fluid));
   MixerRecipe weakness=output(500);
   check(weakness!=null && weakness.getFluidInput().isFluidEqual(new FluidStack(FluidRegistry.WATER,1000)));
   check(bottle(500)!=null && output(800)!=null && bottle(800)!=null);

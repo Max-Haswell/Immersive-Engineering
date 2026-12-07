@@ -6,7 +6,7 @@ public class PotionHelper {
   if(effect.equals("gunpowder") && meta>0 && (meta&0x4000)==0)return meta|0x4000;
   if((meta&0x4000)!=0) return applyIngredient(meta&~0x4000,effect)|0x4000;
   if(meta==0 && effect.equals("wart"))return 16;
-  if(meta==0 && effect.equals("fermented"))return 500;
+  if((meta==0 || meta==16) && effect.equals("fermented"))return 500;
   if(meta==500 && effect.equals("redstone"))return 800;
   if(effect.equals("fermented") && meta>=101 && meta<=308 && meta%100>0 && meta%100<=8)return meta+400;
   if(meta==16){

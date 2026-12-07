@@ -124,6 +124,17 @@ public final class MixerPotionRecipe
             if (bottled.add(weakness)) bottle(fluid,weakness);
             upgrades(fluid,weakness,bottled,null);
         }
+        // In 1.7.10, awkward potion can also be corrupted into weakness.
+        int awkwardWeakness=apply(awkward,fermented);
+        if (awkwardWeakness>0 && effectId(awkwardWeakness)==Potion.weakness.id)
+        {
+            MixerRecipe.addRecipe(potion(fluid,awkwardWeakness,1000),potion(fluid,awkward,1000),new Object[]{fermented},6400);
+            if (bottled.add(awkwardWeakness))
+            {
+                bottle(fluid,awkwardWeakness);
+                upgrades(fluid,awkwardWeakness,bottled,null);
+            }
+        }
         Set<Integer> corrupted=new LinkedHashSet<Integer>();
         for (int source:candidates)
         {

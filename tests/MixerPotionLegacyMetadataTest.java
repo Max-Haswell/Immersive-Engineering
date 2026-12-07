@@ -22,11 +22,14 @@ public class MixerPotionLegacyMetadataTest {
   check(PotionHelper.applyIngredient(0,"wart")==16);
   check(PotionHelper.applyIngredient(16,"gunpowder")==0);
   check(PotionHelper.applyIngredient(16,"sugar")==8194);
+  check(PotionHelper.applyIngredient(16,"fermented")==8200);
   check(PotionHelper.applyIngredient(8194,"gunpowder")==16386);
   check(PotionHelper.applyIngredient(16386,"redstone")==16450);
   check(PotionHelper.applyIngredient(16386,"fermented")==24586);
   check(MixerPotionRecipe.register(new Fluid("legacy")));
   check(transition(16,8194,new ItemStack(Items.sugar))!=null);
+  check(transition(16,8200,new ItemStack(Items.fermented_spider_eye))!=null);
+  check(transition(16,8200,new ItemStack(Items.sugar))==null && bottles(8200)==1);
   check(transition(8194,16386,new ItemStack(Items.gunpowder))!=null);
   check(transition(16386,16450,new ItemStack(Items.redstone))!=null);
   check(transition(16386,24586,new ItemStack(Items.fermented_spider_eye))!=null);
