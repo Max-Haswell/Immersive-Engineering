@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.crafting; import java.util.*; import net.minecraft.item.ItemStack; import blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe; public class ArcRecyclingRecipe extends ArcFurnaceRecipe { public ArcRecyclingRecipe(HashMap<ItemStack,Double> o,Object i,int t,int e){} }

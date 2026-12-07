@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.util; import net.minecraft.item.ItemStack; public class Utils { public static boolean stackMatchesObject(ItemStack s,Object o){return false;} public static ItemStack copyStackWithAmount(ItemStack s,int n){return new ItemStack(s.getItem(),n);} }

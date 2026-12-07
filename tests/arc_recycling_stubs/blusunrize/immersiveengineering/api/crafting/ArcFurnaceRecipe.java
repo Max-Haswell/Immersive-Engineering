@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api.crafting; import java.util.*; public class ArcFurnaceRecipe { public String specialRecipeType; public static List<ArcFurnaceRecipe> recipeList=new ArrayList<ArcFurnaceRecipe>(); public static List<Object> recyclingAllowed=new ArrayList<Object>(),invalidRecyclingOutput=new ArrayList<Object>(); }

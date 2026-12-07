@@ -1,0 +1,1 @@
+package net.minecraftforge.oredict; import java.util.*; import net.minecraft.item.ItemStack; import net.minecraft.item.crafting.IRecipe; public class ShapelessOreRecipe implements IRecipe { public ItemStack getRecipeOutput(){return null;} public List<Object> getInput(){return new ArrayList<Object>();} }

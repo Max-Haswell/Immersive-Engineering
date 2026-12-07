@@ -1,0 +1,1 @@
+package net.minecraftforge.oredict; import net.minecraft.item.ItemStack; public class OreDictionary { public static boolean itemMatches(ItemStack a,ItemStack b,boolean strict){return a!=null && b!=null && a.getItem()==b.getItem();} }

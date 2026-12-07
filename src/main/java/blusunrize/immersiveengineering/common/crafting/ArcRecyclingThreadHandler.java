@@ -130,10 +130,10 @@ public class ArcRecyclingThreadHandler
 		{
 			setName("Immersive Engineering Registry Iteratoration Thread");
 			setDaemon(true);
-			start();
 			this.recipeList = recipeList;
 			this.baseOffset = baseOffset;
 			this.passes = passes;
+			start();
 		}
 
 		@Override
@@ -189,7 +189,13 @@ public class ArcRecyclingThreadHandler
 					if(in instanceof ItemStack)
 						inputStack = (ItemStack)in;
 					else if(in instanceof ArrayList)
-						inputStack = ((ArrayList<ItemStack>)in).get(0);
+					{
+					ArrayList<?> alternatives = (ArrayList<?>)in;
+						// An unresolved ore ingredient makes the entire recipe unusable.
+						// Skipping only this ingredient could grant a partial recycling output.
+						if(alternatives.isEmpty()) return null;
+						inputStack = (ItemStack)alternatives.get(0);
+					}
 					else if(in instanceof String)
 						inputStack = IEApi.getPreferredOreStack((String)in);
 					if(inputStack==null)

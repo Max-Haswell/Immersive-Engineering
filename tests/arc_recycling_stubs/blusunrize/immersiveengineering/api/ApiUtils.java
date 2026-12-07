@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api; import net.minecraft.item.ItemStack; public class ApiUtils { public static Object[] breakStackIntoPreciseIngots(ItemStack s){return new Object[]{s,Double.valueOf(1)};} }

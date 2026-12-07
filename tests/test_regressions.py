@@ -1404,6 +1404,15 @@ class RegressionChecks(unittest.TestCase):
             self.assertNotEqual(rejected.returncode, 0)
 
 
+class ArcRecyclingRegressionTests(unittest.TestCase):
+    def test_empty_ore_list_does_not_kill_worker(self):
+        stubs = list((ROOT / 'tests/arc_recycling_stubs').rglob('*.java'))
+        handler = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/crafting/ArcRecyclingThreadHandler.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + [handler, ROOT / 'tests/ArcRecyclingEmptyOreTest.java'])), check=True)
+            subprocess.run(['java', '-cp', output, 'ArcRecyclingEmptyOreTest'], check=True)
+
+
 class MultiblockPartPreviewTests(unittest.TestCase):
     def test_icons_previews_and_formed_render(self):
         java = ROOT / 'src/main/java/blusunrize/immersiveengineering'

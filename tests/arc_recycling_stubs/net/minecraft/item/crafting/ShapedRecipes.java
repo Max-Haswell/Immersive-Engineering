@@ -1,0 +1,1 @@
+package net.minecraft.item.crafting; import net.minecraft.item.ItemStack; public class ShapedRecipes implements IRecipe { public ItemStack[] recipeItems; public ItemStack getRecipeOutput(){return null;} }

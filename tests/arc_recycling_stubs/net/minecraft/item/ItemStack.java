@@ -1,0 +1,1 @@
+package net.minecraft.item; public class ItemStack { private final Item item; public int stackSize; public ItemStack(Item i,int n){item=i;stackSize=n;} public Item getItem(){return item;} public String toString(){return item.toString();} }
