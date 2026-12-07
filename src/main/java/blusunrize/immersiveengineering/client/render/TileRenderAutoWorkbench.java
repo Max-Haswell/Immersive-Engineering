@@ -50,25 +50,32 @@ public final class TileRenderAutoWorkbench extends TileEntitySpecialRenderer
 		}
 		finally { GL11.glPopMatrix(); GL11.glPopAttrib(); }
 	}
-	/** This is a client-only visual entity, never spawned into the world. */
+	/** Client-only visual copies, one per used input slot; never spawned into the world. */
 	private static void renderItem(TileEntityAutoWorkbench workbench,float frame)
 	{
-		float[] p=AutoWorkbenchItemPath.position(frame,workbench.mirrored);
-		ItemStack item=workbench.getVisualItem();
-		if (p==null || item==null || item.getItem()==null || workbench.getWorldObj()==null) return;
-		boolean previous=RenderItem.renderInFrame;
-		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT | GL11.GL_LIGHTING_BIT | GL11.GL_COLOR_BUFFER_BIT);
-		GL11.glPushMatrix();
-		try
+		ItemStack[] items=workbench.getVisualItems();
+		if(workbench.getWorldObj()==null || items.length==0) return;
+		for(int i=0;i<items.length;i++)
 		{
-			item.stackSize=1;
-			EntityItem display=new EntityItem(workbench.getWorldObj(),0,0,0,item); display.hoverStart=0;
-			GL11.glTranslatef(p[0],p[1],p[2]); GL11.glRotatef(p[3],1,0,0); GL11.glScalef(.3125f,.3125f,.3125f);
-			RenderItem.renderInFrame=true;
-			RenderManager.instance.renderEntityWithPosYaw(display,0,0,0,0,0);
+			float[] p=AutoWorkbenchItemPath.position(frame,workbench.mirrored);
+			ItemStack item=items[i];
+			if(p==null || item==null || item.getItem()==null) continue;
+			// Compact grid, mirrored with the machine. Single-item layout is unchanged.
+			if(items.length>1) { float dx=((i%4)-1.5f)*.105f; p[0]+=workbench.mirrored ? -dx : dx; p[2]+=(i/4)*.105f; }
+			boolean previous=RenderItem.renderInFrame;
+			GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT | GL11.GL_LIGHTING_BIT | GL11.GL_COLOR_BUFFER_BIT);
+			GL11.glPushMatrix();
+			try
+			{
+				item.stackSize=1;
+				EntityItem display=new EntityItem(workbench.getWorldObj(),0,0,0,item); display.hoverStart=0;
+				GL11.glTranslatef(p[0],p[1],p[2]); GL11.glRotatef(p[3],1,0,0); GL11.glScalef(items.length==1 ? .3125f : .14f,items.length==1 ? .3125f : .14f,items.length==1 ? .3125f : .14f);
+				RenderItem.renderInFrame=true;
+				RenderManager.instance.renderEntityWithPosYaw(display,0,0,0,0,0);
+			}
+			catch (RuntimeException failedItemRenderer) { /* Isolate failures in a single display item. */ }
+			finally { RenderItem.renderInFrame=previous; GL11.glPopMatrix(); GL11.glPopAttrib(); }
 		}
-		catch (RuntimeException failedItemRenderer) { /* Do not break other tile rendering. */ }
-		finally { RenderItem.renderInFrame=previous; GL11.glPopMatrix(); GL11.glPopAttrib(); }
 	}
 	@Override public void renderTileEntityAt(TileEntity tile,double x,double y,double z,float partialTicks)
 	{

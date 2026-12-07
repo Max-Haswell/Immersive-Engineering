@@ -413,7 +413,7 @@ class RegressionChecks(unittest.TestCase):
         for group in ('lift', 'drill', 'press', 'pressLift', 'blueprint'):
             self.assertIn('renderOnly("' + group + '_quads")', render)
         self.assertIn('workbench.getVisualFrame(partialTicks)', render)
-        self.assertIn('workbench.getVisualItem()', render)
+        self.assertIn('workbench.getVisualItems()', render)
         self.assertIn('RenderItem.renderInFrame=previous', render)
         self.assertIn('AutoWorkbenchItemPath.position(frame,workbench.mirrored)', render)
         self.assertIn('GL11.glScaled(-1,1,1)', render)

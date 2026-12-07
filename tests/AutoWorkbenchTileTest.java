@@ -105,6 +105,23 @@ public class AutoWorkbenchTileTest {
             check(result==(mode==0) && m.getSelectedRecipe()==(mode==0?0:-1) && m.canModifyInventory());
         }
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
+        // Multi-input process sends bounded, detached render copies and reconstructs after reload.
+        Item secondVisual=new Item();BlueprintCraftingRecipe multiRecipe=new BlueprintCraftingRecipe();
+        multiRecipe.inputs=new Object[]{new ItemStack(ingredient,2),new ItemStack(secondVisual)};multiRecipe.output=new ItemStack(product);
+        BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{multiRecipe};
+        World multiWorld=new World();TileEntityAutoWorkbench[] multiParts=create(multiWorld,2,false);TileEntityAutoWorkbench multi=multiParts[13];EntityPlayer multiUser=new EntityPlayer();multiUser.worldObj=multiWorld;
+        multi.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));multi.setInventorySlotContents(1,new ItemStack(ingredient,2));multi.setInventorySlotContents(2,new ItemStack(secondVisual));
+        check(multi.selectRecipe(multiUser,0));multiParts[9].receiveEnergy(ForgeDirection.NORTH,256,false);multi.updateEntity();
+        ItemStack[] multiItems=multi.getVisualItems();check(multiItems.length==2 && multiItems[0].getItem()==ingredient && multiItems[1].getItem()==secondVisual);
+        multiItems[1].stackSize=30;check(multi.getVisualItems()[1].stackSize==1);
+        NBTTagCompound multiPacket=new NBTTagCompound();multi.writeCustomNBT(multiPacket,true);check(multiPacket.hasKey("workbenchVisualExtra",9));
+        World multiClientWorld=new World();multiClientWorld.isRemote=true;TileEntityAutoWorkbench multiClient=create(multiClientWorld,2,false)[13];multiClient.readCustomNBT(multiPacket,true);
+        check(multiClient.getVisualItems().length==2 && multiClient.getVisualItems()[1].getItem()==secondVisual);
+        NBTTagCompound multiDisk=new NBTTagCompound();multi.writeCustomNBT(multiDisk,false);check(!multiDisk.hasKey("workbenchVisualExtra"));
+        World multiReloadWorld=new World();TileEntityAutoWorkbench multiReload=create(multiReloadWorld,2,false)[13];multiReload.readCustomNBT(multiDisk,false);check(multiReload.getVisualItems().length==0);
+        multiReload.updateEntity();check(multiReload.getVisualItems().length==2);
+        multi.setInventorySlotContents(2,null);multi.updateEntity();check(multi.getVisualItems().length==0);multi.writeCustomNBT(multiPacket,true);check(!multiPacket.hasKey("workbenchVisualExtra"));
+        BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
         // Visual timing is network-only: sync start/pause/reset and snapshot on chunk load.
         World vw=new World();TileEntityAutoWorkbench[] vp=create(vw,2,false);TileEntityAutoWorkbench vm=vp[13];
         EntityPlayer vu=new EntityPlayer();vu.worldObj=vw;int beforeBlueprint=vw.updates;

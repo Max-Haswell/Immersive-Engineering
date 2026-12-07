@@ -15,7 +15,7 @@ public final class AutoWorkbenchProcess
 	private int progress;
 	private NBTTagCompound fingerprint;
 	private boolean ticking;
-	private ItemStack visualItem;
+	private ItemStack[] visualItems;
 
 	public interface Context {
 		AutoWorkbenchCompletionGuard capture(ItemStack product, ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, int index);
@@ -24,8 +24,15 @@ public final class AutoWorkbenchProcess
 	public boolean isTicking() { return ticking; }
 	public int getProgress() { return progress; }
 	/** Detached, temporary representative of the selected input; never saved as process data. */
-	public ItemStack getVisualItem() { try { return visualItem==null ? null : visualItem.copy(); } catch (RuntimeException failed) { return null; } }
-	private boolean reset() { boolean changed = progress != 0 || fingerprint != null; progress = 0; fingerprint = null; visualItem=null; return changed; }
+	public ItemStack getVisualItem() { ItemStack[] items=getVisualItems(); return items.length==0 ? null : items[0]; }
+	/** Detached sample per used input slot; quantities are not represented visually. */
+	public ItemStack[] getVisualItems()
+	{
+		try { if (visualItems==null) return new ItemStack[0]; ItemStack[] result=new ItemStack[visualItems.length];
+			for(int i=0;i<result.length;i++) result[i]=visualItems[i].copy(); return result; }
+		catch (RuntimeException failed) { return new ItemStack[0]; }
+	}
+	private boolean reset() { boolean changed = progress != 0 || fingerprint != null; progress = 0; fingerprint = null; visualItems=null; return changed; }
 	public NBTTagCompound writeToNBT()
 	{
 		NBTTagCompound tag = new NBTTagCompound();
@@ -74,13 +81,14 @@ public final class AutoWorkbenchProcess
 		}
 		signature.setTag("ingredients",entries); return signature;
 	}
-	private static ItemStack representative(ItemStack[] inputs,int[] plan)
+	private static ItemStack[] representatives(ItemStack[] inputs,int[] plan)
 	{
+		ArrayList<ItemStack> result=new ArrayList<ItemStack>();
 		for (int i=0;i<plan.length;i++) if (plan[i]>0)
 		{
-			ItemStack result=inputs[i].copy(); result.stackSize=1; return result;
+			ItemStack item=inputs[i].copy(); item.stackSize=1; result.add(item);
 		}
-		return null;
+		return result.toArray(new ItemStack[result.size()]);
 	}
 	private static NBTTagCompound fingerprint(String category, int index, ItemStack output, ItemStack[] inputs, int[] plan, NBTTagCompound recipeSignature)
 	{
@@ -179,24 +187,24 @@ public final class AutoWorkbenchProcess
 		NBTTagCompound current = fingerprint(category, recipeIndex, product, inputs, plan, signature);
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		boolean lostProgress = false;
-		if (!current.equals(fingerprint)) { lostProgress = progress > 0; progress = 0; fingerprint = current; visualItem=null; }
+		if (!current.equals(fingerprint)) { lostProgress = progress > 0; progress = 0; fingerprint = current; visualItems=null; }
 		// After a reload, recover the display only after validating the current fingerprint.
 		// This does not consume RF or change the paid progress when the output or power is blocked.
-		if (progress>0 && visualItem==null)
+		if (progress>0 && visualItems==null)
 		{
-			ItemStack restored=representative(inputs,plan);
+			ItemStack[] restored=representatives(inputs,plan);
 			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
-			visualItem=restored;
+			visualItems=restored;
 		}
 		if (!outputFits) return lostProgress ? Result.RESET : Result.PAUSED;
 		int cost = (int)(((long)ENERGY*(progress+1))/DURATION - ((long)ENERGY*progress)/DURATION);
 		boolean canPay=energy.extractEnergy(cost, true)==cost;
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		if (!canPay) return lostProgress ? Result.RESET : Result.PAUSED;
-		ItemStack visualCandidate=null;
+		ItemStack[] visualCandidate=null;
 		if (progress+1<DURATION)
 		{
-			visualCandidate=representative(inputs,plan);
+			visualCandidate=representatives(inputs,plan);
 			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded)) { reset(); return Result.RESET; }
 		}
 		ItemStack[] finished=null; ItemStack finishedOutput=null;
@@ -215,7 +223,7 @@ public final class AutoWorkbenchProcess
 		if (energy.extractEnergy(cost, false) != cost) { reset(); return Result.RESET; }
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy-cost,signature,excluded)) { reset(); return Result.RESET; }
 		progress++;
-		if (progress < DURATION) { visualItem=visualCandidate; return Result.PROGRESSED; }
+		if (progress < DURATION) { visualItems=visualCandidate; return Result.PROGRESSED; }
 		System.arraycopy(finished,0,inputs,0,inputs.length); output[0]=finishedOutput;
 		reset(); return Result.COMPLETED;
 	}

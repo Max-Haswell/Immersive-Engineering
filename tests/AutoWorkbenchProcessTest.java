@@ -16,6 +16,15 @@ public class AutoWorkbenchProcessTest {
     }
     static void check(boolean v) { if(!v) throw new AssertionError(); }
     public static void main(String[] args) {
+        Item first=new Item(),second=new Item(),third=new Item(); ItemStack[] multiInputs={new ItemStack(first,4),new ItemStack(second,2),new ItemStack(third,1)};
+        AutoWorkbenchProcess multi=new AutoWorkbenchProcess();Energy multiEnergy=new Energy(23040);ItemStack[] multiOut={null};
+        Object[] multiRecipe={new ItemStack(first,2),new ItemStack(second,1)};
+        check(multi.tick("multi",0,multiRecipe,new ItemStack(third),multiInputs,multiOut,multiEnergy,true)==Result.PROGRESSED);
+        ItemStack[] visuals=multi.getVisualItems();check(visuals.length==2 && visuals[0].getItem()==first && visuals[1].getItem()==second && visuals[0].stackSize==1);
+        visuals[0].stackSize=99;visuals[1]=null;check(multi.getVisualItems()[0].stackSize==1 && multi.getVisualItems()[1].getItem()==second);
+        NBTTagCompound multiSave=multi.writeToNBT();AutoWorkbenchProcess reloadMulti=new AutoWorkbenchProcess();reloadMulti.readFromNBT(multiSave);
+        check(reloadMulti.getVisualItems().length==0);check(reloadMulti.tick("multi",0,multiRecipe,new ItemStack(third),multiInputs,multiOut,new Energy(0),true)==Result.PAUSED);
+        check(reloadMulti.getVisualItems().length==2);multiInputs[1]=null;check(reloadMulti.tick("multi",0,multiRecipe,new ItemStack(third),multiInputs,multiOut,new Energy(0),true)==Result.RESET && reloadMulti.getVisualItems().length==0);
         Item a=new Item(), out=new Item(); ItemStack[] inputs={new ItemStack(a,2)}, output={null};
         Object[] recipe={new ItemStack(a,2)}; ItemStack product=new ItemStack(out,3); Energy e=new Energy(23040);
         AutoWorkbenchProcess p=new AutoWorkbenchProcess();
