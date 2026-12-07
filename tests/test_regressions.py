@@ -617,7 +617,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('m.potionTransfer.isActive()',tile)
         self.assertIn('player.openContainer != this',container)
         self.assertIn('button == 3) return tile.emptyHeldPotion(player)',container)
-        self.assertIn('if(button == 4) return tile.fillHeldPotion(player)',container)
+        self.assertIn('button == 4 && tile.fillHeldPotion(player)',container)
         self.assertIn('canSwitchMode(player,-1,-1,0)',tile)
         self.assertIn('potionTransfer.fillBottle',tile)
 

@@ -24,13 +24,14 @@ public final class ContainerMixer extends Container
 	@Override public boolean canInteractWith(EntityPlayer player) { return tile.canAccessContainer(player); }
 	@Override public boolean enchantItem(EntityPlayer player, int button)
 	{
-		if (player == null || player.openContainer != this || !canInteractWith(player)) return false;
+		if (player == null || player.openContainer != this) return false;
+		if (button == 5) return tile.toggleRedstoneInverted(player);
+		if (!canInteractWith(player)) return false;
 		if (button == 0) return tile.toggleEnergyExport(player);
 		if (button == 1) return tile.toggleOutputAllFluids(player);
 		if (button == 2) return tile.chargeHeldItem(player);
 		if (button == 3) return tile.emptyHeldPotion(player);
-		if(button == 4) return tile.fillHeldPotion(player);
-		return button == 5 && tile.toggleRedstoneInverted(player);
+		return button == 4 && tile.fillHeldPotion(player);
 	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player, int index)
 	{

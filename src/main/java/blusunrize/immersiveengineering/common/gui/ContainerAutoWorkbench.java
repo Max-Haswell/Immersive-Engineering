@@ -28,12 +28,13 @@ public final class ContainerAutoWorkbench extends Container
 	@Override public boolean canInteractWith(EntityPlayer player) { return tile.canAccessContainer(player); }
 	@Override public boolean enchantItem(EntityPlayer player,int button)
 	{
-		if(player==null || player.openContainer!=this || !canInteractWith(player)) return false;
+		if(player==null || player.openContainer!=this) return false;
+		if(button==4) return tile.toggleRedstoneInverted(player);
+		if(!canInteractWith(player)) return false;
 		if(button==0) return tile.cycleRecipe(player,-1);
 		if(button==1) return tile.cycleRecipe(player,1);
 		if(button==2) return tile.selectRecipe(player,-1);
-		if(button==3) return tile.chargeHeldItem(player);
-		return button==4 && tile.toggleRedstoneInverted(player);
+		return button==3 && tile.chargeHeldItem(player);
 	}
 	@Override public ItemStack slotClick(int slot,int button,int mode,EntityPlayer player)
 	{

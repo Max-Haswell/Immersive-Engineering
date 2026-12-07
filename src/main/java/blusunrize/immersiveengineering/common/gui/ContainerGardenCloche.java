@@ -32,7 +32,7 @@ public final class ContainerGardenCloche extends Container
 	}
 	@Override public boolean canInteractWith(EntityPlayer player) { return tile.canAccessContainer(player); }
 	@Override public boolean enchantItem(EntityPlayer player,int button)
-	{ return player!=null && player.openContainer==this && button==0 && canInteractWith(player) && tile.toggleRedstoneInverted(player); }
+	{ return player!=null && player.openContainer==this && button==0 && tile.toggleRedstoneInverted(player); }
 	@Override public ItemStack slotClick(int slot, int button, int mode, EntityPlayer player)
 	{
 		if (!canInteractWith(player) || !tile.canModifyInventory()) return null;
