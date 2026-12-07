@@ -40,6 +40,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private final FluidTank water = new FluidTank(4000);
 	private ItemStack[] inventory = new ItemStack[7];
 	private int progress;
+	private final GardenClocheVisualState visual = new GardenClocheVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private int facing = 2;
 	private boolean transferringOutput;
@@ -58,6 +59,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
 	public void setFacing(int side) { if (side >= 2 && side <= 5) { facing = side; markDirty(); } }
 	public int getProgress() { return progress; }
+	/** Client-side interpolation is visual only and never writes paid progress. */
+	public float getVisualProgress(float partialTicks) { return visual.frame(partialTicks); }
 	public int getFertilizerTicks() { return fertilizerTicks; }
 	public void setClientFertilizerTicks(int value) { fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, value)); }
 	public boolean hasValidPlant() { return harvest() != null; }
@@ -194,7 +197,20 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	@Override
 	public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || transferringOutput || isDummy() || !hasIntactStructure()) return;
+		if (worldObj == null || isDummy()) return;
+		if (worldObj.isRemote)
+		{
+			visual.tickClient();
+			if (isFullCloche() && visual.isActive() && worldObj.rand.nextInt(8)==0)
+				worldObj.spawnParticle("reddust",xCoord+.5,yCoord+2.6875,zCoord+.5,.55,.1,.1);
+			return;
+		}
+		if (transferringOutput) return;
+		boolean active=false, visualStem=false, completed=false;
+		float visualMultiplier=1f;
+		try
+		{
+		if (!hasIntactStructure()) return;
 		exportOutput();
 		// A receiver may have removed the cloche or unloaded its chunk while accepting items.
 		if (!hasIntactStructure()) return;
@@ -215,6 +231,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : Math.min(4f, liquidMultiplier * Math.max(1f, solidMultiplier));
 		boolean stem = GardenClocheCropSelection.builtinStem(inventory[1], builtinHarvest(inventory[1], inventory[0]) != null);
 		int nextProgress = GardenClocheLogic.grow(progress, stem, multiplier, MAX_PROGRESS);
+		visualStem=stem; visualMultiplier=multiplier;
 		List<ItemStack> planned = nextProgress >= MAX_PROGRESS ? planOutput(results) : null;
 		if (nextProgress >= MAX_PROGRESS && planned == null) return;
 		if (fertilizerTicks <= 0)
@@ -226,15 +243,22 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			if (solidMultiplier > 0 && --inventory[2].stackSize <= 0) inventory[2] = null;
 		}
 		energy.extractEnergy(energyCost, false);
+		active=true;
 		fertilizerTicks--;
 		progress = nextProgress;
 		if (planned != null)
 		{
+			completed=true;
 			for (int i = 0; i < planned.size(); i++) inventory[3+i] = planned.get(i);
 			progress = stem ? MAX_PROGRESS / 2 : 0;
 		}
 		markDirty();
-		if (worldObj.getTotalWorldTime() % 20 == 0) syncAppearance();
+		}
+		finally
+		{
+			boolean changed=visual.updateServer(active,progress,visualStem,visualMultiplier);
+			if (changed || completed || (active && worldObj!=null && worldObj.getTotalWorldTime() % 20 == 0)) syncAppearance();
+		}
 	}
 
 	@Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
@@ -251,6 +275,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, nbt.getInteger("fertilizerTicks")));
 		float savedMultiplier = nbt.hasKey("fertilizerMultiplier") ? nbt.getFloat("fertilizerMultiplier") : (nbt.getBoolean("fertilizerBoost") ? 1.25f : 1f);
 		fertilizerMultiplier = Float.isNaN(savedMultiplier) || Float.isInfinite(savedMultiplier) ? 1f : Math.max(1f, Math.min(4f, savedMultiplier));
+		if (descPacket) visual.read(nbt.getBoolean("clocheVisualActive"),progress,nbt.getBoolean("clocheVisualStem"),nbt.getFloat("clocheVisualMultiplier"));
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
@@ -263,6 +288,16 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		nbt.setInteger("progressScale", MAX_PROGRESS);
 		nbt.setInteger("fertilizerTicks", fertilizerTicks);
 		nbt.setFloat("fertilizerMultiplier", fertilizerMultiplier);
+		if (descPacket)
+		{
+			nbt.setBoolean("clocheVisualActive",visual.isActive());
+			nbt.setBoolean("clocheVisualStem",visual.isStem());
+			nbt.setFloat("clocheVisualMultiplier",visual.getMultiplier());
+		}
+		else
+		{
+			nbt.removeTag("clocheVisualActive"); nbt.removeTag("clocheVisualStem"); nbt.removeTag("clocheVisualMultiplier");
+		}
 	}
 	@Override public int getSizeInventory() { return isDummy() ? 0 : inventory.length; }
 	@Override public ItemStack getStackInSlot(int slot) { return !isDummy() && slot >= 0 && slot < inventory.length ? inventory[slot] : null; }
@@ -273,7 +308,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		ItemStack removed;
 		if (stack.stackSize <= amount) { removed = stack; inventory[slot] = null; }
 		else { removed = stack.splitStack(amount); }
-		if (slot == 0 || slot == 1) { progress = 0; syncAppearance(); }
+		if (slot == 0 || slot == 1) { progress = 0; visual.updateServer(false,0,false,1f); syncAppearance(); }
 		markDirty(); return removed;
 	}
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
@@ -282,7 +317,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (stack != null)
 		{
 			inventory[slot] = null;
-			if (slot == 0 || slot == 1) { progress = 0; syncAppearance(); }
+			if (slot == 0 || slot == 1) { progress = 0; visual.updateServer(false,0,false,1f); syncAppearance(); }
 			markDirty();
 		}
 		return stack;
@@ -291,7 +326,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	{
 		if (isDummy() || slot < 0 || slot >= inventory.length) return;
 		boolean plantChanged = (slot == 0 || slot == 1) && !ItemStack.areItemStacksEqual(inventory[slot], stack);
-		if (plantChanged) progress = 0;
+		if (plantChanged) { progress = 0; visual.updateServer(false,0,false,1f); }
 		inventory[slot] = stack;
 		if (stack != null && stack.stackSize > getInventoryStackLimit()) stack.stackSize = getInventoryStackLimit();
 		markDirty();

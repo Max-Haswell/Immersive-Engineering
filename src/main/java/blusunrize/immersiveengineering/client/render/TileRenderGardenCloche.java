@@ -41,7 +41,8 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		MODEL.renderOnly("base_a", "base_b");
 		ClientUtils.bindTexture("immersiveengineering:textures/models/belljar_wood.png");
 		MODEL.renderOnly("farmland");
-		renderPlant(cloche);
+		renderSoil(cloche);
+		renderPlant(cloche, partialTicks);
 		ClientUtils.bindTexture("immersiveengineering:textures/models/belljar.png");
 		GL11.glDisable(GL11.GL_CULL_FACE);
 		GL11.glDepthMask(false);
@@ -53,13 +54,34 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 			GL11.glPopMatrix();
 		}
 	}
-	private void renderPlant(TileEntityGardenCloche tile)
+	/** Soil remains visible even when no seed has been inserted. */
+	private void renderSoil(TileEntityGardenCloche tile)
+	{
+		ItemStack soil=tile.getStackInSlot(0);
+		if (soil==null || soil.stackSize<=0 || soil.getItem()==null) return;
+		Block block=Block.getBlockFromItem(soil.getItem());
+		IIcon ground=block==null ? null : block.getIcon(1,soil.getItemDamage());
+		if (ground==null) return;
+		ClientUtils.bindAtlas(0);
+		GL11.glDisable(GL11.GL_LIGHTING); GL11.glDisable(GL11.GL_CULL_FACE);
+		Tessellator tess=Tessellator.instance;
+		tess.startDrawingQuads();
+		tess.setBrightness(tile.getWorldObj().getLightBrightnessForSkyBlocks(tile.xCoord,tile.yCoord+1,tile.zCoord,0));
+		tess.setColorOpaque_F(1,1,1);
+		double lo=.125, hi=.875, y=1.065;
+		tess.addVertexWithUV(lo,y,hi,ground.getMinU(),ground.getMaxV());
+		tess.addVertexWithUV(hi,y,hi,ground.getMaxU(),ground.getMaxV());
+		tess.addVertexWithUV(hi,y,lo,ground.getMaxU(),ground.getMinV());
+		tess.addVertexWithUV(lo,y,lo,ground.getMinU(),ground.getMinV());
+		tess.draw();
+	}
+	private void renderPlant(TileEntityGardenCloche tile, float partialTicks)
 	{
 		if (!tile.hasValidPlant()) return;
 		ItemStack seed = tile.getStackInSlot(1), soil = tile.getStackInSlot(0);
 		if (seed == null || soil == null) return;
 		Item item = seed.getItem();
-		float growth = tile.getProgress() / (float)TileEntityGardenCloche.MAX_PROGRESS;
+		float growth = tile.getVisualProgress(partialTicks) / (float)TileEntityGardenCloche.MAX_PROGRESS;
 		Block plant = null;
 		boolean builtin = TileEntityGardenCloche.builtinHarvest(seed, soil) != null;
 		GardenClocheRecipe customRecipe = GardenClocheCropSelection.additional(seed, soil, builtin);
@@ -85,16 +107,6 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		tess.startDrawingQuads();
 		tess.setBrightness(tile.getWorldObj().getLightBrightnessForSkyBlocks(tile.xCoord, tile.yCoord+1, tile.zCoord, 0));
 		tess.setColorOpaque_F(1, 1, 1);
-		Block groundBlock = Block.getBlockFromItem(soil.getItem());
-		IIcon ground = groundBlock == null ? null : groundBlock.getIcon(1, soil.getItemDamage());
-		if (ground != null)
-		{
-			double lo=.125, hi=.875, y=1.065;
-			tess.addVertexWithUV(lo,y,hi,ground.getMinU(),ground.getMaxV());
-			tess.addVertexWithUV(hi,y,hi,ground.getMaxU(),ground.getMaxV());
-			tess.addVertexWithUV(hi,y,lo,ground.getMaxU(),ground.getMinV());
-			tess.addVertexWithUV(lo,y,lo,ground.getMinU(),ground.getMinV());
-		}
 		boolean cocoa = plant == Blocks.cocoa;
 		IIcon icon = plant.getIcon(0, cocoa ? Math.min(2, stage)*4 : stage);
 		boolean cactus = builtin && item == Item.getItemFromBlock(Blocks.cactus);

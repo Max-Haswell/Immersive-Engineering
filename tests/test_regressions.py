@@ -1179,7 +1179,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(METAL / 'GardenClocheIntegrity.java'), str(ROOT / 'tests/GardenClocheIntegrityTest.java')], check=True)
             subprocess.run(['java', '-cp', output, 'GardenClocheIntegrityTest'], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
-        self.assertIn('isDummy() || !hasIntactStructure()) return;', tile)
+        self.assertIn('if (!hasIntactStructure()) return;', tile)
         self.assertIn('worldObj.blockExists(xCoord, y, zCoord)', tile)
         self.assertLess(tile.index('!hasIntactStructure()) return;'), tile.index('exportOutput();'))
 
@@ -1195,7 +1195,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('worldObj.isRemote', code)
         self.assertIn('ClocheOutputPlanner.plan', code)
         closing = code[code.index('ItemStack getStackInSlotOnClosing'):code.index('void setInventorySlotContents')]
-        self.assertIn('if (slot == 0 || slot == 1) { progress = 0; syncAppearance(); }', closing)
+        self.assertIn('if (slot == 0 || slot == 1) { progress = 0; visual.updateServer(false,0,false,1f); syncAppearance(); }', closing)
         self.assertIn('water.drain(fluidCost, true)', code)
         self.assertIn('energy.extractEnergy(energyCost, true) != energyCost', code)
         self.assertIn('energy.extractEnergy(energyCost, false)', code)
@@ -1260,6 +1260,22 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('3 + i, 116 + i % 2 * 18, 34 + i / 2 * 18', container)
         self.assertIn('tile.getFertilizerTicks()', gui)
         self.assertIn('tile.getWaterTank()', gui)
+
+    def test_cloche_visual_prediction(self):
+        stubs = list((ROOT / 'tests/cloche_visual_stubs').rglob('*.java'))
+        sources = [METAL / 'GardenClocheLogic.java', METAL / 'GardenClocheVisualState.java', ROOT / 'tests/GardenClocheVisualStateTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheVisualStateTest'], check=True)
+        tile = (METAL / 'TileEntityGardenCloche.java').read_text()
+        render = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGardenCloche.java').read_text()
+        self.assertIn('visual.tickClient()', tile)
+        self.assertIn('worldObj.spawnParticle("reddust"', tile)
+        self.assertIn('changed || completed ||', tile)
+        self.assertIn('if (descPacket) visual.read(', tile)
+        self.assertIn('nbt.removeTag("clocheVisualActive")', tile)
+        self.assertIn('tile.getVisualProgress(partialTicks)', render)
+        self.assertLess(render.index('renderSoil(cloche);'), render.index('renderPlant(cloche, partialTicks);'))
 
     def test_cloche_builtin_soil_rules(self):
         stubs = list((ROOT / 'tests/cloche_soil_stubs').rglob('*.java'))
@@ -1361,7 +1377,8 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('!owner.hasOwner()', tile)
         self.assertIn('owner.canInteract(stack.copy()', tile)
         self.assertIn('transferringOutput = true', tile)
-        self.assertIn('worldObj.isRemote || transferringOutput || isDummy()', tile)
+        self.assertIn('if (worldObj == null || isDummy()) return;', tile)
+        self.assertIn('if (transferringOutput) return;', tile)
         self.assertIn('finally { transferringOutput=false; }', tile)
         self.assertIn('worldObj.getTileEntity(x,y,z)==target', tile)
         self.assertIn('AutoWorkbenchItemOutput.transfer(', tile)
