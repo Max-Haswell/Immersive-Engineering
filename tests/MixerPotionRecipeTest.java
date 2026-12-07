@@ -34,7 +34,7 @@ public class MixerPotionRecipeTest {
   tag.setInteger("IEPotionMeta",-1);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
   tag.setInteger("IEPotionMeta",16);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
   tag.setInteger("IEPotionMeta",101);check(potion.getLocalizedName(new FluidStack(new Fluid("other"),1,tag)).equals("generic"));
-  check(MixerRecipe.getRecipes().size()>69 && BottlingMachineRecipe.recipes.size()==69);
+  check(MixerRecipe.getRecipes().size()>69 && BottlingMachineRecipe.recipes.size()==70);
   for(int i=1;i<=8;i++) {
    MixerRecipe r=output(100+i); BottlingMachineRecipe b=bottle(100+i);
    check(r.getFluidInput().tag.getInteger("IEPotionMeta")==16 && r.getFluidOutput().tag.getInteger("IEPotionMeta")==100+i);
@@ -90,7 +90,19 @@ public class MixerPotionRecipeTest {
   check(transition(splashSpeed,501|0x4000,new ItemStack(Items.fermented_spider_eye))!=null);
   check(transition(splashSpeed,201,new ItemStack(Items.redstone))==null);
   check(transition(output(103|0x4000).getFluidOutput(),203|0x4000,new ItemStack(Items.redstone))==null);
-  check(output(16|0x4000)==null); // No effects: no speculative splash recipe.
+  MixerRecipe splashAwkward=output(16|0x4000);
+  check(splashAwkward!=null && bottle(16|0x4000)!=null);
+  check(splashAwkward.plan(recipe.getFluidOutput(),new ItemStack[]{new ItemStack(Items.gunpowder)})!=null);
+  for(int i=1;i<=8;i++) {
+   ItemStack[] bases={new ItemStack(Items.sugar),new ItemStack(Items.magma_cream),new ItemStack(Items.speckled_melon),new ItemStack(Items.spider_eye),new ItemStack(Items.ghast_tear),new ItemStack(Items.blaze_powder),new ItemStack(Items.golden_carrot),new ItemStack(Items.fish,1,3)};
+   check(transition(splashAwkward.getFluidOutput(),(100+i)|0x4000,bases[i-1])!=null);
+  }
+  check(transition(splashAwkward.getFluidOutput(),108|0x4000,new ItemStack(Items.fish,1,0))==null);
+  MultiFluidTank awkwardTank=new MultiFluidTank(2000);awkwardTank.fill(splashAwkward.getFluidOutput(),true);
+  ItemStack[] awkwardItems={new ItemStack(Items.sugar)};Energy awkwardEnergy=new Energy();MixerProcess awkwardProcess=new MixerProcess();
+  for(int i=0;i<999;i++)check(awkwardProcess.tick(awkwardTank,awkwardEnergy,awkwardItems,true)==MixerProcess.Result.PROGRESSED);
+  check(awkwardProcess.tick(awkwardTank,awkwardEnergy,awkwardItems,true)==MixerProcess.Result.COMPLETED);
+  check(awkwardItems[0]==null && awkwardEnergy.value==0 && awkwardTank.getFluid().isFluidEqual(bottle(101|0x4000).fluid));
   MixerRecipe weakness=output(500);
   check(weakness!=null && weakness.getFluidInput().isFluidEqual(new FluidStack(FluidRegistry.WATER,1000)));
   check(bottle(500)!=null && output(800)!=null && bottle(800)!=null);

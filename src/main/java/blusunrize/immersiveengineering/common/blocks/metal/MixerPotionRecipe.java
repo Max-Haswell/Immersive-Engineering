@@ -139,10 +139,33 @@ public final class MixerPotionRecipe
         ItemStack powder=new ItemStack(Items.gunpowder);
         for (int source:new ArrayList<Integer>(bottled))
         {
+            if ((source&0x4000)!=0) continue;
             int splash=applyRaw(source,powder);
             if (splash<0 || (splash&0x4000)==0 || !sameSplashEffect(source,splash)) continue;
             MixerRecipe.addRecipe(potion(fluid,splash,1000),potion(fluid,source,1000),new Object[]{powder},6400);
             if (bottled.add(splash)) bottle(fluid,splash);
+        }
+        // Awkward has no effects, but vanilla permits converting it to splash.
+        // Require an exact flag-only change before allowing the eight known bases.
+        int splashAwkward=applyRaw(awkward,powder);
+        List<?> awkwardEffects=((ItemPotion)Items.potionitem).getEffects(awkward);
+        if (splashAwkward==(awkward|0x4000) && (awkwardEffects==null || awkwardEffects.isEmpty()))
+        {
+            List<?> splashEffects=((ItemPotion)Items.potionitem).getEffects(splashAwkward);
+            if (splashEffects==null || splashEffects.isEmpty())
+            {
+                MixerRecipe.addRecipe(potion(fluid,splashAwkward,1000),potion(fluid,awkward,1000),new Object[]{powder},6400);
+                if (bottled.add(splashAwkward)) bottle(fluid,splashAwkward);
+                for (ItemStack ingredient:ingredients)
+                {
+                    int base=apply(awkward,ingredient);
+                    int result=applyRaw(splashAwkward,ingredient);
+                    if (base<0 || !candidates.contains(base) || result!=(base|0x4000)
+                            || !sameSplashEffect(base,result)) continue;
+                    MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,splashAwkward,1000),new Object[]{ingredient},6400);
+                    if (bottled.add(result)) bottle(fluid,result);
+                }
+            }
         }
         // Vanilla may also apply modifiers after a potion has become splash.
         // Only register transformations whose splash flag and effects survive validation.
