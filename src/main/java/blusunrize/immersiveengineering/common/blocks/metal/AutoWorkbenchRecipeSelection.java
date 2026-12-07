@@ -14,7 +14,7 @@ public final class AutoWorkbenchRecipeSelection
 			ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, boolean enabled)
 	{ return tick(process,blueprint,index,inputs,output,energy,enabled,null); }
 
-	public static AutoWorkbenchProcess.Result tick(AutoWorkbenchProcess process, ItemStack blueprint, final int index,
+	public static AutoWorkbenchProcess.Result tick(AutoWorkbenchProcess process, final ItemStack blueprint, final int index,
 			ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, boolean enabled, final AutoWorkbenchProcess.Context context)
 	{
 		if (process == null) throw new IllegalArgumentException("Missing workbench process");
@@ -37,8 +37,12 @@ public final class AutoWorkbenchRecipeSelection
 						{ return context.capture(product,in,out,power,i); }
 						public boolean valid(AutoWorkbenchCompletionGuard guard,ItemStack product,ItemStack[] in,ItemStack[] out,IEnergyStorage power,int i,int expectedEnergy)
 						{
+							String[] currentCategories=((ItemEngineersBlueprint)blueprint.getItem()).getSubNames();
+							int currentMeta=blueprint.getItemDamage();
 							BlueprintCraftingRecipe[] now=BlueprintCraftingRecipe.findRecipes(category);
-							return i==index && now!=null && index<now.length && now[index]==selected
+							return currentCategories!=null && currentMeta>=0 && currentMeta<currentCategories.length
+									&& category.equals(currentCategories[currentMeta])
+									&& i==index && now!=null && index<now.length && now[index]==selected
 									&& selected.inputs==selectedInputs && selected.output==selectedOutput
 									&& context.valid(guard,product,in,out,power,i,expectedEnergy);
 						}

@@ -1,6 +1,7 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
 import java.util.Arrays;
+import java.util.ArrayList;
 import cofh.api.energy.IEnergyStorage;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -37,11 +38,45 @@ public final class AutoWorkbenchProcess
 		if (saved > 0 && saved < DURATION && tag.hasKey("fingerprint", 10))
 		{ progress = saved; fingerprint = (NBTTagCompound)tag.getCompoundTag("fingerprint").copy(); }
 	}
-	private static NBTTagCompound fingerprint(String category, int index, ItemStack output, ItemStack[] inputs, int[] plan)
+	/** Bounded, persisted description of the recipe, including ore alternatives. */
+	private static NBTTagCompound ingredientSignature(Object[] ingredients)
+	{
+		if (ingredients==null || ingredients.length==0 || ingredients.length>64) return null;
+		NBTTagCompound signature=new NBTTagCompound(); NBTTagList entries=new NBTTagList(); int count=0;
+		for (Object ingredient:ingredients)
+		{
+			NBTTagCompound entry=new NBTTagCompound(); NBTTagList choices=new NBTTagList();
+			if (ingredient instanceof ItemStack)
+			{
+				ItemStack stack=(ItemStack)ingredient;
+				if (stack.getItem()==null || stack.stackSize<=0) return null;
+				entry.setInteger("type",0); choices.appendTag(stack.writeToNBT(new NBTTagCompound())); count++;
+			}
+			else if (ingredient instanceof ArrayList && !((ArrayList<?>)ingredient).isEmpty())
+			{
+				entry.setInteger("type",1);
+				for (Object choice:(ArrayList<?>)ingredient)
+				{
+					if (++count>1024) return null;
+					if (choice instanceof ItemStack)
+					{
+						ItemStack stack=(ItemStack)choice; if (stack.getItem()==null) return null;
+						choices.appendTag(stack.writeToNBT(new NBTTagCompound()));
+					}
+				}
+			}
+			else return null;
+			if (count>1024) return null;
+			entry.setTag("choices",choices); entries.appendTag(entry);
+		}
+		signature.setTag("ingredients",entries); return signature;
+	}
+	private static NBTTagCompound fingerprint(String category, int index, ItemStack output, ItemStack[] inputs, int[] plan, NBTTagCompound recipeSignature)
 	{
 		NBTTagCompound result = new NBTTagCompound(); result.setString("category", category); result.setInteger("recipe", index);
 		result.setInteger("duration", DURATION); result.setInteger("energy", ENERGY); result.setIntArray("plan", plan);
 		result.setTag("output", output.writeToNBT(new NBTTagCompound()));
+		result.setTag("recipeInputs",recipeSignature.copy());
 		NBTTagList stacks = new NBTTagList();
 		for (int i = 0; i < inputs.length; i++) if (plan[i] > 0)
 		{
@@ -69,12 +104,14 @@ public final class AutoWorkbenchProcess
 		finally { ticking=false; }
 	}
 	private static boolean valid(Context context, AutoWorkbenchCompletionGuard guard, Object[] ingredients, int[] plan,
-			ItemStack product, ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, int index, int expectedEnergy)
+			ItemStack product, ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, int index, int expectedEnergy, NBTTagCompound signature)
 	{
-		if (context==null) return true; // Legacy standalone tests, never used by the tile.
+		if (signature==null || !signature.equals(ingredientSignature(ingredients))) return false;
+		if (context==null) return true; // Standalone mode does not check controller state.
 		if (!context.valid(guard,product,inputs,output,energy,index,expectedEnergy)) return false;
 		if (plan!=null && !Arrays.equals(plan,AutoWorkbenchIngredientPlan.plan(ingredients,inputs))) return false;
-		return context.valid(guard,product,inputs,output,energy,index,expectedEnergy);
+		return context.valid(guard,product,inputs,output,energy,index,expectedEnergy)
+				&& signature.equals(ingredientSignature(ingredients));
 	}
 	private Result tickInternal(String category, int recipeIndex, Object[] ingredients, ItemStack product,
 			ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, boolean enabled, Context context)
@@ -86,9 +123,11 @@ public final class AutoWorkbenchProcess
 		AutoWorkbenchCompletionGuard guard=context==null ? null : context.capture(product,inputs,output,energy,recipeIndex);
 		if (context!=null && guard==null) { reset(); return Result.RESET; }
 		int initialEnergy=context==null ? 0 : guard.getStoredEnergy();
-		if (!valid(context,guard,ingredients,null,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
+		NBTTagCompound signature=ingredientSignature(ingredients);
+		if (signature==null) return reset() ? Result.RESET : Result.IDLE;
+		if (!valid(context,guard,ingredients,null,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
 		int[] plan = AutoWorkbenchIngredientPlan.plan(ingredients, inputs);
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
 		if (plan == null) return reset() ? Result.RESET : Result.IDLE;
 		boolean hasContainer=false;
 		for (int i = 0; i < plan.length; i++) if (plan[i] > 0)
@@ -96,36 +135,37 @@ public final class AutoWorkbenchProcess
 			ItemStack probe=inputs[i].copy(); probe.stackSize=1;
 			if (probe.getItem().hasContainerItem(probe)) hasContainer=true;
 		}
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
 		if (hasContainer && context==null) return reset() ? Result.RESET : Result.IDLE;
 		ItemStack existing = output[0];
 		boolean outputFits=product.stackSize <= Math.min(64,product.getMaxStackSize()) && (existing == null || (existing.isItemEqual(product)
 				&& ItemStack.areItemStackTagsEqual(existing, product) && existing.stackSize > 0
 				&& (long)existing.stackSize+product.stackSize <= Math.min(64,Math.min(existing.getMaxStackSize(), product.getMaxStackSize()))));
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
-		if (!outputFits) return Result.PAUSED;
-		NBTTagCompound current = fingerprint(category, recipeIndex, product, inputs, plan);
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
+		NBTTagCompound current = fingerprint(category, recipeIndex, product, inputs, plan, signature);
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
 		boolean lostProgress = false;
 		if (!current.equals(fingerprint)) { lostProgress = progress > 0; progress = 0; fingerprint = current; }
+		if (!outputFits) return lostProgress ? Result.RESET : Result.PAUSED;
 		int cost = (int)(((long)ENERGY*(progress+1))/DURATION - ((long)ENERGY*progress)/DURATION);
 		boolean canPay=energy.extractEnergy(cost, true)==cost;
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
 		if (!canPay) return lostProgress ? Result.RESET : Result.PAUSED;
 		ItemStack[] finished=null; ItemStack finishedOutput=null;
 		if (progress+1==DURATION)
 		{
 			ItemStack[][] remainders=AutoWorkbenchRemainderResolver.resolve(inputs,plan);
-			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
 			if (remainders==null) { reset(); return Result.RESET; }
 			finished=AutoWorkbenchRemainderPlan.plan(inputs,plan,remainders);
-			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
 			if (finished==null) return lostProgress ? Result.RESET : Result.PAUSED;
 			finishedOutput=existing==null ? product.copy() : existing.copy();
 			if (existing!=null) finishedOutput.stackSize+=product.stackSize;
-			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy)) { reset(); return Result.RESET; }
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature)) { reset(); return Result.RESET; }
 		}
 		if (energy.extractEnergy(cost, false) != cost) { reset(); return Result.RESET; }
-		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy-cost)) { reset(); return Result.RESET; }
+		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy-cost,signature)) { reset(); return Result.RESET; }
 		progress++;
 		if (progress < DURATION) return Result.PROGRESSED;
 		System.arraycopy(finished,0,inputs,0,inputs.length); output[0]=finishedOutput;

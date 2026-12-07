@@ -115,6 +115,24 @@ public class AutoWorkbenchTileTest {
             machine.updateEntity();
             check(machine.getProgress()==0 && machine.getStoredEnergy()==256 && machine.getStackInSlot(17)==null);
         }
+        // Mutating a recipe definition in-place during a callback is detected even
+        // when the input still matches and the selected recipe object is unchanged.
+        World rwc=new World();final TileEntityAutoWorkbench[] pcs=create(rwc,2,false);final TileEntityAutoWorkbench pcm=pcs[13];
+        EntityPlayer pu=new EntityPlayer();pu.worldObj=rwc;final Object[] mutableInputs=new Object[1];
+        Item changingDefinition=new Item(){public boolean hasContainerItem(ItemStack stack){((ItemStack)mutableInputs[0]).energy=1;return false;}};
+        mutableInputs[0]=new ItemStack(changingDefinition);BlueprintCraftingRecipe pr=new BlueprintCraftingRecipe();pr.inputs=mutableInputs;pr.output=new ItemStack(product);
+        BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{pr};pcm.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));pcm.setInventorySlotContents(1,new ItemStack(changingDefinition));
+        check(pcm.selectRecipe(pu,0) && pcs[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+        pcm.updateEntity();check(pcm.getProgress()==0 && pcm.getStoredEnergy()==256 && pcm.getStackInSlot(17)==null);
+        // Blueprint category mappings can change independently of the blueprint stack.
+        World cw=new World();final TileEntityAutoWorkbench[] cs=create(cw,2,false);final TileEntityAutoWorkbench cm=cs[13];
+        EntityPlayer cu=new EntityPlayer();cu.worldObj=cw;
+        Item changingCategory=new Item(){public boolean hasContainerItem(ItemStack stack){ItemEngineersBlueprint.categories=new String[]{"other","bullet"};return false;}};
+        BlueprintCraftingRecipe cr=new BlueprintCraftingRecipe();cr.inputs=new Object[]{new ItemStack(changingCategory)};cr.output=new ItemStack(product);
+        BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{cr};cm.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));cm.setInventorySlotContents(1,new ItemStack(changingCategory));
+        check(cm.selectRecipe(cu,0) && cs[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+        cm.updateEntity();check(cm.getProgress()==0 && cm.getStoredEnergy()==256 && cm.getStackInSlot(17)==null);
+        ItemEngineersBlueprint.categories=new String[]{"bullet","other"};
         // Full operation including Forge callbacks and the real controller commit.
         for(int scenario=0;scenario<4;scenario++) {
             final int mode=scenario; World rw=new World();final TileEntityAutoWorkbench[] rp=create(rw,2,false);

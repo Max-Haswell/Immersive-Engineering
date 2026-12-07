@@ -48,6 +48,26 @@ public class AutoWorkbenchProcessTest {
         ItemStack one=new ItemStack(out,1){public int getMaxStackSize(){return 128;}};
         lo[0]=new ItemStack(out,64){public int getMaxStackSize(){return 128;}};
         check(limits.tick("bullet",0,lr,one,li,lo,le,true)==Result.PAUSED && le.value==256 && lo[0].stackSize==64);
+        // Progress must be tied to recipe contents, even when allocation and output remain identical.
+        AutoWorkbenchProcess signatures=new AutoWorkbenchProcess();ItemStack[] si={new ItemStack(a,2)}, so={null};
+        final ItemStack requirement=new ItemStack(a,2);Object[] sr={requirement};Energy se=new Energy(1000);
+        check(signatures.tick("bullet",0,sr,product,si,so,se,true)==Result.PROGRESSED);
+        so[0]=new ItemStack(out,64);requirement.energy=1;
+        check(signatures.tick("bullet",0,sr,product,si,so,se,true)==Result.RESET && signatures.getProgress()==0 && se.value==872);
+        so[0]=null;check(signatures.tick("bullet",0,sr,product,si,so,se,true)==Result.PROGRESSED && se.value==744);
+        java.util.ArrayList<ItemStack> choices=new java.util.ArrayList<ItemStack>();choices.add(new ItemStack(a));
+        Object[] oreRecipe={choices};AutoWorkbenchProcess ore=new AutoWorkbenchProcess();Energy oe=new Energy(1000);
+        check(ore.tick("bullet",0,oreRecipe,product,si,so,oe,true)==Result.PROGRESSED);
+        NBTTagCompound oreSaved=ore.writeToNBT();ore=new AutoWorkbenchProcess();ore.readFromNBT(oreSaved);
+        choices.add(new ItemStack(new Item()));oe.value=0;
+        check(ore.tick("bullet",0,oreRecipe,product,si,so,oe,true)==Result.RESET && ore.getProgress()==0);
+        for(int i=0;i<1024;i++)choices.add(new ItemStack(a));
+        check(ore.tick("bullet",0,oreRecipe,product,si,so,oe,true)==Result.IDLE);
+        final Object[] liveRecipe=new Object[1];
+        Item changingRecipe=new Item(){public boolean hasContainerItem(ItemStack stack){((ItemStack)liveRecipe[0]).energy++;return false;}};
+        liveRecipe[0]=new ItemStack(changingRecipe);ItemStack[] ci={new ItemStack(changingRecipe)};
+        AutoWorkbenchProcess cp=new AutoWorkbenchProcess();Energy ce=new Energy(256);
+        check(cp.tick("bullet",0,liveRecipe,product,ci,new ItemStack[]{null},ce,true)==Result.RESET && ce.value==256 && cp.getProgress()==0);
         final AutoWorkbenchProcess guarded=new AutoWorkbenchProcess();
         final ItemStack[] guardedInputs={new ItemStack(a,2)}, guardedOutput={null};
         final Object[] guardedRecipe={new ItemStack(a,2)};final ItemStack guardedProduct=new ItemStack(out,3);
