@@ -6,6 +6,7 @@ import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
 import cofh.api.energy.IEnergyStorage;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.fluids.FluidStack;
 
 /** Server-side processing logic. The owning tile must call this only on its server tick. */
@@ -15,6 +16,7 @@ public final class MixerProcess
 	private MixerRecipe recipe;
 	private FluidStack input;
 	private int[] plan;
+	private ItemStack[] reservedItems;
 	private int progress;
 	private NBTTagCompound pending;
 	private boolean ticking;
@@ -24,17 +26,27 @@ public final class MixerProcess
 	public int getProgress() { return progress; }
 	public boolean isTicking() { return ticking; }
 	public int getDuration() { return recipe == null ? 0 : recipe.getProcessTime(); }
-	public void reset() { recipe = null; input = null; plan = null; progress = 0; pending = null; }
+	public void reset() { recipe = null; input = null; plan = null; reservedItems = null; progress = 0; pending = null; }
 	private boolean hasPaidProgress() { return progress > 0 || pending != null; }
 	/** Persist paid progress with a recipe fingerprint; restoration is validated against live inputs. */
 	public NBTTagCompound writeToNBT()
 	{
 		if (pending != null) return (NBTTagCompound)pending.copy();
 		NBTTagCompound saved = new NBTTagCompound();
-		if (recipe == null || progress <= 0 || plan == null || input == null) return saved;
+		if (recipe == null || progress <= 0 || plan == null || input == null || reservedItems == null) return saved;
 		saved.setInteger("progress", progress);
 		saved.setInteger("energy", recipe.getEnergy());
 		saved.setIntArray("plan", plan);
+		saved.setInteger("itemFingerprintVersion",1);
+		NBTTagList itemList=new NBTTagList();
+		for (int i=0;i<reservedItems.length;i++) if (reservedItems[i]!=null)
+		{
+			NBTTagCompound entry=new NBTTagCompound();
+			entry.setInteger("slot",i);
+			entry.setTag("stack",reservedItems[i].writeToNBT(new NBTTagCompound()));
+			itemList.appendTag(entry);
+		}
+		saved.setTag("reservedItems",itemList);
 		saved.setTag("input", input.writeToNBT(new NBTTagCompound()));
 		saved.setTag("output", recipe.getFluidOutput().writeToNBT(new NBTTagCompound()));
 		return saved;
@@ -44,18 +56,54 @@ public final class MixerProcess
 		reset();
 		if (saved != null && saved.getInteger("progress") > 0) pending = (NBTTagCompound)saved.copy();
 	}
-	private boolean matchesPending(MixerRecipe candidate, FluidStack fluid, int[] consumption)
+	private boolean matchesPending(MixerRecipe candidate, FluidStack fluid, int[] consumption, ItemStack[] selectedItems)
 	{
 		if (pending == null) return false;
 		FluidStack savedInput = FluidStack.loadFluidStackFromNBT(pending.getCompoundTag("input"));
 		FluidStack savedOutput = FluidStack.loadFluidStackFromNBT(pending.getCompoundTag("output"));
 		FluidStack output = candidate.getFluidOutput();
 		int savedProgress = pending.getInteger("progress");
-		return savedProgress > 0 && savedProgress < candidate.getProcessTime()
+		return matchesSavedItems(pending,selectedItems) && savedProgress > 0 && savedProgress < candidate.getProcessTime()
 				&& pending.getInteger("energy") == candidate.getEnergy()
 				&& savedInput != null && savedInput.amount == fluid.amount && savedInput.isFluidEqual(fluid)
 				&& savedOutput != null && savedOutput.amount == output.amount && savedOutput.isFluidEqual(output)
 				&& Arrays.equals(pending.getIntArray("plan"), consumption);
+	}
+
+	/** Reject old or corrupt snapshots: paid progress must not follow replacement ingredients. */
+	private static boolean matchesSavedItems(NBTTagCompound saved, ItemStack[] expected)
+	{
+		if (saved.getInteger("itemFingerprintVersion")!=1 || !saved.hasKey("reservedItems",9)) return false;
+		NBTTagList list=saved.getTagList("reservedItems",10);
+		int count=0; for (ItemStack stack:expected) if (stack!=null) count++;
+		if (list.tagCount()!=count) return false;
+		boolean[] seen=new boolean[expected.length];
+		for (int i=0;i<list.tagCount();i++)
+		{
+			NBTTagCompound entry=list.getCompoundTagAt(i); int slot=entry.getInteger("slot");
+			if (!entry.hasKey("slot",3) || !entry.hasKey("stack",10) || slot<0 || slot>=expected.length || seen[slot] || expected[slot]==null) return false;
+			seen[slot]=true;
+			ItemStack savedStack=ItemStack.loadItemStackFromNBT(entry.getCompoundTag("stack"));
+			if (!ItemStack.areItemStacksEqual(savedStack,expected[slot])) return false;
+		}
+		return true;
+	}
+	private static ItemStack[] snapshotItems(ItemStack[] inventory,int[] used)
+	{
+		if (inventory.length!=used.length) return null;
+		ItemStack[] snapshot=new ItemStack[inventory.length];
+		for (int i=0;i<used.length;i++) if (used[i]>0)
+		{
+			if (inventory[i]==null || inventory[i].stackSize<used[i]) return null;
+			snapshot[i]=inventory[i].copy();
+		}
+		return snapshot;
+	}
+	private static boolean sameItems(ItemStack[] left,ItemStack[] right)
+	{
+		if (left==null || right==null || left.length!=right.length) return false;
+		for (int i=0;i<left.length;i++) if (!ItemStack.areItemStacksEqual(left[i],right[i])) return false;
+		return true;
 	}
 
 	/** The caller must mark the tile dirty after PROGRESSED or COMPLETED and sync as needed. */
@@ -90,12 +138,15 @@ public final class MixerProcess
 		}
 		if (!context.valid(inventory) || !guard.unchanged(tank,energy,inventory)) { reset(); return Result.RESET; }
 		if (selected == null) { boolean changed = hasPaidProgress(); reset(); return changed ? Result.RESET : Result.IDLE; }
+		ItemStack[] selectedItems=snapshotItems(inventory,selectedPlan);
+		if (selectedItems==null || !guard.unchanged(tank,energy,inventory)) { reset(); return Result.RESET; }
 		boolean lostProgress = false;
-		if (selected != recipe || input == null || !input.isFluidEqual(selectedInput) || !Arrays.equals(plan, selectedPlan))
+		if (selected != recipe || input == null || !input.isFluidEqual(selectedInput) || !Arrays.equals(plan, selectedPlan)
+				|| !sameItems(reservedItems,selectedItems))
 		{
-			int restoredProgress = matchesPending(selected, selectedInput, selectedPlan) ? pending.getInteger("progress") : 0;
+			int restoredProgress = matchesPending(selected, selectedInput, selectedPlan, selectedItems) ? pending.getInteger("progress") : 0;
 			lostProgress = hasPaidProgress() && restoredProgress == 0;
-			recipe = selected; input = selectedInput; plan = selectedPlan; progress = restoredProgress; pending = null;
+			recipe = selected; input = selectedInput; plan = selectedPlan; reservedItems = selectedItems; progress = restoredProgress; pending = null;
 		}
 		int duration = recipe.getProcessTime();
 		int totalEnergy = recipe.getEnergy();

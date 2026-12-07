@@ -103,6 +103,42 @@ public class MixerProcessTest {
         check(after.tick(reloadTank,reloadEnergy,reloadItems,true)==Result.COMPLETED && reloadEnergy.value==0);
         check(reloadItems[0]==null && reloadTank.getFluid().isFluidEqual(f("output",1)));
 
+        // Replacement by another valid Ore Dictionary alternative in the same slot
+        // must not inherit earlier paid progress, either live or across a reload.
+        Item oreA=new Item(),oreB=new Item();
+        net.minecraftforge.oredict.OreDictionary.getOres("fingerprintTest").add(new ItemStack(oreA));
+        net.minecraftforge.oredict.OreDictionary.getOres("fingerprintTest").add(new ItemStack(oreB));
+        MixerRecipe.addRecipe(f("fingerprintOut",4),f("fingerprintIn",4),new Object[]{"fingerprintTest"},8);
+        MultiFluidTank ft=new MultiFluidTank(8);ft.fill(f("fingerprintIn",4),true);
+        ItemStack[] fi={new ItemStack(oreA)};Energy fe=new Energy(100);MixerProcess fp=new MixerProcess();
+        check(fp.tick(ft,fe,fi,true)==Result.PROGRESSED && fp.tick(ft,fe,fi,true)==Result.PROGRESSED && fp.getProgress()==2);
+        NBTTagCompound fingerprintSaved=fp.writeToNBT();
+        fi[0]=new ItemStack(oreB);
+        check(fp.tick(ft,fe,fi,true)==Result.PROGRESSED && fp.getProgress()==1);
+        MixerProcess mismatch=new MixerProcess();mismatch.readFromNBT(fingerprintSaved);
+        check(mismatch.tick(ft,fe,fi,true)==Result.PROGRESSED && mismatch.getProgress()==1);
+        fi[0]=new ItemStack(oreA);MixerProcess match=new MixerProcess();match.readFromNBT(fingerprintSaved);
+        check(match.tick(ft,fe,fi,true)==Result.PROGRESSED && match.getProgress()==3);
+        fi[0].energy=7;
+        check(match.tick(ft,fe,fi,true)==Result.PROGRESSED && match.getProgress()==1);
+        fi[0].stackSize=2;
+        check(match.tick(ft,fe,fi,true)==Result.PROGRESSED && match.getProgress()==1);
+        fi[0].stackTagCompound=new NBTTagCompound();fi[0].stackTagCompound.setString("variant","A");
+        check(match.tick(ft,fe,fi,true)==Result.PROGRESSED && match.getProgress()==1);
+        check(match.tick(ft,fe,fi,true)==Result.PROGRESSED && match.getProgress()==2);
+        NBTTagCompound tagged=match.writeToNBT(); MixerProcess taggedReload=new MixerProcess();taggedReload.readFromNBT(tagged);
+        check(taggedReload.tick(ft,fe,fi,true)==Result.PROGRESSED && taggedReload.getProgress()==3);
+        fi[0].stackTagCompound.setString("variant","B"); MixerProcess changedTag=new MixerProcess();changedTag.readFromNBT(tagged);
+        check(changedTag.tick(ft,fe,fi,true)==Result.PROGRESSED && changedTag.getProgress()==1);
+        // Legacy NBT had no item fingerprint; reset it rather than guessing.
+        NBTTagCompound legacy=fingerprintSaved.copy();legacy.setInteger("itemFingerprintVersion",0);
+        fi[0]=new ItemStack(oreA);MixerProcess legacyProcess=new MixerProcess();legacyProcess.readFromNBT(legacy);
+        check(legacyProcess.tick(ft,fe,fi,true)==Result.PROGRESSED && legacyProcess.getProgress()==1);
+        NBTTagCompound corruptItems=fingerprintSaved.copy();corruptItems.setTag("reservedItems",new net.minecraft.nbt.NBTTagList());
+        MixerProcess brokenItems=new MixerProcess();brokenItems.readFromNBT(corruptItems);
+        check(brokenItems.tick(ft,fe,fi,true)==Result.PROGRESSED && brokenItems.getProgress()==1);
+        check(ft.getFluidAmount()==4 && fi[0].stackSize==1);
+
         MultiFluidTank changed = new MultiFluidTank(8); changed.fill(f("water",4),true);
         ItemStack[] changedItems={new ItemStack(clay,1),new ItemStack(clay,1)};
         MixerProcess invalid = new MixerProcess(); invalid.readFromNBT(saved); Energy fresh=new Energy(5);
