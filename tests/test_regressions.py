@@ -1339,6 +1339,16 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('Math.max(0, Math.min(MAX_PROGRESS, value))', tile)
         self.assertIn('seed.stackSize <= 0', tile)
 
+    def test_cloche_harvestcraft_recipes(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java')) + list((ROOT / 'tests/cloche_harvest_stubs').rglob('*.java'))
+        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'client/nei/NEIGardenClocheHandler.java', base / 'common/util/compat/GardenClocheHarvestCraft.java', ROOT / 'tests/GardenClocheHarvestCraftTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheHarvestCraftTest'], check=True)
+        helper = (base / 'common/util/compat/HarvestCraftHelper.java').read_text()
+        self.assertIn('GardenClocheHarvestCraft.registerCrops()', helper)
+
     def test_cloche_nei_recipe_discovery(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java'))

@@ -14,3 +14,5 @@
 Текстуры жидкости зелья перенесены из Immersive Engineering 1.12.2; рецепт смесителя и розлив адаптированы к метаданным зелий 1.7.10 по мотивам `MixerPotionHelper` оригинала.
 
 Геометрия анимированных частей автоверстака и исходные кривые движения основаны на [Immersive Engineering 1.12.2](https://github.com/BluSunrize/ImmersiveEngineering/tree/e7563329ddc61589ba552c17fc86e2a6e36fb408), автор BluSunrize; геометрия подготовлена для загрузчика Forge 1.7.10. Путь одного визуального ингредиента также адаптирован из рендерера 1.12.2.
+
+Интеграция культур HarvestCraft для клоша самостоятельно адаптирована по мотивам [интеграции IE 1.12.2](https://github.com/BluSunrize/ImmersiveEngineering/blob/e7563329ddc61589ba552c17fc86e2a6e36fb408/src/main/java/blusunrize/immersiveengineering/common/util/compat/HarvestcraftHelper.java). Названия регистраций и ограничения почвы сверены с [исходниками Pam’s HarvestCraft 1.7.10g](https://github.com/BlooBeuts/harvestcraft/tree/2eb88b3c5402059f86068e8ac06c3fe32af83462); код или ресурсы HarvestCraft не включены.

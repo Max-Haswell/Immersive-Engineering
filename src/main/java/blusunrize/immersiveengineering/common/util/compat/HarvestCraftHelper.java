@@ -11,7 +11,7 @@ public class HarvestCraftHelper extends IECompatModule
 	public void preInit()
 	{
 	}
-	
+
 	@Override
 	public void init()
 	{
@@ -23,5 +23,6 @@ public class HarvestCraftHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		GardenClocheHarvestCraft.registerCrops();
 	}
 }
