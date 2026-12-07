@@ -16,7 +16,7 @@ public class MixerMineTweakerTest {
  static class Liquid implements ILiquidStack {FluidStack f;Liquid(String name){f=new FluidStack(name,500,"");}public FluidStack getFluid(){return f;} }
  static class Stack implements IItemStack {ItemStack stack;Stack(ItemStack s){stack=s;}public ItemStack getStack(){return stack;}public int getAmount(){return stack.stackSize;} }
  static class Ore implements IOreDictEntry {public String getName(){return "sand";}public int getAmount(){return 1;} }
- static class Energy implements IEnergyStorage {public int receiveEnergy(int n,boolean s){return 0;}public int extractEnergy(int n,boolean s){return n;}public int getEnergyStored(){return 100000;}public int getMaxEnergyStored(){return 100000;} }
+ static class Energy implements IEnergyStorage {int value=100000;public int receiveEnergy(int n,boolean s){return 0;}public int extractEnergy(int n,boolean s){int used=Math.min(n,value);if(!s)value-=used;return used;}public int getEnergyStored(){return value;}public int getMaxEnergyStored(){return 100000;} }
  public static void main(String[] args){
   Item a=new Item(),sand=new Item();OreDictionary.getOres("sand").add(new ItemStack(sand));
   FluidStack water=new FluidStack("water",500,""), concrete=new FluidStack("concrete",500,"");
