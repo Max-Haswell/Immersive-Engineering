@@ -3,22 +3,48 @@ package blusunrize.immersiveengineering.client.render;
 
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench;
+import blusunrize.immersiveengineering.common.blocks.metal.AutoWorkbenchVisualState;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.client.model.obj.WavefrontObject;
 import org.lwjgl.opengl.GL11;
 
-/** Static preview of the complete multiblock; moving parts are not animated yet. */
+/** Partial animated 1.7.10 model; item display and the upstream queue are not implemented. */
 public final class TileRenderAutoWorkbench extends TileEntitySpecialRenderer
 {
 	private static final WavefrontObject NORMAL=ClientUtils.getModel("immersiveengineering:models/auto_workbench/auto_workbench_legacy.obj");
 	private static final WavefrontObject MIRRORED=ClientUtils.getModel("immersiveengineering:models/auto_workbench/auto_workbench_mirrored_legacy.obj");
-	static void renderModel(boolean mirrored)
+	private static final WavefrontObject ANIMATED=ClientUtils.getModel("immersiveengineering:models/auto_workbench/auto_workbench_animated_legacy.obj");
+	static void renderModel(boolean mirrored) { renderModel(mirrored,0,false); }
+	static void renderModel(boolean mirrored,float frame,boolean blueprint)
 	{
 		WavefrontObject model=mirrored ? MIRRORED : NORMAL;
 		ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_multiblock_autoworkbench.png"); model.renderOnly("workbench_triangles","workbench_quads");
 		ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_multiblock_assembler.png"); model.renderOnly("assembler_triangles","assembler_quads");
 		ClientUtils.bindTexture("immersiveengineering:textures/blocks/auto_workbench_conveyor_static.png"); model.renderOnly("conveyor_triangles","conveyor_quads");
+		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_TEXTURE_BIT);
+		GL11.glPushMatrix();
+		try
+		{
+			// Static mirrored model reflects the local X axis around x=0.5.
+			if (mirrored) { GL11.glTranslated(1,0,0); GL11.glScaled(-1,1,1); GL11.glDisable(GL11.GL_CULL_FACE); }
+			ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_multiblock_autoworkbench.png");
+			GL11.glPushMatrix();
+			try { GL11.glTranslatef(0,AutoWorkbenchVisualState.lift(frame),0); ANIMATED.renderOnly("lift_quads"); }
+			finally { GL11.glPopMatrix(); }
+			GL11.glPushMatrix();
+			try { GL11.glTranslated(.5,0,.5); GL11.glRotatef(AutoWorkbenchVisualState.drill(frame),0,1,0); GL11.glTranslated(-.5,0,-.5); ANIMATED.renderOnly("drill_quads"); }
+			finally { GL11.glPopMatrix(); }
+			float press=AutoWorkbenchVisualState.press(frame);
+			GL11.glPushMatrix();
+			try { GL11.glTranslated(1.5,1.375,.5); GL11.glRotatef(press*90,1,0,0); GL11.glTranslated(-1.5,-1.375,-.5); ANIMATED.renderOnly("press_quads"); }
+			finally { GL11.glPopMatrix(); }
+			GL11.glPushMatrix();
+			try { GL11.glTranslatef(0,press*.0625f,0); ANIMATED.renderOnly("pressLift_quads"); }
+			finally { GL11.glPopMatrix(); }
+			if (blueprint) { ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_multiblock_autoworkbench_blueprint.png"); ANIMATED.renderOnly("blueprint_quads"); }
+		}
+		finally { GL11.glPopMatrix(); GL11.glPopAttrib(); }
 	}
 	@Override public void renderTileEntityAt(TileEntity tile,double x,double y,double z,float partialTicks)
 	{
@@ -39,7 +65,8 @@ public final class TileRenderAutoWorkbench extends TileEntitySpecialRenderer
 				GL11.glRotatef(workbench.facing==3 ? 180 : workbench.facing==4 ? 90 : workbench.facing==5 ? -90 : 0,0,1,0);
 				GL11.glTranslated(-.5,0,-.5);
 			}
-			GL11.glColor4f(1,1,1,1); renderModel(workbench.formed && workbench.mirrored);
+			GL11.glColor4f(1,1,1,1); renderModel(workbench.formed && workbench.mirrored,
+					workbench.formed ? workbench.getVisualFrame(partialTicks) : 0, workbench.formed && workbench.getStackInSlot(0)!=null);
 		}
 		finally { GL11.glPopAttrib(); GL11.glPopMatrix(); }
 	}

@@ -29,6 +29,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private ItemStack[] inventory = new ItemStack[18];
 	private final EnergyStorage energy = new EnergyStorage(32000, 256, 256);
 	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
+	private final AutoWorkbenchVisualState visual = new AutoWorkbenchVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private boolean transferringOutput, updating, selectingRecipe;
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
@@ -80,16 +81,24 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		}
 		return true;
 	}
+	/** Only visual timing is synchronized; it is not stored with paid progress. */
+	private void updateVisual(boolean active)
+	{
+		if (visual.updateServer(active,process.getProgress())) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
+	}
+	public float getVisualFrame(float partialTicks) { return visual.frame(partialTicks); }
 	@Override public void updateEntity()
 	{
-		if (worldObj == null || worldObj.isRemote || updating || selectingRecipe || transferringOutput || manualCharge.isActive() || process.isTicking() || controller()!=this) return;
+		if (worldObj == null) return;
+		if (worldObj.isRemote) { if (formed && pos==MASTER) visual.tickClient(); return; }
+		if (updating || selectingRecipe || transferringOutput || manualCharge.isActive() || process.isTicking() || controller()!=this) return;
 		updating=true;
 		try
 		{
-		if (!hasIntactStructure()) return;
+		if (!hasIntactStructure()) { updateVisual(false); return; }
 		// A target may write and then throw. Keep any reservation; never refund it.
-		try { pushOutput(); } catch (RuntimeException failedTransfer) { return; }
-		if (controller()!=this || !hasIntactStructure()) return;
+		try { pushOutput(); } catch (RuntimeException failedTransfer) { updateVisual(false); return; }
+		if (controller()!=this || !hasIntactStructure()) { updateVisual(false); return; }
 		final int[] redstone=partOffset(REDSTONE_PORT,facing,mirrored);
 		ItemStack[] inputs=Arrays.copyOfRange(inventory,1,17), out={inventory[17]};
 		AutoWorkbenchProcess.Result result=AutoWorkbenchRecipeSelection.tick(process,inventory[0],selectedRecipe,inputs,out,energy,
@@ -111,6 +120,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 			System.arraycopy(inputs,0,inventory,1,16); inventory[17]=out[0];
 			worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
 		}
+		updateVisual(result==AutoWorkbenchProcess.Result.PROGRESSED);
 		if (result==AutoWorkbenchProcess.Result.RESET || result==AutoWorkbenchProcess.Result.PROGRESSED || result==AutoWorkbenchProcess.Result.COMPLETED) markDirty();
 		}
 		finally { updating=false; }
@@ -291,6 +301,8 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		// Reject before super or any local field changes. Parts share the controller's guard.
 		checkNbtLoadAllowed();
 		super.readCustomNBT(nbt,descPacket); setOriginalTileData(nbt.hasKey("workbenchOriginalTile",10) ? nbt.getCompoundTag("workbenchOriginalTile") : null); facing=nbt.getInteger("facing"); if(facing<2 || facing>5) facing=2;
+		if (descPacket) visual.receive(nbt.getBoolean("workbenchVisualActive"),nbt.getInteger("workbenchVisualProgress"));
+		else visual.receive(false,0);
 		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
 		if (selectedRecipe < -1 || selectedRecipe >= 32766) selectedRecipe=-1;
 		energy.readFromNBT(nbt); energy.setEnergyStored(energy.getEnergyStored());
@@ -304,6 +316,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.writeCustomNBT(nbt,descPacket); nbt.setInteger("facing",facing); nbt.setInteger("selectedRecipe",selectedRecipe);
+		if (descPacket) { nbt.setBoolean("workbenchVisualActive",visual.isActive()); nbt.setInteger("workbenchVisualProgress",visual.getProgress()); }
 		if (originalTileData!=null) nbt.setTag("workbenchOriginalTile",originalTileData.copy());
 		energy.writeToNBT(nbt); nbt.setTag("inventory",Utils.writeInventory(inventory));
 		if (!descPacket)
@@ -318,22 +331,27 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		TileEntityAutoWorkbench m=controller();
 		return m!=null && !m.updating && !m.selectingRecipe && !m.process.isTicking() && !m.transferringOutput && !m.manualCharge.isActive();
 	}
+	private void inventoryChanged(int slot)
+	{
+		markDirty();
+		if (slot==0 && worldObj!=null && !worldObj.isRemote) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
+	}
 	@Override public int getSizeInventory() { return controller()==null ? 0 : 18; }
 	@Override public ItemStack getStackInSlot(int slot) { TileEntityAutoWorkbench m=controller(); return m!=null && slot>=0 && slot<18 ? m.inventory[slot] : null; }
 	@Override public ItemStack decrStackSize(int slot, int count)
 	{
 		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || !canModifyInventory() || stack==null || count<=0) return null;
 		ItemStack result; if(count>=stack.stackSize) { result=stack; m.inventory[slot]=null; } else result=stack.splitStack(count);
-		m.markDirty(); return result;
+		m.inventoryChanged(slot); return result;
 	}
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
 	{
-		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || !canModifyInventory()) return null; if(stack!=null) { m.inventory[slot]=null; m.markDirty(); } return stack;
+		TileEntityAutoWorkbench m=controller(); ItemStack stack=getStackInSlot(slot); if(m==null || !canModifyInventory()) return null; if(stack!=null) { m.inventory[slot]=null; m.inventoryChanged(slot); } return stack;
 	}
 	@Override public void setInventorySlotContents(int slot, ItemStack stack)
 	{
 		TileEntityAutoWorkbench m=controller(); if(m==null || !canModifyInventory() || slot<0 || slot>=18) return;
-		m.inventory[slot]=stack; if(stack!=null && stack.stackSize>64) stack.stackSize=64; m.markDirty();
+		m.inventory[slot]=stack; if(stack!=null && stack.stackSize>64) stack.stackSize=64; m.inventoryChanged(slot);
 	}
 	@Override public String getInventoryName() { return "container.ImmersiveEngineering.autoWorkbench"; }
 	@Override public boolean hasCustomInventoryName() { return false; }

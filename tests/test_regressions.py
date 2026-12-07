@@ -61,6 +61,11 @@ class RegressionChecks(unittest.TestCase):
         self.assertEqual(pane.strip(), module.PANE)
         self.assertEqual(sorted(line for line in original.splitlines() if line.startswith('f ')),
                          sorted(line for line in converted.splitlines() if line.startswith('f ')))
+        self.assertEqual([line for line in original.splitlines() if line.startswith(('v ', 'vt ', 'vn '))],
+                         [line for line in converted.splitlines() if line.startswith(('v ', 'vt ', 'vn '))])
+        with self.assertRaises(ValueError): module.convert('o unexpected\nv 0 0 0\nf 1 1 1')
+        with self.assertRaises(ValueError): module.convert('v 0 0 0\nf 1 1 1')
+        with self.assertRaises(ValueError): module.convert('o lift\nv 0 0 0\nf 1 1 1 1 1')
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render'
         sources = list((ROOT / 'tests/shield_render_stubs').rglob('*.java')) + [root / 'ItemRenderEngineersShield.java', ROOT / 'tests/ShieldRendererTest.java']
         with tempfile.TemporaryDirectory() as output:
@@ -367,11 +372,43 @@ class RegressionChecks(unittest.TestCase):
         energy = root / 'cofh/api/energy'
         sources = [energy / name for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
         sources += [root / 'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java', root / 'blusunrize/immersiveengineering/common/blocks/multiblocks/AutoWorkbenchLayout.java']
-        sources += [root / ('blusunrize/immersiveengineering/common/blocks/metal/' + name) for name in ('AutoWorkbenchIngredientPlan.java', 'AutoWorkbenchCompletionGuard.java', 'MixerRemainderPlan.java', 'MixerRemainderResolver.java', 'AutoWorkbenchRemainderPlan.java', 'AutoWorkbenchRemainderResolver.java', 'AutoWorkbenchProcess.java', 'AutoWorkbenchRecipeSelection.java', 'MixerChargeItem.java', 'GuardedManualCharge.java', 'AutoWorkbenchItemOutput.java', 'TileEntityAutoWorkbench.java')]
+        sources += [root / ('blusunrize/immersiveengineering/common/blocks/metal/' + name) for name in ('AutoWorkbenchIngredientPlan.java', 'AutoWorkbenchCompletionGuard.java', 'AutoWorkbenchVisualState.java', 'MixerRemainderPlan.java', 'MixerRemainderResolver.java', 'AutoWorkbenchRemainderPlan.java', 'AutoWorkbenchRemainderResolver.java', 'AutoWorkbenchProcess.java', 'AutoWorkbenchRecipeSelection.java', 'MixerChargeItem.java', 'GuardedManualCharge.java', 'AutoWorkbenchItemOutput.java', 'TileEntityAutoWorkbench.java')]
         sources.append(ROOT / 'tests/AutoWorkbenchTileTest.java')
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'AutoWorkbenchTileTest'], check=True)
+
+    def test_auto_workbench_visual_timing(self):
+        source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/metal/AutoWorkbenchVisualState.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source), str(ROOT / 'tests/AutoWorkbenchVisualStateTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'AutoWorkbenchVisualStateTest'], check=True)
+
+    def test_auto_workbench_animated_geometry(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location('prepare_autoworkbench_animation', ROOT / 'tools/prepare_autoworkbench_animation.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        models = ROOT / 'src/main/resources/assets/immersiveengineering/models/auto_workbench'
+        original = (models / 'auto_workbench_animated.obj').read_text()
+        converted = (models / 'auto_workbench_animated_legacy.obj').read_text()
+        self.assertEqual(module.convert(original), converted)
+        self.assertEqual(sorted(line for line in original.splitlines() if line.startswith('f ')),
+                         sorted(line for line in converted.splitlines() if line.startswith('f ')))
+        self.assertEqual([line for line in original.splitlines() if line.startswith(('v ', 'vt ', 'vn '))],
+                         [line for line in converted.splitlines() if line.startswith(('v ', 'vt ', 'vn '))])
+        with self.assertRaises(ValueError): module.convert('o unexpected\nv 0 0 0\nf 1 1 1')
+        with self.assertRaises(ValueError): module.convert('v 0 0 0\nf 1 1 1')
+        with self.assertRaises(ValueError): module.convert('o lift\nv 0 0 0\nf 1 1 1 1 1')
+        for group in ('lift', 'drill', 'press', 'pressLift', 'blueprint'):
+            self.assertIn('o ' + group + '_quads', converted)
+        render = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderAutoWorkbench.java').read_text()
+        for group in ('lift', 'drill', 'press', 'pressLift', 'blueprint'):
+            self.assertIn('renderOnly("' + group + '_quads")', render)
+        self.assertIn('workbench.getVisualFrame(partialTicks)', render)
+        self.assertIn('GL11.glScaled(-1,1,1)', render)
+        self.assertIn('workbench.getStackInSlot(0)!=null', render)
+        self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/metal_multiblock_autoworkbench_blueprint.png').is_file())
 
     def test_auto_workbench_gui_mutation(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui'

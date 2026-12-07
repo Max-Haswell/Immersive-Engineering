@@ -105,6 +105,39 @@ public class AutoWorkbenchTileTest {
             check(result==(mode==0) && m.getSelectedRecipe()==(mode==0?0:-1) && m.canModifyInventory());
         }
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
+        // Visual timing is network-only: sync start/pause/reset and snapshot on chunk load.
+        World vw=new World();TileEntityAutoWorkbench[] vp=create(vw,2,false);TileEntityAutoWorkbench vm=vp[13];
+        EntityPlayer vu=new EntityPlayer();vu.worldObj=vw;int beforeBlueprint=vw.updates;
+        vm.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));check(vw.updates==beforeBlueprint+1);
+        vm.setInventorySlotContents(1,new ItemStack(ingredient,2));check(vm.selectRecipe(vu,0));
+        check(vp[9].receiveEnergy(ForgeDirection.NORTH,512,false)==256); // port limit
+        int beforeAnimation=vw.updates;vm.updateEntity();check(vw.updates==beforeAnimation+1);
+        NBTTagCompound visualPacket=new NBTTagCompound();vm.writeCustomNBT(visualPacket,true);
+        check(visualPacket.getBoolean("workbenchVisualActive") && visualPacket.getInteger("workbenchVisualProgress")==1);
+        World clientWorld=new World();clientWorld.isRemote=true;TileEntityAutoWorkbench client=create(clientWorld,2,false)[13];
+        client.readCustomNBT(visualPacket,true);check(client.getVisualFrame(0)==1);client.updateEntity();check(client.getVisualFrame(0)==2);
+        vm.updateEntity();check(vw.updates==beforeAnimation+1); // regular progress sends no packet
+        vw.powered=true;vm.updateEntity();NBTTagCompound pausedPacket=new NBTTagCompound();vm.writeCustomNBT(pausedPacket,true);
+        check(!pausedPacket.getBoolean("workbenchVisualActive") && pausedPacket.getInteger("workbenchVisualProgress")==2);
+        client.readCustomNBT(pausedPacket,true);client.updateEntity();check(client.getVisualFrame(.5f)==2);
+        NBTTagCompound disk=new NBTTagCompound();vm.writeCustomNBT(disk,false);check(!disk.hasKey("workbenchVisualActive"));
+        World diskWorld=new World();TileEntityAutoWorkbench diskTile=create(diskWorld,2,false)[13];diskTile.readCustomNBT(disk,false);
+        check(diskTile.getVisualFrame(0)==0 && diskTile.getProgress()==2);
+        vw.powered=false;vm.updateEntity();check(vm.getProgress()==2); // no RF: remains paused
+        vm.setInventorySlotContents(0,null);check(vw.updates>beforeAnimation+1);
+        // Network timing and blueprint visibility work from every oriented/mirrored controller.
+        for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
+            World serverWorld=new World();TileEntityAutoWorkbench[] sides=create(serverWorld,facing,mirror);TileEntityAutoWorkbench server=sides[13];
+            EntityPlayer user=new EntityPlayer();user.worldObj=serverWorld;
+            server.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));server.setInventorySlotContents(1,new ItemStack(ingredient,2));
+            check(server.selectRecipe(user,0) && sides[9].receiveEnergy(ForgeDirection.NORTH,128,false)==128);server.updateEntity();
+            NBTTagCompound description=new NBTTagCompound();server.writeCustomNBT(description,true);
+            World remoteWorld=new World();remoteWorld.isRemote=true;TileEntityAutoWorkbench[] remoteParts=create(remoteWorld,facing,mirror);
+            remoteParts[13].readCustomNBT(description,true);check(remoteParts[13].getVisualFrame(0)==1 && remoteParts[13].getStackInSlot(0)!=null);
+            remoteParts[9].updateEntity();check(remoteParts[9].getVisualFrame(0)==0);
+            int notified=serverWorld.updates;check(sides[9].decrStackSize(0,1)!=null && serverWorld.updates==notified+1);
+            server.writeCustomNBT(description,true);remoteParts[13].readCustomNBT(description,true);check(remoteParts[13].getStackInSlot(0)==null);
+        }
         // Item callbacks must not re-enter the tick, inventory API, recipe selection or RF port.
         World guardedWorld=new World(); final TileEntityAutoWorkbench[] guardedParts=create(guardedWorld,2,false);
         final TileEntityAutoWorkbench guardedMaster=guardedParts[13];final EntityPlayer guardedPlayer=new EntityPlayer();guardedPlayer.worldObj=guardedWorld;
