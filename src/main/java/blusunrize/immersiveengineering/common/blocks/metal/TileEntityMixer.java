@@ -96,6 +96,22 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		});
 	}
 
+	/** Explicit extraction from the upper fluid layer into the selected bottle. */
+	public boolean fillHeldPotion(final EntityPlayer player)
+	{
+		if (!canSwitchMode(player,-1,-1,0)) return false;
+		final TileEntityMixer m=controller();
+		if (m==null || m.transferringFluid || m.manualCharge.isActive() || m.process.isTicking()) return false;
+		return m.potionTransfer.fillBottle(m.tank,IEContent.fluidMixerPotion,new MixerManualPotionTransfer.Context() {
+			public boolean allowed() { return controller()==m && !m.transferringFluid && !m.manualCharge.isActive()
+					&& !m.process.isTicking() && canSwitchMode(player,-1,-1,0); }
+			public int selectedSlot() { return player.inventory.currentItem; }
+			public ItemStack held() { return player.getHeldItem(); }
+			public void replace(int slot,ItemStack stack) { player.inventory.setInventorySlotContents(slot,stack); player.inventory.markDirty(); }
+			public void changed() { m.syncTank(); }
+		});
+	}
+
 	public boolean toggleOutputAllFluids(EntityPlayer player)
 	{
 		if (!canSwitchMode(player, -1, -1, 0)) return false;

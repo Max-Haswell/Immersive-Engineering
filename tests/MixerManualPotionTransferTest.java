@@ -35,6 +35,29 @@ public class MixerManualPotionTransferTest {
   check(!transfer.transfer(tank,potion,blocked) && blocked.held.getItem()==Items.glass_bottle && tank.getFluidAmount()==750);
   Ctx changedSlot=new Ctx(bottle(101));changedSlot.onReplace=new Runnable(){public void run(){changedSlot.held.stackSize=3;}};
   check(!transfer.transfer(tank,potion,changedSlot) && tank.getFluidAmount()==750);
+  // The reverse action always draws the top layer, not an eligible lower layer.
+  MultiFluidTank source=new MultiFluidTank(1000);source.fill(new FluidStack(potion,500,tag),true);source.fill(new FluidStack(FluidRegistry.WATER,250),true);
+  Ctx empty=new Ctx(new ItemStack(Items.glass_bottle));check(transfer.fillBottle(source,potion,empty));
+  check(empty.held.getItem()==Items.potionitem && empty.held.getItemDamage()==0 && source.getFluidAmount()==500 && empty.changed==1);
+  empty=new Ctx(new ItemStack(Items.glass_bottle));check(transfer.fillBottle(source,potion,empty));
+  check(empty.held.getItemDamage()==101 && source.getFluidAmount()==250 && source.getFluid().tag.getInteger("IEPotionMeta")==101);
+  empty=new Ctx(new ItemStack(Items.glass_bottle,2));check(!transfer.fillBottle(source,potion,empty) && source.getFluidAmount()==250);
+  empty=new Ctx(new ItemStack(Items.glass_bottle));empty.held.stackTagCompound=new NBTTagCompound();
+  check(!transfer.fillBottle(source,potion,empty) && source.getFluidAmount()==250);
+  MultiFluidTank shortTank=new MultiFluidTank(1000);shortTank.fill(new FluidStack(FluidRegistry.WATER,249),true);
+  empty=new Ctx(new ItemStack(Items.glass_bottle));check(!transfer.fillBottle(shortTank,potion,empty) && shortTank.getFluidAmount()==249);
+  MultiFluidTank unknown=new MultiFluidTank(1000);NBTTagCompound bad=new NBTTagCompound();bad.setInteger("IEPotionMeta",999);
+  unknown.fill(new FluidStack(potion,250,bad),true);empty=new Ctx(new ItemStack(Items.glass_bottle));
+  check(!transfer.fillBottle(unknown,potion,empty) && unknown.getFluidAmount()==250);
+  MultiFluidTank mixed=new MultiFluidTank(1000);mixed.fill(new FluidStack(FluidRegistry.WATER,250),true);mixed.fill(new FluidStack(new Fluid("oil"),250),true);
+  empty=new Ctx(new ItemStack(Items.glass_bottle));check(!transfer.fillBottle(mixed,potion,empty) && mixed.getFluidAmount()==500);
+  final Ctx deniedAfter=new Ctx(new ItemStack(Items.glass_bottle));final int[] calls={0};
+  deniedAfter.onAllowed=new Runnable(){public void run(){if(++calls[0]==3)deniedAfter.permitted=false;}};
+  check(!transfer.fillBottle(source,potion,deniedAfter) && source.getFluidAmount()==0 && deniedAfter.changed==1 && deniedAfter.held.getItem()==Items.glass_bottle);
+  MultiFluidTank reentrantTank=new MultiFluidTank(500);reentrantTank.fill(new FluidStack(FluidRegistry.WATER,250),true);
+  final Ctx nestedFill=new Ctx(new ItemStack(Items.glass_bottle));final boolean[] inner={true};
+  nestedFill.onReplace=new Runnable(){public void run(){inner[0]=transfer.fillBottle(reentrantTank,potion,nestedFill);}};
+  check(transfer.fillBottle(reentrantTank,potion,nestedFill) && !inner[0] && reentrantTank.getFluidAmount()==0);
   Ctx throwsDuringReplace=new Ctx(bottle(101));throwsDuringReplace.onReplace=new Runnable(){public void run(){throw new IllegalStateException();}};
   check(!transfer.transfer(tank,potion,throwsDuringReplace) && tank.getFluidAmount()==750 && !transfer.isActive());
  }

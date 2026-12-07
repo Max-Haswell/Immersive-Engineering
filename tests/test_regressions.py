@@ -522,7 +522,10 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('m.process.isTicking()',tile)
         self.assertIn('m.potionTransfer.isActive()',tile)
         self.assertIn('player.openContainer != this',container)
-        self.assertIn('button == 3 && tile.emptyHeldPotion(player)',container)
+        self.assertIn('button == 3) return tile.emptyHeldPotion(player)',container)
+        self.assertIn('button == 4 && tile.fillHeldPotion(player)',container)
+        self.assertIn('canSwitchMode(player,-1,-1,0)',tile)
+        self.assertIn('potionTransfer.fillBottle',tile)
 
     def test_mixer_potion_recipe(self):
         root = ROOT / 'src/main/java'

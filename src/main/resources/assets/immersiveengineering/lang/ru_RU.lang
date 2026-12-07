@@ -1104,3 +1104,5 @@ fluid.immersiveengineering_potion=Жидкое зелье
 fluid.immersiveengineering_potion.variant=Жидкое зелье: %s
 
 desc.ImmersiveEngineering.mixerEmptyPotion=Перелить выбранную бутылку воды или известного зелья в смеситель (250 мБ)
+
+desc.ImmersiveEngineering.mixerFillPotion=Наполнить выбранную стеклянную бутылку из верхнего слоя смесителя (250 мБ)

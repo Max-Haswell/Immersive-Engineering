@@ -31,10 +31,11 @@ public final class GuiMixer extends GuiContainer
 		buttonList.add(fluidMode);
 		buttonList.add(new GuiButton(2, guiLeft+53, guiTop+62, 23, 18, "+RF"));
 		buttonList.add(new GuiButton(3, guiLeft+79, guiTop+62, 23, 18, "+P"));
+		buttonList.add(new GuiButton(4, guiLeft+105, guiTop+62, 23, 18, "-P"));
 	}
 	@Override protected void actionPerformed(GuiButton button)
 	{
-		if (button.id >= 0 && button.id <= 3) mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id);
+		if (button.id >= 0 && button.id <= 4) mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id);
 	}
 	@Override protected void drawGuiContainerBackgroundLayer(float partial, int mouseX, int mouseY)
 	{
@@ -63,6 +64,8 @@ public final class GuiMixer extends GuiContainer
 			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.mixerChargeHeld"));
 		if (x >= guiLeft+79 && x < guiLeft+102 && y >= guiTop+62 && y < guiTop+80)
 			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.mixerEmptyPotion"));
+		if (x >= guiLeft+105 && x < guiLeft+128 && y >= guiTop+62 && y < guiTop+80)
+			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.mixerFillPotion"));
 		if (x >= guiLeft+134 && x < guiLeft+157 && y >= guiTop+62 && y < guiTop+80)
 			tooltip.add(StatCollector.translateToLocal(tile.isEnergyExport() ? "desc.ImmersiveEngineering.mixerEnergyOutput" : "desc.ImmersiveEngineering.mixerEnergyInput"));
 		if (x >= guiLeft+134 && x < guiLeft+157 && y >= guiTop+40 && y < guiTop+58)

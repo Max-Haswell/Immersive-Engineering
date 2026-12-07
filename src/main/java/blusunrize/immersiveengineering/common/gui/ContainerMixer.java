@@ -28,7 +28,8 @@ public final class ContainerMixer extends Container
 		if (button == 0) return tile.toggleEnergyExport(player);
 		if (button == 1) return tile.toggleOutputAllFluids(player);
 		if (button == 2) return tile.chargeHeldItem(player);
-		return button == 3 && tile.emptyHeldPotion(player);
+		if (button == 3) return tile.emptyHeldPotion(player);
+		return button == 4 && tile.fillHeldPotion(player);
 	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player, int index)
 	{
