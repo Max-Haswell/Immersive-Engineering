@@ -76,5 +76,14 @@ public class GardenClocheMineTweakerTest {
   duplicateFluid.apply(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==2f);
   firstFluid.undo(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==2f);
   duplicateFluid.undo(); check(GardenClocheFluidFertilizer.findMultiplier(nutrient)==0f);
+  Object advancedSeed=new Object(),advancedSoil=new Object();Stack advanced=stack(advancedSeed,1),advancedGround=stack(advancedSoil,1);
+  GardenCloche.addRenderedGrowthRecipe(new IItemStack[]{stack(fruit,1)},advanced,advancedGround,stack(plant,1),7,200,50);
+  GardenClocheRecipe advancedRecipe=GardenClocheRecipe.find(advanced.stack,advancedGround.stack);
+  check(advancedRecipe!=null && advancedRecipe.getGrowthPercent()==200 && advancedRecipe.getResetPercent()==50 && advancedRecipe.getRenderBlock()==plant);
+  IUndoableAction growthAction=MineTweakerAPI.actions.get(8);growthAction.undo();check(GardenClocheRecipe.find(advanced.stack,advancedGround.stack)==null);
+  growthAction.apply();check(GardenClocheRecipe.find(advanced.stack,advancedGround.stack)==advancedRecipe);
+  GardenCloche.addGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(new Object(),1),advancedGround,24,0);
+  GardenCloche.addGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(new Object(),1),advancedGround,100,100);
+  check(MineTweakerAPI.actions.size()==9);growthAction.undo();
  }
 }

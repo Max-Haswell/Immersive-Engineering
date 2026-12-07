@@ -58,6 +58,13 @@ public class GardenClocheNEITest {
   check(h.arecipes.get(0).getIngredients().get(2).x==3 && h.arecipes.get(0).getIngredients().get(2).y==51);
   h.arecipes.clear();h.loadUsageRecipes(new ItemStack(fertilizer,1,5,"wrong"));check(h.arecipes.isEmpty());
   h.arecipes.clear();h.loadUsageRecipes(new ItemStack(fertilizer,0,5,"fert"));check(h.arecipes.isEmpty());
+  Object advancedSeed=new Object(),advancedSoil=new Object(),advancedFruit=new Object();
+  GardenClocheRecipe advanced=GardenClocheRecipe.createGrowthRecipe(new ItemStack(advancedSeed),new ItemStack(advancedSoil),new ItemStack[]{new ItemStack(advancedFruit)},new Block(),7,200,50);
+  GardenClocheRecipe.registerRecipe(advanced);h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(advancedFruit));check(h.arecipes.size()==1);
+  blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.clear();h.drawBackground(0);
+  check(blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.size()==2);
+  check(blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.get(0).endsWith("200%") && blusunrize.immersiveengineering.client.ClientUtils.FONT.drawn.get(1).endsWith("50%"));
+  GardenClocheRecipe.removeRecipe(advanced);
   Object wildcardSoil=new Object(), soilOutput=new Object();
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,0,null),new ItemStack[]{new ItemStack(first)},new Block(),7);
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack[]{new ItemStack(soilOutput)},new Block(),7);

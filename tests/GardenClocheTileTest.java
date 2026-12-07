@@ -146,6 +146,18 @@ public class GardenClocheTileTest {
   custom.updateEntity();custom.updateEntity();check(custom.getProgress()==16);
   GardenClocheRecipe.removeRecipe(a);GardenClocheRecipe.registerRecipe(bRecipe);custom.updateEntity();check(custom.getProgress()==8 && custom.getEnergy()==476);
   GardenClocheRecipe.removeRecipe(bRecipe);
+  // An advanced crop has independent speed and retains part of its growth after harvest.
+  Item fastSeed=new Item(),fastSoil=new Item(),fastFruit=new Item();
+  GardenClocheRecipe fast=GardenClocheRecipe.createGrowthRecipe(new ItemStack(fastSeed),new ItemStack(fastSoil),new ItemStack[]{new ItemStack(fastFruit)},null,0,200,50);
+  GardenClocheRecipe.registerRecipe(fast);World advancedWorld=new World();TileEntityGardenCloche advanced=create(advancedWorld)[0];
+  advanced.setInventorySlotContents(0,new ItemStack(fastSoil));advanced.setInventorySlotContents(1,new ItemStack(fastSeed));advanced.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);advanced.setClientEnergy(5000);
+  advanced.updateEntity();check(advanced.getProgress()==16);NBTTagCompound fastPacket=new NBTTagCompound();advanced.writeCustomNBT(fastPacket,true);check(fastPacket.getInteger("clocheVisualSpeed")==200);
+  for(int i=1;i<160;i++)advanced.updateEntity();check(advanced.getProgress()==1280 && advanced.getStackInSlot(3).getItem()==fastFruit);
+  NBTTagCompound advancedSave=new NBTTagCompound();advanced.writeCustomNBT(advancedSave,false);
+  World advancedReloadWorld=new World();TileEntityGardenCloche advancedReload=create(advancedReloadWorld)[0];advancedReload.readCustomNBT(advancedSave,false);advancedReload.updateEntity();check(advancedReload.getProgress()==1296);
+  // An identical harvest with different timing still invalidates old paid growth.
+  GardenClocheRecipe.removeRecipe(fast);GardenClocheRecipe normal=GardenClocheRecipe.createRecipe(new ItemStack(fastSeed),new ItemStack(fastSoil),new ItemStack[]{new ItemStack(fastFruit)},null,0);
+  GardenClocheRecipe.registerRecipe(normal);advancedReload.updateEntity();check(advancedReload.getProgress()==8);GardenClocheRecipe.removeRecipe(normal);
   // Middle output is rear-only, delegates output mutations and never drops on segment closing.
   p2[0].setInventorySlotContents(3,new ItemStack(Items.wheat,5));
   for(int facing=2;facing<=5;facing++){

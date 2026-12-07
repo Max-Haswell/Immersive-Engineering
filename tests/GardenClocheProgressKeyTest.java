@@ -9,6 +9,10 @@ public class GardenClocheProgressKeyTest {
   ItemStack seed=new ItemStack(seedItem,1,0),soil=new ItemStack(soilItem,1,0),fruit=new ItemStack(fruitItem,2,0);
   NBTTagCompound key=GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false);
   check(key!=null && GardenClocheProgressKey.same(key,key.copy()));
+  check(GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false,100,0)));
+  check(!GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false,200,0)));
+  check(!GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false,100,50)));
+  check(GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false,100,100)==null);
   check(GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false)));
   check(!GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},true)));
   fruit.stackSize=3;check(!GardenClocheProgressKey.same(key,GardenClocheProgressKey.create(seed,soil,new ItemStack[]{fruit},false)));fruit.stackSize=2;

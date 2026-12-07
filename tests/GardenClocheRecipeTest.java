@@ -23,6 +23,10 @@ public final class GardenClocheRecipeTest {
         ItemStack emptySeed=new ItemStack(seedType,0,4,null), emptySoil=new ItemStack(soilType,0,2,"soil");
         check(!GardenClocheRecipe.isSeed(emptySeed) && !GardenClocheRecipe.isSoil(emptySoil));
         check(GardenClocheRecipe.find(emptySeed,soil)==null && GardenClocheRecipe.find(seed,emptySoil)==null);
+        GardenClocheRecipe growth=GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,2,0,null)},plant,7,200,50);
+        check(growth.getGrowthPercent()==200 && growth.getResetPercent()==50 && recipe.getGrowthPercent()==100 && recipe.getResetPercent()==0);
+        try { GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,24,0); throw new AssertionError(); } catch(IllegalArgumentException expected){}
+        try { GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,100,100); throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.register(seed,soil,new ItemStack[]{new ItemStack(fruitType,0,0,null)},plant,7); throw new AssertionError(); }
         catch (IllegalArgumentException expected) { }
     }

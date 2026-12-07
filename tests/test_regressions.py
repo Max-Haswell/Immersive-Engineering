@@ -1287,7 +1287,7 @@ class RegressionChecks(unittest.TestCase):
             for name in ('GardenClocheProgressKeyTest', 'GardenClocheInventorySnapshotTest'):
                 subprocess.run(['java', '-cp', output, name], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
-        self.assertIn('GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem)', tile)
+        self.assertIn('GardenClocheProgressKey.create(inventory[1],inventory[0],results,stem,cropSpeed,cropReset)', tile)
         self.assertIn('boolean inventoryUnchanged=snapshot.unchanged(inventory)', tile)
         self.assertIn('tankBefore.isFluidEqual(tankNow)', tile)
         self.assertIn('nbt.setTag("clocheProgressKey",progressKey.copy())', tile)
@@ -1329,7 +1329,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'GardenClocheCropSelectionTest'], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
         render = (base / 'client/render/TileRenderGardenCloche.java').read_text()
-        self.assertIn('GardenClocheCropSelection.builtinStem(inventory[1], builtinHarvest(inventory[1], inventory[0]) != null)', tile)
+        self.assertIn('GardenClocheCropSelection.builtinStem(inventory[1], builtin)', tile)
         self.assertIn('GardenClocheCropSelection.additional(seed, soil, builtin)', render)
         self.assertIn('GardenClocheCropSelection.builtinStem(seed, builtin)', render)
         self.assertIn('boolean cactus = builtin &&', render)

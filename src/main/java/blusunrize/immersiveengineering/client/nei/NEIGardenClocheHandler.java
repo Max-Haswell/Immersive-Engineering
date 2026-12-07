@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import blusunrize.immersiveengineering.client.gui.GuiGardenCloche;
+import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
 import codechicken.nei.PositionedStack;
@@ -26,10 +27,12 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
     private final class CachedCloche extends CachedRecipe
     {
         private final PositionedStack seed,soil,output,fertilizer;
+        private final int speed,reset;
         private final List<PositionedStack> other=new ArrayList<PositionedStack>();
-        CachedCloche(ItemStack seed,ItemStack soil,ItemStack[] outputs,ItemStack fertilizer)
+        CachedCloche(ItemStack seed,ItemStack soil,ItemStack[] outputs,ItemStack fertilizer,int speed,int reset)
         {
             this.seed=new PositionedStack(seed,57,26); this.soil=new PositionedStack(soil,57,46);
+            this.speed=speed; this.reset=reset;
             this.fertilizer=fertilizer==null ? null : new PositionedStack(fertilizer,3,51);
             output=new PositionedStack(outputs[0],111,26);
             for(int i=1;i<outputs.length;i++) other.add(new PositionedStack(outputs[i],111+(i%2)*18,26+(i/2)*18));
@@ -41,8 +44,9 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
     }
     private static final class Entry
     {
-        final ItemStack seed,soil; final ItemStack[] outputs;
-        Entry(ItemStack seed,ItemStack soil,ItemStack[] outputs){this.seed=seed;this.soil=soil;this.outputs=outputs;}
+        final ItemStack seed,soil; final ItemStack[] outputs; final int speed,reset;
+        Entry(ItemStack seed,ItemStack soil,ItemStack[] outputs,int speed,int reset)
+        {this.seed=seed;this.soil=soil;this.outputs=outputs;this.speed=speed;this.reset=reset;}
     }
     /** Bounded examples for wildcard metadata, plus the actual item requested in usage searches. */
     private static List<ItemStack> candidates(ItemStack expected, ItemStack requested)
@@ -85,7 +89,7 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         {
             if(requested!=null && !sameInput(requested,seed) && !sameInput(requested,soil)) continue;
             if(TileEntityGardenCloche.builtinHarvest(seed,soil)==null && GardenClocheRecipe.find(seed,soil)==recipe)
-                return new Entry(seed,soil,recipe.getOutputs());
+                return new Entry(seed,soil,recipe.getOutputs(),recipe.getGrowthPercent(),recipe.getResetPercent());
         }
         return null;
     }
@@ -111,7 +115,8 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         for(ItemStack seed:builtinSeeds) for(ItemStack soil:builtinSoils)
         {
             ItemStack[] outputs=TileEntityGardenCloche.builtinHarvest(seed,soil);
-            if(outputs!=null) entries.add(new Entry(seed,soil,outputs));
+            if(outputs!=null) entries.add(new Entry(seed,soil,outputs,100,
+                    seed.getItem()==Items.pumpkin_seeds || seed.getItem()==Items.melon_seeds ? 50 : 0));
         }
         for(GardenClocheRecipe recipe:GardenClocheRecipe.getRecipes())
         {
@@ -120,11 +125,11 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         }
         return entries;
     }
-    private void add(Entry entry){arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null));}
+    private void add(Entry entry){arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,null,entry.speed,entry.reset));}
     private void addWithFertilizer(Entry entry,ItemStack fertilizer)
     {
         ItemStack one=fertilizer.copy();one.stackSize=1;
-        arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,one));
+        arecipes.add(new CachedCloche(entry.seed,entry.soil,entry.outputs,one,entry.speed,entry.reset));
     }
     @Override public void loadCraftingRecipes(String id,Object... results)
     {
@@ -154,5 +159,11 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
     @Override public void drawBackground(int recipe)
     {
         GL11.glColor4f(1,1,1,1);changeTexture(getGuiTexture());drawTexturedModalRect(-5,0,0,8,176,68);
+        CachedCloche cached=(CachedCloche)arecipes.get(recipe);
+        if(cached.speed!=100 || cached.reset!=0)
+        {
+            ClientUtils.font().drawString(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.cropSpeed")+" "+cached.speed+"%",72,2,0xffffff,true);
+            ClientUtils.font().drawString(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.cropReset")+" "+cached.reset+"%",72,12,0xffffff,true);
+        }
     }
 }

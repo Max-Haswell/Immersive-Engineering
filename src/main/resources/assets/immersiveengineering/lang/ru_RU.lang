@@ -1034,6 +1034,8 @@ container.ImmersiveEngineering.gardenCloche=Садовый клош
 
 desc.ImmersiveEngineering.gardenCloche.progress=Рост
 desc.ImmersiveEngineering.gardenCloche.fertilizer=Питательный раствор
+desc.ImmersiveEngineering.gardenCloche.cropSpeed=Рост культуры
+desc.ImmersiveEngineering.gardenCloche.cropReset=После сбора
 item.ImmersiveEngineering.fluorescentTube.name=Люминесцентная трубка
 desc.ImmersiveEngineering.tube.red=Красный
 desc.ImmersiveEngineering.tube.green=Зелёный

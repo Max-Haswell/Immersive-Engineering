@@ -1034,6 +1034,8 @@ container.ImmersiveEngineering.gardenCloche=Garden Cloche
 
 desc.ImmersiveEngineering.gardenCloche.progress=Growth
 desc.ImmersiveEngineering.gardenCloche.fertilizer=Nutrient solution
+desc.ImmersiveEngineering.gardenCloche.cropSpeed=Crop speed
+desc.ImmersiveEngineering.gardenCloche.cropReset=Regrowth
 item.ImmersiveEngineering.fluorescentTube.name=Fluorescent Tube
 desc.ImmersiveEngineering.tube.red=Red
 desc.ImmersiveEngineering.tube.green=Green

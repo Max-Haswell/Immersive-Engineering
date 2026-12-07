@@ -31,7 +31,19 @@ public final class GardenCloche
         if (block==null || block==Blocks.air) { IELogger.error("[GardenCloche] Missing render block"); return; }
         add(outputs,seed,soil,block,maxStage);
     }
+    /** A reusable crop may retain some growth after harvest. Speed is relative to the server setting. */
+    @ZenMethod public static void addGrowthRecipe(IItemStack[] outputs, IItemStack seed, IItemStack soil, int speedPercent, int resetPercent)
+    { add(outputs,seed,soil,null,0,speedPercent,resetPercent); }
+    @ZenMethod public static void addRenderedGrowthRecipe(IItemStack[] outputs, IItemStack seed, IItemStack soil, IItemStack renderBlock, int maxStage, int speedPercent, int resetPercent)
+    {
+        ItemStack blockStack=renderBlock==null ? null : MTHelper.toStack(renderBlock);
+        Block block=blockStack==null || blockStack.getItem()==null ? null : Block.getBlockFromItem(blockStack.getItem());
+        if (block==null || block==Blocks.air) { IELogger.error("[GardenCloche] Missing render block"); return; }
+        add(outputs,seed,soil,block,maxStage,speedPercent,resetPercent);
+    }
     private static void add(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block block, int stage)
+    { add(outputs,seed,soil,block,stage,100,0); }
+    private static void add(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block block, int stage, int speedPercent, int resetPercent)
     {
         if (outputs==null || outputs.length==0 || outputs.length>4 || seed==null || soil==null)
         { IELogger.error("[GardenCloche] Invalid recipe arguments"); return; }
@@ -40,7 +52,7 @@ public final class GardenCloche
         { IELogger.error("[GardenCloche] Seed and soil must have size one"); return; }
         ItemStack[] result=new ItemStack[outputs.length];
         for (int i=0;i<outputs.length;i++) result[i]=outputs[i]==null ? null : MTHelper.toStack(outputs[i]);
-        try { MineTweakerAPI.apply(new Add(GardenClocheRecipe.createRecipe(s,ground,result,block,stage))); }
+        try { MineTweakerAPI.apply(new Add(GardenClocheRecipe.createGrowthRecipe(s,ground,result,block,stage,speedPercent,resetPercent))); }
         catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid recipe: "+failure.getMessage()); }
     }
     /** One item is consumed for each nutrient batch; existing entries have priority. */

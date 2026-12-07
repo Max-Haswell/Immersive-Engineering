@@ -32,6 +32,9 @@ public final class GardenClocheLogic
 	/** GUI progress uses a signed short; never exceed 32767. */
 	public static int doseDuration(int value) { return Math.max(1, Math.min(32767, value)); }
 	public static int growthPercent(int value) { return Math.max(25, Math.min(400, value)); }
+	/** Bounded composition of server-wide and crop-specific speed. */
+	public static int combinedGrowthPercent(int global,int crop)
+	{ return growthPercent((growthPercent(global)*growthPercent(crop)+50)/100); }
 	/** Zero solid multiplier means no solid fertilizer; never apply its base modifier then. */
 	public static float doseMultiplier(float liquid, float solid, int fluidPercent, int solidPercent)
 	{
