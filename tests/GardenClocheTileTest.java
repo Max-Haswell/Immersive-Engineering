@@ -25,15 +25,40 @@ public class GardenClocheTileTest {
   base.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);base.setClientEnergy(5000);
  }
  static final class Target extends TileEntity implements IInventory {
-  ItemStack[] stacks=new ItemStack[2];
+  ItemStack[] stacks=new ItemStack[2];boolean fail;
   public int getSizeInventory(){return 2;}public ItemStack getStackInSlot(int i){return stacks[i];}
   public ItemStack decrStackSize(int i,int n){return null;}public ItemStack getStackInSlotOnClosing(int i){return null;}
-  public void setInventorySlotContents(int i,ItemStack s){stacks[i]=s;}
+  public void setInventorySlotContents(int i,ItemStack s){stacks[i]=s;if(fail)throw new RuntimeException("after write");}
   public String getInventoryName(){return "target";}public boolean hasCustomInventoryName(){return false;}
   public int getInventoryStackLimit(){return 64;}public boolean isUseableByPlayer(EntityPlayer p){return true;}
   public void openInventory(){}public void closeInventory(){}public boolean isItemValidForSlot(int i,ItemStack s){return true;}
  }
  public static void main(String[] args){
+  // Full harvest waits without charging when the output is blocked.
+  World farmWorld=new World();TileEntityGardenCloche farm=create(farmWorld)[0];prepare(farm);
+  Item block=new Item();for(int i=3;i<7;i++)farm.setInventorySlotContents(i,new ItemStack(block,64));
+  for(int i=0;i<319;i++)farm.updateEntity();
+  check(farm.getProgress()==2552);int rfBefore=farm.getEnergy(), doseBefore=farm.getFertilizerTicks();
+  farm.updateEntity();check(farm.getProgress()==2552 && farm.getEnergy()==rfBefore && farm.getFertilizerTicks()==doseBefore);
+  farm.setInventorySlotContents(3,null);farm.setInventorySlotContents(4,null);farm.updateEntity();
+  check(farm.getProgress()==0 && farm.getStackInSlot(3).getItem()==Items.wheat && farm.getStackInSlot(3).stackSize==2);
+  check(farm.getStackInSlot(4).getItem()==Items.wheat_seeds && farm.getStackInSlot(4).stackSize==1);
+  // A callback holding an old input reference must not make the saved harvest plan commit.
+  final ItemStack[] leaked={null};final boolean[] armed={false};
+  Item trickyOutput=new Item(){@Override public int getItemStackLimit(ItemStack stack){if(armed[0]){armed[0]=false;leaked[0].energy=17;}return 64;}};
+  Item trickySeed=new Item(),trickySoil=new Item();
+  GardenClocheRecipe tricky=GardenClocheRecipe.createRecipe(new ItemStack(trickySeed),new ItemStack(trickySoil),new ItemStack[]{new ItemStack(trickyOutput)},null,0);
+  GardenClocheRecipe.registerRecipe(tricky);World mutationWorld=new World();TileEntityGardenCloche mutation=create(mutationWorld)[0];
+  mutation.setInventorySlotContents(0,new ItemStack(trickySoil));mutation.setInventorySlotContents(1,new ItemStack(trickySeed));mutation.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);mutation.setClientEnergy(5000);
+  for(int i=0;i<319;i++)mutation.updateEntity();check(mutation.getProgress()==2552);leaked[0]=mutation.getStackInSlot(1);armed[0]=true;
+  int beforeMutation=mutation.getEnergy();mutation.updateEntity();check(!armed[0] && mutation.getProgress()==0 && mutation.getEnergy()==beforeMutation && mutation.getStackInSlot(3)==null);
+  GardenClocheRecipe.removeRecipe(tricky);
+  // Visual packets follow active growth, pauses and reset without storing transient phase on disk.
+  World visWorld=new World();TileEntityGardenCloche visual=create(visWorld)[0];prepare(visual);visual.updateEntity();
+  NBTTagCompound desc=new NBTTagCompound();visual.writeCustomNBT(desc,true);check(desc.getBoolean("clocheVisualActive"));
+  World remoteWorld=new World();remoteWorld.isRemote=true;TileEntityGardenCloche remote=create(remoteWorld)[0];remote.readCustomNBT(desc,true);remote.updateEntity();check(remote.getVisualProgress(0)==16 && remote.getProgress()==8);
+  visWorld.powered=true;visual.updateEntity();visual.writeCustomNBT(desc,true);remote.readCustomNBT(desc,true);remote.updateEntity();check(remote.getVisualProgress(1)==8);
+  NBTTagCompound disk=(NBTTagCompound)desc.copy();visual.writeCustomNBT(disk,false);check(!disk.hasKey("clocheVisualActive"));
   // Paid progress persists for the same inputs, including the first nutrient dose.
   World w=new World();TileEntityGardenCloche[] parts=create(w);TileEntityGardenCloche b=parts[0];prepare(b);
   b.updateEntity();check(b.getProgress()==8 && b.getEnergy()==4992 && b.getWater()==750 && b.getFertilizerTicks()==5999);
@@ -87,5 +112,11 @@ public class GardenClocheTileTest {
   source.updateEntity();Protection.hook=null;
   check(invoked[0]>0 && source.canModifyInventory() && source.getStackInSlot(3).stackSize==4 && target.stacks[0].stackSize==16);
   check(source.getProgress()==8 && source.getWater()==750);
+  // A receiver that writes then throws cannot crash the tick or duplicate its reservation.
+  World failWorld=new World();TileEntityGardenCloche failed=create(failWorld)[0];prepare(failed);failed.setOwner(new EntityPlayer());failed.setFacing(2);failed.setInventorySlotContents(3,new ItemStack(Items.wheat,20));failWorld.time=8;
+  Target badTarget=new Target();badTarget.fail=true;failWorld.put(0,11,1,0,badTarget);failed.updateEntity();
+  check(failed.canModifyInventory() && failed.getProgress()==0 && failed.getEnergy()==5000 && failed.getWater()==1000);
+  check(failed.getStackInSlot(3).stackSize==4 && badTarget.stacks[0].stackSize==16);
+
  }
 }
