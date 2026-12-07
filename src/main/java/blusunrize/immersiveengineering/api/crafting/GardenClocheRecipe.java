@@ -49,14 +49,16 @@ public final class GardenClocheRecipe
 	}
 	public static synchronized boolean removeRecipe(GardenClocheRecipe recipe) { return RECIPES.remove(recipe); }
 
-	/** Register a stacked plant with a distinct top block; both render blocks must exist. */
-	public static synchronized void registerStacked(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block stem, Block top)
+	/** Construct a stacked plant on copies without modifying the recipe registry. */
+	public static GardenClocheRecipe createStackedGrowthRecipe(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block stem, Block top, int growthPercent, int resetPercent)
 	{
 		if (stem == null || top == null) throw new IllegalArgumentException("Missing stacked cloche plant blocks");
-		// Reuse the normal validation, then replace only the newly appended recipe.
-		register(seed, soil, outputs, stem, 0);
-		RECIPES.set(RECIPES.size()-1, new GardenClocheRecipe(seed, soil, outputs, stem, 0, top, 100, 0));
+		GardenClocheRecipe validated=createGrowthRecipe(seed,soil,outputs,stem,0,growthPercent,resetPercent);
+		return new GardenClocheRecipe(validated.seed,validated.soil,validated.outputs,stem,0,top,growthPercent,resetPercent);
 	}
+	/** Register a stacked plant with a distinct top block; both render blocks must exist. */
+	public static synchronized void registerStacked(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block stem, Block top)
+	{ registerRecipe(createStackedGrowthRecipe(seed,soil,outputs,stem,top,100,0)); }
 	private static ItemStack[] copyOutputs(ItemStack[] values)
 	{
 		ItemStack[] copy = new ItemStack[values.length];

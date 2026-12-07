@@ -85,5 +85,14 @@ public class GardenClocheMineTweakerTest {
   GardenCloche.addGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(new Object(),1),advancedGround,24,0);
   GardenCloche.addGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(new Object(),1),advancedGround,100,100);
   check(MineTweakerAPI.actions.size()==9);growthAction.undo();
+  Object stackedSeed=new Object(),stackedSoil=new Object();Block stem=new Block(),top=new Block();
+  GardenCloche.addStackedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(stackedSeed,1),stack(stackedSoil,1),stack(stem,1),stack(top,1),150,25);
+  GardenClocheRecipe stacked=GardenClocheRecipe.find(stack(stackedSeed,1).stack,stack(stackedSoil,1).stack);
+  check(stacked!=null && stacked.getRenderBlock()==stem && stacked.getRenderTop()==top && stacked.getGrowthPercent()==150 && stacked.getResetPercent()==25);
+  IUndoableAction stackedAction=MineTweakerAPI.actions.get(9);stackedAction.undo();check(GardenClocheRecipe.find(stack(stackedSeed,1).stack,stack(stackedSoil,1).stack)==null);
+  stackedAction.apply();check(GardenClocheRecipe.find(stack(stackedSeed,1).stack,stack(stackedSoil,1).stack)==stacked);
+  GardenCloche.addStackedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(stackedSeed,1),stack(stackedSoil,1),stack(stem,1),stack(fruit,1),100,0);
+  GardenCloche.addStackedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(stackedSeed,1),stack(stackedSoil,1),stack(stem,1),stack(top,1),100,100);
+  check(MineTweakerAPI.actions.size()==10);stackedAction.undo();
  }
 }

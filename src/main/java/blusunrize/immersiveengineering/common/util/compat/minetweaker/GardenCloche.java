@@ -41,6 +41,28 @@ public final class GardenCloche
         if (block==null || block==Blocks.air) { IELogger.error("[GardenCloche] Missing render block"); return; }
         add(outputs,seed,soil,block,maxStage,speedPercent,resetPercent);
     }
+    /** Stacked three-section crop; block metadata variants are not modelled. */
+    @ZenMethod public static void addStackedGrowthRecipe(IItemStack[] outputs, IItemStack seed, IItemStack soil, IItemStack stemBlock, IItemStack topBlock, int speedPercent, int resetPercent)
+    {
+        ItemStack stemStack=stemBlock==null ? null : MTHelper.toStack(stemBlock), topStack=topBlock==null ? null : MTHelper.toStack(topBlock);
+        Block stem=stemStack==null || stemStack.getItem()==null ? null : Block.getBlockFromItem(stemStack.getItem());
+        Block top=topStack==null || topStack.getItem()==null ? null : Block.getBlockFromItem(topStack.getItem());
+        if (stem==null || top==null || stem==Blocks.air || top==Blocks.air)
+        { IELogger.error("[GardenCloche] Missing stacked render blocks"); return; }
+        addStacked(outputs,seed,soil,stem,top,speedPercent,resetPercent);
+    }
+    private static void addStacked(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block stem, Block top, int speedPercent, int resetPercent)
+    {
+        if (outputs==null || outputs.length==0 || outputs.length>4 || seed==null || soil==null)
+        { IELogger.error("[GardenCloche] Invalid recipe arguments"); return; }
+        ItemStack s=MTHelper.toStack(seed), ground=MTHelper.toStack(soil);
+        if (s==null || ground==null || s.stackSize!=1 || ground.stackSize!=1)
+        { IELogger.error("[GardenCloche] Seed and soil must have size one"); return; }
+        ItemStack[] result=new ItemStack[outputs.length];
+        for(int i=0;i<outputs.length;i++) result[i]=outputs[i]==null ? null : MTHelper.toStack(outputs[i]);
+        try { MineTweakerAPI.apply(new Add(GardenClocheRecipe.createStackedGrowthRecipe(s,ground,result,stem,top,speedPercent,resetPercent))); }
+        catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid stacked recipe: "+failure.getMessage()); }
+    }
     private static void add(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block block, int stage)
     { add(outputs,seed,soil,block,stage,100,0); }
     private static void add(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block block, int stage, int speedPercent, int resetPercent)

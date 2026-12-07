@@ -115,7 +115,7 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		boolean stacked = cactus || (builtin && item == Items.reeds);
 		if (customRecipe != null && customRecipe.getRenderTop() != null)
 		{
-			// A compact three-section approximation of the original chorus plant.
+			// A compact three-section approximation for chorus and registered stacked plants.
 			double section=.46, bottom=1.065+(growth-1)*section;
 			IIcon flower = customRecipe.getRenderTop().getIcon(2, 0);
 			for (int i=0; i<3; i++)

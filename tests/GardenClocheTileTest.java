@@ -148,7 +148,9 @@ public class GardenClocheTileTest {
   GardenClocheRecipe.removeRecipe(bRecipe);
   // An advanced crop has independent speed and retains part of its growth after harvest.
   Item fastSeed=new Item(),fastSoil=new Item(),fastFruit=new Item();
-  GardenClocheRecipe fast=GardenClocheRecipe.createGrowthRecipe(new ItemStack(fastSeed),new ItemStack(fastSoil),new ItemStack[]{new ItemStack(fastFruit)},null,0,200,50);
+  net.minecraft.block.Block stackedStem=new net.minecraft.block.Block(),stackedTop=new net.minecraft.block.Block();
+  GardenClocheRecipe fast=GardenClocheRecipe.createStackedGrowthRecipe(new ItemStack(fastSeed),new ItemStack(fastSoil),new ItemStack[]{new ItemStack(fastFruit)},stackedStem,stackedTop,200,50);
+  check(fast.getRenderBlock()==stackedStem && fast.getRenderTop()==stackedTop);
   GardenClocheRecipe.registerRecipe(fast);World advancedWorld=new World();TileEntityGardenCloche advanced=create(advancedWorld)[0];
   advanced.setInventorySlotContents(0,new ItemStack(fastSoil));advanced.setInventorySlotContents(1,new ItemStack(fastSeed));advanced.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);advanced.setClientEnergy(5000);
   advanced.updateEntity();check(advanced.getProgress()==16);NBTTagCompound fastPacket=new NBTTagCompound();advanced.writeCustomNBT(fastPacket,true);check(fastPacket.getInteger("clocheVisualSpeed")==200);

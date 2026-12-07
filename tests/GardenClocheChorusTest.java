@@ -20,5 +20,15 @@ public final class GardenClocheChorusTest {
         check(GardenClocheRecipe.find(flower,new ItemStack(stone,1,1,null))==null);
         check(GardenClocheRecipe.find(new ItemStack(seed,1,5,null),soil)==null);
         harvest.stackSize=42; check(recipe.getOutputs()[0].stackSize==1);
+        check(recipe.getGrowthPercent()==100 && recipe.getResetPercent()==0);
+        Object otherSeed=new Object();ItemStack other=new ItemStack(otherSeed,1,0,null);
+        GardenClocheRecipe advanced=GardenClocheRecipe.createStackedGrowthRecipe(other,soil,new ItemStack[]{new ItemStack(fruit,2,0,null)},stem,top,200,50);
+        check(advanced.getGrowthPercent()==200 && advanced.getResetPercent()==50 && advanced.getRenderBlock()==stem && advanced.getRenderTop()==top);
+        check(GardenClocheRecipe.find(other,soil)==null && GardenClocheRecipe.registerRecipe(advanced));
+        check(GardenClocheRecipe.find(other,soil)==advanced);check(GardenClocheRecipe.removeRecipe(advanced));
+        int size=GardenClocheRecipe.getRecipes().size();
+        try{GardenClocheRecipe.createStackedGrowthRecipe(other,soil,new ItemStack[]{harvest},null,top,100,0);throw new AssertionError();}catch(IllegalArgumentException expected){}
+        try{GardenClocheRecipe.createStackedGrowthRecipe(other,soil,new ItemStack[]{harvest},stem,top,20,0);throw new AssertionError();}catch(IllegalArgumentException expected){}
+        check(GardenClocheRecipe.getRecipes().size()==size);
     }
 }
