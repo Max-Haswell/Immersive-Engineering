@@ -165,6 +165,7 @@ public class Config
 		setInt("assembler_consumption", config.get("machines", "Assembler: Consumed", 80, "The RF the Assembler will consume to craft an item from a recipe").getInt());
 		setInt("cloche_consumption", config.get("machines", "Garden Cloche: RF per tick", 8, "RF per growth tick (1-256; values outside this range are clamped).").getInt());
 		setInt("cloche_fluid", config.get("machines", "Garden Cloche: Fluid per dose", 250, "mB per nutrient dose (1-4000; values outside this range are clamped).").getInt());
+		setInt("cloche_duration", config.get("machines", "Garden Cloche: Dose duration", 6000, "Growth ticks per nutrient dose (1-32767; changes affect the next dose). Values outside this range are clamped.").getInt());
 		setInt("bottlingMachine_consumption", config.get("machines", "Bottling: Consumed", 8, "The RF the Bottling Machine will consume per tick, when filling items").getInt());
 		setInt("charger_consumption", config.get("machines", "ChargingStation: Charge", 4000, "The RF per tick the Charging Station can insert into an item").getInt());
 		setInt("preheater_consumption", config.get("machines", "BlastFurnacePreheater: Charge", 32, "The RF per tick the Blast Furnace Preheater will consume to speed up the Blast Furnace").getInt());

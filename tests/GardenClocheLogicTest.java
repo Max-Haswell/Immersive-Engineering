@@ -32,6 +32,7 @@ public class GardenClocheLogicTest {
         check(GardenClocheLogic.energyCost(8) == 8 && GardenClocheLogic.fluidCost(250) == 250);
         check(GardenClocheLogic.energyCost(Integer.MIN_VALUE) == 1 && GardenClocheLogic.energyCost(Integer.MAX_VALUE) == 256);
         check(GardenClocheLogic.fluidCost(Integer.MIN_VALUE) == 1 && GardenClocheLogic.fluidCost(Integer.MAX_VALUE) == 4000);
+        check(GardenClocheLogic.doseDuration(6000)==6000 && GardenClocheLogic.doseDuration(Integer.MIN_VALUE)==1 && GardenClocheLogic.doseDuration(Integer.MAX_VALUE)==32767);
         check(GardenClocheLogic.canFit(63, 1, 64));
         check(!GardenClocheLogic.canFit(63, 2, 64));
         check(!GardenClocheLogic.canFit(64, 1, 64));

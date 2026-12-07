@@ -1202,6 +1202,7 @@ class RegressionChecks(unittest.TestCase):
         config = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/Config.java').read_text()
         self.assertIn('Garden Cloche: RF per tick', config)
         self.assertIn('Garden Cloche: Fluid per dose', config)
+        self.assertIn('Garden Cloche: Dose duration', config)
         self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/garden_cloche.png').is_file())
 
     def test_imported_visual_assets_and_missing_sprite(self):

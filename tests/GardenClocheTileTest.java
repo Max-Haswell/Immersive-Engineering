@@ -34,6 +34,19 @@ public class GardenClocheTileTest {
   public void openInventory(){}public void closeInventory(){}public boolean isItemValidForSlot(int i,ItemStack s){return true;}
  }
  public static void main(String[] args){
+  // Dose duration is bounded, synchronized and fixed for an already-prepared dose.
+  blusunrize.immersiveengineering.common.Config.duration=10;
+  World durationWorld=new World();TileEntityGardenCloche duration=create(durationWorld)[0];prepare(duration);duration.updateEntity();
+  check(duration.getFertilizerCapacity()==10 && duration.getFertilizerTicks()==9 && duration.getWater()==750);
+  blusunrize.immersiveengineering.common.Config.duration=20;
+  NBTTagCompound durationSave=new NBTTagCompound();duration.writeCustomNBT(durationSave,false);
+  World loadedDurationWorld=new World();TileEntityGardenCloche loadedDuration=create(loadedDurationWorld)[0];loadedDuration.readCustomNBT(durationSave,false);
+  check(loadedDuration.getFertilizerCapacity()==10 && loadedDuration.getFertilizerTicks()==9);
+  for(int i=0;i<9;i++)loadedDuration.updateEntity();check(loadedDuration.getFertilizerTicks()==0 && loadedDuration.getWater()==750);
+  loadedDuration.updateEntity();check(loadedDuration.getFertilizerCapacity()==20 && loadedDuration.getFertilizerTicks()==19 && loadedDuration.getWater()==500);
+  NBTTagCompound legacyDose=(NBTTagCompound)durationSave.copy();legacyDose.removeTag("fertilizerCapacity");
+  World legacyDoseWorld=new World();TileEntityGardenCloche legacyDoseTile=create(legacyDoseWorld)[0];legacyDoseTile.readCustomNBT(legacyDose,false);check(legacyDoseTile.getFertilizerCapacity()==6000 && legacyDoseTile.getFertilizerTicks()==9);
+  blusunrize.immersiveengineering.common.Config.duration=6000;
   // Full harvest waits without charging when the output is blocked.
   World farmWorld=new World();TileEntityGardenCloche farm=create(farmWorld)[0];prepare(farm);
   Item block=new Item();for(int i=3;i<7;i++)farm.setInventorySlotContents(i,new ItemStack(block,64));

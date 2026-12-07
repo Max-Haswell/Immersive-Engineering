@@ -35,6 +35,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	public static final int MAX_PROGRESS = 2560;
 	public static final int FERTILIZER_DURATION = 6000;
 	private int fertilizerTicks;
+	private int fertilizerCapacity=FERTILIZER_DURATION;
 	private float fertilizerMultiplier = 1f;
 	private final EnergyStorage energy = new EnergyStorage(16000, 256);
 	private final FluidTank water = new FluidTank(4000);
@@ -63,7 +64,14 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	/** Client-side interpolation is visual only and never writes paid progress. */
 	public float getVisualProgress(float partialTicks) { return visual.frame(partialTicks); }
 	public int getFertilizerTicks() { return fertilizerTicks; }
-	public void setClientFertilizerTicks(int value) { if (!canModifyInventory()) return; fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, value)); }
+	public int getFertilizerCapacity() { return fertilizerCapacity; }
+	public void setClientFertilizerCapacity(int value)
+	{
+		if (!canModifyInventory()) return;
+		fertilizerCapacity=GardenClocheLogic.doseDuration(value);
+		fertilizerTicks=Math.min(fertilizerTicks,fertilizerCapacity);
+	}
+	public void setClientFertilizerTicks(int value) { if (!canModifyInventory()) return; fertilizerTicks = Math.max(0, Math.min(fertilizerCapacity, value)); }
 	public boolean hasValidPlant() { return harvest() != null; }
 	public int getWater() { return water.getFluidAmount(); }
 	/** Display snapshot: filling is available only through IFluidHandler. */
@@ -227,7 +235,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (worldObj.isBlockIndirectlyGettingPowered(xCoord, yCoord, zCoord)) return;
 		GardenClocheInventorySnapshot snapshot=GardenClocheInventorySnapshot.capture(inventory);
 		if (snapshot==null) { progress=0; progressKey=null; markDirty(); syncAppearance(); return; }
-		int energyBefore=energy.getEnergyStored(), doseBefore=fertilizerTicks;
+		int energyBefore=energy.getEnergyStored(), doseBefore=fertilizerTicks, capacityBefore=fertilizerCapacity;
 		float doseMultiplierBefore=fertilizerMultiplier;
 		FluidStack tankBefore=water.getFluid()==null ? null : water.getFluid().copy();
 		ItemStack[] results = harvest();
@@ -263,7 +271,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		FluidStack tankNow=water.getFluid();
 		boolean tankUnchanged=tankBefore==null ? tankNow==null : tankNow!=null && tankBefore.amount==tankNow.amount && tankBefore.isFluidEqual(tankNow);
 		if (!snapshot.unchanged(inventory) || energy.getEnergyStored()!=energyBefore || fertilizerTicks!=doseBefore
-				|| Float.compare(fertilizerMultiplier,doseMultiplierBefore)!=0 || !tankUnchanged
+				|| fertilizerCapacity!=capacityBefore || Float.compare(fertilizerMultiplier,doseMultiplierBefore)!=0 || !tankUnchanged
 				|| !GardenClocheProgressKey.same(currentKey,GardenClocheProgressKey.create(inventory[1],inventory[0],verify,verifyStem))
 				|| !hasIntactStructure() || worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord))
 		{
@@ -273,7 +281,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		{
 			water.drain(fluidCost, true);
 			newDose=true;
-			fertilizerTicks = FERTILIZER_DURATION;
+			fertilizerCapacity = GardenClocheLogic.doseDuration(Config.getInt("cloche_duration"));
+			fertilizerTicks = fertilizerCapacity;
 			fertilizerMultiplier = multiplier;
 			if (solidMultiplier > 0 && --inventory[2].stackSize <= 0) inventory[2] = null;
 		}
@@ -327,7 +336,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (!nbt.hasKey("progressScale")) savedProgress = Math.max(0, Math.min(200, savedProgress)) * MAX_PROGRESS / 200;
 		progress = Math.max(0, Math.min(MAX_PROGRESS, savedProgress));
 		if (!descPacket) progressKey=nbt.hasKey("clocheProgressKey",10) ? (NBTTagCompound)nbt.getCompoundTag("clocheProgressKey").copy() : null;
-		fertilizerTicks = Math.max(0, Math.min(FERTILIZER_DURATION, nbt.getInteger("fertilizerTicks")));
+		fertilizerCapacity=nbt.hasKey("fertilizerCapacity") ? GardenClocheLogic.doseDuration(nbt.getInteger("fertilizerCapacity")) : FERTILIZER_DURATION;
+		fertilizerTicks = Math.max(0, Math.min(fertilizerCapacity, nbt.getInteger("fertilizerTicks")));
 		float savedMultiplier = nbt.hasKey("fertilizerMultiplier") ? nbt.getFloat("fertilizerMultiplier") : (nbt.getBoolean("fertilizerBoost") ? 1.25f : 1f);
 		fertilizerMultiplier = Float.isNaN(savedMultiplier) || Float.isInfinite(savedMultiplier) ? 1f : Math.max(1f, Math.min(4f, savedMultiplier));
 		if (descPacket) visual.read(nbt.getBoolean("clocheVisualActive"),progress,nbt.getBoolean("clocheVisualStem"),nbt.getFloat("clocheVisualMultiplier"));
@@ -344,6 +354,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		nbt.setInteger("progressScale", MAX_PROGRESS);
 		if (!descPacket && progress>0 && progressKey!=null) nbt.setTag("clocheProgressKey",progressKey.copy());
 		else nbt.removeTag("clocheProgressKey");
+		nbt.setInteger("fertilizerCapacity", fertilizerCapacity);
 		nbt.setInteger("fertilizerTicks", fertilizerTicks);
 		nbt.setFloat("fertilizerMultiplier", fertilizerMultiplier);
 		if (descPacket)

@@ -22,6 +22,13 @@ public class GardenClocheContainerTest {
         check(c.transferStackInSlot(player,7)==null && c.inventorySlots.get(0).item.stackSize==1 && c.inventorySlots.get(7).item.stackSize==3);
         tile.valid[0]=false;tile.valid[1]=true;check(c.transferStackInSlot(player,7)!=null && c.inventorySlots.get(1).item.stackSize==1 && c.inventorySlots.get(7).item.stackSize==2);
         tile.valid[1]=false;tile.valid[2]=true;check(c.transferStackInSlot(player,7)!=null && c.merges==2 && c.inventorySlots.get(7).item==null);
+        final java.util.List<String> updates=new java.util.ArrayList<String>();
+        net.minecraft.inventory.ICrafting crafter=new net.minecraft.inventory.ICrafting(){public void sendProgressBarUpdate(net.minecraft.inventory.Container container,int id,int value){updates.add(id+":"+value);}};
+        tile.capacity=10000;tile.fertilizer=9000;c.addCraftingToCrafters(crafter);
+        check(updates.indexOf("4:10000")>=0 && updates.indexOf("4:10000")<updates.indexOf("3:9000"));
+        c.updateProgressBar(4,10000);c.updateProgressBar(3,9000);check(tile.capacity==10000 && tile.fertilizer==9000);
+        c.crafters.add(crafter);c.detectAndSendChanges();updates.clear();tile.capacity=12000;c.detectAndSendChanges();
+        check(updates.indexOf("4:12000")>=0 && updates.indexOf("4:12000")<updates.indexOf("3:9000"));
         check(c.slotClick(0,0,0,null)==null && c.clicks==1);
     }
 }

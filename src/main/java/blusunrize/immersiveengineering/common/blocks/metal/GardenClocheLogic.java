@@ -27,6 +27,8 @@ public final class GardenClocheLogic
 	/** Limits match the cloche energy extraction and tank capacities. */
 	public static int energyCost(int value) { return Math.max(1, Math.min(256, value)); }
 	public static int fluidCost(int value) { return Math.max(1, Math.min(4000, value)); }
+	/** GUI progress uses a signed short; never exceed 32767. */
+	public static int doseDuration(int value) { return Math.max(1, Math.min(32767, value)); }
 	public static boolean canFit(int existing, int add, int maximum)
 	{
 		return existing >= 0 && add > 0 && maximum > 0 && existing <= maximum && add <= maximum - existing;
