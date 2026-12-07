@@ -47,7 +47,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(++traceSequence==0)traceSequence=1;
         traceLifetime=5;worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
     }
-    public void setOwner(EntityPlayer player){owner.setRealPlayer(player);markDirty();}
+    public void setOwner(EntityPlayer player){if(firing || player==null)return;owner.setRealPlayer(player);markDirty();}
     public boolean isEnabled(){return enabled;}
     public boolean isExport(){return export;}
     public boolean isShortRange(){return shortRange;}

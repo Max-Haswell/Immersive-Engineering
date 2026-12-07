@@ -17,6 +17,7 @@ public class TeslaCoilModesTest {
   final boolean[] guarded={false};
   Protection.interactHook=new Runnable(){public void run(){
    check(!coil.toggleLowPower(actor) && !coil.toggleEnergyExport(actor));
+   int dirty=coil.dirty;coil.setOwner(actor);check(coil.dirty==dirty);
    boolean a=false,b=false;try{coil.readCustomNBT(new NBTTagCompound(),false);}catch(IllegalStateException expected){a=true;}
    try{coil.readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){b=true;}check(a && b);guarded[0]=true;
   }};

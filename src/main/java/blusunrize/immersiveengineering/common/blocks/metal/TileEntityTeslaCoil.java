@@ -39,7 +39,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
 	}
 	private static final class TeslaDamage extends DamageSource { TeslaDamage() { super("flux"); setDamageBypassesArmor(); } }
-	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
+	public void setOwner(EntityPlayer player) { if(emitting || charging || player==null) return; owner.setRealPlayer(player); markDirty(); }
 	public boolean hasOwner() { return owner.hasOwner(); }
 	public void markEnergyChanged() { markDirty(); if(worldObj!=null && !worldObj.isRemote) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord); }
 	public boolean isLowPower() { return lowPower; }

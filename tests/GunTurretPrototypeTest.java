@@ -44,6 +44,7 @@ public class GunTurretPrototypeTest {
   final boolean[] blocked={false};
   Protection.hook=new Runnable(){public void run(){
    check(!tile.toggleEnabled(player) && !tile.toggleExport(player) && tile.decrStackSize(0,1)==null);
+   int dirty=tile.dirty;tile.setOwner(player);check(tile.dirty==dirty);
    check(tile.receiveEnergy(ForgeDirection.UP,50,false)==0);tile.updateEntity();
    boolean a=false,b=false;try{tile.readCustomNBT(new NBTTagCompound(),false);}catch(IllegalStateException expected){a=true;}
    try{tile.readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){b=true;}check(a && b);blocked[0]=true;
