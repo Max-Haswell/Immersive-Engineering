@@ -108,11 +108,22 @@ public final class MixerRecipe
 	{
 		if (totalFluid < 0 || capacity < 0 || totalFluid > capacity) return null;
 		for (MixerRecipe recipe : RECIPES)
-			if ((long)totalFluid-recipe.input.amount+recipe.output.amount<=capacity && recipe.planWithRemainders(fluid,slots)!=null) return recipe;
+			if ((long)totalFluid-recipe.input.amount+recipe.output.amount<=capacity && recipe.planPreferred(fluid,slots)!=null) return recipe;
 		return null;
 	}
 	public static synchronized boolean isRegistered(MixerRecipe recipe) { return RECIPES.contains(recipe); }
 	public int[] planWithRemainders(FluidStack fluid, ItemStack[] slots) { return plan(fluid,slots,true); }
+	/** Prefer an allocation without containers; retain the same recipe priority. */
+	public int[] planPreferred(FluidStack fluid, ItemStack[] slots)
+	{
+		int[] withoutContainers=plan(fluid,slots,false);
+		return withoutContainers!=null ? withoutContainers : plan(fluid,slots,true);
+	}
+	private static boolean hasContainer(ItemStack stack)
+	{
+		ItemStack probe=stack.copy();
+		return probe.getItem().hasContainerItem(probe);
+	}
 	/** Returns per-slot consumption without changing the input; container items are excluded to avoid losing their remainder. */
 	public int[] plan(FluidStack fluid, ItemStack[] slots)
 	{ return plan(fluid,slots,false); }
@@ -123,7 +134,7 @@ public final class MixerRecipe
 		boolean[][] matches = new boolean[ingredients.length][slots.length];
 		for (int j = 0; j < slots.length; j++)
 			if (slots[j] != null && slots[j].getItem() != null && slots[j].stackSize > 0
-					&& (includeContainers || !slots[j].getItem().hasContainerItem(slots[j])))
+					&& (includeContainers || !hasContainer(slots[j])))
 			{
 				available[j] = slots[j].stackSize;
 				for (int i = 0; i < ingredients.length; i++)

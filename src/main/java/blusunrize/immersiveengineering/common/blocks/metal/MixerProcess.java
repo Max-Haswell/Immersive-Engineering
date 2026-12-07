@@ -83,7 +83,7 @@ public final class MixerProcess
 			MixerRecipe possible = MixerRecipe.findRecipeWithRemaindersThatFits(candidate, inventory, tank.getFluidAmount(), tank.getCapacity());
 			if (possible == null) continue;
 			FluidStack needed = possible.getFluidInput();
-			int[] consumption = possible.planWithRemainders(candidate, inventory);
+			int[] consumption = possible.planPreferred(candidate, inventory);
 			if (consumption == null) continue;
 			selected = possible; selectedInput = needed; selectedPlan = consumption; break;
 		}

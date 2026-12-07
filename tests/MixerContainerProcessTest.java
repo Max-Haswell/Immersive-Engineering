@@ -27,6 +27,21 @@ public class MixerContainerProcessTest {
   t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(filled,3)};
   check(new MixerProcess().tick(t,e,inv,true)==Result.PAUSED);
   check(inv[0].stackSize==3 && e.value==10 && t.getFluid().isFluidEqual(fluid("in",1)));
+  // Prefer an ore alternative without a container, even when the earlier slot has one.
+  MixerRecipe.removeRecipe(recipe);
+  final Item ordinary=new Item();
+  net.minecraftforge.oredict.OreDictionary.getOres("alternative").add(new ItemStack(filled));
+  net.minecraftforge.oredict.OreDictionary.getOres("alternative").add(new ItemStack(ordinary));
+  MixerRecipe ore=MixerRecipe.addRecipe(fluid("out",1),fluid("in",1),new Object[]{"alternative"},2);
+  t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(filled,2),new ItemStack(ordinary)};
+  check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
+  check(inv[0].getItem()==filled && inv[0].stackSize==2 && inv[1]==null);
+  // The Forge probe receives a copy and cannot mutate the real input stack.
+  Item mutating=new Item(){public boolean hasContainerItem(ItemStack s){s.stackSize=99;return false;}};
+  net.minecraftforge.oredict.OreDictionary.getOres("alternative").add(new ItemStack(mutating));
+  t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(mutating)};
+  check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED && inv[0]==null);
+  MixerRecipe.removeRecipe(ore);
   // Callback changes a different live input: no output and no RF taken.
   final ItemStack[] live=new ItemStack[2]; final MixerProcess p=new MixerProcess();
   final MultiFluidTank[] refTank={tank()}; final Energy[] refEnergy={new Energy()}; final Result[] nested={null};

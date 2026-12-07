@@ -149,7 +149,8 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerRemainderPlanTest'], check=True)
         recipe = (base / 'api/crafting/MixerRecipe.java').read_text()
-        self.assertIn('!slots[j].getItem().hasContainerItem(slots[j])', recipe)
+        self.assertIn('!hasContainer(slots[j])', recipe)
+        self.assertIn('ItemStack probe=stack.copy()', recipe)
 
     def test_mixer_client_particles(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
