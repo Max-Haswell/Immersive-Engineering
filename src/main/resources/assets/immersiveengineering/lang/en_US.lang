@@ -1114,3 +1114,6 @@ desc.ImmersiveEngineering.gardenCloche.baseFluidMultiplier=Base fluid multiplier
 desc.ImmersiveEngineering.gunTurretPrototype.helpRange=Hammer without sneaking: toggle 8 / 16 block range.
 desc.ImmersiveEngineering.gunTurretPrototype.rangeShort=Turret range: 8 blocks.
 desc.ImmersiveEngineering.gunTurretPrototype.rangeNormal=Turret range: 16 blocks.
+desc.ImmersiveEngineering.gunTurretPrototype.helpRedstone=While disarmed, use redstone without sneaking to invert the control signal.
+desc.ImmersiveEngineering.gunTurretPrototype.redstoneInverted=Turret fires when the redstone signal is off.
+desc.ImmersiveEngineering.gunTurretPrototype.redstoneNormal=Turret fires when the redstone signal is on.

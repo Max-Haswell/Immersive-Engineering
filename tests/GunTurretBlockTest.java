@@ -28,6 +28,9 @@ public class GunTurretBlockTest {
   blusunrize.immersiveengineering.common.util.Utils.hammer=false;p.held=new ItemStack(net.minecraft.init.Items.redstone);
   check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.toggles==1);
   w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.toggles==1);w.isRemote=false;
+  p.sneaking=false;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.inversions==1);
+  w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.inversions==1);w.isRemote=false;
+
   t.empty=true;Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
   check(b.removedByPlayer(w,p,10,20,30,true));

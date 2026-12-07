@@ -1114,3 +1114,6 @@ desc.ImmersiveEngineering.gardenCloche.baseFluidMultiplier=Базовый мно
 desc.ImmersiveEngineering.gunTurretPrototype.helpRange=Молот без приседания: переключить дальность 8 / 16 блоков.
 desc.ImmersiveEngineering.gunTurretPrototype.rangeShort=Дальность турели: 8 блоков.
 desc.ImmersiveEngineering.gunTurretPrototype.rangeNormal=Дальность турели: 16 блоков.
+desc.ImmersiveEngineering.gunTurretPrototype.helpRedstone=У выключенной турели красная пыль без приседания меняет инверсию сигнала.
+desc.ImmersiveEngineering.gunTurretPrototype.redstoneInverted=Турель работает без сигнала редстоуна.
+desc.ImmersiveEngineering.gunTurretPrototype.redstoneNormal=Турель работает при сигнале редстоуна.

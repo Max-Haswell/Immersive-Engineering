@@ -101,6 +101,16 @@ public class GunTurretPrototypeTest {
   check(ranged.toggleRange(operator) && ranged.isShortRange() && ranged.toggleEnabled(operator));ranged.updateEntity();check(far.attacks==0 && ranged.getEnergyStored(ForgeDirection.UP)==256);
   NBTTagCompound rangeSave=new NBTTagCompound();ranged.writeCustomNBT(rangeSave,false);TileEntityGunTurretPrototype rangeReload=new TileEntityGunTurretPrototype();rangeReload.worldObj=rw;rw.tile=rangeReload;rangeReload.readCustomNBT(rangeSave,false);
   check(rangeReload.isShortRange() && !rangeReload.isEnabled());check(rangeReload.toggleRange(operator) && !rangeReload.isShortRange() && rangeReload.toggleEnabled(operator));rangeReload.updateEntity();check(far.attacks==1 && rangeReload.getEnergyStored(ForgeDirection.UP)==176);
+  // Inversion requires a disarmed, authorized player and survives reload without arming.
+  check(!rangeReload.toggleRedstoneInverted(operator));check(rangeReload.toggleEnabled(operator));
+  Protection.deny=true;check(!rangeReload.toggleRedstoneInverted(operator));Protection.deny=false;
+  check(rangeReload.toggleRedstoneInverted(operator) && rangeReload.isRedstoneInverted());
+  NBTTagCompound invertedSave=new NBTTagCompound();rangeReload.writeCustomNBT(invertedSave,false);
+  TileEntityGunTurretPrototype inverted=new TileEntityGunTurretPrototype();inverted.worldObj=rw;rw.tile=inverted;inverted.readCustomNBT(invertedSave,false);
+  check(inverted.isRedstoneInverted() && !inverted.isEnabled());inverted.updateEntity();check(far.attacks==1);
+  check(inverted.toggleEnabled(operator));rw.powered=true;inverted.updateEntity();check(far.attacks==1);
+  rw.powered=false;inverted.updateEntity();check(far.attacks==2 && inverted.getEnergyStored(ForgeDirection.UP)==96);
+
 
  }
 }

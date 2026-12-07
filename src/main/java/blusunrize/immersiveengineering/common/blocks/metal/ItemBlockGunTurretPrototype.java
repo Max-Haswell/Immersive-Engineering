@@ -17,6 +17,7 @@ public final class ItemBlockGunTurretPrototype extends ItemBlock
         lines.add(net.minecraft.util.StatCollector.translateToLocal("desc.ImmersiveEngineering.gunTurretPrototype.helpAmmo"));
         lines.add(net.minecraft.util.StatCollector.translateToLocal("desc.ImmersiveEngineering.gunTurretPrototype.helpPower"));
         lines.add(net.minecraft.util.StatCollector.translateToLocal("desc.ImmersiveEngineering.gunTurretPrototype.helpRange"));
+        lines.add(net.minecraft.util.StatCollector.translateToLocal("desc.ImmersiveEngineering.gunTurretPrototype.helpRedstone"));
     }
     @Override public boolean placeBlockAt(ItemStack stack,EntityPlayer player,World world,int x,int y,int z,int side,float hx,float hy,float hz,int meta)
     {

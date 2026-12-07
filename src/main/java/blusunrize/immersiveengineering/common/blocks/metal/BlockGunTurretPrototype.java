@@ -50,12 +50,16 @@ public final class BlockGunTurretPrototype extends BlockContainer
         ItemStack held=player.getHeldItem();boolean hammer=Utils.isHammer(held);
         if(!player.isSneaking())
         {
-            if(!hammer)return false;
+            boolean dust=held!=null && held.getItem()==Items.redstone;
+            if(!hammer && !dust)return false;
             TileEntity tile=world.getTileEntity(x,y,z); if(!(tile instanceof TileEntityGunTurretPrototype))return false;
             if(!world.isRemote)
             {
                 TileEntityGunTurretPrototype turret=(TileEntityGunTurretPrototype)tile;
-                if(turret.toggleRange(player))player.addChatMessage(new ChatComponentTranslation("desc.ImmersiveEngineering.gunTurretPrototype."+(turret.isShortRange()?"rangeShort":"rangeNormal")));
+                String message=null;
+                if(hammer && turret.toggleRange(player))message=turret.isShortRange()?"rangeShort":"rangeNormal";
+                else if(!hammer && dust && turret.toggleRedstoneInverted(player))message=turret.isRedstoneInverted()?"redstoneInverted":"redstoneNormal";
+                if(message!=null)player.addChatMessage(new ChatComponentTranslation("desc.ImmersiveEngineering.gunTurretPrototype."+message));
             }
             return true;
         }
