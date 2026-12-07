@@ -82,6 +82,22 @@ public class GardenClocheNEITest {
   h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(boundResult));check(h.arecipes.isEmpty());
   h.arecipes.clear();h.loadUsageRecipes(new ItemStack(bounded,1,80,null));check(h.arecipes.size()==1 && h.arecipes.get(0).getResult().item.getItem()==boundResult);
 
+  // Unrelated searches must not invoke creative callbacks for every wildcard recipe.
+  final int[] calls={0};
+  net.minecraft.item.Item costly=new net.minecraft.item.Item(){
+   @Override public void getSubItems(net.minecraft.item.Item item,net.minecraft.creativetab.CreativeTabs tab,java.util.List list){calls[0]++;list.add(new ItemStack(this,1,51,null));}
+  };
+  Object costlySoil=new Object(),costlyOutput=new Object();
+  GardenClocheRecipe.register(new ItemStack(costly,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack(costlySoil),new ItemStack[]{new ItemStack(costlyOutput)},new Block(),7);
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(new Object()));check(calls[0]==0);
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(new Object()));check(calls[0]==0);
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(costlyOutput));check(calls[0]==1 && h.arecipes.size()==1);
+  calls[0]=0;h.arecipes.clear();h.loadUsageRecipes(new ItemStack(costly,1,99,null));check(calls[0]==1 && h.arecipes.size()==1 && h.arecipes.get(0).getIngredients().get(0).item.getItemDamage()==99);
+  Object costlySoil2=new Object(),costlyOutput2=new Object();
+  GardenClocheRecipe.register(new ItemStack(costly,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack(costlySoil2),new ItemStack[]{new ItemStack(costlyOutput2)},new Block(),7);
+  calls[0]=0;h.arecipes.clear();h.loadCraftingRecipes("ieGardenCloche");check(calls[0]==1);
+  calls[0]=0;h.arecipes.clear();h.loadUsageRecipes(new ItemStack(costly,1,99,null));check(calls[0]==1 && h.arecipes.size()==2);
+
   Object wildcardSoil=new Object(), soilOutput=new Object();
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,0,null),new ItemStack[]{new ItemStack(first)},new Block(),7);
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack[]{new ItemStack(soilOutput)},new Block(),7);

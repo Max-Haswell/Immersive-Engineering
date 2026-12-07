@@ -27,6 +27,7 @@ public final class GardenClocheRecipeTest {
         check(growth.getGrowthPercent()==200 && growth.getResetPercent()==50 && recipe.getGrowthPercent()==100 && recipe.getResetPercent()==0);
         try { GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,24,0); throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,100,100); throw new AssertionError(); } catch(IllegalArgumentException expected){}
+        try { GardenClocheRecipe.createRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,OreDictionary.WILDCARD_VALUE,null)},plant,7); throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.register(seed,soil,new ItemStack[]{new ItemStack(fruitType,0,0,null)},plant,7); throw new AssertionError(); }
         catch (IllegalArgumentException expected) { }
     }

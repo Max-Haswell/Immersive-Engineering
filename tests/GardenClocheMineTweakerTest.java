@@ -35,6 +35,7 @@ public class GardenClocheMineTweakerTest {
   GardenCloche.addRenderedRecipe(new IItemStack[]{stack(fruit,1)},seed,soil,stack(fruit,1),7);
   GardenCloche.addRenderedRecipe(new IItemStack[]{stack(fruit,1)},seed,soil,stack(plant,1),16);
   GardenCloche.addRecipe(new IItemStack[]{},seed,soil);
+  GardenCloche.addRecipe(new IItemStack[]{new Stack(new ItemStack(fruit,1,net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE,null))},seed,soil);
   check(MineTweakerAPI.actions.size()==2 && GardenClocheRecipe.getRecipes().size()==2);
   Object fertilizer=new Object(), other=new Object(); Stack f=stack(fertilizer,1);
   GardenCloche.addFertilizer(f,1.5f); check(GardenClocheFertilizer.findMultiplier(f.stack)==1.5f);

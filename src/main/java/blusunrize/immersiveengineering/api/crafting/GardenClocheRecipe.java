@@ -38,7 +38,7 @@ public final class GardenClocheRecipe
 				|| growthPercent<25 || growthPercent>400 || resetPercent<0 || resetPercent>99)
 			throw new IllegalArgumentException("Invalid garden cloche recipe");
 		for (ItemStack output : outputs)
-			if (output == null || output.getItem() == null || output.stackSize <= 0 || output.stackSize > output.getMaxStackSize())
+			if (output == null || output.getItem() == null || output.stackSize <= 0 || output.stackSize > output.getMaxStackSize() || output.getItemDamage() == OreDictionary.WILDCARD_VALUE)
 				throw new IllegalArgumentException("Invalid garden cloche output");
 		return new GardenClocheRecipe(seed, soil, outputs, renderBlock, maxStage, null, growthPercent, resetPercent);
 	}
