@@ -74,6 +74,12 @@ public class GardenClocheTileTest {
   Item badJar=new Item(){public boolean hasContainerItem(ItemStack stack){return true;}public ItemStack getContainerItem(ItemStack stack){return null;}};
   GardenClocheFertilizer.register(new ItemStack(badJar),1.25f);World badJarWorld=new World();TileEntityGardenCloche badJarFarm=create(badJarWorld)[0];prepare(badJarFarm);badJarFarm.setInventorySlotContents(2,new ItemStack(badJar));
   badJarFarm.updateEntity();check(badJarFarm.getProgress()==0 && badJarFarm.getEnergy()==5000 && badJarFarm.getWater()==1000 && badJarFarm.getStackInSlot(2)!=null);
+  // A Forge container callback mutating a previously held input is rejected before spending.
+  final ItemStack[] oldInput={null};final boolean[] dirtyJarArmed={false};
+  Item dirtyJar=new Item(){public boolean hasContainerItem(ItemStack stack){return true;}public ItemStack getContainerItem(ItemStack stack){if(dirtyJarArmed[0])oldInput[0].energy=5;return new ItemStack(emptyJar);}};
+  GardenClocheFertilizer.register(new ItemStack(dirtyJar),1.25f);World dirtyJarWorld=new World();TileEntityGardenCloche dirtyJarFarm=create(dirtyJarWorld)[0];prepare(dirtyJarFarm);dirtyJarFarm.setInventorySlotContents(2,new ItemStack(dirtyJar));
+  oldInput[0]=dirtyJarFarm.getStackInSlot(1);dirtyJarArmed[0]=true;dirtyJarFarm.updateEntity();
+  check(dirtyJarFarm.getProgress()==0 && dirtyJarFarm.getEnergy()==5000 && dirtyJarFarm.getWater()==1000 && dirtyJarFarm.getStackInSlot(2)!=null && dirtyJarFarm.getStackInSlot(3)==null);
   // Container and harvest must both fit when a new dose begins on the final tick.
   blusunrize.immersiveengineering.common.Config.duration=319;
   World combinedWorld=new World();TileEntityGardenCloche combined=create(combinedWorld)[0];prepare(combined);
@@ -153,6 +159,14 @@ public class GardenClocheTileTest {
   }
   check(p2[1].getStackInSlot(0)==null && p2[1].getStackInSlotOnClosing(3)==null);
   check(p2[1].decrStackSize(3,2).stackSize==2 && p2[0].getStackInSlot(3).stackSize==3);
+  ItemStack proxy=p2[1].getStackInSlot(3);proxy.stackSize=2;check(p2[0].getStackInSlot(3).stackSize==3);
+  p2[1].setInventorySlotContents(3,proxy);check(p2[0].getStackInSlot(3).stackSize==2);
+  p2[1].setInventorySlotContents(3,new ItemStack(Items.wheat,8));check(p2[0].getStackInSlot(3).stackSize==2);
+  p2[1].setInventorySlotContents(3,new ItemStack(Items.carrot,1));check(p2[0].getStackInSlot(3).stackSize==2);
+  ItemStack tagged=p2[1].getStackInSlot(3);tagged.energy=10;p2[1].setInventorySlotContents(3,tagged);check(p2[0].getStackInSlot(3).energy==0);
+  p2[1].setInventorySlotContents(0,null);check(p2[0].getStackInSlot(0)!=null);
+  p2[1].setInventorySlotContents(3,null);check(p2[0].getStackInSlot(3)==null);p2[0].setInventorySlotContents(3,new ItemStack(Items.wheat,3));
+
   w2.unloaded.add(World.key(0,12,0));check(p2[1].getSizeInventory()==0 && p2[1].decrStackSize(3,1)==null);w2.unloaded.clear();
   // A malicious callback during export cannot re-enter or mutate through public APIs.
   World w5=new World();final TileEntityGardenCloche[] p5=create(w5);final TileEntityGardenCloche source=p5[0];prepare(source);
@@ -163,7 +177,7 @@ public class GardenClocheTileTest {
    check(!source.canModifyInventory());source.updateEntity();
    ItemStack peek=source.getStackInSlot(3);peek.stackSize=1;check(source.getStackInSlot(3).stackSize==20);
    check(source.decrStackSize(3,1)==null && p5[1].decrStackSize(3,1)==null);
-   source.setInventorySlotContents(3,null);check(source.getStackInSlot(3).stackSize==20);
+   source.setInventorySlotContents(3,null);p5[1].setInventorySlotContents(3,null);check(source.getStackInSlot(3).stackSize==20);
    check(source.receiveEnergy(ForgeDirection.UP,20,false)==0 && source.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,20),true)==0);
    source.getWaterTank().getFluid().amount=0;source.getTankInfo(ForgeDirection.UP)[0].fluid.amount=0;check(source.getWater()==1000);
    NBTTagCompound bad=new NBTTagCompound();bad.setInteger("x",99);try{source.readFromNBT(bad);throw new AssertionError();}catch(IllegalStateException expected){}

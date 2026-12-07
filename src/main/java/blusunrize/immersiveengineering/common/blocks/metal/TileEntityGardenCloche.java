@@ -400,7 +400,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (isDummy())
 		{
 			TileEntityGardenCloche base=outputMaster();
-			return base!=null && slot>=3 && slot<7 ? base.getStackInSlot(slot) : null;
+			ItemStack exposed=base!=null && slot>=3 && slot<7 ? base.getStackInSlot(slot) : null;
+			try { return exposed==null ? null : exposed.copy(); } catch (RuntimeException failed) { return null; }
 		}
 		ItemStack stack=slot>=0 && slot<inventory.length ? inventory[slot] : null;
 		if (stack==null || canModifyInventory()) return stack;
@@ -435,9 +436,40 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		}
 		return stack;
 	}
+	/** Guard callback-bearing copies before writing an extraction-only proxy update. */
+	private void reduceOutputFromProxy(int slot,ItemStack requested)
+	{
+		if (!canModifyInventory() || slot<3 || slot>=7) return;
+		updating=true;
+		try
+		{
+			ItemStack actual=inventory[slot];
+			if (actual==null || actual.stackSize<=0) return;
+			ItemStack before=actual.copy(), replacement=null;
+			if (requested!=null && requested.stackSize!=0)
+			{
+				if (requested.stackSize<0 || requested.stackSize>before.stackSize || !before.isItemEqual(requested)
+						|| !ItemStack.areItemStackTagsEqual(before,requested)) return;
+				replacement=requested.copy();
+				if (!ItemStack.areItemStacksEqual(replacement,requested)) return;
+			}
+			if (!hasIntactStructure() || !ItemStack.areItemStacksEqual(before,inventory[slot])) return;
+			inventory[slot]=replacement; markDirty();
+		}
+		catch (RuntimeException failedCallback) { /* no unverified proxy update */ }
+		finally { updating=false; }
+	}
 	@Override public void setInventorySlotContents(int slot, ItemStack stack)
 	{
-		if (!canModifyInventory() || isDummy() || slot < 0 || slot >= inventory.length) return;
+		if (isDummy())
+		{
+			// Legacy pipes may extract by writing a reduced stack instead of decrStackSize.
+			// Only reductions of the exact existing output are accepted; insertion is never allowed.
+			TileEntityGardenCloche base=outputMaster();
+			if (base!=null) base.reduceOutputFromProxy(slot,stack);
+			return;
+		}
+		if (!canModifyInventory() || slot < 0 || slot >= inventory.length) return;
 		boolean plantChanged = (slot == 0 || slot == 1) && !ItemStack.areItemStacksEqual(inventory[slot], stack);
 		if (plantChanged) { progress = 0; progressKey=null; visual.updateServer(false,0,false,1f); }
 		inventory[slot] = stack;
