@@ -384,6 +384,13 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source), str(ROOT / 'tests/AutoWorkbenchVisualStateTest.java')], check=True)
             subprocess.run(['java', '-cp', output, 'AutoWorkbenchVisualStateTest'], check=True)
 
+    def test_auto_workbench_item_path(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        sources = [base / 'common/blocks/metal/AutoWorkbenchVisualState.java', base / 'client/render/AutoWorkbenchItemPath.java', ROOT / 'tests/AutoWorkbenchItemPathTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in sources], check=True)
+            subprocess.run(['java', '-cp', output, 'AutoWorkbenchItemPathTest'], check=True)
+
     def test_auto_workbench_animated_geometry(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location('prepare_autoworkbench_animation', ROOT / 'tools/prepare_autoworkbench_animation.py')
@@ -406,6 +413,9 @@ class RegressionChecks(unittest.TestCase):
         for group in ('lift', 'drill', 'press', 'pressLift', 'blueprint'):
             self.assertIn('renderOnly("' + group + '_quads")', render)
         self.assertIn('workbench.getVisualFrame(partialTicks)', render)
+        self.assertIn('workbench.getVisualItem()', render)
+        self.assertIn('RenderItem.renderInFrame=previous', render)
+        self.assertIn('AutoWorkbenchItemPath.position(frame,workbench.mirrored)', render)
         self.assertIn('GL11.glScaled(-1,1,1)', render)
         self.assertIn('workbench.getStackInSlot(0)!=null', render)
         self.assertTrue((ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/metal_multiblock_autoworkbench_blueprint.png').is_file())

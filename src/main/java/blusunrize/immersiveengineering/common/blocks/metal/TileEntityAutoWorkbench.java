@@ -30,6 +30,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private final EnergyStorage energy = new EnergyStorage(32000, 256, 256);
 	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
 	private final AutoWorkbenchVisualState visual = new AutoWorkbenchVisualState();
+	private ItemStack visualItem;
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private boolean transferringOutput, updating, selectingRecipe;
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
@@ -84,9 +85,14 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	/** Only visual timing is synchronized; it is not stored with paid progress. */
 	private void updateVisual(boolean active)
 	{
-		if (visual.updateServer(active,process.getProgress())) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
+		ItemStack next=process.getVisualItem();
+		boolean itemChanged=!ItemStack.areItemStacksEqual(visualItem,next);
+		visualItem=next;
+		if (visual.updateServer(active,process.getProgress()) || itemChanged) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
 	}
 	public float getVisualFrame(float partialTicks) { return visual.frame(partialTicks); }
+	/** Render-only copy: changing it cannot mutate the inventory or process. */
+	public ItemStack getVisualItem() { try { return visualItem==null ? null : visualItem.copy(); } catch (RuntimeException failed) { return null; } }
 	@Override public void updateEntity()
 	{
 		if (worldObj == null) return;
@@ -118,9 +124,9 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		if (result==AutoWorkbenchProcess.Result.COMPLETED)
 		{
 			System.arraycopy(inputs,0,inventory,1,16); inventory[17]=out[0];
-			worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
 		}
 		updateVisual(result==AutoWorkbenchProcess.Result.PROGRESSED);
+		if (result==AutoWorkbenchProcess.Result.COMPLETED) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
 		if (result==AutoWorkbenchProcess.Result.RESET || result==AutoWorkbenchProcess.Result.PROGRESSED || result==AutoWorkbenchProcess.Result.COMPLETED) markDirty();
 		}
 		finally { updating=false; }
@@ -301,8 +307,17 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		// Reject before super or any local field changes. Parts share the controller's guard.
 		checkNbtLoadAllowed();
 		super.readCustomNBT(nbt,descPacket); setOriginalTileData(nbt.hasKey("workbenchOriginalTile",10) ? nbt.getCompoundTag("workbenchOriginalTile") : null); facing=nbt.getInteger("facing"); if(facing<2 || facing>5) facing=2;
-		if (descPacket) visual.receive(nbt.getBoolean("workbenchVisualActive"),nbt.getInteger("workbenchVisualProgress"));
-		else visual.receive(false,0);
+		if (descPacket)
+		{
+			visual.receive(nbt.getBoolean("workbenchVisualActive"),nbt.getInteger("workbenchVisualProgress"));
+			try
+			{
+				visualItem=nbt.hasKey("workbenchVisualItem",10) ? ItemStack.loadItemStackFromNBT(nbt.getCompoundTag("workbenchVisualItem")) : null;
+				if (visualItem!=null) { if (visualItem.getItem()==null || visualItem.stackSize<=0) visualItem=null; else visualItem.stackSize=1; }
+			}
+			catch (RuntimeException malformedVisual) { visualItem=null; }
+		}
+		else { visual.receive(false,0); visualItem=null; }
 		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
 		if (selectedRecipe < -1 || selectedRecipe >= 32766) selectedRecipe=-1;
 		energy.readFromNBT(nbt); energy.setEnergyStored(energy.getEnergyStored());
@@ -316,7 +331,13 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
 		super.writeCustomNBT(nbt,descPacket); nbt.setInteger("facing",facing); nbt.setInteger("selectedRecipe",selectedRecipe);
-		if (descPacket) { nbt.setBoolean("workbenchVisualActive",visual.isActive()); nbt.setInteger("workbenchVisualProgress",visual.getProgress()); }
+		if (descPacket)
+		{
+			nbt.setBoolean("workbenchVisualActive",visual.isActive()); nbt.setInteger("workbenchVisualProgress",visual.getProgress());
+			if (visualItem!=null) nbt.setTag("workbenchVisualItem",visualItem.writeToNBT(new NBTTagCompound()));
+			else nbt.removeTag("workbenchVisualItem");
+		}
+		else { nbt.removeTag("workbenchVisualActive"); nbt.removeTag("workbenchVisualProgress"); nbt.removeTag("workbenchVisualItem"); }
 		if (originalTileData!=null) nbt.setTag("workbenchOriginalTile",originalTileData.copy());
 		energy.writeToNBT(nbt); nbt.setTag("inventory",Utils.writeInventory(inventory));
 		if (!descPacket)

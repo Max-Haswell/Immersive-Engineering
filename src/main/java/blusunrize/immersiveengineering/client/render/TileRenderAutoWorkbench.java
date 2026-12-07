@@ -5,11 +5,15 @@ import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench;
 import blusunrize.immersiveengineering.common.blocks.metal.AutoWorkbenchVisualState;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
+import net.minecraft.client.renderer.entity.RenderItem;
+import net.minecraft.client.renderer.entity.RenderManager;
+import net.minecraft.entity.item.EntityItem;
+import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.client.model.obj.WavefrontObject;
 import org.lwjgl.opengl.GL11;
 
-/** Partial animated 1.7.10 model; item display and the upstream queue are not implemented. */
+/** Partial animated 1.7.10 model; displays one representative item, not the upstream queue. */
 public final class TileRenderAutoWorkbench extends TileEntitySpecialRenderer
 {
 	private static final WavefrontObject NORMAL=ClientUtils.getModel("immersiveengineering:models/auto_workbench/auto_workbench_legacy.obj");
@@ -46,6 +50,26 @@ public final class TileRenderAutoWorkbench extends TileEntitySpecialRenderer
 		}
 		finally { GL11.glPopMatrix(); GL11.glPopAttrib(); }
 	}
+	/** This is a client-only visual entity, never spawned into the world. */
+	private static void renderItem(TileEntityAutoWorkbench workbench,float frame)
+	{
+		float[] p=AutoWorkbenchItemPath.position(frame,workbench.mirrored);
+		ItemStack item=workbench.getVisualItem();
+		if (p==null || item==null || item.getItem()==null || workbench.getWorldObj()==null) return;
+		boolean previous=RenderItem.renderInFrame;
+		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT | GL11.GL_LIGHTING_BIT | GL11.GL_COLOR_BUFFER_BIT);
+		GL11.glPushMatrix();
+		try
+		{
+			item.stackSize=1;
+			EntityItem display=new EntityItem(workbench.getWorldObj(),0,0,0,item); display.hoverStart=0;
+			GL11.glTranslatef(p[0],p[1],p[2]); GL11.glRotatef(p[3],1,0,0); GL11.glScalef(.3125f,.3125f,.3125f);
+			RenderItem.renderInFrame=true;
+			RenderManager.instance.renderEntityWithPosYaw(display,0,0,0,0,0);
+		}
+		catch (RuntimeException failedItemRenderer) { /* Do not break other tile rendering. */ }
+		finally { RenderItem.renderInFrame=previous; GL11.glPopMatrix(); GL11.glPopAttrib(); }
+	}
 	@Override public void renderTileEntityAt(TileEntity tile,double x,double y,double z,float partialTicks)
 	{
 		if(!(tile instanceof TileEntityAutoWorkbench)) return;
@@ -67,6 +91,7 @@ public final class TileRenderAutoWorkbench extends TileEntitySpecialRenderer
 			}
 			GL11.glColor4f(1,1,1,1); renderModel(workbench.formed && workbench.mirrored,
 					workbench.formed ? workbench.getVisualFrame(partialTicks) : 0, workbench.formed && workbench.getStackInSlot(0)!=null);
+			if (workbench.formed) renderItem(workbench,workbench.getVisualFrame(partialTicks));
 		}
 		finally { GL11.glPopAttrib(); GL11.glPopMatrix(); }
 	}

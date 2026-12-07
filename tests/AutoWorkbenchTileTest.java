@@ -113,18 +113,27 @@ public class AutoWorkbenchTileTest {
         check(vp[9].receiveEnergy(ForgeDirection.NORTH,512,false)==256); // port limit
         int beforeAnimation=vw.updates;vm.updateEntity();check(vw.updates==beforeAnimation+1);
         NBTTagCompound visualPacket=new NBTTagCompound();vm.writeCustomNBT(visualPacket,true);
-        check(visualPacket.getBoolean("workbenchVisualActive") && visualPacket.getInteger("workbenchVisualProgress")==1);
+        check(visualPacket.getBoolean("workbenchVisualActive") && visualPacket.getInteger("workbenchVisualProgress")==1 && visualPacket.hasKey("workbenchVisualItem",10));
+        ItemStack displayed=vm.getVisualItem();check(displayed!=null && displayed.getItem()==ingredient && displayed.stackSize==1);
+        displayed.stackSize=50;check(vm.getVisualItem().stackSize==1 && vm.getStackInSlot(1).stackSize==2);
         World clientWorld=new World();clientWorld.isRemote=true;TileEntityAutoWorkbench client=create(clientWorld,2,false)[13];
-        client.readCustomNBT(visualPacket,true);check(client.getVisualFrame(0)==1);client.updateEntity();check(client.getVisualFrame(0)==2);
+        client.readCustomNBT(visualPacket,true);check(client.getVisualFrame(0)==1 && client.getVisualItem().getItem()==ingredient);client.updateEntity();check(client.getVisualFrame(0)==2);
+        NBTTagCompound invalidVisual=(NBTTagCompound)visualPacket.copy();invalidVisual.getCompoundTag("workbenchVisualItem").setInteger("size",0);
+        client.readCustomNBT(invalidVisual,true);check(client.getVisualItem()==null);
+        invalidVisual.getCompoundTag("workbenchVisualItem").setInteger("size",99);client.readCustomNBT(invalidVisual,true);check(client.getVisualItem().stackSize==1);
+        invalidVisual.getCompoundTag("workbenchVisualItem").setInteger("item",-12345);client.readCustomNBT(invalidVisual,true);check(client.getVisualItem()==null);
+        client.readCustomNBT(visualPacket,true);client.updateEntity();
         vm.updateEntity();check(vw.updates==beforeAnimation+1); // regular progress sends no packet
         vw.powered=true;vm.updateEntity();NBTTagCompound pausedPacket=new NBTTagCompound();vm.writeCustomNBT(pausedPacket,true);
-        check(!pausedPacket.getBoolean("workbenchVisualActive") && pausedPacket.getInteger("workbenchVisualProgress")==2);
+        check(!pausedPacket.getBoolean("workbenchVisualActive") && pausedPacket.getInteger("workbenchVisualProgress")==2 && pausedPacket.hasKey("workbenchVisualItem",10));
         client.readCustomNBT(pausedPacket,true);client.updateEntity();check(client.getVisualFrame(.5f)==2);
-        NBTTagCompound disk=new NBTTagCompound();vm.writeCustomNBT(disk,false);check(!disk.hasKey("workbenchVisualActive"));
+        NBTTagCompound disk=(NBTTagCompound)visualPacket.copy();vm.writeCustomNBT(disk,false);check(!disk.hasKey("workbenchVisualActive") && !disk.hasKey("workbenchVisualItem"));
         World diskWorld=new World();TileEntityAutoWorkbench diskTile=create(diskWorld,2,false)[13];diskTile.readCustomNBT(disk,false);
-        check(diskTile.getVisualFrame(0)==0 && diskTile.getProgress()==2);
+        check(diskTile.getVisualFrame(0)==0 && diskTile.getVisualItem()==null && diskTile.getProgress()==2);
         vw.powered=false;vm.updateEntity();check(vm.getProgress()==2); // no RF: remains paused
         vm.setInventorySlotContents(0,null);check(vw.updates>beforeAnimation+1);
+        vm.updateEntity();check(vm.getProgress()==0 && vm.getVisualItem()==null);
+        vm.writeCustomNBT(visualPacket,true);check(!visualPacket.hasKey("workbenchVisualItem"));
         // Network timing and blueprint visibility work from every oriented/mirrored controller.
         for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
             World serverWorld=new World();TileEntityAutoWorkbench[] sides=create(serverWorld,facing,mirror);TileEntityAutoWorkbench server=sides[13];
@@ -233,14 +242,15 @@ public class AutoWorkbenchTileTest {
             if(scenario==0)for(int i=3;i<=16;i++)pm.setInventorySlotContents(i,new ItemStack(new Item(),64));
             check(pm.selectRecipe(user,0));for(int i=0;i<90;i++)check(pp[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
             if(scenario==0){
-                for(int i=0;i<180;i++)pm.updateEntity();
-                check(pm.getStoredEnergy()==0 && pm.getProgress()==0 && pm.getStackInSlot(1).stackSize==2 && pm.getStackInSlot(2).stackSize==1 && pm.getStackInSlot(17).getItem()==product);
+                pm.updateEntity();check(pm.getVisualItem()!=null && pm.getVisualItem().getItem()==plain);
+                for(int i=1;i<180;i++)pm.updateEntity();
+                check(pm.getVisualItem()==null && pm.getStoredEnergy()==0 && pm.getProgress()==0 && pm.getStackInSlot(1).stackSize==2 && pm.getStackInSlot(2).stackSize==1 && pm.getStackInSlot(17).getItem()==product);
             } else if(scenario==1){
-                pm.updateEntity();pm.updateEntity();check(pm.getProgress()==2 && pm.getStoredEnergy()==22784);
+                pm.updateEntity();pm.updateEntity();check(pm.getProgress()==2 && pm.getStoredEnergy()==22784 && pm.getVisualItem().getItem()==filled);
                 pm.setInventorySlotContents(2,new ItemStack(plain,2));pm.updateEntity();
-                check(pm.getProgress()==1 && pm.getStoredEnergy()==22656 && pm.getStackInSlot(1).stackSize==2);
+                check(pm.getProgress()==1 && pm.getStoredEnergy()==22656 && pm.getStackInSlot(1).stackSize==2 && pm.getVisualItem().getItem()==plain);
             } else {
-                pm.updateEntity();check(pm.getProgress()==0 && pm.getStoredEnergy()==23040 && pm.getStackInSlot(17)==null);
+                pm.updateEntity();check(pm.getProgress()==0 && pm.getStoredEnergy()==23040 && pm.getStackInSlot(17)==null && pm.getVisualItem()==null);
             }
         }
         // Full operation including Forge callbacks and the real controller commit.

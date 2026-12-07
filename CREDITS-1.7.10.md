@@ -13,4 +13,4 @@
 
 Текстуры жидкости зелья перенесены из Immersive Engineering 1.12.2; рецепт смесителя и розлив адаптированы к метаданным зелий 1.7.10 по мотивам `MixerPotionHelper` оригинала.
 
-Геометрия анимированных частей автоверстака и исходные кривые движения основаны на [Immersive Engineering 1.12.2](https://github.com/BluSunrize/ImmersiveEngineering/tree/e7563329ddc61589ba552c17fc86e2a6e36fb408), автор BluSunrize; геометрия подготовлена для загрузчика Forge 1.7.10.
+Геометрия анимированных частей автоверстака и исходные кривые движения основаны на [Immersive Engineering 1.12.2](https://github.com/BluSunrize/ImmersiveEngineering/tree/e7563329ddc61589ba552c17fc86e2a6e36fb408), автор BluSunrize; геометрия подготовлена для загрузчика Forge 1.7.10. Путь одного визуального ингредиента также адаптирован из рендерера 1.12.2.
