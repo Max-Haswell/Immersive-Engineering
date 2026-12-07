@@ -1259,7 +1259,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('private static final int[] OUTPUT = {3, 4, 5, 6}', tile)
         self.assertIn('if (slot<3 || slot>=7) return false;', tile)
         self.assertIn('ItemStack.areItemStackTagsEqual(a, b)', tile)
-        self.assertIn('planned == null) return;', tile)
+        self.assertIn('if (!products.isEmpty() && planned==null) return;', tile)
         self.assertIn('mergeItemStack(original, 7, 43, true)', container)
         self.assertIn('3 + i, 116 + i % 2 * 18, 34 + i / 2 * 18', container)
         self.assertIn('tile.getFertilizerTicks()', gui)
