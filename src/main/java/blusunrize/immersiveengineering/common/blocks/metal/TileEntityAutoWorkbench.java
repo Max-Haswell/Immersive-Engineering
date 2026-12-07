@@ -222,8 +222,23 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		if (m.selectedRecipe!=index) { m.selectedRecipe=index; m.markDirty(); m.worldObj.markBlockForUpdate(m.xCoord,m.yCoord,m.zCoord); }
 		return true;
 	}
+	private void checkNbtLoadAllowed()
+	{
+		TileEntityAutoWorkbench m=controller();
+		if (process.isTicking() || transferringOutput || manualCharge.isActive()
+				|| (m!=null && (m.process.isTicking() || m.transferringOutput || m.manualCharge.isActive())))
+			throw new IllegalStateException("Auto-workbench is busy");
+	}
+	@Override public void readFromNBT(NBTTagCompound nbt)
+	{
+		// TileEntity's base loader changes coordinates before readCustomNBT.
+		checkNbtLoadAllowed();
+		super.readFromNBT(nbt);
+	}
 	@Override public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
+		// Reject before super or any local field changes. Parts share the controller's guard.
+		checkNbtLoadAllowed();
 		super.readCustomNBT(nbt,descPacket); setOriginalTileData(nbt.hasKey("workbenchOriginalTile",10) ? nbt.getCompoundTag("workbenchOriginalTile") : null); facing=nbt.getInteger("facing"); if(facing<2 || facing>5) facing=2;
 		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
 		if (selectedRecipe < -1 || selectedRecipe >= 32766) selectedRecipe=-1;

@@ -19,11 +19,16 @@ public class AutoWorkbenchTileTest {
         public int getMaxEnergyStored(ItemStack s) { return 1000; }
     }
     static class Target extends net.minecraft.tileentity.TileEntity implements net.minecraft.inventory.ISidedInventory {
-        ItemStack value; int insertedSide=-1; boolean fail,reenter,guarded; TileEntityAutoWorkbench machine;
+        ItemStack value; int insertedSide=-1; boolean fail,reenter,guarded,nbtGuarded; TileEntityAutoWorkbench machine, part;
         public int getSizeInventory(){return 1;} public ItemStack getStackInSlot(int i){return value;}
         public ItemStack decrStackSize(int i,int n){return null;} public ItemStack getStackInSlotOnClosing(int i){return null;}
         public void setInventorySlotContents(int i,ItemStack s){
-            value=s; if(reenter) { guarded=!machine.isEmptyForDismantling(); machine.updateEntity(); }
+            value=s; if(reenter) {
+                guarded=!machine.isEmptyForDismantling(); machine.updateEntity();
+                boolean a=false,b=false;try { machine.readCustomNBT(new NBTTagCompound(),false); } catch(IllegalStateException expected) { a=true; }
+                try { part.readCustomNBT(new NBTTagCompound(),true); } catch(IllegalStateException expected) { b=true; }
+                nbtGuarded=a && b;
+            }
             if(fail) throw new RuntimeException("after insert");
         }
         public String getInventoryName(){return "test";} public boolean hasCustomInventoryName(){return false;}
@@ -64,6 +69,34 @@ public class AutoWorkbenchTileTest {
         check(guardedMaster.selectRecipe(guardedPlayer,0) && guardedParts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
         guardedMaster.updateEntity();
         check(callbackCalls[0]==1 && guardedMaster.getProgress()==1 && guardedMaster.getStoredEnergy()==128 && guardedMaster.getStackInSlot(1)!=null);
+        // Loading either a controller or a part during an item callback must fail
+        // before super or any NBT field is changed, including description packets.
+        for(int which=0;which<6;which++) {
+            final int mode=which;World nw=new World();final TileEntityAutoWorkbench[] np=create(nw,2,false);
+            final TileEntityAutoWorkbench nm=np[13];EntityPlayer npPlayer=new EntityPlayer();npPlayer.worldObj=nw;
+            final boolean[] rejected={false};
+            Item nbtItem=new Item(){public boolean hasContainerItem(ItemStack s){
+                NBTTagCompound malicious=new NBTTagCompound();malicious.setInteger("facing",5);malicious.setInteger("Energy",10000);malicious.setInteger("x",999);
+                try { if(mode>=4) np[mode==4?13:9].readFromNBT(malicious); else np[mode<2?13:9].readCustomNBT(malicious,(mode%2)==1); }
+                catch(IllegalStateException expected){ rejected[0]=true; }
+                return false;
+            }};
+            BlueprintCraftingRecipe nr=new BlueprintCraftingRecipe();nr.inputs=new Object[]{new ItemStack(nbtItem)};nr.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{nr};nm.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));nm.setInventorySlotContents(1,new ItemStack(nbtItem));
+            check(nm.selectRecipe(npPlayer,0) && np[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+            nm.updateEntity();check(rejected[0] && nm.facing==2 && np[9].facing==2 && nm.xCoord==10 && np[9].xCoord!=999 && nm.hasIntactStructure() && nm.getProgress()==1 && nm.getStoredEnergy()==128 && nm.getStackInSlot(1)!=null);
+            NBTTagCompound normal=new NBTTagCompound();nm.writeCustomNBT(normal,false);nm.readCustomNBT(normal,false);check(nm.getProgress()==1 && nm.getStoredEnergy()==128);
+        }
+        // An uncaught rejected load resets the process, and the guard is released.
+        World ew=new World();final TileEntityAutoWorkbench[] ep=create(ew,2,false);final TileEntityAutoWorkbench em=ep[13];
+        EntityPlayer eu=new EntityPlayer();eu.worldObj=ew;final boolean[] attackLoad={false};
+        Item throwingItem=new Item(){public boolean hasContainerItem(ItemStack s){if(attackLoad[0])ep[9].readFromNBT(new NBTTagCompound());return false;}};
+        BlueprintCraftingRecipe er=new BlueprintCraftingRecipe();er.inputs=new Object[]{new ItemStack(throwingItem)};er.output=new ItemStack(product);
+        BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{er};em.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));em.setInventorySlotContents(1,new ItemStack(throwingItem));
+        check(em.selectRecipe(eu,0) && ep[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);em.updateEntity();
+        check(em.getProgress()==1 && em.getStoredEnergy()==128);attackLoad[0]=true;em.updateEntity();
+        check(em.getProgress()==0 && em.getStoredEnergy()==128 && em.hasIntactStructure());
+        attackLoad[0]=false;em.updateEntity();check(em.getProgress()==1 && em.getStoredEnergy()==0);
         // Direct mutation through a live stack and recipe registry replacement bypass
         // inventory setters; the snapshot and selection check must detect both.
         for (int attack=0;attack<2;attack++) {
@@ -169,6 +202,8 @@ public class AutoWorkbenchTileTest {
                     if (!simulate) {
                         check(!restored.chargeHeldItem(player));
                         check(newParts[9].receiveEnergy(ForgeDirection.NORTH,1,false)==0);
+                        boolean blocked=false;try { newParts[9].readCustomNBT(new NBTTagCompound(),false); } catch(IllegalStateException expected) { blocked=true; }
+                        check(blocked && restored.hasIntactStructure());
                         player.inventory.currentItem=1;
                     }
                     return super.receiveEnergy(stack,amount,simulate);
@@ -182,7 +217,7 @@ public class AutoWorkbenchTileTest {
             World outputWorld=new World(); TileEntityAutoWorkbench[] outputParts=create(outputWorld,facing,mirror); TileEntityAutoWorkbench outputMaster=outputParts[13];
             int[] out=TileEntityAutoWorkbench.partOffset(14,facing,mirror);
             int px=10+out[0], py=50+out[1], pz=10+out[2]; int tx=px+out[0], ty=py, tz=pz+out[2];
-            Target target=new Target(); target.machine=outputMaster; outputWorld.put(tx,ty,tz,target);
+            Target target=new Target(); target.machine=outputMaster; target.part=outputParts[9]; outputWorld.put(tx,ty,tz,target);
             outputMaster.setInventorySlotContents(17,new ItemStack(product,20)); outputMaster.updateEntity();
             check(target.value==null && outputMaster.getStackInSlot(17).stackSize==20);
             player.worldObj=outputWorld; outputMaster.setOwner(player);
@@ -197,7 +232,7 @@ public class AutoWorkbenchTileTest {
             outputMaster.setInventorySlotContents(17,new ItemStack(product,20));
             target.reenter=true; outputMaster.updateEntity();
             int expectedSide=out[0]>0 ? 4 : out[0]<0 ? 5 : out[2]>0 ? 2 : 3;
-            check(target.value.stackSize==16 && outputMaster.getStackInSlot(17).stackSize==4 && target.insertedSide==expectedSide && target.guarded);
+            check(target.value.stackSize==16 && outputMaster.getStackInSlot(17).stackSize==4 && target.insertedSide==expectedSide && target.guarded && target.nbtGuarded && outputMaster.hasIntactStructure());
             outputMaster.updateEntity(); check(target.value.stackSize==20 && outputMaster.getStackInSlot(17)==null);
             target.value=null; target.guarded=false; outputMaster.setInventorySlotContents(17,new ItemStack(product,16));
             outputMaster.updateEntity(); check(target.guarded && outputMaster.isEmptyForDismantling() && target.value.stackSize==16);
