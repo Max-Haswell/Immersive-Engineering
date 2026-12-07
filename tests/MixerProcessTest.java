@@ -139,6 +139,31 @@ public class MixerProcessTest {
         check(brokenItems.tick(ft,fe,fi,true)==Result.PROGRESSED && brokenItems.getProgress()==1);
         check(ft.getFluidAmount()==4 && fi[0].stackSize==1);
 
+        // Callbacks cannot reset or replace process state in the middle of a tick,
+        // even if they catch the rejection and the tick continues.
+        final MixerProcess guarded=new MixerProcess();
+        final NBTTagCompound injected=fingerprintSaved.copy();
+        final int[] rejected={0};
+        MixerProcess.Context attack=new MixerProcess.Context() {
+            public boolean valid(ItemStack[] inventory) {
+                try { guarded.reset(); } catch (IllegalStateException expected) { rejected[0]++; }
+                try { guarded.readFromNBT(injected); } catch (IllegalStateException expected) { rejected[0]++; }
+                return true;
+            }
+        };
+        check(guarded.tick(ft,fe,fi,true,attack)==Result.PROGRESSED && guarded.getProgress()==1 && rejected[0]>=2);
+        check(guarded.tick(ft,fe,fi,true,attack)==Result.PROGRESSED && guarded.getProgress()==2);
+        guarded.reset(); check(guarded.getProgress()==0);
+        guarded.readFromNBT(fingerprintSaved);
+        check(guarded.tick(ft,fe,fi,true)==Result.PROGRESSED && guarded.getProgress()==3);
+        // An uncaught callback exception aborts the tick without consuming inputs.
+        MixerProcess.Context uncaught=new MixerProcess.Context() {
+            public boolean valid(ItemStack[] inventory) { guarded.reset(); return true; }
+        };
+        int energyBefore=fe.value;
+        check(guarded.tick(ft,fe,fi,true,uncaught)==Result.RESET && guarded.getProgress()==0);
+        check(fe.value==energyBefore && ft.getFluidAmount()==4 && fi[0].stackSize==1);
+
         MultiFluidTank changed = new MultiFluidTank(8); changed.fill(f("water",4),true);
         ItemStack[] changedItems={new ItemStack(clay,1),new ItemStack(clay,1)};
         MixerProcess invalid = new MixerProcess(); invalid.readFromNBT(saved); Energy fresh=new Energy(5);

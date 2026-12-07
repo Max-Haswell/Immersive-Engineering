@@ -26,7 +26,10 @@ public final class MixerProcess
 	public int getProgress() { return progress; }
 	public boolean isTicking() { return ticking; }
 	public int getDuration() { return recipe == null ? 0 : recipe.getProcessTime(); }
-	public void reset() { recipe = null; input = null; plan = null; reservedItems = null; progress = 0; pending = null; }
+	/** External state replacement is forbidden during callbacks in an active tick. */
+	public void reset() { ensureNotTicking(); clear(); }
+	private void ensureNotTicking() { if (ticking) throw new IllegalStateException("Mixer process is ticking"); }
+	private void clear() { recipe = null; input = null; plan = null; reservedItems = null; progress = 0; pending = null; }
 	private boolean hasPaidProgress() { return progress > 0 || pending != null; }
 	/** Persist paid progress with a recipe fingerprint; restoration is validated against live inputs. */
 	public NBTTagCompound writeToNBT()
@@ -53,7 +56,8 @@ public final class MixerProcess
 	}
 	public void readFromNBT(NBTTagCompound saved)
 	{
-		reset();
+		ensureNotTicking();
+		clear();
 		if (saved != null && saved.getInteger("progress") > 0) pending = (NBTTagCompound)saved.copy();
 	}
 	private boolean matchesPending(MixerRecipe candidate, FluidStack fluid, int[] consumption, ItemStack[] selectedItems)
@@ -114,15 +118,15 @@ public final class MixerProcess
 		if (ticking) return Result.PAUSED;
 		ticking=true;
 		try { return tickInternal(tank,energy,inventory,enabled,context); }
-		catch (RuntimeException failed) { reset(); return Result.RESET; }
+		catch (RuntimeException failed) { clear(); return Result.RESET; }
 		finally { ticking=false; }
 	}
 	private Result tickInternal(MultiFluidTank tank, IEnergyStorage energy, ItemStack[] inventory, boolean enabled, Context context)
 	{
-		if (context==null || tank == null || energy == null || inventory == null) { boolean changed = hasPaidProgress(); reset(); return changed ? Result.RESET : Result.IDLE; }
+		if (context==null || tank == null || energy == null || inventory == null) { boolean changed = hasPaidProgress(); clear(); return changed ? Result.RESET : Result.IDLE; }
 		if (!enabled) return Result.PAUSED;
 		MixerCompletionGuard guard=MixerCompletionGuard.capture(tank,energy,inventory);
-		if (guard==null) { reset(); return Result.RESET; }
+		if (guard==null) { clear(); return Result.RESET; }
 		int initialEnergy=energy.getEnergyStored();
 		MixerRecipe selected = null;
 		FluidStack selectedInput = null;
@@ -136,10 +140,10 @@ public final class MixerProcess
 			if (consumption == null) continue;
 			selected = possible; selectedInput = needed; selectedPlan = consumption; break;
 		}
-		if (!context.valid(inventory) || !guard.unchanged(tank,energy,inventory)) { reset(); return Result.RESET; }
-		if (selected == null) { boolean changed = hasPaidProgress(); reset(); return changed ? Result.RESET : Result.IDLE; }
+		if (!context.valid(inventory) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+		if (selected == null) { boolean changed = hasPaidProgress(); clear(); return changed ? Result.RESET : Result.IDLE; }
 		ItemStack[] selectedItems=snapshotItems(inventory,selectedPlan);
-		if (selectedItems==null || !guard.unchanged(tank,energy,inventory)) { reset(); return Result.RESET; }
+		if (selectedItems==null || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		boolean lostProgress = false;
 		if (selected != recipe || input == null || !input.isFluidEqual(selectedInput) || !Arrays.equals(plan, selectedPlan)
 				|| !sameItems(reservedItems,selectedItems))
@@ -152,21 +156,21 @@ public final class MixerProcess
 		int totalEnergy = recipe.getEnergy();
 		int cost = (int)(((long)totalEnergy*(progress+1))/duration - ((long)totalEnergy*progress)/duration);
 		boolean canPay=cost<=0 || energy.extractEnergy(cost, true)==cost;
-		if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { reset(); return Result.RESET; }
+		if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		if (!canPay) return lostProgress ? Result.RESET : Result.PAUSED;
 		ItemStack[] completed=null;
 		if (progress+1 == duration)
 		{
 			ItemStack[][] remainders=MixerRemainderResolver.resolve(inventory,plan);
 			if (remainders!=null) completed=MixerRemainderPlan.plan(inventory,plan,remainders);
-			if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { reset(); return Result.RESET; }
+			if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 			if (completed==null) return lostProgress ? Result.RESET : Result.PAUSED;
 		}
-		if (!context.valid(inventory) || !guard.unchanged(tank,energy,inventory)) { reset(); return Result.RESET; }
+		if (!context.valid(inventory) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		// If actual extraction lies or invokes a callback, do not grant unpaid output.
-		if (cost > 0 && energy.extractEnergy(cost, false) != cost) { reset(); return Result.RESET; }
+		if (cost > 0 && energy.extractEnergy(cost, false) != cost) { clear(); return Result.RESET; }
 		if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe)
-				|| !guard.unchangedWithEnergy(tank,energy,inventory,initialEnergy-cost)) { reset(); return Result.RESET; }
+				|| !guard.unchangedWithEnergy(tank,energy,inventory,initialEnergy-cost)) { clear(); return Result.RESET; }
 		progress++;
 		if (progress < duration) return Result.PROGRESSED;
 
@@ -174,7 +178,7 @@ public final class MixerProcess
 		tank.drain(input, true);
 		for (int slot=0;slot<inventory.length;slot++) inventory[slot]=completed[slot];
 		tank.fill(recipe.getFluidOutput(), true);
-		reset();
+		clear();
 		return Result.COMPLETED;
 	}
 }
