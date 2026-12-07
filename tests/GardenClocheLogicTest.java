@@ -16,6 +16,12 @@ public class GardenClocheLogicTest {
         check(GardenClocheLogic.grow(1280,true,1f,25,2560)==1281);
         check(GardenClocheLogic.grow(0,false,4f,400,2560)==128);
         check(GardenClocheLogic.growthPercent(Integer.MIN_VALUE)==25 && GardenClocheLogic.growthPercent(Integer.MAX_VALUE)==400);
+        check(GardenClocheLogic.doseMultiplier(1f,0f,50,400)==.5f);
+        check(GardenClocheLogic.doseMultiplier(1f,1.25f,100,200)==2.5f);
+        check(GardenClocheLogic.doseMultiplier(4f,4f,400,400)==4f);
+        check(GardenClocheLogic.doseMultiplier(1f,0f,25,100)==.25f);
+        check(GardenClocheLogic.doseMultiplier(Float.NaN,1f,100,100)==0f);
+        check(GardenClocheLogic.grow(0,false,.5f,100,2560)==4);
         check(GardenClocheLogic.grow(1280, true, 1.5f, 2560) == 1286);
         check(GardenClocheLogic.grow(0, false, Float.NaN, 2560) == 8);
         check(GardenClocheLogic.grow(Integer.MAX_VALUE, false, 4f, Integer.MAX_VALUE) == Integer.MAX_VALUE);

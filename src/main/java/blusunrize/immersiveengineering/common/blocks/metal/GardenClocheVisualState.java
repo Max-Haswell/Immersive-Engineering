@@ -38,5 +38,5 @@ public final class GardenClocheVisualState
     public int getSpeedPercent() { return speedPercent; }
     private static int clamp(int value) { return Math.max(0,Math.min(TileEntityGardenCloche.MAX_PROGRESS,value)); }
     private static float normalize(float value)
-    { return Float.isNaN(value) || Float.isInfinite(value) ? 1f : Math.max(1f,Math.min(4f,value)); }
+    { return Float.isNaN(value) || Float.isInfinite(value) ? 1f : Math.max(.25f,Math.min(4f,value)); }
 }

@@ -261,7 +261,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		float liquidMultiplier = nutrient == null ? 0f : GardenClocheFluidFertilizer.findMultiplier(nutrient.getFluid());
 		if (fertilizerTicks <= 0 && (water.getFluidAmount() < fluidCost || liquidMultiplier <= 0f)) return;
 		float solidMultiplier = fertilizerMultiplier(inventory[2]);
-		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : Math.min(4f, liquidMultiplier * Math.max(1f, solidMultiplier));
+		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : GardenClocheLogic.doseMultiplier(liquidMultiplier,solidMultiplier,
+				Config.getInt("cloche_fluid_fertilizer_percent"),Config.getInt("cloche_solid_fertilizer_percent"));
 		int growthSpeed=GardenClocheLogic.growthPercent(Config.getInt("cloche_growth_percent"));
 		int nextProgress = GardenClocheLogic.grow(progress, stem, multiplier, growthSpeed, MAX_PROGRESS);
 		visualStem=stem; visualMultiplier=multiplier; visualSpeed=growthSpeed;
@@ -341,7 +342,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		fertilizerCapacity=nbt.hasKey("fertilizerCapacity") ? GardenClocheLogic.doseDuration(nbt.getInteger("fertilizerCapacity")) : FERTILIZER_DURATION;
 		fertilizerTicks = Math.max(0, Math.min(fertilizerCapacity, nbt.getInteger("fertilizerTicks")));
 		float savedMultiplier = nbt.hasKey("fertilizerMultiplier") ? nbt.getFloat("fertilizerMultiplier") : (nbt.getBoolean("fertilizerBoost") ? 1.25f : 1f);
-		fertilizerMultiplier = Float.isNaN(savedMultiplier) || Float.isInfinite(savedMultiplier) ? 1f : Math.max(1f, Math.min(4f, savedMultiplier));
+		fertilizerMultiplier = Float.isNaN(savedMultiplier) || Float.isInfinite(savedMultiplier) ? 1f : Math.max(.25f, Math.min(4f, savedMultiplier));
 		if (descPacket) visual.read(nbt.getBoolean("clocheVisualActive"),progress,nbt.getBoolean("clocheVisualStem"),nbt.getFloat("clocheVisualMultiplier"),nbt.hasKey("clocheVisualSpeed") ? nbt.getInteger("clocheVisualSpeed") : 100);
 		else visual.read(false,progress,false,1f);
 	}

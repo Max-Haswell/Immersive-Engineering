@@ -47,6 +47,16 @@ public class GardenClocheTileTest {
   NBTTagCompound legacyDose=(NBTTagCompound)durationSave.copy();legacyDose.removeTag("fertilizerCapacity");
   World legacyDoseWorld=new World();TileEntityGardenCloche legacyDoseTile=create(legacyDoseWorld)[0];legacyDoseTile.readCustomNBT(legacyDose,false);check(legacyDoseTile.getFertilizerCapacity()==6000 && legacyDoseTile.getFertilizerTicks()==9);
   blusunrize.immersiveengineering.common.Config.duration=6000;
+  // Fluid and solid base modifiers affect only newly prepared nutrient doses.
+  blusunrize.immersiveengineering.common.Config.fluidPercent=50;
+  World fluidBoostWorld=new World();TileEntityGardenCloche fluidBoost=create(fluidBoostWorld)[0];prepare(fluidBoost);fluidBoost.updateEntity();check(fluidBoost.getProgress()==4);
+  NBTTagCompound fluidBoostSave=new NBTTagCompound();fluidBoost.writeCustomNBT(fluidBoostSave,false);
+  blusunrize.immersiveengineering.common.Config.fluidPercent=100;
+  World boostReloadWorld=new World();TileEntityGardenCloche boostReload=create(boostReloadWorld)[0];boostReload.readCustomNBT(fluidBoostSave,false);boostReload.updateEntity();check(boostReload.getProgress()==8);
+  blusunrize.immersiveengineering.common.Config.solidPercent=200;
+  World solidBoostWorld=new World();TileEntityGardenCloche solidBoost=create(solidBoostWorld)[0];prepare(solidBoost);solidBoost.setInventorySlotContents(2,new ItemStack(Items.dye,1,15));solidBoost.updateEntity();
+  check(solidBoost.getProgress()==20 && solidBoost.getStackInSlot(2)==null);
+  blusunrize.immersiveengineering.common.Config.solidPercent=100;
   // Server speed is sent to clients and does not use the client's local configuration.
   blusunrize.immersiveengineering.common.Config.growth=200;
   World speedWorld=new World();TileEntityGardenCloche speed=create(speedWorld)[0];prepare(speed);speed.updateEntity();

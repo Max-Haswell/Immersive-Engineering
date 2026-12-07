@@ -22,7 +22,7 @@ public final class GardenClocheLogic
 	{
 		if (required <= 0) return 0;
 		if (Float.isNaN(multiplier) || Float.isInfinite(multiplier)) multiplier = 1f;
-		multiplier = Math.max(1f, Math.min(4f, multiplier));
+		multiplier = Math.max(.25f, Math.min(4f, multiplier));
 		int amount = Math.max(1, Math.round((stem ? (progress < required / 2 ? 16 : 4) : 8) * multiplier * growthPercent(speedPercent) / 100f));
 		return (int)Math.min((long)required, (long)Math.max(0, progress) + amount);
 	}
@@ -32,6 +32,15 @@ public final class GardenClocheLogic
 	/** GUI progress uses a signed short; never exceed 32767. */
 	public static int doseDuration(int value) { return Math.max(1, Math.min(32767, value)); }
 	public static int growthPercent(int value) { return Math.max(25, Math.min(400, value)); }
+	/** Zero solid multiplier means no solid fertilizer; never apply its base modifier then. */
+	public static float doseMultiplier(float liquid, float solid, int fluidPercent, int solidPercent)
+	{
+		if (Float.isNaN(liquid) || Float.isInfinite(liquid) || liquid<=0f) return 0f;
+		float total=liquid * growthPercent(fluidPercent) / 100f;
+		if (!Float.isNaN(solid) && !Float.isInfinite(solid) && solid>0f)
+			total *= solid * growthPercent(solidPercent) / 100f;
+		return Math.max(.25f,Math.min(4f,total));
+	}
 	public static boolean canFit(int existing, int add, int maximum)
 	{
 		return existing >= 0 && add > 0 && maximum > 0 && existing <= maximum && add <= maximum - existing;

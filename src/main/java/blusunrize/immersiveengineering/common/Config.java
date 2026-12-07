@@ -167,6 +167,8 @@ public class Config
 		setInt("cloche_fluid", config.get("machines", "Garden Cloche: Fluid per dose", 250, "mB per nutrient dose (1-4000; values outside this range are clamped).").getInt());
 		setInt("cloche_duration", config.get("machines", "Garden Cloche: Dose duration", 6000, "Growth ticks per nutrient dose (1-32767; changes affect the next dose). Values outside this range are clamped.").getInt());
 		setInt("cloche_growth_percent", config.get("machines", "Garden Cloche: Growth percent", 100, "Growth speed percentage (25-400; values outside this range are clamped). Growth uses integer rounding.").getInt());
+		setInt("cloche_fluid_fertilizer_percent", config.get("machines", "Garden Cloche: Fluid fertilizer percent", 100, "Base fluid fertilizer multiplier as percent (25-400). Applies to the next dose.").getInt());
+		setInt("cloche_solid_fertilizer_percent", config.get("machines", "Garden Cloche: Solid fertilizer percent", 100, "Base solid fertilizer multiplier as percent (25-400). Applies only when using a solid fertilizer, and to the next dose.").getInt());
 		setInt("bottlingMachine_consumption", config.get("machines", "Bottling: Consumed", 8, "The RF the Bottling Machine will consume per tick, when filling items").getInt());
 		setInt("charger_consumption", config.get("machines", "ChargingStation: Charge", 4000, "The RF per tick the Charging Station can insert into an item").getInt());
 		setInt("preheater_consumption", config.get("machines", "BlastFurnacePreheater: Charge", 32, "The RF per tick the Blast Furnace Preheater will consume to speed up the Blast Furnace").getInt());
