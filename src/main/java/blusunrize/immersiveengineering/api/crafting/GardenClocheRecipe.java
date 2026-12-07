@@ -11,13 +11,14 @@ public final class GardenClocheRecipe
 {
 	private static final List<GardenClocheRecipe> RECIPES = new ArrayList<GardenClocheRecipe>();
 	private final ItemStack seed, soil;
+	private final String soilOre;
 	private final ItemStack[] outputs;
 	private final Block renderBlock, renderTop;
 	private final int maxStage, growthPercent, resetPercent;
-	private GardenClocheRecipe(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block renderBlock, int maxStage, Block renderTop, int growthPercent, int resetPercent)
+	private GardenClocheRecipe(ItemStack seed, ItemStack soil, String soilOre, ItemStack[] outputs, Block renderBlock, int maxStage, Block renderTop, int growthPercent, int resetPercent)
 	{
 		this.renderTop = renderTop;
-		this.seed = seed.copy(); this.soil = soil.copy();
+		this.seed = seed.copy(); this.soil = soil==null ? null : soil.copy(); this.soilOre=soilOre;
 		this.outputs = copyOutputs(outputs);
 		this.renderBlock = renderBlock; this.maxStage = maxStage;
 		this.growthPercent=growthPercent; this.resetPercent=resetPercent;
@@ -33,14 +34,26 @@ public final class GardenClocheRecipe
 	/** Extra crop-specific speed and post-harvest progress for 1.7.10 integrations. */
 	public static GardenClocheRecipe createGrowthRecipe(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block renderBlock, int maxStage, int growthPercent, int resetPercent)
 	{
-		if (seed == null || soil == null || seed.getItem() == null || soil.getItem() == null || seed.stackSize <= 0 || soil.stackSize <= 0
+		if (soil == null || soil.getItem() == null || soil.stackSize <= 0) throw new IllegalArgumentException("Invalid cloche soil");
+		validate(seed,outputs,maxStage,growthPercent,resetPercent);
+		return new GardenClocheRecipe(seed, soil, null, outputs, renderBlock, maxStage, null, growthPercent, resetPercent);
+	}
+	/** Ore soil is resolved dynamically, so entries registered after the crop also work. */
+	public static GardenClocheRecipe createOreSoilGrowthRecipe(ItemStack seed, String oreName, ItemStack[] outputs, Block renderBlock, int maxStage, int growthPercent, int resetPercent)
+	{
+		if (oreName==null || oreName.trim().length()==0 || !oreName.equals(oreName.trim())) throw new IllegalArgumentException("Invalid cloche ore soil name");
+		validate(seed,outputs,maxStage,growthPercent,resetPercent);
+		return new GardenClocheRecipe(seed,null,oreName,outputs,renderBlock,maxStage,null,growthPercent,resetPercent);
+	}
+	private static void validate(ItemStack seed,ItemStack[] outputs,int maxStage,int growthPercent,int resetPercent)
+	{
+		if (seed == null || seed.getItem() == null || seed.stackSize <= 0
 				|| outputs == null || outputs.length == 0 || outputs.length > 4 || maxStage < 0 || maxStage > 15
 				|| growthPercent<25 || growthPercent>400 || resetPercent<0 || resetPercent>99)
 			throw new IllegalArgumentException("Invalid garden cloche recipe");
 		for (ItemStack output : outputs)
 			if (output == null || output.getItem() == null || output.stackSize <= 0 || output.stackSize > output.getMaxStackSize() || output.getItemDamage() == OreDictionary.WILDCARD_VALUE)
 				throw new IllegalArgumentException("Invalid garden cloche output");
-		return new GardenClocheRecipe(seed, soil, outputs, renderBlock, maxStage, null, growthPercent, resetPercent);
 	}
 	public static synchronized boolean registerRecipe(GardenClocheRecipe recipe)
 	{
@@ -54,7 +67,14 @@ public final class GardenClocheRecipe
 	{
 		if (stem == null || top == null) throw new IllegalArgumentException("Missing stacked cloche plant blocks");
 		GardenClocheRecipe validated=createGrowthRecipe(seed,soil,outputs,stem,0,growthPercent,resetPercent);
-		return new GardenClocheRecipe(validated.seed,validated.soil,validated.outputs,stem,0,top,growthPercent,resetPercent);
+		return new GardenClocheRecipe(validated.seed,validated.soil,null,validated.outputs,stem,0,top,growthPercent,resetPercent);
+	}
+	/** Ore-soil variant for three-section plants with an optional growth policy. */
+	public static GardenClocheRecipe createOreSoilStackedGrowthRecipe(ItemStack seed, String oreName, ItemStack[] outputs, Block stem, Block top, int growthPercent, int resetPercent)
+	{
+		if(stem==null || top==null) throw new IllegalArgumentException("Missing stacked cloche plant blocks");
+		GardenClocheRecipe validated=createOreSoilGrowthRecipe(seed,oreName,outputs,stem,0,growthPercent,resetPercent);
+		return new GardenClocheRecipe(validated.seed,null,oreName,validated.outputs,stem,0,top,growthPercent,resetPercent);
 	}
 	/** Register a stacked plant with a distinct top block; both render blocks must exist. */
 	public static synchronized void registerStacked(ItemStack seed, ItemStack soil, ItemStack[] outputs, Block stem, Block top)
@@ -76,21 +96,44 @@ public final class GardenClocheRecipe
 		for (GardenClocheRecipe recipe : RECIPES) if (matches(recipe.seed, stack)) return true;
 		return false;
 	}
+	/** Ore Dictionary membership follows Forge metadata matching and ignores NBT. */
+	public boolean matchesSoil(ItemStack stack)
+	{
+		if(soilOre==null) return matches(soil,stack);
+		if(stack==null || stack.getItem()==null || stack.stackSize<=0) return false;
+		for(int id:OreDictionary.getOreIDs(stack)) if(soilOre.equals(OreDictionary.getOreName(id))) return true;
+		return false;
+	}
 	public static synchronized boolean isSoil(ItemStack stack)
 	{
-		for (GardenClocheRecipe recipe : RECIPES) if (matches(recipe.soil, stack)) return true;
+		for (GardenClocheRecipe recipe : RECIPES) if (recipe.matchesSoil(stack)) return true;
 		return false;
 	}
 	public static synchronized GardenClocheRecipe find(ItemStack seed, ItemStack soil)
 	{
 		for (GardenClocheRecipe recipe : RECIPES)
-			if (matches(recipe.seed, seed) && matches(recipe.soil, soil)) return recipe;
+			if (matches(recipe.seed, seed) && recipe.matchesSoil(soil)) return recipe;
 		return null;
 	}
 	/** Snapshot for recipe viewers. Returned inputs and outputs are defensive copies. */
 	public static synchronized List<GardenClocheRecipe> getRecipes() { return new ArrayList<GardenClocheRecipe>(RECIPES); }
 	public ItemStack getSeed() { return seed.copy(); }
-	public ItemStack getSoil() { return soil.copy(); }
+	/** Null when this recipe uses an ore name instead of a specific stack. */
+	public ItemStack getSoil() { return soil==null ? null : soil.copy(); }
+	public String getSoilOre() { return soilOre; }
+	/** Bounded display examples; actual matching is not limited to this list. */
+	public List<ItemStack> getSoilExamples()
+	{
+		List<ItemStack> result=new ArrayList<ItemStack>();
+		if(soilOre==null) { result.add(soil.copy()); return result; }
+		int inspected=0;
+		for(ItemStack candidate:OreDictionary.getOres(soilOre,false))
+		{
+			if(inspected++>=32) break;
+			if(candidate!=null && candidate.getItem()!=null && candidate.stackSize>0) result.add(candidate.copy());
+		}
+		return result;
+	}
 	public ItemStack[] getOutputs() { return copyOutputs(outputs); }
 	public Block getRenderBlock() { return renderBlock; }
 	public int getMaxStage() { return maxStage; }

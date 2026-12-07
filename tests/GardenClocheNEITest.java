@@ -103,6 +103,16 @@ public class GardenClocheNEITest {
   calls[0]=0;h.arecipes.clear();h.loadCraftingRecipes("ieGardenCloche");check(calls[0]==1);
   calls[0]=0;h.arecipes.clear();h.loadUsageRecipes(new ItemStack(costly,1,99,null));check(calls[0]==1 && h.arecipes.size()==2);
 
+  Object oreSeed=new Object(),oreFruit=new Object();
+  GardenClocheRecipe ore=GardenClocheRecipe.createOreSoilGrowthRecipe(new ItemStack(oreSeed),"neiSoil",new ItemStack[]{new ItemStack(oreFruit)},new Block(),7,150,20);
+  GardenClocheRecipe.registerRecipe(ore);
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(oreFruit));check(h.arecipes.isEmpty());
+  for(int i=0;i<33;i++)OreDictionary.registerOre("neiSoil",new ItemStack(new Object(),1,i,null));
+  Object beyond=new Object();OreDictionary.registerOre("neiSoil",new ItemStack(beyond,1,7,null));
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(oreFruit));check(h.arecipes.size()==1);
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(beyond,1,7,"different"));check(h.arecipes.size()==1 && h.arecipes.get(0).getResult().item.getItem()==oreFruit);
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(beyond,1,8,null));check(h.arecipes.isEmpty());
+  GardenClocheRecipe.removeRecipe(ore);
   Object wildcardSoil=new Object(), soilOutput=new Object();
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,0,null),new ItemStack[]{new ItemStack(first)},new Block(),7);
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack[]{new ItemStack(soilOutput)},new Block(),7);

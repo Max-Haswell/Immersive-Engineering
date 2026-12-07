@@ -119,7 +119,18 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
     }
     private static Entry example(GardenClocheRecipe recipe, ItemStack requested, Map<Item,List<ItemStack>> cache)
     {
-        List<ItemStack> seeds=candidates(recipe.getSeed(),requested,cache), soils=candidates(recipe.getSoil(),requested,cache);
+        List<ItemStack> seeds=candidates(recipe.getSeed(),requested,cache), soils=new ArrayList<ItemStack>();
+        if(recipe.getSoilOre()!=null && requested!=null && requested.getItemDamage()!=OreDictionary.WILDCARD_VALUE && recipe.matchesSoil(requested))
+            soils.add(requested.copy());
+        for(ItemStack sample:recipe.getSoilExamples())
+        {
+            for(ItemStack candidate:candidates(sample,requested,cache))
+            {
+                if(soils.size()>=64) break;
+                soils.add(candidate);
+            }
+            if(soils.size()>=64) break;
+        }
         for(ItemStack seed:seeds) for(ItemStack soil:soils)
         {
             if(requested!=null && !searchMatch(requested,seed) && !searchMatch(requested,soil)) continue;
@@ -158,7 +169,9 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
         for(GardenClocheRecipe recipe:GardenClocheRecipe.getRecipes())
         {
             if(result!=null && !matchesOutput(result,recipe.getOutputs())) continue;
-            if(requested!=null && !searchMatch(requested,recipe.getSeed()) && !searchMatch(requested,recipe.getSoil())) continue;
+            if(requested!=null && !searchMatch(requested,recipe.getSeed()) && recipe.getSoilOre()==null && !searchMatch(requested,recipe.getSoil())) continue;
+            if(requested!=null && !searchMatch(requested,recipe.getSeed()) && recipe.getSoilOre()!=null
+                    && requested.getItemDamage()!=OreDictionary.WILDCARD_VALUE && !recipe.matchesSoil(requested)) continue;
             Entry entry=example(recipe,requested,variants);
             if(entry!=null) entries.add(entry);
         }

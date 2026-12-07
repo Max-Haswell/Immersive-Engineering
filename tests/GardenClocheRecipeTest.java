@@ -28,6 +28,21 @@ public final class GardenClocheRecipeTest {
         try { GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,24,0); throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,100,100); throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.createRecipe(seed,soil,new ItemStack[]{new ItemStack(fruitType,1,OreDictionary.WILDCARD_VALUE,null)},plant,7); throw new AssertionError(); } catch(IllegalArgumentException expected){}
+        Object oreSeed=new Object(), oreA=new Object(), oreB=new Object();
+        GardenClocheRecipe ore=GardenClocheRecipe.createOreSoilGrowthRecipe(new ItemStack(oreSeed,1,0,null),"testSoil",new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,150,25);
+        check(ore.getSoil()==null && ore.getSoilOre().equals("testSoil") && ore.getSoilExamples().isEmpty());
+        GardenClocheRecipe.registerRecipe(ore);
+        ItemStack a=new ItemStack(oreA,1,3,"tag"), b=new ItemStack(oreB,1,10,null);
+        check(!ore.matchesSoil(a));
+        OreDictionary.registerOre("testSoil",new ItemStack(oreA,1,3,null));
+        OreDictionary.registerOre("testSoil",new ItemStack(oreB,1,OreDictionary.WILDCARD_VALUE,null));
+        check(ore.matchesSoil(a) && ore.matchesSoil(b) && !ore.matchesSoil(new ItemStack(oreA,1,4,null)));
+        check(GardenClocheRecipe.isSoil(a) && GardenClocheRecipe.find(new ItemStack(oreSeed,1,0,null),a)==ore);
+        check(ore.getSoilExamples().size()==2);ore.getSoilExamples().get(0).stackSize=0;check(ore.getSoilExamples().get(0).stackSize==1);
+        GardenClocheRecipe stackedOre=GardenClocheRecipe.createOreSoilStackedGrowthRecipe(new ItemStack(oreSeed,1,0,null),"testSoil",new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,new Block(),100,0);
+        check(stackedOre.matchesSoil(a) && stackedOre.getRenderTop()!=null);
+        try { GardenClocheRecipe.createOreSoilGrowthRecipe(seed," ",new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,100,0);throw new AssertionError(); } catch(IllegalArgumentException expected){}
+        GardenClocheRecipe.removeRecipe(ore);check(GardenClocheRecipe.find(new ItemStack(oreSeed,1,0,null),a)==null);
         try { GardenClocheRecipe.register(seed,soil,new ItemStack[]{new ItemStack(fruitType,0,0,null)},plant,7); throw new AssertionError(); }
         catch (IllegalArgumentException expected) { }
     }

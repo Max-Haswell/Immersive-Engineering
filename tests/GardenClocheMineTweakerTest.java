@@ -95,5 +95,21 @@ public class GardenClocheMineTweakerTest {
   GardenCloche.addStackedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(stackedSeed,1),stack(stackedSoil,1),stack(stem,1),stack(fruit,1),100,0);
   GardenCloche.addStackedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(stackedSeed,1),stack(stackedSoil,1),stack(stem,1),stack(top,1),100,100);
   check(MineTweakerAPI.actions.size()==10);stackedAction.undo();
+  Object oreSeed=new Object(),oreSoil=new Object();
+  GardenCloche.addOreSoilRecipe(new IItemStack[]{stack(fruit,1)},stack(oreSeed,1),"soilTest");
+  IUndoableAction oreAction=MineTweakerAPI.actions.get(10);
+  net.minecraftforge.oredict.OreDictionary.registerOre("soilTest",stack(oreSoil,1).stack);
+  check(GardenClocheRecipe.find(stack(oreSeed,1).stack,stack(oreSoil,1).stack)!=null);
+  oreAction.undo();check(GardenClocheRecipe.find(stack(oreSeed,1).stack,stack(oreSoil,1).stack)==null);
+  oreAction.apply();check(GardenClocheRecipe.find(stack(oreSeed,1).stack,stack(oreSoil,1).stack)!=null);oreAction.undo();
+  GardenCloche.addRenderedOreSoilGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(oreSeed,1),"soilTest",stack(plant,1),7,150,20);
+  GardenClocheRecipe oreGrowth=GardenClocheRecipe.find(stack(oreSeed,1).stack,stack(oreSoil,1).stack);
+  check(oreGrowth!=null && oreGrowth.getGrowthPercent()==150 && oreGrowth.getResetPercent()==20 && oreGrowth.getRenderBlock()==plant);
+  MineTweakerAPI.actions.get(11).undo();
+  GardenCloche.addStackedOreSoilGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(oreSeed,1),"soilTest",stack(stem,1),stack(top,1),200,30);
+  GardenClocheRecipe oreStacked=GardenClocheRecipe.find(stack(oreSeed,1).stack,stack(oreSoil,1).stack);
+  check(oreStacked!=null && oreStacked.getRenderTop()==top && oreStacked.getGrowthPercent()==200);MineTweakerAPI.actions.get(12).undo();
+  GardenCloche.addOreSoilRecipe(new IItemStack[]{stack(fruit,1)},stack(oreSeed,1)," ");check(MineTweakerAPI.actions.size()==13);
+
  }
 }

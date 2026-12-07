@@ -77,6 +77,38 @@ public final class GardenCloche
         try { MineTweakerAPI.apply(new Add(GardenClocheRecipe.createGrowthRecipe(s,ground,result,block,stage,speedPercent,resetPercent))); }
         catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid recipe: "+failure.getMessage()); }
     }
+    /** Ore Dictionary soils remain dynamic; seed and output are still concrete stacks. */
+    @ZenMethod public static void addOreSoilRecipe(IItemStack[] outputs, IItemStack seed, String soilOre)
+    { addOreSoil(outputs,seed,soilOre,null,0,null,100,0); }
+    @ZenMethod public static void addRenderedOreSoilGrowthRecipe(IItemStack[] outputs, IItemStack seed, String soilOre, IItemStack renderBlock, int maxStage, int speedPercent, int resetPercent)
+    {
+        ItemStack stack=renderBlock==null ? null : MTHelper.toStack(renderBlock);
+        Block block=stack==null || stack.getItem()==null ? null : Block.getBlockFromItem(stack.getItem());
+        if(block==null || block==Blocks.air) { IELogger.error("[GardenCloche] Missing render block"); return; }
+        addOreSoil(outputs,seed,soilOre,block,maxStage,null,speedPercent,resetPercent);
+    }
+    @ZenMethod public static void addStackedOreSoilGrowthRecipe(IItemStack[] outputs, IItemStack seed, String soilOre, IItemStack stemBlock, IItemStack topBlock, int speedPercent, int resetPercent)
+    {
+        ItemStack stemStack=stemBlock==null ? null : MTHelper.toStack(stemBlock), topStack=topBlock==null ? null : MTHelper.toStack(topBlock);
+        Block stem=stemStack==null || stemStack.getItem()==null ? null : Block.getBlockFromItem(stemStack.getItem());
+        Block top=topStack==null || topStack.getItem()==null ? null : Block.getBlockFromItem(topStack.getItem());
+        if(stem==null || top==null || stem==Blocks.air || top==Blocks.air) { IELogger.error("[GardenCloche] Missing stacked render blocks"); return; }
+        addOreSoil(outputs,seed,soilOre,stem,0,top,speedPercent,resetPercent);
+    }
+    private static void addOreSoil(IItemStack[] outputs,IItemStack seed,String soilOre,Block block,int stage,Block top,int speed,int reset)
+    {
+        if(outputs==null || outputs.length==0 || outputs.length>4 || seed==null)
+        { IELogger.error("[GardenCloche] Invalid ore soil recipe arguments"); return; }
+        ItemStack s=MTHelper.toStack(seed);
+        if(s==null || s.stackSize!=1) { IELogger.error("[GardenCloche] Seed must have size one"); return; }
+        ItemStack[] result=new ItemStack[outputs.length];
+        for(int i=0;i<outputs.length;i++) result[i]=outputs[i]==null ? null : MTHelper.toStack(outputs[i]);
+        try {
+            GardenClocheRecipe recipe=top==null ? GardenClocheRecipe.createOreSoilGrowthRecipe(s,soilOre,result,block,stage,speed,reset)
+                : GardenClocheRecipe.createOreSoilStackedGrowthRecipe(s,soilOre,result,block,top,speed,reset);
+            MineTweakerAPI.apply(new Add(recipe));
+        } catch(IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid ore soil recipe: "+failure.getMessage()); }
+    }
     /** One item is consumed for each nutrient batch; existing entries have priority. */
     @ZenMethod public static void addFertilizer(IItemStack ingredient, float multiplier)
     {

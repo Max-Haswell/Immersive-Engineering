@@ -146,6 +146,18 @@ public class GardenClocheTileTest {
   custom.updateEntity();custom.updateEntity();check(custom.getProgress()==16);
   GardenClocheRecipe.removeRecipe(a);GardenClocheRecipe.registerRecipe(bRecipe);custom.updateEntity();check(custom.getProgress()==8 && custom.getEnergy()==476);
   GardenClocheRecipe.removeRecipe(bRecipe);
+  // An ore-soil recipe resolves late registrations and survives a world save.
+  Item oreSeed=new Item(),oreSoil=new Item(),oreFruit=new Item();
+  GardenClocheRecipe oreCrop=GardenClocheRecipe.createOreSoilGrowthRecipe(new ItemStack(oreSeed),"testClocheSoil",new ItemStack[]{new ItemStack(oreFruit)},null,0,100,0);
+  GardenClocheRecipe.registerRecipe(oreCrop);net.minecraftforge.oredict.OreDictionary.registerOre("testClocheSoil",new ItemStack(oreSoil,1,2));
+  World oreWorld=new World();TileEntityGardenCloche oreFarm=create(oreWorld)[0];
+  oreFarm.setInventorySlotContents(0,new ItemStack(oreSoil,1,2));oreFarm.setInventorySlotContents(1,new ItemStack(oreSeed));
+  oreFarm.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);oreFarm.setClientEnergy(5000);
+  for(int i=0;i<40;i++)oreFarm.updateEntity();check(oreFarm.getProgress()==320);
+  NBTTagCompound oreSave=new NBTTagCompound();oreFarm.writeCustomNBT(oreSave,false);
+  World oreReloadWorld=new World();TileEntityGardenCloche oreReload=create(oreReloadWorld)[0];oreReload.readCustomNBT(oreSave,false);
+  for(int i=40;i<320;i++)oreReload.updateEntity();check(oreReload.getProgress()==0 && oreReload.getStackInSlot(3).getItem()==oreFruit);
+  GardenClocheRecipe.removeRecipe(oreCrop);
   // An advanced crop has independent speed and retains part of its growth after harvest.
   Item fastSeed=new Item(),fastSoil=new Item(),fastFruit=new Item();
   net.minecraft.block.Block stackedStem=new net.minecraft.block.Block(),stackedTop=new net.minecraft.block.Block();
