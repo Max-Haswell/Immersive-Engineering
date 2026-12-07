@@ -60,7 +60,7 @@ public final class GardenClocheRecipe
 	}
 	private static boolean matches(ItemStack expected, ItemStack actual)
 	{
-		return actual != null && expected.getItem() == actual.getItem()
+		return actual != null && actual.stackSize > 0 && expected.getItem() == actual.getItem()
 				&& (expected.getItemDamage() == OreDictionary.WILDCARD_VALUE || expected.getItemDamage() == actual.getItemDamage())
 				&& ItemStack.areItemStackTagsEqual(expected, actual);
 	}

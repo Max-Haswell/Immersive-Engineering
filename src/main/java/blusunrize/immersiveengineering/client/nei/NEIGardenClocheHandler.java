@@ -10,7 +10,6 @@ import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import blusunrize.immersiveengineering.client.gui.GuiGardenCloche;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
-import blusunrize.immersiveengineering.common.util.Utils;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.TemplateRecipeHandler;
 import net.minecraft.client.gui.inventory.GuiContainer;
@@ -67,6 +66,16 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
                 && requested.getItemDamage()==sample.getItemDamage()
                 && ItemStack.areItemStackTagsEqual(requested,sample);
     }
+    /** Respect the same NBT sensitivity as the machine's recipe lookup. */
+    private static boolean searchMatch(ItemStack requested, ItemStack sample)
+    {
+        return requested!=null && sample!=null && requested.stackSize>0 && sample.stackSize>0
+                && requested.getItem()==sample.getItem()
+                && (requested.getItemDamage()==OreDictionary.WILDCARD_VALUE
+                    || sample.getItemDamage()==OreDictionary.WILDCARD_VALUE
+                    || requested.getItemDamage()==sample.getItemDamage())
+                && ItemStack.areItemStackTagsEqual(requested,sample);
+    }
     private static Entry example(GardenClocheRecipe recipe, ItemStack requested)
     {
         List<ItemStack> seeds=candidates(recipe.getSeed(),requested), soils=candidates(recipe.getSoil(),requested);
@@ -87,14 +96,17 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
             new ItemStack(Blocks.red_mushroom),new ItemStack(Blocks.brown_mushroom)};
         ItemStack[] soils={new ItemStack(Blocks.dirt,1,0),new ItemStack(Blocks.dirt,1,1),new ItemStack(Blocks.dirt,1,2),
             new ItemStack(Blocks.sand,1,0),new ItemStack(Blocks.sand,1,1),new ItemStack(Blocks.soul_sand),new ItemStack(Blocks.mycelium)};
+        List<ItemStack> builtinSeeds=new ArrayList<ItemStack>(Arrays.asList(seeds));
         List<ItemStack> builtinSoils=new ArrayList<ItemStack>(Arrays.asList(soils));
-        if(requested!=null)
+        if(requested!=null && requested.stackSize>0)
         {
-            boolean present=false;
-            for(ItemStack soil:soils) if(sameInput(requested,soil)) { present=true; break; }
-            if(!present) builtinSoils.add(requested.copy());
+            boolean seedPresent=false, soilPresent=false;
+            for(ItemStack seed:seeds) if(sameInput(requested,seed)) { seedPresent=true; break; }
+            for(ItemStack soil:soils) if(sameInput(requested,soil)) { soilPresent=true; break; }
+            if(!seedPresent) builtinSeeds.add(requested.copy());
+            if(!soilPresent) builtinSoils.add(requested.copy());
         }
-        for(ItemStack seed:seeds) for(ItemStack soil:builtinSoils)
+        for(ItemStack seed:builtinSeeds) for(ItemStack soil:builtinSoils)
         {
             ItemStack[] outputs=TileEntityGardenCloche.builtinHarvest(seed,soil);
             if(outputs!=null) entries.add(new Entry(seed,soil,outputs));
@@ -116,13 +128,13 @@ public final class NEIGardenClocheHandler extends TemplateRecipeHandler
     {
         if(result==null) return;
         for(Entry entry:recipes(null)) for(ItemStack output:entry.outputs)
-            if(Utils.stackMatchesObject(result,output)){add(entry);break;}
+            if(searchMatch(result,output)){add(entry);break;}
     }
     @Override public void loadUsageRecipes(ItemStack ingredient)
     {
         if(ingredient==null) return;
         for(Entry entry:recipes(ingredient))
-            if(Utils.stackMatchesObject(ingredient,entry.seed) || Utils.stackMatchesObject(ingredient,entry.soil)) add(entry);
+            if(searchMatch(ingredient,entry.seed) || searchMatch(ingredient,entry.soil)) add(entry);
     }
     @Override public String getRecipeName(){return StatCollector.translateToLocal("tile.ImmersiveEngineering.gardenCloche.name");}
     @Override public String getGuiTexture(){return "immersiveengineering:textures/gui/belljar.png";}

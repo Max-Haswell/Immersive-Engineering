@@ -41,6 +41,15 @@ public class GardenClocheNEITest {
   h.arecipes.clear(); h.loadUsageRecipes(new ItemStack(wildSeed,1,7,"different")); check(h.arecipes.isEmpty());
   h.arecipes.clear();h.loadUsageRecipes(new ItemStack(extraSand,1,27,null));check(h.arecipes.size()==1);
   check(h.arecipes.get(0).getIngredients().get(1).item.getItem()==extraSand && h.arecipes.get(0).getIngredients().get(1).item.getItemDamage()==27);
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(Items.wheat_seeds,1,0,"custom"));check(h.arecipes.size()==3);
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(Blocks.dirt,1,0,"custom"));check(h.arecipes.size()==1);
+  Object taggedSeed=new Object(), taggedSoil=new Object(), taggedOutput=new Object();
+  GardenClocheRecipe.register(new ItemStack(taggedSeed,1,0,"seed"),new ItemStack(taggedSoil,1,0,"soil"),new ItemStack[]{new ItemStack(taggedOutput,1,0,"result")},new Block(),7);
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(taggedOutput,1,0,"wrong"));check(h.arecipes.isEmpty());
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(taggedOutput,1,0,"result"));check(h.arecipes.size()==1);
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(taggedSeed,1,0,"wrong"));check(h.arecipes.isEmpty());
+  h.arecipes.clear();h.loadUsageRecipes(new ItemStack(taggedSeed,1,0,"seed"));check(h.arecipes.size()==1);
+  h.arecipes.clear();h.loadCraftingRecipes(new ItemStack(taggedOutput,0,0,"result"));check(h.arecipes.isEmpty());
   Object wildcardSoil=new Object(), soilOutput=new Object();
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,0,null),new ItemStack[]{new ItemStack(first)},new Block(),7);
   GardenClocheRecipe.register(new ItemStack(seed),new ItemStack(wildcardSoil,1,OreDictionary.WILDCARD_VALUE,null),new ItemStack[]{new ItemStack(soilOutput)},new Block(),7);

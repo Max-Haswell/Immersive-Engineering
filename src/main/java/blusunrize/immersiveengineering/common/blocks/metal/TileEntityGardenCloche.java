@@ -64,7 +64,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	public int getWater() { return water.getFluidAmount(); }
 	public FluidTank getWaterTank() { return water; }
 	public int getEnergy() { return energy.getEnergyStored(); }
-	public void setClientProgress(int value) { progress = value; }
+	public void setClientProgress(int value) { progress = Math.max(0, Math.min(MAX_PROGRESS, value)); }
 	public void setClientEnergy(int value) { energy.setEnergyStored(value); }
 	/** Container progress carries only the amount; the TE description carries fluid type and NBT. */
 	public void setClientWater(int value)
@@ -92,7 +92,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	public static ItemStack[] builtinHarvest(ItemStack seed, ItemStack soil)
 	{
-		if (soil == null || seed == null) return null;
+		if (soil == null || soil.stackSize <= 0 || seed == null || seed.stackSize <= 0) return null;
 		Item item = seed.getItem();
 		if (GardenClocheSoil.dirt(soil))
 		{
@@ -324,7 +324,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
-		if (isDummy() || stack == null) return false;
+		if (isDummy() || stack == null || stack.stackSize <= 0 || stack.getItem() == null) return false;
 		if (slot == 0) return GardenClocheSoil.builtin(stack) || GardenClocheRecipe.isSoil(stack);
 		if (slot == 1) return stack.getItem() == Items.wheat_seeds || stack.getItem() == Items.carrot || stack.getItem() == Items.potato || stack.getItem() == IEContent.itemSeeds
 				|| stack.getItem() == Items.pumpkin_seeds || stack.getItem() == Items.melon_seeds || stack.getItem() == Items.nether_wart || stack.getItem() == Items.reeds

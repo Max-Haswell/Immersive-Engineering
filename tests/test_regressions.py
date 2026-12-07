@@ -1286,6 +1286,9 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('boolean cactus = builtin &&', render)
         self.assertIn('builtin && item == Items.reeds', render)
         self.assertIn('builtin && item == IEContent.itemSeeds', render)
+        self.assertIn('finally\n\t\t{\n\t\t\tGL11.glPopAttrib();\n\t\t\tGL11.glPopMatrix();', render)
+        self.assertIn('Math.max(0, Math.min(MAX_PROGRESS, value))', tile)
+        self.assertIn('seed.stackSize <= 0', tile)
 
     def test_cloche_nei_recipe_discovery(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'

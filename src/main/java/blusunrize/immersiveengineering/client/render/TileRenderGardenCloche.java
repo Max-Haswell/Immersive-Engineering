@@ -28,6 +28,8 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		if (!cloche.isFullCloche()) return;
 		GL11.glPushMatrix();
 		GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT);
+		try
+		{
 		GL11.glTranslated(x+.5, y, z+.5);
 		int facing = cloche.getFacing();
 		GL11.glRotatef(facing == 3 ? 180 : facing == 4 ? 90 : facing == 5 ? -90 : 0, 0, 1, 0);
@@ -44,8 +46,12 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		GL11.glDisable(GL11.GL_CULL_FACE);
 		GL11.glDepthMask(false);
 		MODEL.renderOnly("glass");
-		GL11.glPopAttrib();
-		GL11.glPopMatrix();
+		}
+		finally
+		{
+			GL11.glPopAttrib();
+			GL11.glPopMatrix();
+		}
 	}
 	private void renderPlant(TileEntityGardenCloche tile)
 	{
