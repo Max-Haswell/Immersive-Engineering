@@ -1453,7 +1453,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('GardenClocheVanillaRecipes.registerCocoa(new ItemStack(Items.dye,1,3), new ItemStack(Blocks.log,1,3), Blocks.cocoa)', content)
         render = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGardenCloche.java').read_text()
         self.assertIn('cocoa ? Math.min(2, stage)*4 : stage', render)
-        self.assertIn('groundBlock == null ? null : groundBlock.getIcon', render)
+        self.assertIn('block==null ? null : block.getIcon(1,soil.getItemDamage())', render)
 
     def test_cloche_minetweaker_extension(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
