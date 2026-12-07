@@ -60,6 +60,23 @@ public class AutoWorkbenchProcessTest {
         check(guarded.tick("bullet",0,guardedRecipe,guardedProduct,guardedInputs,guardedOutput,failing,true)==Result.RESET);
         check(!guarded.isTicking() && guarded.getProgress()==0 && guardedInputs[0].stackSize==2 && guardedOutput[0]==null);
         guarded.readFromNBT(new NBTTagCompound());
+        // Actual extraction callback mutates the live controller: fail closed after RF was paid.
+        final ItemStack[] live=new ItemStack[18];live[0]=new ItemStack(new Item());live[1]=new ItemStack(a,2);
+        final ItemStack[] view=java.util.Arrays.copyOfRange(live,1,17), outView={live[17]};
+        final AutoWorkbenchProcess protectedProcess=new AutoWorkbenchProcess();
+        AutoWorkbenchProcess.Context context=new AutoWorkbenchProcess.Context() {
+            public blusunrize.immersiveengineering.common.blocks.metal.AutoWorkbenchCompletionGuard capture(ItemStack product,ItemStack[] in,ItemStack[] output,IEnergyStorage energy,int index) {
+                return blusunrize.immersiveengineering.common.blocks.metal.AutoWorkbenchCompletionGuard.capture(live,in,output,product,energy,index);
+            }
+            public boolean valid(blusunrize.immersiveengineering.common.blocks.metal.AutoWorkbenchCompletionGuard guard,ItemStack product,ItemStack[] in,ItemStack[] output,IEnergyStorage energy,int index,int expected) {
+                return guard!=null && guard.unchangedWithEnergy(live,in,output,product,energy,index,expected);
+            }
+        };
+        Energy changing=new Energy(23040) { public int extractEnergy(int n,boolean sim) {
+            int got=super.extractEnergy(n,sim);if(!sim)live[17]=new ItemStack(out);return got;
+        }};
+        check(protectedProcess.tick("bullet",0,guardedRecipe,guardedProduct,view,outView,changing,true,context)==Result.RESET);
+        check(changing.value==22912 && protectedProcess.getProgress()==0 && live[1].stackSize==2 && outView[0]==null);
         NBTTagCompound invalid=new NBTTagCompound(); invalid.setInteger("progress",180); invalid.setTag("fingerprint",new NBTTagCompound());
         p.readFromNBT(invalid); check(p.getProgress()==0);
     }

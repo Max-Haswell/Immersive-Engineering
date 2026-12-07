@@ -12,6 +12,10 @@ public final class AutoWorkbenchRecipeSelection
 	private AutoWorkbenchRecipeSelection() {}
 	public static AutoWorkbenchProcess.Result tick(AutoWorkbenchProcess process, ItemStack blueprint, int index,
 			ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, boolean enabled)
+	{ return tick(process,blueprint,index,inputs,output,energy,enabled,null); }
+
+	public static AutoWorkbenchProcess.Result tick(AutoWorkbenchProcess process, ItemStack blueprint, final int index,
+			ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, boolean enabled, final AutoWorkbenchProcess.Context context)
 	{
 		if (process == null) throw new IllegalArgumentException("Missing workbench process");
 		if (!enabled) return AutoWorkbenchProcess.Result.PAUSED;
@@ -22,10 +26,25 @@ public final class AutoWorkbenchRecipeSelection
 			int meta = blueprint.getItemDamage();
 			if (categories != null && meta >= 0 && meta < categories.length && categories[meta] != null && !categories[meta].isEmpty())
 			{
-				String category = categories[meta];
+				final String category = categories[meta];
 				BlueprintCraftingRecipe[] recipes = BlueprintCraftingRecipe.findRecipes(category);
 				if (recipes != null && index < recipes.length && recipes[index] != null)
-					return process.tick(category, index, recipes[index].inputs, recipes[index].output, inputs, output, energy, true);
+				{
+					final BlueprintCraftingRecipe selected=recipes[index];
+					final Object[] selectedInputs=selected.inputs; final ItemStack selectedOutput=selected.output;
+					AutoWorkbenchProcess.Context guarded=context==null ? null : new AutoWorkbenchProcess.Context() {
+						public AutoWorkbenchCompletionGuard capture(ItemStack product,ItemStack[] in,ItemStack[] out,IEnergyStorage power,int i)
+						{ return context.capture(product,in,out,power,i); }
+						public boolean valid(AutoWorkbenchCompletionGuard guard,ItemStack product,ItemStack[] in,ItemStack[] out,IEnergyStorage power,int i,int expectedEnergy)
+						{
+							BlueprintCraftingRecipe[] now=BlueprintCraftingRecipe.findRecipes(category);
+							return i==index && now!=null && index<now.length && now[index]==selected
+									&& selected.inputs==selectedInputs && selected.output==selectedOutput
+									&& context.valid(guard,product,in,out,power,i,expectedEnergy);
+						}
+					};
+					return process.tick(category,index,selectedInputs,selectedOutput,inputs,output,energy,true,guarded);
+				}
 			}
 		}
 		return process.tick(null, -1, null, null, inputs, output, energy, true);

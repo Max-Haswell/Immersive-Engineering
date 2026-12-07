@@ -64,6 +64,23 @@ public class AutoWorkbenchTileTest {
         check(guardedMaster.selectRecipe(guardedPlayer,0) && guardedParts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
         guardedMaster.updateEntity();
         check(callbackCalls[0]==1 && guardedMaster.getProgress()==1 && guardedMaster.getStoredEnergy()==128 && guardedMaster.getStackInSlot(1)!=null);
+        // Direct mutation through a live stack and recipe registry replacement bypass
+        // inventory setters; the snapshot and selection check must detect both.
+        for (int attack=0;attack<2;attack++) {
+            final int mode=attack; World badWorld=new World();final TileEntityAutoWorkbench[] badParts=create(badWorld,2,false);
+            final TileEntityAutoWorkbench machine=badParts[13];EntityPlayer user=new EntityPlayer();user.worldObj=badWorld;
+            Item badItem=new Item(){public boolean hasContainerItem(ItemStack stack){
+                if(mode==0) machine.getStackInSlot(1).stackSize=0;
+                else BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[0];
+                return false;
+            }};
+            BlueprintCraftingRecipe badRecipe=new BlueprintCraftingRecipe();badRecipe.inputs=new Object[]{new ItemStack(badItem)};badRecipe.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{badRecipe};
+            machine.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));machine.setInventorySlotContents(1,new ItemStack(badItem));
+            check(machine.selectRecipe(user,0) && badParts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+            machine.updateEntity();
+            check(machine.getProgress()==0 && machine.getStoredEnergy()==256 && machine.getStackInSlot(17)==null);
+        }
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
         for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
             World w=new World(); TileEntityAutoWorkbench[] parts=create(w,facing,mirror); TileEntityAutoWorkbench m=parts[13];

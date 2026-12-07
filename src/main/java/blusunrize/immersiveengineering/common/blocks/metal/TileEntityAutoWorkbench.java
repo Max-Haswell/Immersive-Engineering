@@ -85,10 +85,22 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		if (worldObj == null || worldObj.isRemote || transferringOutput || manualCharge.isActive() || process.isTicking() || controller()!=this || !hasIntactStructure()) return;
 		pushOutput();
 		if (controller()!=this || !hasIntactStructure()) return;
-		int[] redstone=partOffset(REDSTONE_PORT,facing,mirrored);
+		final int[] redstone=partOffset(REDSTONE_PORT,facing,mirrored);
 		ItemStack[] inputs=Arrays.copyOfRange(inventory,1,17), out={inventory[17]};
 		AutoWorkbenchProcess.Result result=AutoWorkbenchRecipeSelection.tick(process,inventory[0],selectedRecipe,inputs,out,energy,
-				!worldObj.isBlockIndirectlyGettingPowered(xCoord+redstone[0],yCoord+redstone[1],zCoord+redstone[2]));
+				!worldObj.isBlockIndirectlyGettingPowered(xCoord+redstone[0],yCoord+redstone[1],zCoord+redstone[2]), new AutoWorkbenchProcess.Context() {
+			public AutoWorkbenchCompletionGuard capture(ItemStack product,ItemStack[] in,ItemStack[] out,cofh.api.energy.IEnergyStorage power,int index)
+			{ return AutoWorkbenchCompletionGuard.capture(inventory,in,out,product,power,index); }
+			public boolean valid(AutoWorkbenchCompletionGuard guard,ItemStack product,ItemStack[] in,ItemStack[] out,cofh.api.energy.IEnergyStorage power,int index,int expectedEnergy)
+			{
+				int rx=xCoord+redstone[0], ry=yCoord+redstone[1], rz=zCoord+redstone[2];
+				return worldObj!=null && !worldObj.isRemote && controller()==TileEntityAutoWorkbench.this
+						&& worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==TileEntityAutoWorkbench.this
+						&& hasIntactStructure() && !transferringOutput && !manualCharge.isActive()
+						&& worldObj.blockExists(rx,ry,rz) && !worldObj.isBlockIndirectlyGettingPowered(rx,ry,rz)
+						&& guard!=null && guard.unchangedWithEnergy(inventory,in,out,product,power,selectedRecipe,expectedEnergy);
+			}
+		});
 		if (result==AutoWorkbenchProcess.Result.COMPLETED)
 		{
 			System.arraycopy(inputs,0,inventory,1,16); inventory[17]=out[0];
