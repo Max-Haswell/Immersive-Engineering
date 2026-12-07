@@ -104,7 +104,7 @@ class RegressionChecks(unittest.TestCase):
             self.assertIn(text, tile)
         self.assertIn('if (!formed || offset == null || offset.length != 3', tile)
         self.assertIn('if (controller() != this) return;', tile)
-        self.assertIn('if (!hasIntactStructure() || energyExport || manualCharge.isActive()) { setVisualActive(false); return; }', tile)
+        self.assertIn('if (!hasIntactStructure() || energyExport || manualCharge.isActive() || potionTransfer.isActive()) { setVisualActive(false); return; }', tile)
         self.assertIn('!java.util.Arrays.equals(part.offset, shift)', tile)
         gui = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/gui/GuiMixer.java').read_text()
         container = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
