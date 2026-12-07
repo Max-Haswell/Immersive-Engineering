@@ -3,7 +3,7 @@ import java.util.HashMap;
 import java.util.Map;
 public class NBTTagCompound {
     private final Map<String,Object> values = new HashMap<String,Object>();
-    public boolean hasKey(String key, int type) { return values.containsKey(key); }
+    public boolean hasKey(String key, int type) { Object v=values.get(key); if(type==3)return v instanceof Integer; if(type==8)return v instanceof String; return v!=null; }
     public boolean hasKey(String key) { return values.containsKey(key); }
     public void setBoolean(String key, boolean value) { values.put(key, value); }
     public boolean getBoolean(String key) { Object v=values.get(key); return v instanceof Boolean && (Boolean)v; }

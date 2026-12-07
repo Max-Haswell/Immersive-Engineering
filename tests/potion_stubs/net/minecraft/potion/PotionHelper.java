@@ -1,5 +1,6 @@
 package net.minecraft.potion;
 public class PotionHelper {
+ public static int calcPotionLiquidColor(java.util.Collection<PotionEffect> effects){return effects.iterator().next().getPotionID()*0x010101;}
  public static int applyIngredient(int meta,String effect){
   if(meta==0 && effect.equals("wart"))return 16;
   if(meta==0 && effect.equals("fermented"))return 500;

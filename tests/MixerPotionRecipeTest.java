@@ -1,6 +1,8 @@
 import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
 import blusunrize.immersiveengineering.api.crafting.BottlingMachineRecipe;
 import blusunrize.immersiveengineering.common.blocks.metal.MixerPotionRecipe;
+import blusunrize.immersiveengineering.common.blocks.metal.MixerPotionFluid;
+import net.minecraft.nbt.NBTTagCompound;
 import blusunrize.immersiveengineering.common.blocks.metal.MixerProcess;
 import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
 import cofh.api.energy.IEnergyStorage;
@@ -17,7 +19,17 @@ public class MixerPotionRecipeTest {
  }
  public static void main(String[] args){
   check(!MixerPotionRecipe.register(null));
-  Fluid potion=new Fluid("ie_potion");check(MixerPotionRecipe.register(potion));
+  MixerPotionFluid potion=new MixerPotionFluid("ie_potion");check(MixerPotionRecipe.register(potion));
+  NBTTagCompound tag=new NBTTagCompound();tag.setInteger("IEPotionMeta",101);
+  FluidStack colorStack=new FluidStack(potion,250,tag);
+  check(potion.getColor(colorStack)==0x010101 && potion.getLocalizedName(colorStack).endsWith("potion-101"));
+  tag.setInteger("IEPotionMeta",104);FluidStack another=new FluidStack(potion,250,tag);
+  check(potion.getColor(another)==0x040404 && potion.getLocalizedName(another).endsWith("potion-104"));
+  check(potion.getColor(new FluidStack(potion,1))==0xffffff && potion.getLocalizedName(new FluidStack(potion,1)).equals("generic"));
+  tag.setString("IEPotionMeta","101");check(potion.getLocalizedName(new FluidStack(potion,1,tag)).equals("generic"));
+  tag.setInteger("IEPotionMeta",-1);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
+  tag.setInteger("IEPotionMeta",16);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
+  tag.setInteger("IEPotionMeta",101);check(potion.getLocalizedName(new FluidStack(new Fluid("other"),1,tag)).equals("generic"));
   check(MixerRecipe.getRecipes().size()==35 && BottlingMachineRecipe.recipes.size()==35);
   for(int i=1;i<=8;i++) {
    MixerRecipe r=output(100+i); BottlingMachineRecipe b=bottle(100+i);

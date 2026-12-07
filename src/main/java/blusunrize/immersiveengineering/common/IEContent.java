@@ -380,7 +380,7 @@ public class IEContent
 		}
 
 		// A private fluid identifier avoids claiming another mod's potion format.
-		Fluid mixerPotion = new Fluid("immersiveengineering_potion");
+		Fluid mixerPotion = new blusunrize.immersiveengineering.common.blocks.metal.MixerPotionFluid("immersiveengineering_potion");
 		if (FluidRegistry.registerFluid(mixerPotion)) fluidMixerPotion=mixerPotion;
 
 		//Ore Dict

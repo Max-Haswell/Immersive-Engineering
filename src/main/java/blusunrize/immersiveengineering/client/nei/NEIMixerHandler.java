@@ -88,8 +88,8 @@ public final class NEIMixerHandler extends TemplateRecipeHandler
     {
         GL11.glColor4f(1,1,1,1);changeTexture(getGuiTexture());drawTexturedModalRect(-5,0,0,8,176,68);
         CachedMixer cached=(CachedMixer)arecipes.get(index); FluidStack in=cached.recipe.getFluidInput(),out=cached.recipe.getFluidOutput();
-        ClientUtils.drawRepeatedFluidIcon(in.getFluid(),64,13,16,16);
-        ClientUtils.drawRepeatedFluidIcon(out.getFluid(),133,13,16,16);
+        ClientUtils.drawRepeatedFluidStackIcon(in,64,13,16,16);
+        ClientUtils.drawRepeatedFluidStackIcon(out,133,13,16,16);
         ClientUtils.font().drawString(in.amount+" mB",53,32,0xffffff,true);
         ClientUtils.font().drawString(out.amount+" mB",120,32,0xffffff,true);
         ClientUtils.font().drawString(ClientUtils.font().trimStringToWidth(in.getLocalizedName(),62),49,43,0xffffff,true);

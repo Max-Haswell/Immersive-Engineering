@@ -1101,3 +1101,4 @@ desc.ImmersiveEngineering.multiblockPart.help=Technical part only. Build the mul
 desc.ImmersiveEngineering.multiblockPart.unformed=This is an unformed technical part. Build the structure shown in the Engineer's Manual.
 
 fluid.immersiveengineering_potion=Potion Fluid
+fluid.immersiveengineering_potion.variant=Potion Fluid: %s

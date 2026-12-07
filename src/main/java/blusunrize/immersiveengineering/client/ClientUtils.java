@@ -1027,6 +1027,22 @@ public class ClientUtils
 				drawRepeatedIcon(x,y,w,h, iW, iH, icon.getMinU(),icon.getMaxU(), icon.getMinV(),icon.getMaxV());
 		}
 	}
+	/** Draw a stack-specific fluid sprite and tint without leaking GL colour state. */
+	public static void drawRepeatedFluidStackIcon(net.minecraftforge.fluids.FluidStack stack, float x, float y, float w, float h)
+	{
+		if (stack==null || stack.getFluid()==null) return;
+		IIcon icon=stack.getFluid().getIcon(stack);
+		if (icon==null || icon.getIconWidth()<=0 || icon.getIconHeight()<=0) return;
+		int color=stack.getFluid().getColor(stack);
+		GL11.glPushAttrib(GL11.GL_CURRENT_BIT);
+		try
+		{
+			GL11.glColor4f((color>>16&255)/255f,(color>>8&255)/255f,(color&255)/255f,1);
+			bindTexture(TextureMap.locationBlocksTexture.toString());
+			drawRepeatedIcon(x,y,w,h,icon.getIconWidth(),icon.getIconHeight(),icon.getMinU(),icon.getMaxU(),icon.getMinV(),icon.getMaxV());
+		}
+		finally { GL11.glPopAttrib(); }
+	}
 	public static void drawRepeatedIcon(float x, float y, float w, float h, int iconWidth, int iconHeight, float uMin, float uMax, float vMin, float vMax)
 	{
 		int iterMaxW = (int)(w/iconWidth);

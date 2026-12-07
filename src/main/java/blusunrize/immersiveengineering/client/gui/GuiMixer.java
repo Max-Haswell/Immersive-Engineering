@@ -46,7 +46,7 @@ public final class GuiMixer extends GuiContainer
 		{
 			FluidStack fluid = layers.get(i); sum += fluid.amount;
 			int height = Math.min(47, 47*sum/8000);
-			if (height > previous) ClientUtils.drawRepeatedFluidIcon(fluid.getFluid(), guiLeft+76, guiTop+58-height, 58, height-previous);
+			if (height > previous) ClientUtils.drawRepeatedFluidStackIcon(fluid, guiLeft+76, guiTop+58-height, 58, height-previous);
 			previous = height;
 		}
 		int energy = 46*tile.getStoredEnergy()/16000;
