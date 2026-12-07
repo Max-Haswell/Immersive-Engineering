@@ -247,7 +247,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerChargeItemTest'], check=True)
         tile = (root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
         self.assertIn('if (!canSwitchMode(player, 1, 0, 0)) return false;', tile)
-        self.assertIn('if (m == null || !m.energyExport) return false;', tile)
+        self.assertIn('if (m == null || !m.energyExport || m.potionTransfer.isActive()) return false;', tile)
         self.assertIn('m.manualCharge.charge(m.energy', tile)
         self.assertIn('controller()==m && m.energyExport && canSwitchMode(player,1,0,0)', tile)
 
