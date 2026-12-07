@@ -263,13 +263,15 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		}
 		int energyCost = GardenClocheLogic.energyCost(Config.getInt("cloche_consumption"));
 		int fluidCost = GardenClocheLogic.fluidCost(Config.getInt("cloche_fluid"));
+		int nextCapacity=GardenClocheLogic.doseDuration(Config.getInt("cloche_duration"));
+		int fluidPercent=Config.getInt("cloche_fluid_fertilizer_percent"), solidPercent=Config.getInt("cloche_solid_fertilizer_percent");
 		if (energy.extractEnergy(energyCost, true) != energyCost) return;
 		FluidStack nutrient = water.getFluid();
 		float liquidMultiplier = nutrient == null ? 0f : GardenClocheFluidFertilizer.findMultiplier(nutrient.getFluid());
 		if (fertilizerTicks <= 0 && (water.getFluidAmount() < fluidCost || liquidMultiplier <= 0f)) return;
 		float solidMultiplier = fertilizerMultiplier(inventory[2]);
 		float multiplier = fertilizerTicks > 0 ? fertilizerMultiplier : GardenClocheLogic.doseMultiplier(liquidMultiplier,solidMultiplier,
-				Config.getInt("cloche_fluid_fertilizer_percent"),Config.getInt("cloche_solid_fertilizer_percent"));
+				fluidPercent,solidPercent);
 		int growthSpeed=GardenClocheLogic.combinedGrowthPercent(Config.getInt("cloche_growth_percent"),cropSpeed);
 		long nextScaled=GardenClocheLogic.growDivided(progress,progressRemainder,stem,multiplier,growthSpeed,MAX_PROGRESS,cropDivisor);
 		int nextProgress=(int)(nextScaled/cropDivisor), nextRemainder=(int)(nextScaled%cropDivisor);
@@ -292,13 +294,27 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		GardenClocheRecipe verifyCrop=GardenClocheCropSelection.additional(inventory[1],inventory[0],verifyBuiltin);
 		NBTTagCompound verifyKey=GardenClocheProgressKey.create(inventory[1],inventory[0],verify,verifyStem,
 				verifyCrop==null ? 100 : verifyCrop.getGrowthPercent(),verifyCrop==null ? 0 : verifyCrop.getResetPercent(),verifyCrop==null ? 1 : verifyCrop.getGrowthDivisor());
+		// Registries and config may be changed reentrantly by the container callback.
+		boolean settingsUnchanged=energyCost==GardenClocheLogic.energyCost(Config.getInt("cloche_consumption"))
+				&& growthSpeed==GardenClocheLogic.combinedGrowthPercent(Config.getInt("cloche_growth_percent"),cropSpeed);
+		if(doseBefore<=0)
+		{
+			FluidStack currentFluid=water.getFluid();
+			float currentLiquid=currentFluid==null ? 0f : GardenClocheFluidFertilizer.findMultiplier(currentFluid.getFluid());
+			settingsUnchanged &= fluidCost==GardenClocheLogic.fluidCost(Config.getInt("cloche_fluid"))
+					&& nextCapacity==GardenClocheLogic.doseDuration(Config.getInt("cloche_duration"))
+					&& Float.compare(liquidMultiplier,currentLiquid)==0
+					&& Float.compare(solidMultiplier,fertilizerMultiplier(inventory[2]))==0
+					&& Float.compare(multiplier,GardenClocheLogic.doseMultiplier(currentLiquid,solidMultiplier,
+							Config.getInt("cloche_fluid_fertilizer_percent"),Config.getInt("cloche_solid_fertilizer_percent")))==0;
+		}
 		boolean intact=hasIntactStructure() && !worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord);
 		boolean inventoryUnchanged=snapshot.unchanged(inventory);
 		FluidStack tankNow=water.getFluid();
 		boolean tankUnchanged=tankBefore==null ? tankNow==null : tankNow!=null && tankBefore.amount==tankNow.amount && tankBefore.isFluidEqual(tankNow);
 		if (!inventoryUnchanged || energy.getEnergyStored()!=energyBefore || fertilizerTicks!=doseBefore
 				|| fertilizerCapacity!=capacityBefore || Float.compare(fertilizerMultiplier,doseMultiplierBefore)!=0 || !tankUnchanged
-				|| !GardenClocheProgressKey.same(currentKey,verifyKey) || !intact)
+				|| !GardenClocheProgressKey.same(currentKey,verifyKey) || !settingsUnchanged || !intact)
 		{
 			progress=0; progressRemainder=0; progressKey=null; markDirty(); syncAppearance(); return;
 		}
@@ -306,7 +322,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		{
 			water.drain(fluidCost, true);
 			newDose=true;
-			fertilizerCapacity = GardenClocheLogic.doseDuration(Config.getInt("cloche_duration"));
+			fertilizerCapacity = nextCapacity;
 			fertilizerTicks = fertilizerCapacity;
 			fertilizerMultiplier = multiplier;
 			if (solidMultiplier > 0 && --inventory[2].stackSize <= 0) inventory[2] = null;

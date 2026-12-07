@@ -1,6 +1,7 @@
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGardenCloche;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
+import blusunrize.immersiveengineering.api.crafting.GardenClocheFluidFertilizer;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
@@ -67,6 +68,37 @@ public class GardenClocheTileTest {
   NBTTagCompound oreFertSave=new NBTTagCompound();oreFertFarm.writeCustomNBT(oreFertSave,false);GardenClocheFertilizer.removeEntry(oreFertilizer);
   World oreFertReloadWorld=new World();TileEntityGardenCloche oreFertReload=create(oreFertReloadWorld)[0];oreFertReload.readCustomNBT(oreFertSave,false);
   oreFertReload.updateEntity();check(oreFertReload.getProgress()==32 && oreFertReload.getStackInSlot(2).stackSize==1);
+  // A fertilizer callback must not apply an entry removed or replaced during resolution.
+  final Item changedEmpty=new Item();final GardenClocheFertilizer[] oldFert={null},newFert={null};final boolean[] switchFert={true};
+  Item changingFert=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){
+   if(switchFert[0]){switchFert[0]=false;GardenClocheFertilizer.removeEntry(oldFert[0]);GardenClocheFertilizer.registerEntry(newFert[0]);}
+   return new ItemStack(changedEmpty);
+  }};
+  oldFert[0]=GardenClocheFertilizer.createEntry(new ItemStack(changingFert),1.25f);newFert[0]=GardenClocheFertilizer.createEntry(new ItemStack(changingFert),2f);GardenClocheFertilizer.registerEntry(oldFert[0]);
+  World changingWorld=new World();TileEntityGardenCloche changing=create(changingWorld)[0];prepare(changing);changing.setInventorySlotContents(2,new ItemStack(changingFert));changing.updateEntity();
+  check(changing.getProgress()==0 && changing.getWater()==1000 && changing.getEnergy()==5000 && changing.getStackInSlot(2)!=null && changing.getStackInSlot(3)==null);
+  changing.updateEntity();check(changing.getProgress()==16 && changing.getWater()==750 && changing.getStackInSlot(3).getItem()==changedEmpty);GardenClocheFertilizer.removeEntry(newFert[0]);
+  // A callback may also replace the liquid registration before the dose is committed.
+  final net.minecraftforge.fluids.Fluid changingFluid=new net.minecraftforge.fluids.Fluid();
+  final GardenClocheFluidFertilizer.Entry oldFluid=GardenClocheFluidFertilizer.createEntry(changingFluid,1.5f),newFluid=GardenClocheFluidFertilizer.createEntry(changingFluid,2f);
+  GardenClocheFluidFertilizer.registerEntry(oldFluid);final boolean[] switchFluid={true};
+  Item fluidCallback=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){
+   if(switchFluid[0]){switchFluid[0]=false;GardenClocheFluidFertilizer.removeEntry(oldFluid);GardenClocheFluidFertilizer.registerEntry(newFluid);}return new ItemStack(changedEmpty);
+  }};
+  GardenClocheFertilizer fluidCallbackFert=GardenClocheFertilizer.createEntry(new ItemStack(fluidCallback),1f);GardenClocheFertilizer.registerEntry(fluidCallbackFert);
+  World changingFluidWorld=new World();TileEntityGardenCloche changingFluidFarm=create(changingFluidWorld)[0];
+  changingFluidFarm.setInventorySlotContents(0,new ItemStack(Blocks.dirt));changingFluidFarm.setInventorySlotContents(1,new ItemStack(Items.wheat_seeds));changingFluidFarm.setInventorySlotContents(2,new ItemStack(fluidCallback));
+  changingFluidFarm.fill(ForgeDirection.UP,new FluidStack(changingFluid,1000),true);changingFluidFarm.setClientEnergy(5000);changingFluidFarm.updateEntity();
+  check(changingFluidFarm.getProgress()==0 && changingFluidFarm.getWater()==1000 && changingFluidFarm.getEnergy()==5000 && changingFluidFarm.getStackInSlot(2)!=null);
+  changingFluidFarm.updateEntity();check(changingFluidFarm.getProgress()==16 && changingFluidFarm.getWater()==750);GardenClocheFertilizer.removeEntry(fluidCallbackFert);GardenClocheFluidFertilizer.removeEntry(newFluid);
+  // A reentrant config change is observed before consuming a dose.
+  final boolean[] switchDuration={true};Item configCallback=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){
+   if(switchDuration[0]){switchDuration[0]=false;blusunrize.immersiveengineering.common.Config.duration=12;}return new ItemStack(changedEmpty);
+  }};
+  GardenClocheFertilizer configFert=GardenClocheFertilizer.createEntry(new ItemStack(configCallback),1.25f);GardenClocheFertilizer.registerEntry(configFert);
+  World configWorld=new World();TileEntityGardenCloche configFarm=create(configWorld)[0];prepare(configFarm);configFarm.setInventorySlotContents(2,new ItemStack(configCallback));configFarm.updateEntity();
+  check(configFarm.getProgress()==0 && configFarm.getWater()==1000 && configFarm.getEnergy()==5000 && configFarm.getStackInSlot(2)!=null);
+  configFarm.updateEntity();check(configFarm.getFertilizerCapacity()==12 && configFarm.getFertilizerTicks()==11);GardenClocheFertilizer.removeEntry(configFert);blusunrize.immersiveengineering.common.Config.duration=6000;
   // Container fertilizers reserve output space before spending resources.
   final Item emptyJar=new Item();Item filledJar=new Item(){
    public boolean hasContainerItem(ItemStack stack){return true;}
