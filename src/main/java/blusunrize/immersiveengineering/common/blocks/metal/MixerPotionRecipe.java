@@ -71,6 +71,11 @@ public final class MixerPotionRecipe
         return effects!=null && effects.size()==1 && effects.get(0) instanceof PotionEffect
                 ? ((PotionEffect)effects.get(0)).getPotionID() : -1;
     }
+    private static boolean noEffects(int meta)
+    {
+        List<?> effects=((ItemPotion)Items.potionitem).getEffects(meta);
+        return effects==null || effects.isEmpty();
+    }
     private static int corruptedEffect(int id)
     {
         if (id==Potion.moveSpeed.id) return Potion.moveSlowdown.id;
@@ -133,6 +138,41 @@ public final class MixerPotionRecipe
             {
                 bottle(fluid,awkwardWeakness);
                 upgrades(fluid,awkwardWeakness,bottled,null);
+            }
+        }
+        // The legacy brewing system has several effectless intermediate potions.
+        // Exact metadata checks avoid treating an unrelated modded potion as a base.
+        Set<Integer> basePotions=new LinkedHashSet<Integer>();
+        ItemStack[] bases={new ItemStack(Items.sugar),new ItemStack(Items.magma_cream),
+            new ItemStack(Items.speckled_melon),new ItemStack(Items.spider_eye),new ItemStack(Items.ghast_tear),
+            new ItemStack(Items.blaze_powder),new ItemStack(Items.redstone),new ItemStack(Items.glowstone_dust)};
+        for (int i=0;i<bases.length;i++)
+        {
+            int expected=i<6 ? 8192 : (i==6 ? 64 : 32);
+            int base=apply(0,bases[i]);
+            if (base!=expected || !noEffects(0) || !noEffects(base)) continue;
+            MixerRecipe.addRecipe(potion(fluid,base,1000),new FluidStack(FluidRegistry.WATER,1000),new Object[]{bases[i]},6400);
+            basePotions.add(base);
+            if (bottled.add(base)) bottle(fluid,base);
+        }
+        // This is the 1.7.10 splash mundane potion, not a 1.9 splash water bottle.
+        ItemStack gunpowder=new ItemStack(Items.gunpowder);
+        if (basePotions.contains(8192) && applyRaw(8192,gunpowder)==16384 && noEffects(16384))
+        {
+            MixerRecipe.addRecipe(potion(fluid,16384,1000),potion(fluid,8192,1000),new Object[]{gunpowder},6400);
+            basePotions.add(16384);
+            if (bottled.add(16384)) bottle(fluid,16384);
+        }
+        for (int base:basePotions)
+        {
+            boolean splash=(base&0x4000)!=0;
+            int result=splash ? applyRaw(base,fermented) : apply(base,fermented);
+            if (result<0 || ((result&0x4000)!=0)!=splash || effectId(result)!=Potion.weakness.id) continue;
+            MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,base,1000),new Object[]{fermented},6400);
+            if (bottled.add(result))
+            {
+                bottle(fluid,result);
+                upgrades(fluid,result,bottled,null);
             }
         }
         Set<Integer> corrupted=new LinkedHashSet<Integer>();

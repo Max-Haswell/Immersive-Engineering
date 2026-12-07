@@ -6,6 +6,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.potion.PotionHelper;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.fluids.FluidRegistry;
+import blusunrize.immersiveengineering.common.blocks.metal.MixerProcess;
+import blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank;
+import cofh.api.energy.IEnergyStorage;
 
 public class MixerPotionLegacyMetadataTest {
  static void check(boolean ok){if(!ok)throw new AssertionError();}
@@ -15,6 +19,17 @@ public class MixerPotionLegacyMetadataTest {
    if(f.tag!=null && f.tag.getInteger("IEPotionMeta")==in && r.getFluidOutput().tag.getInteger("IEPotionMeta")==out && r.plan(f,new ItemStack[]{item})!=null) return r;
   }
   return null;
+ }
+ static MixerRecipe water(int out,ItemStack item){
+  FluidStack input=new FluidStack(FluidRegistry.WATER,1000);
+  for(MixerRecipe r:MixerRecipe.getRecipes()) if(r.getFluidOutput().tag.getInteger("IEPotionMeta")==out && r.plan(input,new ItemStack[]{item})!=null) return r;
+  return null;
+ }
+ static class Energy implements IEnergyStorage {
+  int value=6400;
+  public int getEnergyStored(){return value;} public int getMaxEnergyStored(){return 6400;}
+  public int receiveEnergy(int n,boolean s){return 0;}
+  public int extractEnergy(int n,boolean s){int got=Math.min(n,value);if(!s)value-=got;return got;}
  }
  static int bottles(int meta){int n=0;for(BottlingMachineRecipe b:BottlingMachineRecipe.recipes)if(b.output.getItemDamage()==meta)n++;return n;}
  public static void main(String[] args){
@@ -35,6 +50,29 @@ public class MixerPotionLegacyMetadataTest {
   check(transition(16386,24586,new ItemStack(Items.fermented_spider_eye))!=null);
   check(bottles(16386)==1 && bottles(16450)==1 && bottles(24586)==1);
   check(bottles(16400)==0);
+  // 1.7.10 mundane (8192), extended mundane (64), thick (32).
+  check(PotionHelper.applyIngredient(0,"sugar")==8192);
+  check(PotionHelper.applyIngredient(0,"redstone")==64);
+  check(PotionHelper.applyIngredient(0,"glowstone")==32);
+  check(water(8192,new ItemStack(Items.sugar))!=null && water(8192,new ItemStack(Items.blaze_powder))!=null);
+  check(water(64,new ItemStack(Items.redstone))!=null && water(32,new ItemStack(Items.glowstone_dust))!=null);
+  check(water(16384,new ItemStack(Items.gunpowder))==null); // Not a 1.9 splash water bottle.
+  check(water(8192,new ItemStack(Items.fish,1,3))==null);
+  check(transition(8192,16384,new ItemStack(Items.gunpowder))!=null);
+  check(transition(8192,8200,new ItemStack(Items.fermented_spider_eye))!=null);
+  check(transition(64,8264,new ItemStack(Items.fermented_spider_eye))!=null);
+  check(transition(32,8232,new ItemStack(Items.fermented_spider_eye))!=null);
+  check(transition(16384,24584,new ItemStack(Items.fermented_spider_eye))!=null);
+  check(bottles(8192)==1 && bottles(64)==1 && bottles(32)==1 && bottles(16384)==1);
+  MultiFluidTank tank=new MultiFluidTank(2000);tank.fill(new FluidStack(FluidRegistry.WATER,1000),true);
+  ItemStack[] inventory={new ItemStack(Items.redstone)}; Energy energy=new Energy(); MixerProcess process=new MixerProcess();
+  for(int i=0;i<999;i++)check(process.tick(tank,energy,inventory,true)==MixerProcess.Result.PROGRESSED);
+  check(process.tick(tank,energy,inventory,true)==MixerProcess.Result.COMPLETED && energy.value==0 && inventory[0]==null);
+  check(tank.getFluid().tag.getInteger("IEPotionMeta")==64);
+  inventory[0]=new ItemStack(Items.fermented_spider_eye);energy.value=6400;
+  for(int i=0;i<999;i++)check(process.tick(tank,energy,inventory,true)==MixerProcess.Result.PROGRESSED);
+  check(process.tick(tank,energy,inventory,true)==MixerProcess.Result.COMPLETED && energy.value==0 && inventory[0]==null);
+  check(tank.getFluid().tag.getInteger("IEPotionMeta")==8264);
   // Corrupting water breathing yields Harming in pre-1.9 metadata.
   check(transition(8205,8204,new ItemStack(Items.fermented_spider_eye))!=null);
  }
