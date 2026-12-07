@@ -62,6 +62,7 @@ public class AutoWorkbenchProcessTest {
         choices.add(new ItemStack(new Item()));oe.value=0;
         check(ore.tick("bullet",0,oreRecipe,product,si,so,oe,true)==Result.RESET && ore.getProgress()==0);
         for(int i=0;i<1024;i++)choices.add(new ItemStack(a));
+        check(ore.tick("bullet",0,oreRecipe,product,si,so,oe,true)==Result.RESET);
         check(ore.tick("bullet",0,oreRecipe,product,si,so,oe,true)==Result.IDLE);
         final Object[] liveRecipe=new Object[1];
         Item changingRecipe=new Item(){public boolean hasContainerItem(ItemStack stack){((ItemStack)liveRecipe[0]).energy++;return false;}};
