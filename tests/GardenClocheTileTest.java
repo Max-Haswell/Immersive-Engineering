@@ -3,6 +3,7 @@ import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer;
 import blusunrize.immersiveengineering.api.crafting.GardenClocheFluidFertilizer;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.inventory.IInventory;
@@ -224,6 +225,16 @@ public class GardenClocheTileTest {
   World oreReloadWorld=new World();TileEntityGardenCloche oreReload=create(oreReloadWorld)[0];oreReload.readCustomNBT(oreSave,false);
   for(int i=40;i<320;i++)oreReload.updateEntity();check(oreReload.getProgress()==0 && oreReload.getStackInSlot(3).getItem()==oreFruit);
   GardenClocheRecipe.removeRecipe(oreCrop);
+  // Optional Magical Crops goes through the real tile, including reload and harvest.
+  Item magicalSeed=new Item(),magicalEssence=new Item();Block magicalPlant=new Block();
+  cpw.mods.fml.common.registry.GameRegistry.items.put("magicalcrops:magicalcrops_IronSeeds",magicalSeed);
+  cpw.mods.fml.common.registry.GameRegistry.items.put("magicalcrops:magicalcrops_IronEssence",magicalEssence);
+  cpw.mods.fml.common.registry.GameRegistry.blocks.put("magicalcrops:magicalcrops_IronCrop",magicalPlant);
+  check(blusunrize.immersiveengineering.common.util.compat.GardenClocheMagicalCrops.register()==1);
+  World magicWorld=new World();TileEntityGardenCloche magic=create(magicWorld)[0];magic.setInventorySlotContents(0,new ItemStack(Blocks.dirt));magic.setInventorySlotContents(1,new ItemStack(magicalSeed));
+  magic.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);magic.setClientEnergy(5000);for(int i=0;i<100;i++)magic.updateEntity();
+  NBTTagCompound magicSave=new NBTTagCompound();magic.writeCustomNBT(magicSave,false);World magicReloadWorld=new World();TileEntityGardenCloche magicReload=create(magicReloadWorld)[0];magicReload.readCustomNBT(magicSave,false);
+  for(int i=100;i<320;i++)magicReload.updateEntity();check(magicReload.getProgress()==0 && magicReload.getStackInSlot(3).getItem()==magicalEssence && magicReload.getStackInSlot(1).getItem()==magicalSeed);
   // Slow crop preserves sub-unit paid progress and does not transfer it across recipes.
   Item slowSeed=new Item(),slowSoil=new Item(),slowFruit=new Item();
   GardenClocheRecipe slowBase=GardenClocheRecipe.createRecipe(new ItemStack(slowSeed),new ItemStack(slowSoil),new ItemStack[]{new ItemStack(slowFruit)},null,0);
