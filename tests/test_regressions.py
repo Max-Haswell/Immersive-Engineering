@@ -1253,7 +1253,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertEqual(hashlib.sha256(image).hexdigest(), '179a5df16df30ae8a8004efbe9d9ae258bbb80c1b7feb157d704fab366a47897')
         self.assertIn('Utils.readInventory(nbt.getTagList("inventory", 10), 7)', tile)
         self.assertIn('private static final int[] OUTPUT = {3, 4, 5, 6}', tile)
-        self.assertIn('slot >= 3 && slot < 7', tile)
+        self.assertIn('if (slot<3 || slot>=7) return false;', tile)
         self.assertIn('ItemStack.areItemStackTagsEqual(a, b)', tile)
         self.assertIn('planned == null) return;', tile)
         self.assertIn('mergeItemStack(original, 7, 43, true)', container)
