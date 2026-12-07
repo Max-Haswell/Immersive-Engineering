@@ -42,7 +42,7 @@ public final class GuiMixer extends GuiContainer
 		drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
 		List<FluidStack> layers = tile.getFluidLayers();
 		int sum = 0, previous = 0;
-		for (int i = layers.size()-1; i >= 0; i--)
+		for (int i = 0; i < layers.size(); i++)
 		{
 			FluidStack fluid = layers.get(i); sum += fluid.amount;
 			int height = Math.min(47, 47*sum/8000);

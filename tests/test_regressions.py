@@ -120,6 +120,22 @@ class RegressionChecks(unittest.TestCase):
         for text in ('mixer_mirrored.obj', 'mixer_agitator.obj', 'metal_multiblock_mixer.png'):
             self.assertIn(text, renderer)
 
+    def test_mixer_fluid_surfaces(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        with tempfile.TemporaryDirectory() as output:
+            sources = [base / 'client/render/MixerFluidSurface.java', ROOT / 'tests/MixerFluidSurfaceTest.java']
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerFluidSurfaceTest'], check=True)
+        renderer = (base / 'client/render/TileRenderMixer.java').read_text()
+        gui = (base / 'client/gui/GuiMixer.java').read_text()
+        tile = (base / 'common/blocks/metal/TileEntityMixer.java').read_text()
+        for text in ('if (mixer.formed) renderFluids(mixer)', 'fluid.getFluid().getIcon(fluid)', 'fluid.getFluid().getColor(fluid)',
+                     'GL11.GL_DEPTH_BUFFER_BIT', 'GL11.glDepthMask(false)', 'MixerFluidSurface.layout(amounts,8000)'):
+            self.assertIn(text, renderer)
+        self.assertIn('for (int i = 0; i < layers.size(); i++)', gui)
+        self.assertIn('if (execute && result > 0) m.syncTank()', tile)
+        self.assertIn('result == MixerProcess.Result.COMPLETED) worldObj.markBlockForUpdate', tile)
+
     def test_mixer_agitator_animation(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
