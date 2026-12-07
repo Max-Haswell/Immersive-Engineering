@@ -14,7 +14,6 @@ import org.lwjgl.opengl.GL11;
 import blusunrize.immersiveengineering.api.crafting.BottlingMachineRecipe;
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityBottlingMachine;
-import blusunrize.immersiveengineering.common.util.Utils;
 import codechicken.nei.NEIClientConfig;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.GuiCraftingRecipe;
@@ -62,25 +61,34 @@ public class NEIBottlingMachineHandler extends TemplateRecipeHandler
 	@Override
 	public void loadCraftingRecipes(String outputId, Object... results)
 	{
-		if(outputId == getOverlayIdentifier())
-			for(BottlingMachineRecipe r : BottlingMachineRecipe.recipeList)
-				if(r!=null)
-					this.arecipes.add(new CachedBottlingMachineRecipe(r));
+		if (getOverlayIdentifier().equals(outputId))
+		{
+			for (BottlingMachineRecipe r : BottlingMachineRecipe.recipeList)
+				if (r!=null) this.arecipes.add(new CachedBottlingMachineRecipe(r));
+			return;
+		}
+		if ("item".equals(outputId))
+		{
+			if (results!=null && results.length>0 && results[0] instanceof ItemStack) loadCraftingRecipes((ItemStack)results[0]);
+			return;
+		}
 		super.loadCraftingRecipes(outputId, results);
 	}
 	@Override
 	public void loadUsageRecipes(String inputId, Object... ingredients)
 	{
-		FluidStack fs = null;
-		if(inputId == "liquid" && ingredients!=null && ingredients.length>0 && ingredients[0] instanceof FluidStack)
-			fs = (FluidStack)ingredients[0];
-		if(inputId == "item" && ingredients!=null && ingredients.length>0 && ingredients[0] instanceof ItemStack && FluidContainerRegistry.isFilledContainer((ItemStack) ingredients[0]))
-			fs = FluidContainerRegistry.getFluidForFilledItem((ItemStack)ingredients[0]);
-
-		if(fs!=null)
-			for(BottlingMachineRecipe r : BottlingMachineRecipe.recipeList)
-				if(r!=null && r.fluidInput.isFluidEqual(fs))
-					this.arecipes.add(new CachedBottlingMachineRecipe(r));
+		if ("item".equals(inputId))
+		{
+			if (ingredients!=null && ingredients.length>0 && ingredients[0] instanceof ItemStack) loadUsageRecipes((ItemStack)ingredients[0]);
+			return;
+		}
+		if ("liquid".equals(inputId))
+		{
+			if (ingredients!=null && ingredients.length>0 && ingredients[0] instanceof FluidStack)
+				for (BottlingMachineRecipe r : BottlingMachineRecipe.recipeList)
+					if (BottlingNEIMatches.fluid(r,(FluidStack)ingredients[0])) this.arecipes.add(new CachedBottlingMachineRecipe(r));
+			return;
+		}
 		super.loadUsageRecipes(inputId, ingredients);
 	}
 	@Override
@@ -106,20 +114,18 @@ public class NEIBottlingMachineHandler extends TemplateRecipeHandler
 	@Override
 	public void loadCraftingRecipes(ItemStack result)
 	{
-		if(result!=null)
-			for(BottlingMachineRecipe r : BottlingMachineRecipe.recipeList)
-				if(r!=null && (Utils.stackMatchesObject(result, r.output)))
-					this.arecipes.add(new CachedBottlingMachineRecipe(r));
+		if (result==null) return;
+		for (BottlingMachineRecipe r : BottlingMachineRecipe.recipeList)
+			if (BottlingNEIMatches.output(r,result)) this.arecipes.add(new CachedBottlingMachineRecipe(r));
 	}
 	@Override
 	public void loadUsageRecipes(ItemStack ingredient)
 	{
-		if(ingredient!=null)
-		{
-			for(BottlingMachineRecipe r : BottlingMachineRecipe.recipeList)
-				if(r!=null && Utils.stackMatchesObject(ingredient, r.input))
-					this.arecipes.add(new CachedBottlingMachineRecipe(r));
-		}
+		if (ingredient==null) return;
+		FluidStack registered=FluidContainerRegistry.getFluidForFilledItem(ingredient);
+		FluidStack potion=MixerPotionNEILookup.fluidForBottle(ingredient);
+		for (BottlingMachineRecipe r : BottlingMachineRecipe.recipeList)
+			if (BottlingNEIMatches.usage(r,ingredient,registered,potion)) this.arecipes.add(new CachedBottlingMachineRecipe(r));
 	}
 
 	@Override
@@ -137,7 +143,7 @@ public class NEIBottlingMachineHandler extends TemplateRecipeHandler
 			int timer = 30;
 			int step = cycleticks%(timer*7)/timer;
 			int fluidHeight = 50-(step*7)-(step>0?1:0);
-			ClientUtils.drawRepeatedFluidIcon(r.fluid.getFluid(), 15,55-fluidHeight, 18,fluidHeight);
+			ClientUtils.drawRepeatedFluidStackIcon(r.fluid, 15,55-fluidHeight, 18,fluidHeight);
 			changeTexture(getGuiTexture());
 			GL11.glColor4f(.5f, .5f, .5f, 1);
 			drawTexturedModalRect(15,7, 179,33, 16,47);

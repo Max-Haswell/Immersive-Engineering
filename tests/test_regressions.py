@@ -469,6 +469,23 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerMineTweakerTest'], check=True)
         self.assertIn('MineTweakerAPI.registerClass(Mixer.class)', (base / 'common/util/compat/minetweaker/MTHelper.java').read_text())
 
+    def test_bottling_nei_potion_matching(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name not in ('FluidStack.java','ApiUtils.java')]
+        stubs += list((ROOT / 'tests/potion_stubs').rglob('*.java'))
+        sources = [root / 'client/nei/BottlingNEIMatches.java', root / 'client/nei/MixerPotionNEILookup.java', ROOT / 'tests/BottlingNEIMatchesTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'BottlingNEIMatchesTest'], check=True)
+        handler=(root / 'client/nei/NEIBottlingMachineHandler.java').read_text()
+        self.assertIn('"item".equals(inputId)',handler)
+        self.assertIn('"liquid".equals(inputId)',handler)
+        self.assertIn('getOverlayIdentifier().equals(outputId)',handler)
+        self.assertIn('BottlingNEIMatches.usage(r,ingredient,registered,potion)',handler)
+        self.assertIn('BottlingNEIMatches.output(r,result)',handler)
+        self.assertIn('drawRepeatedFluidStackIcon(r.fluid,',handler)
+        self.assertNotIn('inputId ==',handler)
+
     def test_mixer_nei_potion_bottle_discovery(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name not in ('FluidStack.java','ApiUtils.java')]
