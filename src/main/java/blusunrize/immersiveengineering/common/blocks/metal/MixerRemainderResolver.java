@@ -16,7 +16,13 @@ public final class MixerRemainderResolver
      */
     public static ItemStack[][] resolve(ItemStack[] inventory, int[] consumed)
     {
-        if (inventory==null || consumed==null || inventory.length>8 || inventory.length!=consumed.length) return null;
+        return resolveBounded(inventory,consumed,8);
+    }
+
+    /** Shared resolution with an explicit maximum, never more than sixteen slots. */
+    static ItemStack[][] resolveBounded(ItemStack[] inventory, int[] consumed, int slotLimit)
+    {
+        if (slotLimit<0 || slotLimit>16 || inventory==null || consumed==null || inventory.length>slotLimit || inventory.length!=consumed.length) return null;
         try
         {
             // Snapshot all inputs before any item callback; never pass live stacks to a mod.
