@@ -22,6 +22,7 @@ public final class MixerProcess
 	private static final Context ALWAYS_VALID = new Context() { public boolean valid(ItemStack[] inventory) { return true; } };
 
 	public int getProgress() { return progress; }
+	public boolean isTicking() { return ticking; }
 	public int getDuration() { return recipe == null ? 0 : recipe.getProcessTime(); }
 	public void reset() { recipe = null; input = null; plan = null; progress = 0; pending = null; }
 	private boolean hasPaidProgress() { return progress > 0 || pending != null; }

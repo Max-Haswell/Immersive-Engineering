@@ -35,6 +35,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private final MixerVisualState visual = new MixerVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private boolean transferringFluid;
+	private final MixerManualPotionTransfer potionTransfer = new MixerManualPotionTransfer();
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
 	private int clientProgress;
@@ -68,7 +69,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	{
 		if (!canSwitchMode(player, 1, 0, 0)) return false;
 		final TileEntityMixer m = controller();
-		if (m == null || !m.energyExport) return false;
+		if (m == null || !m.energyExport || m.potionTransfer.isActive()) return false;
 		return m.manualCharge.charge(m.energy, new GuardedManualCharge.Context()
 		{
 			public boolean allowed() { return controller()==m && m.energyExport && canSwitchMode(player,1,0,0); }
@@ -76,6 +77,22 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 			public ItemStack held() { return player.getHeldItem(); }
 			public void replace(int slot,ItemStack stack) { player.inventory.setInventorySlotContents(slot,stack); player.inventory.markDirty(); }
 			public void changed() { m.markDirty(); }
+		});
+	}
+
+	/** Transfer only a selected vanilla bottle, after checking the input port and region. */
+	public boolean emptyHeldPotion(final EntityPlayer player)
+	{
+		if (!canSwitchMode(player,-1,0,-1)) return false;
+		final TileEntityMixer m=controller();
+		if (m==null || m.transferringFluid || m.manualCharge.isActive() || m.process.isTicking()) return false;
+		return m.potionTransfer.transfer(m.tank,IEContent.fluidMixerPotion,new MixerManualPotionTransfer.Context() {
+			public boolean allowed() { return controller()==m && !m.transferringFluid && !m.manualCharge.isActive()
+					&& !m.process.isTicking() && canSwitchMode(player,-1,0,-1); }
+			public int selectedSlot() { return player.inventory.currentItem; }
+			public ItemStack held() { return player.getHeldItem(); }
+			public void replace(int slot,ItemStack stack) { player.inventory.setInventorySlotContents(slot,stack); player.inventory.markDirty(); }
+			public void changed() { m.syncTank(); }
 		});
 	}
 
@@ -93,7 +110,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	public boolean isEmptyForDismantling()
 	{
 		TileEntityMixer m = controller();
-		if (m == null || m.manualCharge.isActive() || m.tank.getFluidAmount() != 0 || m.energy.getEnergyStored() != 0) return false;
+		if (m == null || m.manualCharge.isActive() || m.potionTransfer.isActive() || m.tank.getFluidAmount() != 0 || m.energy.getEnergyStored() != 0) return false;
 		for (ItemStack stack : m.inventory) if (stack != null && stack.stackSize > 0) return false;
 		return true;
 	}
@@ -192,7 +209,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 			return;
 		}
 		if (controller() != this) return;
-		if (!hasIntactStructure() || energyExport || manualCharge.isActive()) { setVisualActive(false); return; }
+		if (!hasIntactStructure() || energyExport || manualCharge.isActive() || potionTransfer.isActive()) { setVisualActive(false); return; }
 		int[] redstone = MixerLayout.offset(0, -1, 1, facing, mirrored);
 		int x = xCoord+redstone[0], y = yCoord+redstone[1], z = zCoord+redstone[2];
 		if (!worldObj.blockExists(x, y, z)) { setVisualActive(false); return; }
@@ -213,7 +230,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 
 	private void pushFluids()
 	{
-		if (transferringFluid || !owner.hasOwner() || tank.getFluidAmount() <= 0) return;
+		if (transferringFluid || potionTransfer.isActive() || !owner.hasOwner() || tank.getFluidAmount() <= 0) return;
 		int[] output = MixerLayout.offset(-1, -1, 0, facing, mirrored);
 		final int px = xCoord+output[0], py = yCoord+output[1], pz = zCoord+output[2];
 		final ForgeDirection outward = ForgeDirection.getOrientation(facing).getOpposite();
@@ -355,18 +372,18 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private boolean fluidOutputSide(ForgeDirection from) { return from != null && from == ForgeDirection.getOrientation(facing).getOpposite(); }
 	@Override public int fill(ForgeDirection from, FluidStack fluid, boolean execute)
 	{
-		TileEntityMixer m = controller(); if (m == null || m.transferringFluid || pos != FLUID_INPUT || !fluidInputSide(from)) return 0;
+		TileEntityMixer m = controller(); if (m == null || m.transferringFluid || m.potionTransfer.isActive() || pos != FLUID_INPUT || !fluidInputSide(from)) return 0;
 		int result = m.tank.fill(fluid, execute); if (execute && result > 0) m.syncTank(); return result;
 	}
 	@Override public FluidStack drain(ForgeDirection from, FluidStack fluid, boolean execute)
 	{
-		TileEntityMixer m = controller(); if (m == null || m.transferringFluid || pos != FLUID_OUTPUT || !fluidOutputSide(from) || fluid == null) return null;
+		TileEntityMixer m = controller(); if (m == null || m.transferringFluid || m.potionTransfer.isActive() || pos != FLUID_OUTPUT || !fluidOutputSide(from) || fluid == null) return null;
 		FluidStack result = MixerFluidOutput.drain(m.tank, fluid, m.outputAllFluids, execute);
 		if (execute && result != null) m.syncTank(); return result;
 	}
 	@Override public FluidStack drain(ForgeDirection from, int amount, boolean execute)
 	{
-		TileEntityMixer m = controller(); if (m == null || m.transferringFluid || pos != FLUID_OUTPUT || !fluidOutputSide(from)) return null;
+		TileEntityMixer m = controller(); if (m == null || m.transferringFluid || m.potionTransfer.isActive() || pos != FLUID_OUTPUT || !fluidOutputSide(from)) return null;
 		FluidStack result = m.tank.drain(amount, execute); if (execute && result != null) m.syncTank(); return result;
 	}
 	@Override public boolean canFill(ForgeDirection from, Fluid fluid) { return fluid != null && controller() != null && pos == FLUID_INPUT && fluidInputSide(from); }

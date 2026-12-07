@@ -233,7 +233,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerEnergyAccessTest'], check=True)
         tile = (base / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
         container = (base / 'blusunrize/immersiveengineering/common/gui/ContainerMixer.java').read_text()
-        for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'energyExport = false;', 'process.readFromNBT', '|| energyExport || manualCharge.isActive()) { setVisualActive(false); return; }'):
+        for text in ('!m.hasIntactStructure()', 'Protection.cantInteract', 'player.canPlayerEdit', 'master.worldObj.isRemote', 'energyExport = false;', 'process.readFromNBT', '|| energyExport || manualCharge.isActive() || potionTransfer.isActive()) { setVisualActive(false); return; }'):
             self.assertIn(text, tile)
         self.assertIn('player.openContainer != this', container)
         self.assertIn('tile.toggleEnergyExport(player)', container)
@@ -506,6 +506,23 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerNEITest'], check=True)
         self.assertIn('registerDualHandler(new NEIMixerHandler())', (root / 'client/nei/NEIConfig.java').read_text())
+
+    def test_mixer_manual_potion_transfer(self):
+        root = ROOT / 'src/main/java'
+        base = root / 'blusunrize/immersiveengineering'
+        stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name not in ('FluidStack.java','ApiUtils.java')]
+        stubs += list((ROOT / 'tests/potion_stubs').rglob('*.java'))
+        sources = [base / 'common/blocks/metal/MixerManualPotionTransfer.java', base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'tests/MixerManualPotionTransferTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'MixerManualPotionTransferTest'], check=True)
+        tile = (base / 'common/blocks/metal/TileEntityMixer.java').read_text()
+        container = (base / 'common/gui/ContainerMixer.java').read_text()
+        self.assertIn('canSwitchMode(player,-1,0,-1)',tile)
+        self.assertIn('m.process.isTicking()',tile)
+        self.assertIn('m.potionTransfer.isActive()',tile)
+        self.assertIn('player.openContainer != this',container)
+        self.assertIn('button == 3 && tile.emptyHeldPotion(player)',container)
 
     def test_mixer_potion_recipe(self):
         root = ROOT / 'src/main/java'

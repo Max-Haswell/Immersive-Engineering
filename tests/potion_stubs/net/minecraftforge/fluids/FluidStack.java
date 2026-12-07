@@ -8,6 +8,6 @@ public class FluidStack {
  public boolean isFluidEqual(FluidStack s){return s!=null && fluid==s.fluid && (tag==null?s.tag==null:tag.equals(s.tag));}
  public boolean containsFluid(FluidStack s){return isFluidEqual(s) && amount>=s.amount;}
  public FluidStack copy(){return new FluidStack(fluid,amount,tag);}
- public NBTTagCompound writeToNBT(NBTTagCompound n){n.setInteger("amount",amount);return n;}
+ public NBTTagCompound writeToNBT(NBTTagCompound n){n.setInteger("amount",amount);n.setString("fluid",fluid.name);if(tag!=null)n.setTag("tag",tag);return n;}
  public static FluidStack loadFluidStackFromNBT(NBTTagCompound n){return null;}
 }

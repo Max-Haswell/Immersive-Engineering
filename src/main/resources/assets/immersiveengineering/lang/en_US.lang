@@ -1102,3 +1102,5 @@ desc.ImmersiveEngineering.multiblockPart.unformed=This is an unformed technical 
 
 fluid.immersiveengineering_potion=Potion Fluid
 fluid.immersiveengineering_potion.variant=Potion Fluid: %s
+
+desc.ImmersiveEngineering.mixerEmptyPotion=Empty the selected water or known potion bottle into the mixer (250 mB)
