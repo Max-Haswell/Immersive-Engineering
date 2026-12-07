@@ -1,9 +1,13 @@
-/* Basic 1.7.10 adaptation of IE 1.12.2's MixerPotionHelper. */
+/* 1.7.10 adaptation of IE 1.12.2's MixerPotionHelper. */
 package blusunrize.immersiveengineering.common.blocks.metal;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import blusunrize.immersiveengineering.api.crafting.BottlingMachineRecipe;
 import blusunrize.immersiveengineering.api.crafting.MixerRecipe;
 import net.minecraft.init.Items;
+import net.minecraft.item.ItemPotion;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionHelper;
@@ -11,22 +15,47 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
-/** One basic vanilla transition. Potion metadata is stored on the fluid stack. */
+/** A bounded set of vanilla transitions, with 1.7.10 potion metadata in the fluid NBT. */
 public final class MixerPotionRecipe
 {
     private MixerPotionRecipe() {}
-    public static boolean register(Fluid potion)
+    private static FluidStack potion(Fluid fluid,int meta,int amount)
     {
-        if (potion==null || FluidRegistry.WATER==null) return false;
-        ItemStack wart=new ItemStack(Items.nether_wart);
-        String effect=wart.getItem().getPotionEffect(wart);
-        if (effect==null) return false;
-        int meta=PotionHelper.applyIngredient(0,effect);
-        if (meta<=0 || meta>Short.MAX_VALUE) return false;
         NBTTagCompound tag=new NBTTagCompound(); tag.setInteger("IEPotionMeta",meta);
-        FluidStack result=new FluidStack(potion,1000,tag);
-        MixerRecipe.addRecipe(result,new FluidStack(FluidRegistry.WATER,1000),new Object[]{wart},6400);
-        BottlingMachineRecipe.addRecipe(new ItemStack(Items.potionitem,1,meta),new ItemStack(Items.glass_bottle),new FluidStack(potion,250,(NBTTagCompound)tag.copy()));
+        return new FluidStack(fluid,amount,tag);
+    }
+    private static int apply(int input,ItemStack ingredient)
+    {
+        String effect=ingredient.getItem().getPotionEffect(ingredient);
+        if (effect==null) return -1;
+        int output=PotionHelper.applyIngredient(input,effect);
+        return output>0 && output<=Short.MAX_VALUE && (output&0x4000)==0 && output!=input ? output : -1;
+    }
+    private static void bottle(Fluid fluid,int meta)
+    {
+        BottlingMachineRecipe.addRecipe(new ItemStack(Items.potionitem,1,meta),new ItemStack(Items.glass_bottle),potion(fluid,meta,250));
+    }
+    public static boolean register(Fluid fluid)
+    {
+        if (fluid==null || FluidRegistry.WATER==null || !(Items.potionitem instanceof ItemPotion)) return false;
+        ItemStack wart=new ItemStack(Items.nether_wart);
+        int awkward=apply(0,wart);
+        if (awkward<0) return false;
+        MixerRecipe.addRecipe(potion(fluid,awkward,1000),new FluidStack(FluidRegistry.WATER,1000),new Object[]{wart},6400);
+        bottle(fluid,awkward);
+        Set<Integer> bottled=new HashSet<Integer>(); bottled.add(awkward);
+        ItemStack[] ingredients={new ItemStack(Items.sugar),new ItemStack(Items.magma_cream),
+            new ItemStack(Items.speckled_melon),new ItemStack(Items.spider_eye),new ItemStack(Items.ghast_tear),
+            new ItemStack(Items.blaze_powder),new ItemStack(Items.golden_carrot),new ItemStack(Items.fish,1,3)};
+        for (ItemStack ingredient:ingredients)
+        {
+            int result=apply(awkward,ingredient);
+            if (result<0) continue;
+            List<?> effects=((ItemPotion)Items.potionitem).getEffects(result);
+            if (effects==null || effects.isEmpty()) continue;
+            MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,awkward,1000),new Object[]{ingredient},6400);
+            if (bottled.add(result)) bottle(fluid,result);
+        }
         return true;
     }
 }

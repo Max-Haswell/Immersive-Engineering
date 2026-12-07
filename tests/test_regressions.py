@@ -481,7 +481,7 @@ class RegressionChecks(unittest.TestCase):
     def test_mixer_potion_recipe(self):
         root = ROOT / 'src/main/java'
         base = root / 'blusunrize/immersiveengineering'
-        stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name != 'FluidStack.java'] + list((ROOT / 'tests/potion_stubs').rglob('*.java'))
+        stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name not in ('FluidStack.java','ApiUtils.java')] + list((ROOT / 'tests/potion_stubs').rglob('*.java'))
         sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java', base / 'common/util/inventory/MultiFluidTank.java', root / 'cofh/api/energy/IEnergyStorage.java', ROOT / 'tests/MixerPotionRecipeTest.java']
         sources += [base / ('common/blocks/metal/' + x + '.java') for x in ('MixerProcess','MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan','MixerPotionRecipe')]
         with tempfile.TemporaryDirectory() as output:

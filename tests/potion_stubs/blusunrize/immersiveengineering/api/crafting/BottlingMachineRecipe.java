@@ -1,7 +1,11 @@
 package blusunrize.immersiveengineering.api.crafting;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 public class BottlingMachineRecipe {
- public static ItemStack output,input; public static FluidStack fluid;
- public static void addRecipe(ItemStack o,Object i,FluidStack f){output=o;input=(ItemStack)i;fluid=f;}
+ public final ItemStack output,input; public final FluidStack fluid;
+ public BottlingMachineRecipe(ItemStack o,ItemStack i,FluidStack f){output=o;input=i;fluid=f;}
+ public static final List<BottlingMachineRecipe> recipes=new ArrayList<BottlingMachineRecipe>();
+ public static void addRecipe(ItemStack o,Object i,FluidStack f){recipes.add(new BottlingMachineRecipe(o,(ItemStack)i,f));}
 }
