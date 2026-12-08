@@ -17,11 +17,12 @@ public final class EntityTurretShot extends Entity
     private TileEntityGunTurretPrototype source;
     private EntityLivingBase target;
     private int ammunition,age,sourceX,sourceY,sourceZ;
+    private long sourceEpoch;
     private boolean processing,impacting;
     public EntityTurretShot(World world){super(world);setSize(.125f,.125f);}
     public EntityTurretShot(World world,TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition)
     {
-        this(world);this.source=source;this.target=target;this.ammunition=ammunition;sourceX=source.xCoord;sourceY=source.yCoord;sourceZ=source.zCoord;
+        this(world);this.source=source;this.target=target;this.ammunition=ammunition;sourceEpoch=source.getProjectileEpoch();sourceX=source.xCoord;sourceY=source.yCoord;sourceZ=source.zCoord;
         double ox=source.xCoord+.5,oy=source.yCoord+.5,oz=source.zCoord+.5;
         double dx=target.posX-ox,dy=target.posY+target.height*.5-oy,dz=target.posZ-oz;
         double max=Math.max(Math.abs(dx),Math.max(Math.abs(dy),Math.abs(dz))),length=Math.sqrt(dx*dx+dy*dy+dz*dz);
@@ -38,7 +39,7 @@ public final class EntityTurretShot extends Entity
     @Override public boolean canBeCollidedWith(){return false;}
     public boolean isBoundTo(TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition)
     {return !isDead && impacting && this.ammunition==ammunition && this.source==source && this.target==target && worldObj!=null
-            && source.getWorldObj()==worldObj && source.xCoord==sourceX && source.yCoord==sourceY && source.zCoord==sourceZ;}
+            && source.getWorldObj()==worldObj && source.isProjectileCurrent(sourceEpoch) && source.xCoord==sourceX && source.yCoord==sourceY && source.zCoord==sourceZ;}
     /** Check all columns touched by a one-block step without causing chunk loads. */
     private boolean loaded(Vec3 a,Vec3 b)
     {
@@ -57,7 +58,18 @@ public final class EntityTurretShot extends Entity
         {
             super.onUpdate();
             if(worldObj==null || isDead)return;
-            if(worldObj.isRemote){setPosition(posX+motionX,posY+motionY,posZ+motionZ);return;}
+            if(worldObj.isRemote)
+            {
+                if(++age>30 || !finite(posX) || !finite(posY) || !finite(posZ) || !finite(motionX) || !finite(motionY) || !finite(motionZ))
+                {setDead();return;}
+                if(motionX!=0 || motionY!=0 || motionZ!=0)
+                {
+                    rotationYaw=(float)(Math.atan2(motionX,motionZ)*180/Math.PI);
+                    rotationPitch=(float)(Math.atan2(motionY,Math.sqrt(motionX*motionX+motionZ*motionZ))*180/Math.PI);
+                    prevRotationYaw=rotationYaw;prevRotationPitch=rotationPitch;
+                }
+                setPosition(posX+motionX,posY+motionY,posZ+motionZ);return;
+            }
             updateServer();
         }
         catch(RuntimeException failure){setDead();}
@@ -69,7 +81,7 @@ public final class EntityTurretShot extends Entity
                 || worldObj.getEntityByID(target.getEntityId())!=target || source.getWorldObj()!=worldObj
                 || source.xCoord!=sourceX || source.yCoord!=sourceY || source.zCoord!=sourceZ
                 || !worldObj.blockExists(source.xCoord,source.yCoord,source.zCoord)
-                || worldObj.getTileEntity(source.xCoord,source.yCoord,source.zCoord)!=source
+                || worldObj.getTileEntity(source.xCoord,source.yCoord,source.zCoord)!=source || !source.isProjectileCurrent(sourceEpoch)
                 || !finite(posX) || !finite(posY) || !finite(posZ) || !finite(motionX) || !finite(motionY) || !finite(motionZ)
                 || Math.abs(motionX)>1 || Math.abs(motionY)>1 || Math.abs(motionZ)>1
                 || motionX*motionX+motionY*motionY+motionZ*motionZ<.99

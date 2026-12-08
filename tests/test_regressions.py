@@ -1197,7 +1197,7 @@ class RegressionChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GunTurretProjectileTest'],check=True)
-        self.assertIn('EntityTurretShot.class, "turretShot", 8', (root / 'blusunrize/immersiveengineering/common/IEContent.java').read_text())
+        self.assertEqual(1, (root / 'blusunrize/immersiveengineering/common/IEContent.java').read_text().count('EntityTurretShot.class, "turretShot", 8'))
         self.assertIn('EntityTurretShot.class, new EntityRenderRevolvershot()', (root / 'blusunrize/immersiveengineering/client/ClientProxy.java').read_text())
 
     def test_turret_visual_aim(self):

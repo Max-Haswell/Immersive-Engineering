@@ -722,7 +722,6 @@ public class IEContent
 		IERecipes.postInitCrusherAndArcRecipes();
 		//Villager Trades
 		//These are done so late to account for Blueprints added by addons
-		EntityRegistry.registerModEntity(blusunrize.immersiveengineering.common.entities.EntityTurretShot.class, "turretShot", 8, ImmersiveEngineering.instance, 64, 1, true);
 		int villagerId = Config.getInt("villager_engineer");
 		IEVillagerTradeHandler.instance = new IEVillagerTradeHandler();
 		VillagerRegistry.instance().registerVillageTradeHandler(villagerId, IEVillagerTradeHandler.instance);

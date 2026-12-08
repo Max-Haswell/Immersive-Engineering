@@ -22,6 +22,8 @@ public class GunTurretProjectileTest {
  }
  public static void main(String[] args)throws Exception {
   Case normal=new Case(2);EntityTurretShot s=normal.fire();double x=s.posX;s.onUpdate();check(!s.isDead && s.posX>x && normal.target.attacks==0);normal.finish(s);check(normal.target.attacks==1 && !normal.target.bypass && normal.target.damage==4);
+  Case high=new Case(2);high.target.posX=4;high.target.posY=14;high.target.posZ=3;s=high.fire();high.finish(s);check(high.target.attacks==1);
+  Case low=new Case(2);low.target.posX=4;low.target.posY=6;low.target.posZ=-2;s=low.fire();low.finish(s);check(low.target.attacks==1);
   final Case nested=new Case(2);final EntityTurretShot nestedShot=nested.fire();nested.target.attackHook=new Runnable(){public void run(){nestedShot.onUpdate();check(!nested.turret.toggleEnabled(nested.owner));}};nested.finish(nestedShot);check(nested.target.attacks==1);
   Case piercing=new Case(3);s=piercing.fire();piercing.finish(s);check(piercing.target.attacks==1 && piercing.target.bypass);
   Case forged=new Case(2);s=forged.fire();check(!forged.turret.impactProjectile(s,forged.target,3,forged.target.posX,forged.target.posY,forged.target.posZ));check(forged.target.attacks==0);forged.finish(s);check(forged.target.attacks==1 && !forged.target.bypass);
@@ -35,14 +37,26 @@ public class GunTurretProjectileTest {
   Entity shifting=new Entity(){@Override public boolean canBeCollidedWith(){shiftedDuringScan.target.posX=9;return false;}};
   shifting.worldObj=shiftedDuringScan.world;shifting.posX=8;shifting.posY=10;shifting.posZ=0;shiftedDuringScan.world.entities.add(shifting);
   shiftedDuringScan.finish(s);check(shiftedDuringScan.target.attacks==0);
+  Case tie=new Case(2);s=tie.fire();Monster overlap=new Monster();overlap.worldObj=tie.world;overlap.posX=tie.target.posX;overlap.posY=tie.target.posY;overlap.posZ=tie.target.posZ;tie.world.entities.add(overlap);tie.finish(s);check(tie.target.attacks==0 && overlap.attacks==0);
+  Case crowd=new Case(2);s=crowd.fire();for(int i=0;i<257;i++){Entity e=new Entity();e.worldObj=crowd.world;e.posX=2;e.posY=10;e.posZ=.4;crowd.world.entities.add(e);}crowd.finish(s);check(crowd.target.attacks==0);
+  Case boundary=new Case(2);s=boundary.fire();boundary.world.unloadedFromX=4;boundary.finish(s);check(boundary.target.attacks==0 && s.posX<4);
+  Case expired=new Case(2);s=expired.fire();s.motionX=0;s.motionY=0;s.motionZ=-1;expired.finish(s);check(expired.target.attacks==0);
+  Case invalidVelocity=new Case(2);s=invalidVelocity.fire();s.motionX=Double.NaN;invalidVelocity.finish(s);check(invalidVelocity.target.attacks==0);
+  Case spawnFailure=new Case(2);spawnFailure.world.rejectSpawn=true;for(int i=0;i<5;i++){spawnFailure.turret.updateEntity();spawnFailure.world.time++;}check(spawnFailure.target.attacks==0 && spawnFailure.turret.getGuiEnergy()==176 && spawnFailure.turret.getStackInSlot(1).stackSize==1);
   Case missing=new Case(2);s=missing.fire();missing.world.entities.remove(missing.target);missing.finish(s);check(missing.target.attacks==0);
   Case changed=new Case(2);s=changed.fire();changed.target.posZ=4;changed.finish(s);check(changed.target.attacks==0);
   Case noChunk=new Case(2);s=noChunk.fire();noChunk.world.loaded=false;noChunk.finish(s);check(noChunk.target.attacks==0);
   Case removed=new Case(2);s=removed.fire();removed.world.tile=null;removed.finish(s);check(removed.target.attacks==0);
   Case disabled=new Case(2);s=disabled.fire();check(disabled.turret.toggleEnabled(disabled.owner));disabled.finish(s);check(disabled.target.attacks==0);
+  Case toggled=new Case(2);s=toggled.fire();check(toggled.turret.toggleEnabled(toggled.owner));check(toggled.turret.toggleEnabled(toggled.owner));toggled.finish(s);check(toggled.target.attacks==0);
+  Case changedOwner=new Case(2);s=changedOwner.fire();EntityPlayer replacement=new EntityPlayer();replacement.worldObj=changedOwner.world;changedOwner.turret.setOwner(replacement);changedOwner.finish(s);check(changedOwner.target.attacks==0);
+  Case range=new Case(2);s=range.fire();check(range.turret.toggleRange(range.owner));check(range.turret.toggleRange(range.owner));range.finish(s);check(range.target.attacks==0);
+  Case tileReload=new Case(2);s=tileReload.fire();NBTTagCompound state=new NBTTagCompound();tileReload.turret.writeCustomNBT(state,false);tileReload.turret.readCustomNBT(state,false);check(tileReload.turret.toggleEnabled(tileReload.owner));tileReload.finish(s);check(tileReload.target.attacks==0);
+  Case powerMode=new Case(2);s=powerMode.fire();check(powerMode.turret.toggleExport(powerMode.owner));check(powerMode.turret.toggleExport(powerMode.owner));powerMode.finish(s);check(powerMode.target.attacks==0);
+  Case droppedSignal=new Case(2);s=droppedSignal.fire();droppedSignal.world.powered=false;s.onUpdate();droppedSignal.world.powered=true;droppedSignal.finish(s);check(droppedSignal.target.attacks==0);
   Case signal=new Case(2);s=signal.fire();signal.world.powered=false;signal.finish(s);check(signal.target.attacks==0);
   Case tampered=new Case(2);s=tampered.fire();s.motionX=100;tampered.finish(s);check(tampered.target.attacks==0);
   Case reload=new Case(2);s=reload.fire();java.lang.reflect.Method read=EntityTurretShot.class.getDeclaredMethod("readEntityFromNBT",NBTTagCompound.class);read.setAccessible(true);read.invoke(s,new NBTTagCompound());reload.finish(s);check(reload.target.attacks==0);
-  World client=new World();client.isRemote=true;EntityTurretShot cosmetic=new EntityTurretShot(client);cosmetic.motionX=1;cosmetic.onUpdate();check(cosmetic.posX==1 && !cosmetic.isDead);
+  World client=new World();client.isRemote=true;EntityTurretShot cosmetic=new EntityTurretShot(client);cosmetic.motionX=1;cosmetic.onUpdate();check(cosmetic.posX==1 && !cosmetic.isDead && Math.abs(cosmetic.rotationYaw-90)<.01);for(int i=0;i<30;i++)cosmetic.onUpdate();check(cosmetic.isDead);
  }
 }

@@ -40,6 +40,11 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private ItemStack chargingAmmo,chargingCasings;
     private int chargeTicks,cooldownTicks,aimX,aimY,aimZ;
     private boolean aimActive,clientAimActive;
+    private long projectileEpoch;
+    public long getProjectileEpoch(){return projectileEpoch;}
+    public boolean isProjectileCurrent(long epoch)
+    {return projectileEpoch==epoch && worldObj!=null && !worldObj.isRemote && enabled && !export && owner.hasOwner()
+            && worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered();}
     private int clientAimX,clientAimY,clientAimZ;
     private int traceSequence,traceLifetime,traceX,traceY,traceZ;
     private int clientTraceSequence,clientTraceTicks,clientTraceX,clientTraceY,clientTraceZ;
@@ -67,7 +72,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private void cancelCharge(){chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;updateAim(null);}
     private boolean chargeInventoryUnchanged()
     {return ItemStack.areItemStacksEqual(chargingAmmo,inventory[0]) && ItemStack.areItemStacksEqual(chargingCasings,inventory[1]);}
-    public void setOwner(EntityPlayer player){if(firing || player==null)return;owner.setRealPlayer(player);cancelCharge();markDirty();}
+    public void setOwner(EntityPlayer player){if(firing || player==null)return;projectileEpoch++;owner.setRealPlayer(player);cancelCharge();markDirty();}
     /** Access for the prototype GUI. Never trust client-side authorization on the server. */
     public boolean canAccessGui(EntityPlayer player)
     {
@@ -143,14 +148,14 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public boolean toggleRedstoneInverted(EntityPlayer player)
     {
         if(firing || enabled)return false;firing=true;
-        try{if(!canManage(player) || enabled)return false;redstoneInverted=!redstoneInverted;markDirty();return true;}
+        try{if(!canManage(player) || enabled)return false;redstoneInverted=!redstoneInverted;projectileEpoch++;markDirty();return true;}
         finally{firing=false;}
     }
     private boolean isPowered(){return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)!=redstoneInverted;}
     public boolean toggleRange(EntityPlayer player)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;shortRange=!shortRange;cancelCharge();markDirty();return true;}
+        try{if(!canManage(player))return false;shortRange=!shortRange;projectileEpoch++;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
     private int range(){return shortRange ? 8 : RANGE;}
@@ -167,13 +172,13 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public boolean toggleEnabled(EntityPlayer player)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;enabled=!enabled;cancelCharge();markDirty();return true;}
+        try{if(!canManage(player))return false;enabled=!enabled;projectileEpoch++;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
     public boolean toggleExport(EntityPlayer player)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;export=!export;cancelCharge();markDirty();return true;}
+        try{if(!canManage(player))return false;export=!export;projectileEpoch++;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
     /** Manual ammunition exchange. All debits precede writes to the other inventory. */
@@ -425,7 +430,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     {
         if(firing) throw new IllegalStateException("Gun turret is busy");
         energy.readFromNBT(nbt);energy.setEnergyStored(energy.getEnergyStored());
-        if(!desc){owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();
+        if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();
             int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
             for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name))targetNames.add(name);}
             enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;cooldownTicks=0;aimActive=false;clientAimActive=false;}
