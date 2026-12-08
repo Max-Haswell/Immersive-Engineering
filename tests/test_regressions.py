@@ -1167,14 +1167,14 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('GUIID_GunTurretPrototype', (root / 'common/CommonProxy.java').read_text())
         self.assertIn('GuiGunTurretPrototype', (root / 'client/ClientProxy.java').read_text())
         for lang in ('en_US','ru_RU'):
-            for key in ('title','power','energy','range','redstone'):
+            for key in ('title','power','energy','range','redstone','targets','filter','output'):
                 self.assertIn('gui.ImmersiveEngineering.gunTurretPrototype.'+key+'=',(ROOT / ('src/main/resources/assets/immersiveengineering/lang/'+lang+'.lang')).read_text())
 
     def test_gun_turret_prototype(self):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
-        sources += [METAL / 'MixerChargeItem.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',
+        sources += [METAL / 'MixerChargeItem.java', METAL / 'AutoWorkbenchItemOutput.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',
                     METAL / 'TileEntityGunTurretPrototype.java', ROOT / 'tests/GunTurretPrototypeTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)

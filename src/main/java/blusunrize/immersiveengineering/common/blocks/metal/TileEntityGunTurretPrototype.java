@@ -1,6 +1,7 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
 import java.util.List;
+import java.util.ArrayList;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.blocks.turret.TurretTargetRules;
@@ -13,6 +14,7 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.monster.IMob;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.inventory.ISidedInventory;
+import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
@@ -30,7 +32,9 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private final EnergyStorage energy=new EnergyStorage(16000,256,16000);
     private final Protection.TileOwner owner=new Protection.TileOwner(this);
     private ItemStack[] inventory=new ItemStack[2];
-    private boolean enabled,export,firing,shortRange,redstoneInverted;
+    private boolean enabled,export,firing,shortRange,redstoneInverted,whitelist,autoOutput;
+    private final List<String> targetNames=new ArrayList<String>();
+    public static final int MAX_TARGET_NAMES=8, MAX_TARGET_NAME_LENGTH=32;
     private int traceSequence,traceLifetime,traceX,traceY,traceZ;
     private int clientTraceSequence,clientTraceTicks,clientTraceX,clientTraceY,clientTraceZ;
     public int getClientTraceTicks(){return clientTraceTicks;}
@@ -64,9 +68,54 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public void setClientGuiEnergy(int value){if(worldObj!=null && worldObj.isRemote)energy.setEnergyStored(Math.max(0,Math.min(16000,value)));}
     public void setClientGuiFlags(int flags)
     {
-        if(worldObj!=null && worldObj.isRemote){enabled=(flags&1)!=0;export=(flags&2)!=0;shortRange=(flags&4)!=0;redstoneInverted=(flags&8)!=0;}
+        if(worldObj!=null && worldObj.isRemote){enabled=(flags&1)!=0;export=(flags&2)!=0;shortRange=(flags&4)!=0;redstoneInverted=(flags&8)!=0;whitelist=(flags&16)!=0;autoOutput=(flags&32)!=0;}
     }
-    public int getGuiFlags(){return (enabled?1:0)|(export?2:0)|(shortRange?4:0)|(redstoneInverted?8:0);}
+    public int getGuiFlags(){return (enabled?1:0)|(export?2:0)|(shortRange?4:0)|(redstoneInverted?8:0)|(whitelist?16:0)|(autoOutput?32:0);}
+    public boolean isAutoOutput(){return autoOutput;}
+    public boolean toggleAutoOutput(EntityPlayer player)
+    {
+        if(firing)return false;firing=true;
+        try{if(!canManage(player))return false;autoOutput=!autoOutput;markDirty();return true;}
+        catch(RuntimeException failure){return false;}finally{firing=false;}
+    }
+    public boolean isWhitelist(){return whitelist;}
+    public String[] getTargetNames(){return targetNames.toArray(new String[targetNames.size()]);}
+    private static boolean validTargetName(String name)
+    {
+        if(name==null || name.length()==0 || name.length()>MAX_TARGET_NAME_LENGTH || !name.equals(name.trim()))return false;
+        for(int i=0;i<name.length();i++)if(name.charAt(i)<32 || name.charAt(i)>126)return false;
+        return true;
+    }
+    public boolean toggleWhitelist(EntityPlayer player,Object container)
+    {
+        if(firing || enabled || player==null || container==null || player.openContainer!=container)return false;firing=true;
+        try{if(!canManage(player) || enabled || player.openContainer!=container)return false;whitelist=!whitelist;markDirty();return true;}
+        catch(RuntimeException failure){return false;}finally{firing=false;}
+    }
+    public boolean editTargetName(EntityPlayer player,String name,boolean add,Object container)
+    {
+        if(firing || enabled || player==null || container==null || player.openContainer!=container || !validTargetName(name))return false;firing=true;
+        try
+        {
+            if(!canManage(player) || enabled || player.openContainer!=container)return false;
+            int found=-1;for(int i=0;i<targetNames.size();i++)if(targetNames.get(i).equalsIgnoreCase(name)){found=i;break;}
+            if(add){if(found>=0 || targetNames.size()>=MAX_TARGET_NAMES)return false;targetNames.add(name);}
+            else {if(found<0)return false;targetNames.remove(found);}
+            markDirty();return true;
+        }
+        catch(RuntimeException failure){return false;}finally{firing=false;}
+    }
+    /** Target filters never grant permission to attack otherwise excluded entities. */
+    private boolean nameAllowed(EntityLivingBase target)
+    {
+        try
+        {
+            String name=target.getCommandSenderName();boolean found=false;
+            if(name!=null)for(String entry:targetNames)if(entry.equalsIgnoreCase(name)){found=true;break;}
+            return whitelist ? found : !found;
+        }
+        catch(RuntimeException failure){return false;}
+    }
     public boolean isEnabled(){return enabled;}
     public boolean isExport(){return export;}
     public boolean isShortRange(){return shortRange;}
@@ -189,7 +238,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private boolean validTarget(EntityLivingBase target)
     {
         if(worldObj==null || worldObj.isRemote || !enabled || export || !owner.hasOwner() || target==null
-                || !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.worldObj!=worldObj
+                || !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.worldObj!=worldObj || !nameAllowed(target)
                 || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
                 || !isPowered()) return false;
         net.minecraft.world.World shotWorld=worldObj;
@@ -215,7 +264,9 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         return worldObj==shotWorld && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz && owner.hasOwner()
                 && target.worldObj==worldObj && !target.isDead && target.posX==tx && target.posY+target.height*.5==ty
                 && target.posZ==tz && enabled && !export && worldObj.blockExists(xCoord,yCoord,zCoord)
-                && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered();
+                && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered() && nameAllowed(target)
+                && target.worldObj==worldObj && !target.isDead && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz
+                && worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && enabled && !export && isPowered();
     }
     /** Other collidable entities block a shot, but are never themselves damaged by this check. */
     private boolean clearEntities(EntityLivingBase target,Vec3 start,Vec3 end)
@@ -233,11 +284,47 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         }
         return true;
     }
+    /** Bounded casing export to the inventory below, never a world item drop. */
+    private void pushCasings()
+    {
+        if(firing || !autoOutput || !owner.hasOwner() || inventory[1]==null || yCoord<=0 || worldObj==null || worldObj.isRemote)return;
+        final net.minecraft.world.World world=worldObj;final int x=xCoord,y=yCoord,z=zCoord;
+        if(!world.blockExists(x,y-1,z))return;
+        final net.minecraft.tileentity.TileEntity target=world.getTileEntity(x,y-1,z);
+        if(!(target instanceof IInventory) || target==this)return;
+        firing=true;
+        try
+        {
+            AutoWorkbenchItemOutput.transfer(new AutoWorkbenchItemOutput.Source(){
+                public ItemStack peek(){return inventory[1];}
+                public boolean allowed(ItemStack stack)
+                {
+                    return autoOutput && owner.hasOwner() && worldObj==world && xCoord==x && yCoord==y && zCoord==z
+                            && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==TileEntityGunTurretPrototype.this
+                            && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target
+                            && owner.canInteract(stack.copy(),x,y,z,0) && owner.canInteract(stack.copy(),x,y-1,z,1)
+                            && worldObj==world && xCoord==x && yCoord==y && zCoord==z
+                            && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==TileEntityGunTurretPrototype.this
+                            && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target && autoOutput && owner.hasOwner();
+                }
+                public boolean reserve(ItemStack expected,int count)
+                {
+                    if(!allowed(expected))return false;
+                    ItemStack actual=inventory[1];
+                    if(actual==null || count<=0 || count>actual.stackSize || !ItemStack.areItemStacksEqual(actual,expected))return false;
+                    actual.stackSize-=count;if(actual.stackSize==0)inventory[1]=null;markDirty();return true;
+                }
+            },(IInventory)target,1,16);
+        }
+        catch(RuntimeException failure){/* A foreign inventory may have accepted items before throwing; never refund. */}
+        finally{firing=false;}
+    }
     @Override public void updateEntity()
     {
         if(worldObj==null)return;
         if(worldObj.isRemote){if(clientTraceTicks>0)clientTraceTicks--;return;}
         if(traceLifetime>0)traceLifetime--;
+        if(!firing && autoOutput && worldObj.getTotalWorldTime()%20==((xCoord^zCoord)&15))pushCasings();
         if(firing || !enabled || export || !owner.hasOwner()
                 || energy.getEnergyStored()<COST || !ammoReady() || !chunksLoaded()
                 || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
@@ -294,7 +381,10 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     {
         if(firing) throw new IllegalStateException("Gun turret is busy");
         energy.readFromNBT(nbt);energy.setEnergyStored(energy.getEnergyStored());
-        if(!desc){owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;}
+        if(!desc){owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();
+            int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
+            for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name))targetNames.add(name);}
+            enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;}
         else if(worldObj!=null && worldObj.isRemote && nbt.hasKey("gunTraceSequence"))
         {
             int sequence=nbt.getInteger("gunTraceSequence"),x=nbt.getInteger("gunTraceX"),y=nbt.getInteger("gunTraceY"),z=nbt.getInteger("gunTraceZ");
@@ -305,7 +395,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public void writeCustomNBT(NBTTagCompound nbt,boolean desc)
     {
         energy.writeToNBT(nbt);
-        if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));nbt.setBoolean("gunShortRange",shortRange);nbt.setBoolean("gunRedstoneInverted",redstoneInverted);}
+        if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));nbt.setBoolean("gunShortRange",shortRange);nbt.setBoolean("gunRedstoneInverted",redstoneInverted);nbt.setBoolean("gunWhitelist",whitelist);nbt.setBoolean("gunAutoOutput",autoOutput);nbt.setInteger("gunTargetCount",targetNames.size());for(int i=0;i<targetNames.size();i++)nbt.setString("gunTarget"+i,targetNames.get(i));}
         else if(traceLifetime>0){nbt.setInteger("gunTraceSequence",traceSequence);nbt.setInteger("gunTraceX",traceX);nbt.setInteger("gunTraceY",traceY);nbt.setInteger("gunTraceZ",traceZ);}
     }
     @Override public int getSizeInventory(){return 2;}

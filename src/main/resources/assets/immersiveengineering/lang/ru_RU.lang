@@ -1126,3 +1126,6 @@ gui.ImmersiveEngineering.gunTurretPrototype.power=Включить или вык
 gui.ImmersiveEngineering.gunTurretPrototype.energy=Переключить приём и отдачу RF
 gui.ImmersiveEngineering.gunTurretPrototype.range=Дальность: 8 или 16 блоков
 gui.ImmersiveEngineering.gunTurretPrototype.redstone=Сменить редстоун при выключенной турели
+gui.ImmersiveEngineering.gunTurretPrototype.targets=Имена целей (ASCII)
+gui.ImmersiveEngineering.gunTurretPrototype.filter=Белый/чёрный список; изменение только при выключенной турели
+gui.ImmersiveEngineering.gunTurretPrototype.output=Включить выгрузку гильз в инвентарь снизу

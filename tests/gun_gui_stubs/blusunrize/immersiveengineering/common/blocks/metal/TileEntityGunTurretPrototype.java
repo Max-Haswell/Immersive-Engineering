@@ -8,6 +8,11 @@ public class TileEntityGunTurretPrototype {
  public boolean toggleExport(EntityPlayer p){if(!canAccessGui(p))return false;export=!export;return true;}
  public boolean toggleRange(EntityPlayer p){if(!canAccessGui(p))return false;range=!range;return true;}
  public boolean toggleRedstoneInverted(EntityPlayer p){if(!canAccessGui(p) || enabled)return false;inverted=!inverted;return true;}
+ public final java.util.List<String> names=new java.util.ArrayList<String>(); public boolean whitelist;
+ public String[] getTargetNames(){return names.toArray(new String[names.size()]);}
+ public boolean toggleWhitelist(EntityPlayer p,Object container){if(!canAccessGui(p)||enabled||p.openContainer!=container)return false;whitelist=!whitelist;return true;}
+ public boolean editTargetName(EntityPlayer p,String name,boolean add,Object container){if(!canAccessGui(p)||enabled||p.openContainer!=container||name.length()==0)return false;if(add){names.add(name);return true;}return names.remove(name);}
+ public boolean toggleAutoOutput(EntityPlayer p){return canAccessGui(p);}
  public int getGuiEnergy(){return energy;}public int getGuiFlags(){return (enabled?1:0)|(export?2:0)|(range?4:0)|(inverted?8:0);}
  public void setClientGuiEnergy(int n){energy=n;}public void setClientGuiFlags(int n){enabled=(n&1)!=0;export=(n&2)!=0;range=(n&4)!=0;inverted=(n&8)!=0;}
 }

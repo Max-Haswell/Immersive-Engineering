@@ -13,6 +13,11 @@ public class GunTurretContainerTest {
   c.inventorySlots.get(1).putStack(new ItemStack());check(c.transferStackInSlot(p,1)!=null && c.merges==2);
   t.allowed=false;check(!c.enchantItem(p,0) && c.slotClick(0,0,0,p)==null && c.transferStackInSlot(p,1)==null);
   t.allowed=true;p.openContainer=null;check(!c.enchantItem(p,0) && c.slotClick(0,0,0,p)==null);p.openContainer=c;
+  check(c.enchantItem(p,0));check(!c.enchantItem(p,4));check(c.enchantItem(p,0) && c.enchantItem(p,4));
+  check(c.enchantItem(p,20));for(char ch:"Zombie".toCharArray())check(c.enchantItem(p,ch));check(c.enchantItem(p,21) && t.names.contains("Zombie"));
+  check(c.enchantItem(p,20));for(int i=0;i<32;i++)check(c.enchantItem(p,'a'));check(!c.enchantItem(p,'b'));
+  c.updateProgressBar(20,6);c.updateProgressBar(21,('Z'<<7)|'o');c.updateProgressBar(22,('m'<<7)|'b');c.updateProgressBar(23,('i'<<7)|'e');check(c.getDisplayTargetName(0).equals("Zombie"));
+  c.updateProgressBar(20,100);check(c.getDisplayTargetName(0).length()==32);c.updateProgressBar(20,6);
   final java.util.List<String> updates=new java.util.ArrayList<String>();net.minecraft.inventory.ICrafting crafter=new net.minecraft.inventory.ICrafting(){public void sendProgressBarUpdate(net.minecraft.inventory.Container cont,int id,int n){updates.add(id+":"+n);}};
   t.energy=100;c.addCraftingToCrafters(crafter);check(updates.contains("0:100") && updates.contains("1:14"));
   c.updateProgressBar(0,200);c.updateProgressBar(1,1);check(t.energy==200 && t.enabled && !t.export && !t.range && !t.inverted);

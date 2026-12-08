@@ -10,6 +10,16 @@ import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 public class GunTurretPrototypeTest {
+ static class CasingTarget extends net.minecraft.tileentity.TileEntity implements net.minecraft.inventory.ISidedInventory {
+  ItemStack stored;int side=-1;Runnable callback;
+  public int getSizeInventory(){return 1;} public ItemStack getStackInSlot(int s){return stored;}
+  public ItemStack decrStackSize(int s,int n){return null;}public ItemStack getStackInSlotOnClosing(int s){return null;}
+  public void setInventorySlotContents(int s,ItemStack value){stored=value;if(callback!=null)callback.run();}
+  public String getInventoryName(){return "target";}public boolean hasCustomInventoryName(){return false;}public int getInventoryStackLimit(){return 64;}
+  public boolean isUseableByPlayer(EntityPlayer p){return false;}public void openInventory(){}public void closeInventory(){}
+  public boolean isItemValidForSlot(int slot,ItemStack s){return true;}public int[] getAccessibleSlotsFromSide(int s){side=s;return new int[]{0};}
+  public boolean canInsertItem(int i,ItemStack s,int side){return side==1;}public boolean canExtractItem(int i,ItemStack s,int side){return false;}
+ }
  static void check(boolean value){if(!value)throw new AssertionError();}
  static class Monster extends EntityLivingBase implements IMob {}
  static class HostilePlayer extends EntityPlayer implements IMob {}
@@ -108,6 +118,41 @@ public class GunTurretPrototypeTest {
   ap.setInventorySlotContents(0,armorPiercing);ap.receiveEnergy(ForgeDirection.UP,256,false);apWorld.powered=true;check(ap.toggleEnabled(apPlayer));
   Protection.denyDamage=true;ap.updateEntity();check(apTarget.attacks==0 && armorPiercing.stackSize==2);Protection.denyDamage=false;
   ap.updateEntity();check(apTarget.attacks==1 && apTarget.bypass && apTarget.damage==4 && armorPiercing.stackSize==1 && ap.getStackInSlot(1).stackSize==1 && ap.getGuiEnergy()==176);
+  // Optional casing delivery targets only the inventory below, with owner checks and reentrancy lock.
+  World ow=new World();final TileEntityGunTurretPrototype outputGun=new TileEntityGunTurretPrototype();outputGun.worldObj=ow;outputGun.yCoord=10;ow.tile=outputGun;
+  CasingTarget sink=new CasingTarget();sink.worldObj=ow;sink.yCoord=9;ow.below=sink;final EntityPlayer op=new EntityPlayer();op.worldObj=ow;outputGun.setOwner(op);
+  outputGun.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,20,0));outputGun.updateEntity();check(sink.stored==null);
+  check(outputGun.toggleAutoOutput(op));Protection.deny=true;outputGun.updateEntity();check(sink.stored==null && outputGun.getStackInSlot(1).stackSize==20);Protection.deny=false;
+  sink.callback=new Runnable(){public void run(){check(!outputGun.toggleAutoOutput(op) && outputGun.decrStackSize(1,1)==null);}};
+  outputGun.updateEntity();check(sink.side==1 && sink.stored.stackSize==16 && outputGun.getStackInSlot(1).stackSize==4);
+  sink.callback=null;outputGun.updateEntity();check(sink.stored.stackSize==20 && outputGun.getStackInSlot(1)==null);
+  outputGun.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,8,0));final int[] accessCalls={0};
+  Protection.interactHook=new Runnable(){public void run(){if(++accessCalls[0]==7)Protection.deny=true;}};
+  outputGun.updateEntity();Protection.interactHook=null;Protection.deny=false;
+  check(outputGun.getStackInSlot(1)==null && sink.stored.stackSize==20); // debit-before-write, no unsafe refund
+  NBTTagCompound outSave=new NBTTagCompound();outputGun.writeCustomNBT(outSave,false);TileEntityGunTurretPrototype outLoaded=new TileEntityGunTurretPrototype();outLoaded.readCustomNBT(outSave,false);check(outLoaded.isAutoOutput());
+  // Named filtering is persistent, bounded and only changes through an authorized open GUI.
+  final World fw=new World();final TileEntityGunTurretPrototype filtered=new TileEntityGunTurretPrototype();filtered.worldObj=fw;fw.tile=filtered;
+  final EntityPlayer fp=new EntityPlayer();fp.worldObj=fw;final Object gui=new Object();fp.openContainer=gui;filtered.setOwner(fp);
+  Monster named=new Monster();named.name="Zombie";named.worldObj=fw;named.posX=5;fw.entities.add(named);
+  filtered.setInventorySlotContents(0,new ItemStack(IEContent.itemBullet,4,2));filtered.receiveEnergy(ForgeDirection.UP,256,false);
+  check(!filtered.editTargetName(fp," Zombie",true,gui) && !filtered.editTargetName(fp,"",true,gui));
+  check(filtered.editTargetName(fp,"Zombie",true,gui) && !filtered.editTargetName(fp,"zombie",true,gui));
+  check(filtered.toggleEnabled(fp));filtered.updateEntity();check(named.attacks==0 && filtered.getGuiEnergy()==256);
+  check(!filtered.toggleWhitelist(fp,gui) && !filtered.editTargetName(fp,"Zombie",false,gui));
+  check(filtered.toggleEnabled(fp) && filtered.toggleWhitelist(fp,gui));
+  NBTTagCompound filterSave=new NBTTagCompound();filtered.writeCustomNBT(filterSave,false);
+  TileEntityGunTurretPrototype loadedFilter=new TileEntityGunTurretPrototype();loadedFilter.worldObj=fw;fw.tile=loadedFilter;loadedFilter.readCustomNBT(filterSave,false);
+  check(loadedFilter.isWhitelist() && loadedFilter.getTargetNames().length==1 && !loadedFilter.isEnabled());
+  check(loadedFilter.toggleEnabled(fp));loadedFilter.updateEntity();check(named.attacks==1 && loadedFilter.getGuiEnergy()==176);
+  check(loadedFilter.toggleEnabled(fp));fp.openContainer=null;check(!loadedFilter.editTargetName(fp,"Zombie",false,gui));fp.openContainer=gui;
+  Protection.interactHook=new Runnable(){public void run(){fp.openContainer=null;}};
+  check(!loadedFilter.editTargetName(fp,"Zombie",false,gui));Protection.interactHook=null;fp.openContainer=gui;
+  check(loadedFilter.editTargetName(fp,"zombie",false,gui));check(loadedFilter.toggleEnabled(fp));loadedFilter.updateEntity();check(named.attacks==1);
+  check(loadedFilter.toggleEnabled(fp));for(int i=0;i<8;i++)check(loadedFilter.editTargetName(fp,"mob"+i,true,gui));
+  check(!loadedFilter.editTargetName(fp,"overflow",true,gui));
+  NBTTagCompound corrupt=new NBTTagCompound();loadedFilter.writeCustomNBT(corrupt,false);corrupt.setInteger("gunTargetCount",999999);corrupt.setString("gunTarget0"," invalid");corrupt.setString("gunTarget1","mob2");
+  loadedFilter.readCustomNBT(corrupt,false);check(loadedFilter.getTargetNames().length<=7 && loadedFilter.isWhitelist());
   // Range can be reduced without widening the original footprint; it survives reload but arming does not.
   World rw=new World();TileEntityGunTurretPrototype ranged=new TileEntityGunTurretPrototype();ranged.worldObj=rw;rw.tile=ranged;
   EntityPlayer operator=new EntityPlayer();operator.worldObj=rw;ranged.setOwner(operator);Monster far=new Monster();far.worldObj=rw;far.posX=12;rw.entities.add(far);

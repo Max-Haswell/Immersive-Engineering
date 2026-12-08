@@ -5,46 +5,74 @@ import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype;
 import blusunrize.immersiveengineering.common.gui.ContainerGunTurretPrototype;
 import net.minecraft.client.gui.GuiButton;
+import net.minecraft.client.gui.GuiTextField;
 import net.minecraft.client.gui.inventory.GuiContainer;
 import net.minecraft.entity.player.InventoryPlayer;
 import net.minecraft.util.StatCollector;
 import org.lwjgl.opengl.GL11;
 
-/** Minimal 1.7.10 interface for the experimental one-block turret. */
+/** 1.7.10 interface for the experimental one-block turret. */
 public final class GuiGunTurretPrototype extends GuiContainer
 {
     private final TileEntityGunTurretPrototype tile;
-    private GuiButton power,energy,range,redstone;
+    private GuiButton power,energy,range,redstone,filter,output;
+    private GuiTextField targetName;
     public GuiGunTurretPrototype(InventoryPlayer player,TileEntityGunTurretPrototype tile)
-    {super(new ContainerGunTurretPrototype(player,tile));this.tile=tile;ySize=166;}
+    {super(new ContainerGunTurretPrototype(player,tile));this.tile=tile;ySize=224;}
     @Override public void initGui()
     {
         super.initGui();
         power=new GuiButton(0,guiLeft+8,guiTop+6,35,18,"");energy=new GuiButton(1,guiLeft+46,guiTop+6,35,18,"");
         range=new GuiButton(2,guiLeft+84,guiTop+6,35,18,"");redstone=new GuiButton(3,guiLeft+122,guiTop+6,35,18,"");
-        buttonList.add(power);buttonList.add(energy);buttonList.add(range);buttonList.add(redstone);
+        filter=new GuiButton(4,guiLeft+122,guiTop+57,45,18,"");
+        output=new GuiButton(7,guiLeft+8,guiTop+31,30,18,"");
+        buttonList.add(power);buttonList.add(energy);buttonList.add(range);buttonList.add(redstone);buttonList.add(filter);buttonList.add(output);
+        buttonList.add(new GuiButton(5,guiLeft+122,guiTop+78,21,18,"+"));buttonList.add(new GuiButton(6,guiLeft+146,guiTop+78,21,18,"-"));
+        targetName=new GuiTextField(fontRendererObj,guiLeft+8,guiTop+80,108,14);targetName.setMaxStringLength(32);
     }
+    private void send(int value){mc.playerController.sendEnchantPacket(inventorySlots.windowId,value);}
     @Override protected void actionPerformed(GuiButton button)
-    {if(button.id>=0 && button.id<4)mc.playerController.sendEnchantPacket(inventorySlots.windowId,button.id);}
+    {
+        if((button.id>=0 && button.id<=4) || button.id==7){send(button.id);return;}
+        if(button.id==5 || button.id==6)
+        {
+            String name=targetName.getText();if(name.length()==0 || !name.equals(name.trim()))return;
+            for(int i=0;i<name.length();i++)if(name.charAt(i)<32 || name.charAt(i)>126)return;
+            send(20);for(int i=0;i<name.length();i++)send(name.charAt(i));send(button.id==5?21:22);
+        }
+    }
+    @Override protected void keyTyped(char character,int key)
+    {if(targetName!=null && targetName.textboxKeyTyped(character,key))return;super.keyTyped(character,key);}
+    @Override protected void mouseClicked(int x,int y,int button)
+    {super.mouseClicked(x,y,button);if(targetName!=null)targetName.mouseClicked(x,y,button);}
+    @Override public void updateScreen(){super.updateScreen();if(targetName!=null)targetName.updateCursorCounter();}
     @Override protected void drawGuiContainerBackgroundLayer(float partial,int mx,int my)
     {
         GL11.glColor4f(1,1,1,1);ClientUtils.bindTexture("minecraft:textures/gui/container/generic_54.png");
-        drawTexturedModalRect(guiLeft,guiTop,0,0,176,71);
-        drawTexturedModalRect(guiLeft,guiTop+71,0,126,176,95);
-        // Draw two vanilla slot wells at the machine positions.
+        drawTexturedModalRect(guiLeft,guiTop,0,0,176,129);
+        drawTexturedModalRect(guiLeft,guiTop+129,0,126,176,95);
+        // Cover unused chest slots; only the machine wells and player inventory are interactive.
+        drawRect(guiLeft+7,guiTop+25,guiLeft+169,guiTop+128,0xffc6c6c6);
         drawTexturedModalRect(guiLeft+43,guiTop+34,7,17,18,18);
         drawTexturedModalRect(guiLeft+79,guiTop+34,7,17,18,18);
     }
     @Override protected void drawGuiContainerForegroundLayer(int x,int y)
-    {fontRendererObj.drawString(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.title"),8,65,0x404040);fontRendererObj.drawString(tile.getGuiEnergy()+" / 16000 RF",100,39,0x404040);}
+    {
+        fontRendererObj.drawString(tile.getGuiEnergy()+" / 16000 RF",98,39,0x404040);
+        fontRendererObj.drawString(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.targets"),8,62,0x404040);
+        ContainerGunTurretPrototype c=(ContainerGunTurretPrototype)inventorySlots;
+        for(int i=0;i<8;i++){String name=c.getDisplayTargetName(i);if(!name.isEmpty())fontRendererObj.drawString(fontRendererObj.trimStringToWidth(name,77),8+(i%2)*80,98+(i/2)*8,0x404040);}
+    }
     @Override public void drawScreen(int x,int y,float partial)
     {
         if(power!=null){power.displayString=tile.isEnabled()?"ON":"OFF";energy.displayString=tile.isExport()?"RF>":"RF<";
-            range.displayString=tile.isShortRange()?"8":"16";redstone.displayString=tile.isRedstoneInverted()?"RS-":"RS+";}
-        super.drawScreen(x,y,partial);
+            range.displayString=tile.isShortRange()?"8":"16";redstone.displayString=tile.isRedstoneInverted()?"RS-":"RS+";filter.displayString=tile.isWhitelist()?"ALLOW":"DENY";output.displayString=tile.isAutoOutput()?"O+":"O-";}
+        super.drawScreen(x,y,partial);if(targetName!=null)targetName.drawTextBox();
         ArrayList<String> tip=new ArrayList<String>();
         if(y>=guiTop+6 && y<guiTop+24){int local=x-guiLeft;String key=local>=8&&local<43?"power":local>=46&&local<81?"energy":local>=84&&local<119?"range":local>=122&&local<157?"redstone":null;
             if(key!=null)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype."+key));}
+        if(y>=guiTop+57 && y<guiTop+75 && x>=guiLeft+122 && x<guiLeft+167)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.filter"));
+        if(y>=guiTop+31 && y<guiTop+49 && x>=guiLeft+8 && x<guiLeft+38)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.output"));
         if(!tip.isEmpty())ClientUtils.drawHoveringText(tip,x,y,fontRendererObj,guiLeft+xSize,-1);
     }
 }
