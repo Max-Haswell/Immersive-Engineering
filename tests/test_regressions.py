@@ -1209,6 +1209,24 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GunTurretBuckshotTest'],check=True)
 
+    def test_gun_turret_homing(self):
+        root=ROOT / 'src/main/java'
+        stubs=list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
+        sources=[root / ('cofh/api/energy/'+n) for n in ('IEnergyStorage.java','EnergyStorage.java','IEnergyConnection.java','IEnergyReceiver.java','IEnergyProvider.java','IEnergyHandler.java','IEnergyContainerItem.java')]
+        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretHomingTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'GunTurretHomingTest'],check=True)
+
+    def test_gun_turret_energy(self):
+        root=ROOT / 'src/main/java'
+        stubs=list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
+        sources=[root / ('cofh/api/energy/'+n) for n in ('IEnergyStorage.java','EnergyStorage.java','IEnergyConnection.java','IEnergyReceiver.java','IEnergyProvider.java','IEnergyHandler.java','IEnergyContainerItem.java')]
+        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretEnergyTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'GunTurretEnergyTest'],check=True)
+
     def test_turret_visual_aim(self):
         source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java'
         with tempfile.TemporaryDirectory() as output:

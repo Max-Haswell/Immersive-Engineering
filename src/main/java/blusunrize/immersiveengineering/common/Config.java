@@ -163,6 +163,8 @@ public class Config
 		setBoolean("pump_infiniteWater", config.get("machines", "Fluid Pump: Infinite Water", true, "Set this to false to disable the fluid pump being able to draw infinite water from sources").getBoolean());
 		setBoolean("pump_placeCobble", config.get("machines", "Fluid Pump: Cobble", true, "If this is set to true (default) the pump will replace fluids it picks up with cobblestone in order to reduce lag caused by flowing fluids.").getBoolean());
 		setInt("assembler_consumption", config.get("machines", "Assembler: Consumed", 80, "The RF the Assembler will consume to craft an item from a recipe").getInt());
+		setInt("gun_turret_shot_rf", config.get("machines", "Gun Turret Prototype: RF per shot", 80, "Experimental gun turret RF per cartridge (1-16000; clamped).").getInt());
+		setInt("gun_turret_idle_rf", config.get("machines", "Gun Turret Prototype: RF per active tick", 0, "Experimental gun turret passive RF per powered, enabled tick (0-256; clamped). Default 0 preserves earlier prototypes.").getInt());
 		setInt("cloche_consumption", config.get("machines", "Garden Cloche: RF per tick", 8, "RF per growth tick (1-256; values outside this range are clamped).").getInt());
 		setInt("cloche_fluid", config.get("machines", "Garden Cloche: Fluid per dose", 250, "mB per nutrient dose (1-4000; values outside this range are clamped).").getInt());
 		setInt("cloche_duration", config.get("machines", "Garden Cloche: Dose duration", 6000, "Growth ticks per nutrient dose (1-32767; changes affect the next dose). Values outside this range are clamped.").getInt());

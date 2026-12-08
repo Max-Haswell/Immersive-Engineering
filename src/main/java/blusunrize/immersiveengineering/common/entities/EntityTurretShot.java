@@ -42,9 +42,11 @@ public final class EntityTurretShot extends Entity
     @Override protected void readEntityFromNBT(NBTTagCompound nbt){source=null;target=null;}
     @Override protected void writeEntityToNBT(NBTTagCompound nbt){}
     @Override public boolean canBeCollidedWith(){return false;}
-    public boolean isBoundTo(TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition)
-    {return !isDead && impacting && this.ammunition==ammunition && this.source==source && this.target==target && worldObj!=null
+    public boolean isFollowing(TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition)
+    {return !isDead && this.ammunition==ammunition && this.source==source && this.target==target && worldObj!=null
             && source.getWorldObj()==worldObj && source.isProjectileCurrent(sourceEpoch) && source.xCoord==sourceX && source.yCoord==sourceY && source.zCoord==sourceZ;}
+    public boolean isBoundTo(TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition)
+    {return impacting && isFollowing(source,target,ammunition);}
     /** Check all columns touched by a one-block step without causing chunk loads. */
     private boolean loaded(Vec3 a,Vec3 b)
     {
@@ -92,6 +94,20 @@ public final class EntityTurretShot extends Entity
                 || motionX*motionX+motionY*motionY+motionZ*motionZ<.99
                 || motionX*motionX+motionY*motionY+motionZ*motionZ>1.01)
         {setDead();return;}
+        if(ammunition==7 && age>5)
+        {
+            if(!source.mayGuideProjectile(this,target)){setDead();return;}
+            double dx=target.posX-posX,dy=target.posY+target.height*.5-posY,dz=target.posZ-posZ;
+            double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+            if(!finite(length)){setDead();return;}
+            if(length>.0001)
+            {
+                dx=.75*motionX+.25*dx/length;dy=.75*motionY+.25*dy/length;dz=.75*motionZ+.25*dz/length;
+                length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+                if(!finite(length) || length<.0001){setDead();return;}
+                motionX=dx/length;motionY=dy/length;motionZ=dz/length;
+            }
+        }
         Vec3 start=Vec3.createVectorHelper(posX,posY,posZ),end=Vec3.createVectorHelper(posX+motionX,posY+motionY,posZ+motionZ);
         if(!loaded(start,end)){setDead();return;}
         MovingObjectPosition block=worldObj.rayTraceBlocks(start,end);

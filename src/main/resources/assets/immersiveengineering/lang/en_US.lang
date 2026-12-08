@@ -1089,7 +1089,7 @@ desc.ImmersiveEngineering.teslaPrototype.helpRecovery=Sneak with hammer: RF outp
 
 tile.ImmersiveEngineering.gunTurretPrototype.name=Gun Turret (Prototype)
 desc.ImmersiveEngineering.gunTurretPrototype.help=Creative-only prototype: sneak with redstone to arm. Requires redstone signal.
-desc.ImmersiveEngineering.gunTurretPrototype.helpAmmo=Sneak with Casull, armor-piercing or buckshot ammo to load; sneak empty-handed to recover casings or disarmed ammo.
+desc.ImmersiveEngineering.gunTurretPrototype.helpAmmo=Sneak with Casull, armor-piercing, buckshot or homing ammo to load; sneak empty-handed to recover casings or disarmed ammo.
 desc.ImmersiveEngineering.gunTurretPrototype.helpPower=Sneak with hammer to switch RF output; sneak with an RF item to recover energy.
 desc.ImmersiveEngineering.gunTurretPrototype.enabled=Turret armed.
 desc.ImmersiveEngineering.gunTurretPrototype.disabled=Turret disarmed.
