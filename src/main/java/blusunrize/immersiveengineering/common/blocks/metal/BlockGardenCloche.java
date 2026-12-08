@@ -51,8 +51,16 @@ public final class BlockGardenCloche extends BlockContainer
 	}
 	@Override public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX, float hitY, float hitZ)
 	{
-		if (player.isSneaking()) return false;
+		if (player == null) return false;
 		int meta = world.getBlockMetadata(x, y, z), masterY = baseY(y, meta);
+		if (player.isSneaking()) return false;
+		if (TileEntityGardenCloche.isManualWaterContainer(player.getHeldItem()))
+		{
+			if ((meta == 1 || meta == 2) && !isPart(world, x, masterY, z, 0)) return false;
+			if (!world.isRemote && world.getTileEntity(x, masterY, z) instanceof TileEntityGardenCloche)
+				((TileEntityGardenCloche)world.getTileEntity(x, masterY, z)).fillHeldWater(player,y,side);
+			return true;
+		}
 		if ((meta == 1 || meta == 2) && !isPart(world, x, masterY, z, 0)) return false;
 		if (!world.isRemote && meta != LEGACY && y != masterY && Protection.cantInteract(player, player.getHeldItem(), x, masterY, z, side)) return false;
 		if (!world.isRemote && world.getTileEntity(x, masterY, z) instanceof TileEntityGardenCloche)

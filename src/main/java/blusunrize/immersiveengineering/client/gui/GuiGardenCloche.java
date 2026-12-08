@@ -36,6 +36,8 @@ public final class GuiGardenCloche extends GuiContainer
 		if(mx>=guiLeft+38 && mx<guiLeft+62 && my>=guiTop+60 && my<guiTop+78)
 			tooltip.add(StatCollector.translateToLocal(tile.isRedstoneInverted() ? "desc.ImmersiveEngineering.machineRedstoneOn" : "desc.ImmersiveEngineering.machineRedstoneOff"));
 		ClientUtils.handleGuiTank(tile.getWaterTank(), guiLeft+8, guiTop+8, 16, 47, 176, 30, 20, 51, mx, my, TEXTURE, tooltip);
+		if(mx>=guiLeft+8 && mx<guiLeft+24 && my>=guiTop+8 && my<guiTop+55)
+			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.manualWater"));
 		if (mx >= guiLeft+30 && mx < guiLeft+37 && my >= guiTop+22 && my < guiTop+68)
 			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.fertilizer") + ": " + tile.getFertilizerTicks()*100/tile.getFertilizerCapacity() + "%");
 		if (mx >= guiLeft+158 && mx < guiLeft+165 && my >= guiTop+22 && my < guiTop+68)

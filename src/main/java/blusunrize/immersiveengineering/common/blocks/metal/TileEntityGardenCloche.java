@@ -542,6 +542,58 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 				&& worldObj.blockExists(xCoord, yCoord, zCoord) && worldObj.getTileEntity(xCoord, yCoord, zCoord) == this
 				&& player.getDistanceSq(xCoord+.5, yCoord+.5, zCoord+.5) <= 64;
 	}
+	/** Only vanilla, untagged, single filled water containers are accepted. */
+	public static boolean isManualWaterContainer(ItemStack held)
+	{
+		return held!=null && held.stackSize==1 && !held.hasTagCompound() && held.getItemDamage()==0
+				&& (held.getItem()==Items.water_bucket || held.getItem()==Items.potionitem);
+	}
+	private boolean sameTank(FluidStack snapshot)
+	{
+		FluidStack now=water.getFluid();
+		return snapshot==null ? now==null : now!=null && now.amount==snapshot.amount && now.isFluidEqual(snapshot);
+	}
+	private boolean manualAccess(EntityPlayer player,net.minecraft.world.World world,int x,int y,int z,int clickedY,int side)
+	{
+		return worldObj==world && xCoord==x && yCoord==y && zCoord==z && player!=null && player.worldObj==world
+				&& clickedY>=y && (long)clickedY<=((long)y+(isFullCloche()?2:0)) && side>=0 && side<6
+				&& canAccessContainer(player) && world.blockExists(x,clickedY,z)
+				&& world.getBlock(x,clickedY,z)==IEContent.blockGardenCloche
+				&& player.canPlayerEdit(x,clickedY,z,side,player.getHeldItem())
+				&& !Protection.cantInteract(player,player.getHeldItem(),x,clickedY,z,side)
+				&& worldObj==world && xCoord==x && yCoord==y && zCoord==z && isUseableByPlayer(player) && hasIntactStructure();
+	}
+	/** Reserve the held container before filling; callback failures may lose water, never duplicate it. */
+	public boolean fillHeldWater(EntityPlayer player,int clickedY,int side)
+	{
+		if(worldObj==null || worldObj.isRemote || player==null || !canModifyInventory())return false;
+		final net.minecraft.world.World world=worldObj;final int x=xCoord,y=yCoord,z=zCoord;
+		updating=true;
+		try
+		{
+			int slot=player.inventory.currentItem;
+			if(slot<0 || slot>=9)return false;
+			ItemStack held=player.getHeldItem();
+			if(!isManualWaterContainer(held))return false;
+			ItemStack snapshot=held.copy();
+			FluidStack tankBefore=water.getFluid()==null?null:water.getFluid().copy();
+			int amount=held.getItem()==Items.water_bucket?1000:250;
+			FluidStack incoming=new FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER,amount);
+			if(!manualAccess(player,world,x,y,z,clickedY,side) || player.inventory.currentItem!=slot
+					|| player.getHeldItem()!=held || !ItemStack.areItemStacksEqual(held,snapshot)
+					|| !sameTank(tankBefore) || water.fill(incoming,false)!=amount)return false;
+			ItemStack empty=new ItemStack(held.getItem()==Items.water_bucket?Items.bucket:Items.glass_bottle);
+			ItemStack emptySnapshot=empty.copy();
+			player.inventory.setInventorySlotContents(slot,empty);player.inventory.markDirty();
+			if(!manualAccess(player,world,x,y,z,clickedY,side) || player.inventory.currentItem!=slot
+					|| player.getHeldItem()!=empty || !ItemStack.areItemStacksEqual(empty,emptySnapshot)
+					|| !sameTank(tankBefore) || water.fill(incoming,false)!=amount)return false;
+			if(water.fill(incoming,true)!=amount)return false;
+			markDirty();world.markBlockForUpdate(x,y,z);return true;
+		}
+		catch(RuntimeException failure){return false;}
+		finally{updating=false;}
+	}
 	/** Revalidate the player, structure and region while the container remains open. */
 	public boolean canAccessContainer(EntityPlayer player)
 	{

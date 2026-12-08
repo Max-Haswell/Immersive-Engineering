@@ -1376,10 +1376,12 @@ class RegressionChecks(unittest.TestCase):
         sources=[base / ('cofh/api/energy/'+name+'.java') for name in ('EnergyStorage','IEnergyStorage','IEnergyConnection','IEnergyReceiver')]
         sources += [base / ('blusunrize/immersiveengineering/api/crafting/'+name+'.java') for name in ('GardenClocheRecipe','GardenClocheFertilizer','GardenClocheFluidFertilizer')]
         sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','ClocheOutputPlanner','AutoWorkbenchItemOutput','MixerRemainderResolver')]
-        sources += [base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheHarvestCraft.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheActuallyAdditions.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMagicalCrops.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheExtraUtilities.java', ROOT / 'tests/GardenClocheTileTest.java']
+        sources += [base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheHarvestCraft.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheActuallyAdditions.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMagicalCrops.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheExtraUtilities.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMFR.java', ROOT / 'tests/GardenClocheMFRTest.java', ROOT / 'tests/GardenClocheTileTest.java', ROOT / 'tests/GardenClocheManualWaterTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GardenClocheTileTest'],check=True)
+            subprocess.run(['java','-cp',output,'GardenClocheManualWaterTest'],check=True)
+            subprocess.run(['java','-cp',output,'GardenClocheMFRTest'],check=True)
 
     def test_cloche_progress_and_inventory_snapshots(self):
         stubs = ROOT / 'tests/mixer_stubs/net/minecraft'
@@ -1532,6 +1534,8 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('world.restoringBlockSnapshots', block)
         self.assertIn('Protection.cantBreak(player, x, py, z)', block)
         self.assertIn('Protection.cantInteract', block)
+        self.assertIn('TileEntityGardenCloche.isManualWaterContainer(player.getHeldItem())', block)
+        self.assertIn('.fillHeldWater(player,y,side)', block)
         self.assertIn('world.isAirBlock(x, py, z)', item)
         self.assertIn('world.checkNoEntityCollision', item)
         self.assertIn('Protection.cantBreak(player, x, py, z)', item)
@@ -1629,6 +1633,8 @@ class RegressionChecks(unittest.TestCase):
         compat = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat/ThermalExpansionHelper.java').read_text()
         self.assertIn('GameRegistry.findItemStack("ThermalExpansion", "material", 1)', compat)
         self.assertIn('GardenClocheThermalFertilizers.register(', compat)
+        mfr = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat/mfr/MFRHelper.java').read_text()
+        self.assertIn('GardenClocheMFR.register()', mfr)
 
     def test_cloche_container_access_and_cocoa_render(self):
         stubs = ROOT / 'tests/cloche_gui_stubs'

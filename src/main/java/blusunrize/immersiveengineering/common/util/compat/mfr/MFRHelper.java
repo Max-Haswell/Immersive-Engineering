@@ -19,6 +19,7 @@ public class MFRHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		blusunrize.immersiveengineering.common.util.compat.GardenClocheMFR.register();
 	}
 
 	@Override
