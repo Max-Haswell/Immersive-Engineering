@@ -1439,7 +1439,7 @@ class RegressionChecks(unittest.TestCase):
         stubs=list((ROOT / 'tests/cloche_tile_stubs').rglob('*.java'))
         sources=[base / ('cofh/api/energy/'+name+'.java') for name in ('EnergyStorage','IEnergyStorage','IEnergyConnection','IEnergyReceiver')]
         sources += [base / ('blusunrize/immersiveengineering/api/crafting/'+name+'.java') for name in ('GardenClocheRecipe','GardenClocheFertilizer','GardenClocheFluidFertilizer')]
-        sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','ClocheOutputPlanner','AutoWorkbenchItemOutput','MixerRemainderResolver')]
+        sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','GardenClocheManualNutrient','ClocheOutputPlanner','AutoWorkbenchItemOutput','MixerRemainderResolver')]
         sources += [base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheHarvestCraft.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheActuallyAdditions.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMagicalCrops.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheExtraUtilities.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMFR.java', ROOT / 'tests/GardenClocheMFRTest.java', ROOT / 'tests/GardenClocheTileTest.java', ROOT / 'tests/GardenClocheManualWaterTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
@@ -1600,6 +1600,9 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('Protection.cantInteract', block)
         self.assertIn('TileEntityGardenCloche.isManualWaterContainer(player.getHeldItem())', block)
         self.assertIn('.fillHeldWater(player,y,side)', block)
+        self.assertIn('.drainHeldWater(player,y,side)', block)
+        self.assertIn('GardenClocheManualNutrient.resolve(player.getHeldItem())', block)
+        self.assertIn('.fillHeldNutrient(player,y,side)', block)
         self.assertIn('world.isAirBlock(x, py, z)', item)
         self.assertIn('world.checkNoEntityCollision', item)
         self.assertIn('Protection.cantBreak(player, x, py, z)', item)

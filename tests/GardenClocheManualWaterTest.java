@@ -34,6 +34,51 @@ public class GardenClocheManualWaterTest {
   Setup failed=new Setup();failed.held(new ItemStack(Items.water_bucket));failed.p.inventory.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!failed.run(10) && failed.t.getWater()==0 && failed.t.canModifyInventory());
   Setup broken=new Setup();broken.held(new ItemStack(Items.water_bucket));broken.w.remove(0,12,0);check(!broken.run(10) && broken.t.getWater()==0);
   Setup remote=new Setup();remote.w.isRemote=true;remote.held(new ItemStack(Items.water_bucket));check(!remote.run(10) && remote.t.getWater()==0);
+  Setup take=new Setup();take.t.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1500),true);
+  take.held(new ItemStack(Items.bucket));check(take.t.drainHeldWater(take.p,12,1));
+  check(take.t.getWater()==500 && take.p.getHeldItem().getItem()==Items.water_bucket);
+  take.held(new ItemStack(Items.glass_bottle));check(take.t.drainHeldWater(take.p,11,1));
+  check(take.t.getWater()==250 && take.p.getHeldItem().getItem()==Items.potionitem && take.p.getHeldItem().getItemDamage()==0);
+  take.held(new ItemStack(Items.bucket));check(!take.t.drainHeldWater(take.p,10,1) && take.t.getWater()==250);
+  Setup cannotTake=new Setup();cannotTake.t.fill(ForgeDirection.UP,new FluidStack(other,1000),true);cannotTake.held(new ItemStack(Items.bucket));
+  check(!cannotTake.t.drainHeldWater(cannotTake.p,10,1) && cannotTake.t.getWater()==1000);
+  take.held(new ItemStack(Items.glass_bottle,2));check(!take.t.drainHeldWater(take.p,10,1));
+  take.held(new ItemStack(Items.glass_bottle));Protection.deniedPosition="0,12,0";
+  check(!take.t.drainHeldWater(take.p,12,1) && take.t.getWater()==250);Protection.deniedPosition=null;
+  Setup takeFail=new Setup();takeFail.t.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);
+  takeFail.held(new ItemStack(Items.bucket));takeFail.p.inventory.hook=new Runnable(){public void run(){throw new IllegalStateException();}};
+  check(!takeFail.t.drainHeldWater(takeFail.p,10,1) && takeFail.t.getWater()==0 && takeFail.t.canModifyInventory());
+  Fluid nutrient=new Fluid();GardenClocheFluidFertilizer.register(nutrient,1.5f);
+  net.minecraft.item.Item fullItem=new net.minecraft.item.Item(), emptyItem=new net.minecraft.item.Item();
+  net.minecraftforge.fluids.FluidContainerRegistry.data=new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData[]{
+   new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData(new FluidStack(nutrient,1000),new ItemStack(fullItem),new ItemStack(emptyItem))};
+  Setup nf=new Setup();nf.held(new ItemStack(fullItem));check(nf.t.fillHeldNutrient(nf.p,12,1));
+  check(nf.t.getWater()==1000 && nf.p.getHeldItem().getItem()==emptyItem);
+  nf.held(new ItemStack(fullItem));check(nf.t.fillHeldNutrient(nf.p,10,1) && nf.t.getWater()==2000);
+  Setup nmix=new Setup();nmix.t.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);nmix.held(new ItemStack(fullItem));
+  check(!nmix.t.fillHeldNutrient(nmix.p,10,1) && nmix.t.getWater()==1000 && nmix.p.getHeldItem().getItem()==fullItem);
+  Setup nfull=new Setup();nfull.t.fill(ForgeDirection.UP,new FluidStack(nutrient,3500),true);nfull.held(new ItemStack(fullItem));
+  check(!nfull.t.fillHeldNutrient(nfull.p,10,1) && nfull.t.getWater()==3500);
+  Setup ndenied=new Setup();ndenied.held(new ItemStack(fullItem));Protection.deniedPosition="0,12,0";
+  check(!ndenied.t.fillHeldNutrient(ndenied.p,12,1) && ndenied.p.getHeldItem().getItem()==fullItem);Protection.deniedPosition=null;
+  Setup nrevoke=new Setup();nrevoke.held(new ItemStack(fullItem));nrevoke.p.inventory.hook=new Runnable(){public void run(){Protection.deny=true;}};
+  check(!nrevoke.t.fillHeldNutrient(nrevoke.p,10,1));Protection.deny=false;
+  check(nrevoke.t.getWater()==0 && nrevoke.p.getHeldItem().getItem()==emptyItem);
+  Setup ntag=new Setup();ItemStack unknown=new ItemStack(fullItem);unknown.stackTagCompound=new NBTTagCompound();ntag.held(unknown);
+  check(!ntag.t.fillHeldNutrient(ntag.p,10,1));ntag.held(new ItemStack(fullItem,2));check(!ntag.t.fillHeldNutrient(ntag.p,10,1));
+  Setup nnested=new Setup();nnested.held(new ItemStack(fullItem));final boolean[] nestedNutrient={false};
+  nnested.p.inventory.hook=new Runnable(){public void run(){nestedNutrient[0]|=nnested.t.fillHeldNutrient(nnested.p,10,1);}};
+  check(nnested.t.fillHeldNutrient(nnested.p,10,1) && !nestedNutrient[0] && nnested.t.getWater()==1000);
+  Setup nchanged=new Setup();nchanged.held(new ItemStack(fullItem));nchanged.p.inventory.hook=new Runnable(){public void run(){
+   net.minecraftforge.fluids.FluidContainerRegistry.data=new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData[0];}};
+  check(!nchanged.t.fillHeldNutrient(nchanged.p,10,1) && nchanged.t.getWater()==0 && nchanged.p.getHeldItem().getItem()==emptyItem);
+  Fluid unknownFluid=new Fluid();net.minecraftforge.fluids.FluidContainerRegistry.data=new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData[]{
+   new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData(new FluidStack(unknownFluid,1000),new ItemStack(fullItem),new ItemStack(emptyItem))};
+  Setup unknownN=new Setup();unknownN.held(new ItemStack(fullItem));check(!unknownN.t.fillHeldNutrient(unknownN.p,10,1));
+  net.minecraftforge.fluids.FluidContainerRegistry.data=new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData[]{
+   new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData(new FluidStack(nutrient,1000),new ItemStack(fullItem),new ItemStack(fullItem))};
+  Setup identical=new Setup();identical.held(new ItemStack(fullItem));check(!identical.t.fillHeldNutrient(identical.p,10,1) && identical.t.getWater()==0);
+  net.minecraftforge.fluids.FluidContainerRegistry.data=new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData[0];
   World old=new World();TileEntityGardenCloche legacy=new TileEntityGardenCloche();old.put(0,10,0,0,legacy);EntityPlayer player=new EntityPlayer();player.worldObj=old;player.inventory.items[0]=new ItemStack(Items.water_bucket);check(legacy.fillHeldWater(player,10,1) && legacy.getWater()==1000);
  }
 }

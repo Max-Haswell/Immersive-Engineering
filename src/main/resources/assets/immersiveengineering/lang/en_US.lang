@@ -1133,4 +1133,4 @@ gui.ImmersiveEngineering.gunTurretPrototype.charge=Target charge (yellow) or coo
 gui.ImmersiveEngineering.gunTurretPrototype.page=Switch name page
 gui.ImmersiveEngineering.gunTurretPrototype.select=Click a name to edit or remove it
 gui.ImmersiveEngineering.gunTurretPrototype.nameHelp=Name or @entity ID; Enter adds, Shift+Enter removes
-desc.ImmersiveEngineering.gardenCloche.manualWater=Use a water bucket or water bottle on the cloche to fill.
+desc.ImmersiveEngineering.gardenCloche.manualWater=Use a water bucket or bottle to fill, or an empty bucket or bottle to withdraw water. Registered fluid fertilizer containers are accepted too.

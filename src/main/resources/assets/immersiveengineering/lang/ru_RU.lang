@@ -1133,4 +1133,4 @@ gui.ImmersiveEngineering.gunTurretPrototype.charge=Наведение (жёлт�
 gui.ImmersiveEngineering.gunTurretPrototype.page=Переключить страницу имён
 gui.ImmersiveEngineering.gunTurretPrototype.select=Нажмите имя, чтобы изменить или удалить его
 gui.ImmersiveEngineering.gunTurretPrototype.nameHelp=Имя или @ID сущности; Enter добавляет, Shift+Enter удаляет
-desc.ImmersiveEngineering.gardenCloche.manualWater=Нажмите по клошу ведром или бутылкой воды для заполнения.
+desc.ImmersiveEngineering.gardenCloche.manualWater=Нажмите по клошу ведром или бутылкой воды для заполнения или пустой тарой для забора воды. Зарегистрированные ёмкости с жидким удобрением также принимаются.
