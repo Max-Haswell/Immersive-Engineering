@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: immersive-engineering-release-publish
+  cancel-in-progress: false
+
 jobs:
   release:
     if: github.ref == 'refs/heads/arena/7b85b4be-immersive-engineering' || github.ref == 'refs/heads/master'
@@ -24,6 +28,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '8'
+      - name: Check version tag generation
+        run: python3 tests/test_release_tag.py
       - name: Run regression checks
         run: |
           set +e
@@ -96,8 +102,20 @@ jobs:
           RUN_ATTEMPT: ${{ github.run_attempt }}
         shell: bash
         run: |
-          if [ "$BRANCH" = master ]; then mc_version=1.12.2; else mc_version=1.7.10; fi
-          tag="mc${mc_version}-build-${RUN_ID}-${RUN_ATTEMPT}"
+          set -euo pipefail
+          tag=$(python3 .github/scripts/release_tag.py release-jars "$BRANCH")
+          # Never move an existing tag or replace an existing version's release.
+          set +e
+          git ls-remote --exit-code --tags origin "refs/tags/$tag" > /dev/null
+          tag_status=$?
+          set -e
+          if [ "$tag_status" -eq 0 ]; then
+            echo "Tag $tag already exists; increase the mod version before publishing." >&2
+            exit 1
+          elif [ "$tag_status" -ne 2 ]; then
+            echo "Could not check existing tags (git exit $tag_status)." >&2
+            exit 1
+          fi
           title=$(python3 .github/scripts/release_notes.py)
           gh release create "$tag" release-jars/*.jar --target "$COMMIT" \
             --title "$title" --notes-file release-jars/RELEASE_NOTES.md \
