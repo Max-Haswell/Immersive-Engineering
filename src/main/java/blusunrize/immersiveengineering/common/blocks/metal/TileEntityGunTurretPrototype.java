@@ -28,7 +28,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 /** Creative-only, opt-in, stationary test turret. Never targets players or neutral mobs. */
 public final class TileEntityGunTurretPrototype extends TileEntityIEBase implements ISidedInventory, IEnergyHandler
 {
-    private static final int RANGE=16, CHARGE_TICKS=5, COOLDOWN_TICKS=5;
+    private static final int CHARGE_TICKS=5, COOLDOWN_TICKS=5;
     private static final int[] INPUT={0}, OUTPUT={0,1}, NONE={};
     private static final class GunDamage extends DamageSource { GunDamage(){super("ieTurretPrototype");} }
     private final EnergyStorage energy=new EnergyStorage(16000,256,16000);
@@ -40,7 +40,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public static final int MAX_TARGET_NAMES=16, MAX_TARGET_NAME_LENGTH=32;
     private EntityLivingBase chargingTarget;
     private ItemStack chargingAmmo,chargingCasings;
-    private int chargeTicks,cooldownTicks,aimX,aimY,aimZ,chargingCost;
+    private int chargeTicks,cooldownTicks,aimX,aimY,aimZ,chargingCost,chargingRange;
     private static int shotCost(){return Math.max(1,Math.min(16000,Config.getInt("gun_turret_shot_rf")));}
     private static int idleCost(){return Math.max(0,Math.min(256,Config.getInt("gun_turret_idle_rf")));}
     private static float projectileDamage(int ammunition,boolean fragment)
@@ -80,7 +80,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
         }
     }
-    private void cancelCharge(){chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargingCost=0;chargeTicks=0;updateAim(null);}
+    private void cancelCharge(){chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargingCost=0;chargingRange=0;chargeTicks=0;updateAim(null);}
     private boolean chargeInventoryUnchanged()
     {return ItemStack.areItemStacksEqual(chargingAmmo,inventory[0]) && ItemStack.areItemStacksEqual(chargingCasings,inventory[1]);}
     public void setOwner(EntityPlayer player){if(firing || player==null)return;projectileEpoch++;owner.setRealPlayer(player);cancelCharge();markDirty();}
@@ -188,7 +188,15 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         try{if(!canManage(player))return false;shortRange=!shortRange;projectileEpoch++;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
-    private int range(){return shortRange ? 8 : RANGE;}
+    private int range()
+    {
+        int normal=Math.max(1,Math.min(16,Config.getInt("gun_turret_range_normal")));
+        int shorter=Math.max(1,Math.min(normal,Config.getInt("gun_turret_range_short")));
+        return shortRange?shorter:normal;
+    }
+    private int clientGuiRange=16;
+    public int getGuiRange(){return worldObj!=null && worldObj.isRemote?clientGuiRange:range();}
+    public void setClientGuiRange(int value){if(worldObj!=null && worldObj.isRemote)clientGuiRange=Math.max(1,Math.min(16,value));}
     public boolean isEmptyForRemoval(){return !firing && energy.getEnergyStored()==0 && inventory[0]==null && inventory[1]==null;}
     private boolean canManage(EntityPlayer player)
     {
@@ -282,7 +290,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 || (long)zCoord-r<Integer.MIN_VALUE || (long)zCoord+r>Integer.MAX_VALUE) return false;
         for(int x=(xCoord-r)>>4;x<=((xCoord+r)>>4);x++)
             for(int z=(zCoord-r)>>4;z<=((zCoord+r)>>4);z++) if(!worldObj.blockExists(x<<4,yCoord,z<<4))return false;
-        return true;
+        return r==range();
     }
     private boolean ammoReady()
     {
@@ -300,7 +308,8 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         net.minecraft.world.World shotWorld=worldObj;
         double ox=xCoord+.5,oy=yCoord+.5,oz=zCoord+.5;
         double tx=target.posX,ty=target.posY+target.height*.5,tz=target.posZ;
-        if(!TurretTargetRules.inRange(ox,oy,oz,tx,ty,tz,range()))return false;
+        int checkedRange=range();
+        if(!TurretTargetRules.inRange(ox,oy,oz,tx,ty,tz,checkedRange))return false;
         int x=MathHelper.floor_double(tx),y=MathHelper.floor_double(ty),z=MathHelper.floor_double(tz);
         if(!worldObj.blockExists(x,y,z) || !owner.canInteract(null,xCoord,yCoord,zCoord,1)
                 || !owner.canInteract(null,x,y,z,1) || !owner.canDamage(target))return false;
@@ -317,7 +326,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         Vec3 start=Vec3.createVectorHelper(ox+dx*t,oy+dy*t,oz+dz*t),end=Vec3.createVectorHelper(tx,ty,tz);
         if(worldObj.rayTraceBlocks(start,end)!=null || !clearEntities(target,start,end))return false;
         // The visibility scan invokes foreign entity methods; reject changed target or tile afterwards.
-        return worldObj==shotWorld && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz && owner.hasOwner()
+        return range()==checkedRange && worldObj==shotWorld && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz && owner.hasOwner()
                 && target.worldObj==worldObj && !target.isDead && target.posX==tx && target.posY+target.height*.5==ty
                 && target.posZ==tz && enabled && !export && worldObj.blockExists(xCoord,yCoord,zCoord)
                 && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered() && nameAllowed(target)
@@ -327,7 +336,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 && !isTamed(target) && worldObj==shotWorld && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz
                 && target.worldObj==worldObj && !target.isDead && target.getHealth()>0 && worldObj.getEntityByID(target.getEntityId())==target
                 && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz && enabled && !export && owner.hasOwner() && worldObj.blockExists(xCoord,yCoord,zCoord)
-                && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered();
+                && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered() && range()==checkedRange;
     }
     private static boolean isTamed(EntityLivingBase target)
     {return target instanceof net.minecraft.entity.passive.EntityTameable && ((net.minecraft.entity.passive.EntityTameable)target).isTamed();}
@@ -374,8 +383,12 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
             else {damage=new GunDamage();if(ammunition==3)damage.setDamageBypassesArmor();}
             float amount=projectileDamage(ammunition,shot.isWolfpackFragment());
             if(amount<=0)return false;
-            if(shot.isWolfpackFragment())target.hurtResistantTime=0;
-            boolean hit=target.attackEntityFrom(damage,amount);
+            boolean fragment=shot.isWolfpackFragment();
+            int previousImmunity=target.hurtResistantTime;
+            boolean hit=false;
+            if(fragment)target.hurtResistantTime=0;
+            try{hit=target.attackEntityFrom(damage,amount);}
+            finally{if(fragment && !hit && target.hurtResistantTime==0)target.hurtResistantTime=previousImmunity;}
             if(hit && ammunition==4)target.hurtResistantTime=0;
             return hit;
         }
@@ -437,7 +450,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
             int cost=shotCost();
             if(energy.getEnergyStored()<cost || !ammoReady() || !chunksLoaded())
             {cancelCharge();return;}
-            if(chargingTarget!=null && chargingCost!=cost){cancelCharge();return;}
+            if(chargingTarget!=null && (chargingCost!=cost || chargingRange!=range())){cancelCharge();return;}
             if(cooldownTicks>0){cancelCharge();return;}
             if(chargingTarget==null)
             {
@@ -458,21 +471,22 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                     if(distance<bestDistance){best=living;bestDistance=distance;}
                 }
                 if(best==null)return;
-                chargingTarget=best;chargingCost=cost;chargeTicks=0;chargingAmmo=inventory[0].copy();chargingCasings=inventory[1]==null?null:inventory[1].copy();
+                if(r!=range() || shotCost()!=cost)return;
+                chargingTarget=best;chargingCost=cost;chargingRange=r;chargeTicks=0;chargingAmmo=inventory[0].copy();chargingCasings=inventory[1]==null?null:inventory[1].copy();
             }
             EntityLivingBase target=chargingTarget;
-            if(!chunksLoaded() || !validTarget(target) || !ammoReady() || !chargeInventoryUnchanged() || energy.getEnergyStored()<cost || shotCost()!=cost)
+            if(!chunksLoaded() || !validTarget(target) || !ammoReady() || !chargeInventoryUnchanged() || energy.getEnergyStored()<cost || shotCost()!=cost || chargingRange!=range())
             {cancelCharge();return;}
             updateAim(target);
             if(++chargeTicks<CHARGE_TICKS)return;
-            if(!chunksLoaded() || !validTarget(target) || !ammoReady() || !chargeInventoryUnchanged() || energy.getEnergyStored()<cost || shotCost()!=cost)
+            if(!chunksLoaded() || !validTarget(target) || !ammoReady() || !chargeInventoryUnchanged() || energy.getEnergyStored()<cost || shotCost()!=cost || chargingRange!=range())
             {cancelCharge();return;}
             int ammunition=inventory[0].getItemDamage();
             if(energy.extractEnergy(cost,false)!=cost){markDirty();cancelCharge();return;}
             if(--inventory[0].stackSize==0)inventory[0]=null;
             if(inventory[1]==null)inventory[1]=new ItemStack(IEContent.itemBullet,1,ammunition==4?1:0);else inventory[1].stackSize++;
             markDirty();cooldownTicks=COOLDOWN_TICKS;
-            if(chunksLoaded() && validTarget(target))
+            if(chunksLoaded() && validTarget(target) && chargingRange==range())
             {
                 net.minecraft.world.World shotWorld=worldObj;int x=xCoord,y=yCoord,z=zCoord;
                 boolean spawned=false;
@@ -480,7 +494,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 for(int i=0;i<pellets;i++)
                 {
                     if(worldObj!=shotWorld || xCoord!=x || yCoord!=y || zCoord!=z || !chunksLoaded() || !validTarget(target)
-                            || !shotWorld.blockExists(x,y,z) || shotWorld.getTileEntity(x,y,z)!=this)break;
+                            || !shotWorld.blockExists(x,y,z) || shotWorld.getTileEntity(x,y,z)!=this || chargingRange!=range())break;
                     double sx=0,sy=0,sz=0;
                     if(pellets>1)
                     {
@@ -510,7 +524,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();targetIds.clear();
             int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
             for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name)){targetNames.add(name);targetIds.add(name.length()>1 && name.charAt(0)=='@' && nbt.getBoolean("gunTargetId"+i));}}
-            enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;chargingCost=0;cooldownTicks=0;aimActive=false;clientAimActive=false;}
+            enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;chargingCost=0;chargingRange=0;cooldownTicks=0;aimActive=false;clientAimActive=false;}
         else if(worldObj!=null && worldObj.isRemote)
         {
             int ax=nbt.getInteger("gunAimX"),ay=nbt.getInteger("gunAimY"),az=nbt.getInteger("gunAimZ");

@@ -27,5 +27,11 @@ public class GunTurretEnergyTest {
   com.gamerforea.immersiveengineering.Protection.hook=new Runnable(){public void run(){Config.shot=90;}};
   callback.tick();com.gamerforea.immersiveengineering.Protection.hook=null;check(callback.t.getGuiCharge()==0 && callback.t.getGuiEnergy()==256 && callback.t.getStackInSlot(0).stackSize==2);
   Config.shot=80;Config.idle=0;
+  Config.normalRange=5;Config.shortRange=99;Setup radius=new Setup();check(radius.t.getGuiRange()==5);check(radius.t.toggleRange(radius.p) && radius.t.getGuiRange()==5);check(radius.t.toggleEnabled(radius.p));for(int i=0;i<6;i++)radius.tick();check(radius.t.getGuiCharge()==0 && radius.t.getGuiEnergy()==256);
+  Config.normalRange=99;Config.shortRange=-8;Setup clamps=new Setup();check(clamps.t.getGuiRange()==16 && clamps.t.toggleRange(clamps.p) && clamps.t.getGuiRange()==1);
+  Config.normalRange=16;Config.shortRange=8;Setup altered=new Setup();check(altered.t.toggleEnabled(altered.p));altered.tick();check(altered.t.getGuiCharge()==1);Config.normalRange=7;altered.tick();check(altered.t.getGuiCharge()==0 && altered.t.getGuiEnergy()==256 && altered.t.getStackInSlot(0).stackSize==2);
+  Config.normalRange=16;Setup during=new Setup();check(during.t.toggleEnabled(during.p));com.gamerforea.immersiveengineering.Protection.hook=new Runnable(){public void run(){Config.normalRange=7;}};during.tick();com.gamerforea.immersiveengineering.Protection.hook=null;check(during.t.getGuiCharge()==0 && during.t.getGuiEnergy()==256);
+  Config.normalRange=16;Config.shortRange=8;
+  Setup client=new Setup();client.w.isRemote=true;client.t.setClientGuiRange(5);check(client.t.getGuiRange()==5);client.t.setClientGuiRange(99);check(client.t.getGuiRange()==16);client.t.setClientGuiRange(-1);check(client.t.getGuiRange()==1);
  }
 }

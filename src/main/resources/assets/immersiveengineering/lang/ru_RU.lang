@@ -1111,9 +1111,9 @@ desc.ImmersiveEngineering.mixerFillPotion=Наполнить выбранную 
 
 desc.ImmersiveEngineering.gardenCloche.baseFluidMultiplier=Базовый множитель жидкости
 
-desc.ImmersiveEngineering.gunTurretPrototype.helpRange=Молот без приседания: переключить дальность 8 / 16 блоков.
-desc.ImmersiveEngineering.gunTurretPrototype.rangeShort=Дальность турели: 8 блоков.
-desc.ImmersiveEngineering.gunTurretPrototype.rangeNormal=Дальность турели: 16 блоков.
+desc.ImmersiveEngineering.gunTurretPrototype.helpRange=Молот без приседания: переключить короткую / обычную дальность.
+desc.ImmersiveEngineering.gunTurretPrototype.rangeShort=Турель: короткая дальность.
+desc.ImmersiveEngineering.gunTurretPrototype.rangeNormal=Турель: обычная дальность.
 desc.ImmersiveEngineering.gunTurretPrototype.helpRedstone=У выключенной турели красная пыль без приседания меняет инверсию сигнала.
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneInverted=Турель работает без сигнала редстоуна.
 desc.ImmersiveEngineering.gunTurretPrototype.redstoneNormal=Турель работает при сигнале редстоуна.
@@ -1124,7 +1124,7 @@ desc.ImmersiveEngineering.machineRedstoneOff=Останавливается пр
 gui.ImmersiveEngineering.gunTurretPrototype.title=Прототип турели
 gui.ImmersiveEngineering.gunTurretPrototype.power=Включить или выключить турель
 gui.ImmersiveEngineering.gunTurretPrototype.energy=Переключить приём и отдачу RF
-gui.ImmersiveEngineering.gunTurretPrototype.range=Дальность: 8 или 16 блоков
+gui.ImmersiveEngineering.gunTurretPrototype.range=Переключить короткую / обычную дальность
 gui.ImmersiveEngineering.gunTurretPrototype.redstone=Сменить редстоун при выключенной турели
 gui.ImmersiveEngineering.gunTurretPrototype.targets=Имена целей
 gui.ImmersiveEngineering.gunTurretPrototype.filter=Белый/чёрный список; изменение только при выключенной турели

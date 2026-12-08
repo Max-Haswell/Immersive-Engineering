@@ -93,7 +93,7 @@ public final class GuiGunTurretPrototype extends GuiContainer
     @Override public void drawScreen(int x,int y,float partial)
     {
         if(power!=null){power.displayString=tile.isEnabled()?"ON":"OFF";energy.displayString=tile.isExport()?"RF>":"RF<";
-            range.displayString=tile.isShortRange()?"8":"16";redstone.displayString=tile.isRedstoneInverted()?"RS-":"RS+";filter.displayString=tile.isWhitelist()?"ALLOW":"DENY";output.displayString=tile.isAutoOutput()?"O+":"O-";pageButton.displayString=(page+1)+"/2";
+            range.displayString=Integer.toString(tile.getGuiRange());redstone.displayString=tile.isRedstoneInverted()?"RS-":"RS+";filter.displayString=tile.isWhitelist()?"ALLOW":"DENY";output.displayString=tile.isAutoOutput()?"O+":"O-";pageButton.displayString=(page+1)+"/2";
             filter.enabled=!tile.isEnabled();addName.enabled=!tile.isEnabled();removeName.enabled=!tile.isEnabled();}
         super.drawScreen(x,y,partial);if(targetName!=null)targetName.drawTextBox();
         ArrayList<String> tip=new ArrayList<String>();

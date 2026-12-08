@@ -12,7 +12,7 @@ import net.minecraft.item.ItemStack;
 public final class ContainerGunTurretPrototype extends Container
 {
     private final TileEntityGunTurretPrototype tile;
-    private int lastEnergy=-1,lastFlags=-1,lastCharge=-1,lastCooldown=-1;
+    private int lastEnergy=-1,lastFlags=-1,lastCharge=-1,lastCooldown=-1,lastRange=-1;
     private String[] lastNames=null;
     private final StringBuilder input=new StringBuilder();
     private boolean unicodeInput;
@@ -79,18 +79,19 @@ public final class ContainerGunTurretPrototype extends Container
     public String getDisplayTargetName(int slot)
     {return slot<0 || slot>=16 ? "" : new String(displayNames[slot],0,displayLengths[slot]);}
     @Override public void addCraftingToCrafters(ICrafting crafter)
-    {super.addCraftingToCrafters(crafter);crafter.sendProgressBarUpdate(this,0,tile.getGuiEnergy());crafter.sendProgressBarUpdate(this,1,tile.getGuiFlags());crafter.sendProgressBarUpdate(this,2,tile.getGuiCharge());crafter.sendProgressBarUpdate(this,3,tile.getGuiCooldown());sendNames(crafter,tile.getTargetNames());}
+    {super.addCraftingToCrafters(crafter);crafter.sendProgressBarUpdate(this,0,tile.getGuiEnergy());crafter.sendProgressBarUpdate(this,1,tile.getGuiFlags());crafter.sendProgressBarUpdate(this,2,tile.getGuiCharge());crafter.sendProgressBarUpdate(this,3,tile.getGuiCooldown());crafter.sendProgressBarUpdate(this,4,tile.getGuiRange());sendNames(crafter,tile.getTargetNames());}
     @Override public void detectAndSendChanges()
     {
-        super.detectAndSendChanges();int energy=tile.getGuiEnergy(),flags=tile.getGuiFlags(),charge=tile.getGuiCharge(),cooldown=tile.getGuiCooldown();
+        super.detectAndSendChanges();int energy=tile.getGuiEnergy(),flags=tile.getGuiFlags(),charge=tile.getGuiCharge(),cooldown=tile.getGuiCooldown(),range=tile.getGuiRange();
         String[] names=tile.getTargetNames();
-        for(Object o:crafters){ICrafting c=(ICrafting)o;if(energy!=lastEnergy)c.sendProgressBarUpdate(this,0,energy);if(flags!=lastFlags)c.sendProgressBarUpdate(this,1,flags);if(charge!=lastCharge)c.sendProgressBarUpdate(this,2,charge);if(cooldown!=lastCooldown)c.sendProgressBarUpdate(this,3,cooldown);if(!java.util.Arrays.equals(names,lastNames))sendNames(c,names);}
-        lastEnergy=energy;lastFlags=flags;lastCharge=charge;lastCooldown=cooldown;lastNames=names;
+        for(Object o:crafters){ICrafting c=(ICrafting)o;if(energy!=lastEnergy)c.sendProgressBarUpdate(this,0,energy);if(flags!=lastFlags)c.sendProgressBarUpdate(this,1,flags);if(charge!=lastCharge)c.sendProgressBarUpdate(this,2,charge);if(cooldown!=lastCooldown)c.sendProgressBarUpdate(this,3,cooldown);if(range!=lastRange)c.sendProgressBarUpdate(this,4,range);if(!java.util.Arrays.equals(names,lastNames))sendNames(c,names);}
+        lastEnergy=energy;lastFlags=flags;lastCharge=charge;lastCooldown=cooldown;lastRange=range;lastNames=names;
     }
     @Override public void updateProgressBar(int id,int value)
     {
         if(id==0)tile.setClientGuiEnergy(value);else if(id==1)tile.setClientGuiFlags(value);
         else if(id==2)tile.setClientGuiCharge(value);else if(id==3)tile.setClientGuiCooldown(value);
+        else if(id==4)tile.setClientGuiRange(value);
         else if(id>=20 && id<20+16*33)
         {
             int slot=(id-20)/33,field=(id-20)%33;

@@ -24,11 +24,13 @@ public class GunTurretContainerTest {
   c.updateProgressBar(20,100);check(c.getDisplayTargetName(0).length()==32);c.updateProgressBar(20,6);
   final java.util.List<String> updates=new java.util.ArrayList<String>();net.minecraft.inventory.ICrafting crafter=new net.minecraft.inventory.ICrafting(){public void sendProgressBarUpdate(net.minecraft.inventory.Container cont,int id,int n){updates.add(id+":"+n);}};
   t.energy=100;while(t.names.size()<15)t.names.add("filler"+t.names.size());t.names.add(unicode);
-  c.addCraftingToCrafters(crafter);check(updates.contains("0:100") && updates.contains("1:14") && updates.contains((20+15*33)+":"+unicode.length()));
+  c.addCraftingToCrafters(crafter);check(updates.contains("0:100") && updates.contains("1:14") && updates.contains("4:16") && updates.contains((20+15*33)+":"+unicode.length()));
+  c.crafters.add(crafter);updates.clear();c.detectAndSendChanges();updates.clear();t.guiRange=6;c.detectAndSendChanges();check(updates.contains("4:6"));t.guiRange=16;updates.clear();c.addCraftingToCrafters(crafter);
   ContainerGunTurretPrototype receiver=new ContainerGunTurretPrototype(new InventoryPlayer(),new TileEntityGunTurretPrototype());
   for(String update:updates){String[] parts=update.split(":");receiver.updateProgressBar(Integer.parseInt(parts[0]),(short)Integer.parseInt(parts[1]));}
   check(receiver.getDisplayTargetName(15).equals(unicode));
   c.updateProgressBar(2,3);c.updateProgressBar(3,4);check(t.charge==3 && t.cooldown==4);
+  c.updateProgressBar(4,6);check(t.guiRange==6);
   c.updateProgressBar(0,200);c.updateProgressBar(1,1);check(t.energy==200 && t.enabled && !t.export && !t.range && !t.inverted);
  }
 }
