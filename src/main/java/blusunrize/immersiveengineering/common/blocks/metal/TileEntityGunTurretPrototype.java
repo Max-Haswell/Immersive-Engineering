@@ -43,6 +43,13 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private int chargeTicks,cooldownTicks,aimX,aimY,aimZ,chargingCost;
     private static int shotCost(){return Math.max(1,Math.min(16000,Config.getInt("gun_turret_shot_rf")));}
     private static int idleCost(){return Math.max(0,Math.min(256,Config.getInt("gun_turret_idle_rf")));}
+    private static float projectileDamage(int ammunition)
+    {
+        String type=ammunition==2?"casull":ammunition==3?"armor_piercing":ammunition==4?"buckshot":ammunition==7?"homing":"silver";
+        double value=Config.getDouble("gun_turret_damage_"+type);
+        if(Double.isNaN(value) || Double.isInfinite(value))value=ammunition==4?2:4;
+        return (float)Math.max(0,Math.min(2048,value));
+    }
     private boolean aimActive,clientAimActive;
     private long projectileEpoch;
     public long getProjectileEpoch(){return projectileEpoch;}
@@ -287,7 +294,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private boolean validTarget(EntityLivingBase target)
     {
         if(worldObj==null || worldObj.isRemote || !enabled || export || !owner.hasOwner() || target==null
-                || !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.getHealth()<=0 || target.worldObj!=worldObj || worldObj.getEntityByID(target.getEntityId())!=target || !nameAllowed(target)
+                || !(target instanceof IMob) || target instanceof EntityPlayer || isTamed(target) || target.isDead || target.getHealth()<=0 || target.worldObj!=worldObj || worldObj.getEntityByID(target.getEntityId())!=target || !nameAllowed(target)
                 || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
                 || !isPowered()) return false;
         net.minecraft.world.World shotWorld=worldObj;
@@ -316,8 +323,14 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered() && nameAllowed(target)
                 && target.worldObj==worldObj && !target.isDead && target.getHealth()>0 && worldObj.getEntityByID(target.getEntityId())==target
                 && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz
-                && worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && enabled && !export && isPowered();
+                && worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && enabled && !export && isPowered()
+                && !isTamed(target) && worldObj==shotWorld && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz
+                && target.worldObj==worldObj && !target.isDead && target.getHealth()>0 && worldObj.getEntityByID(target.getEntityId())==target
+                && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz && enabled && !export && owner.hasOwner() && worldObj.blockExists(xCoord,yCoord,zCoord)
+                && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered();
     }
+    private static boolean isTamed(EntityLivingBase target)
+    {return target instanceof net.minecraft.entity.passive.EntityTameable && ((net.minecraft.entity.passive.EntityTameable)target).isTamed();}
     /** Other collidable entities block a shot, but are never themselves damaged by this check. */
     private boolean clearEntities(EntityLivingBase target,Vec3 start,Vec3 end)
     {
@@ -346,14 +359,22 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     /** A shot may only damage its bound target after rechecking the live owner and world. */
     public boolean impactProjectile(EntityTurretShot shot,EntityLivingBase target,int ammunition,double tx,double ty,double tz)
     {
-        if(firing || shot==null || target==null || (ammunition!=2 && ammunition!=3 && ammunition!=4 && ammunition!=7) || !shot.isBoundTo(this,target,ammunition))return false;
+        if(firing || shot==null || target==null || (ammunition!=2 && ammunition!=3 && ammunition!=4 && ammunition!=7 && ammunition!=9) || !shot.isBoundTo(this,target,ammunition))return false;
         firing=true;
         try
         {
             if(!chunksLoaded() || !validTarget(target) || !shot.isBoundTo(this,target,ammunition)
                     || target.posX!=tx || target.posY!=ty || target.posZ!=tz)return false;
-            DamageSource damage=new GunDamage();if(ammunition==3)damage.setDamageBypassesArmor();
-            boolean hit=target.attackEntityFrom(damage,ammunition==4?2f:4f);
+            DamageSource damage;
+            if(ammunition==9)
+            {
+                com.emoniph.witchery.util.EntityDamageSourceIndirectSilver silver=new com.emoniph.witchery.util.EntityDamageSourceIndirectSilver(shot,null);
+                silver.setProjectile();silver.damageType="ieRevolver_silver";damage=silver;
+            }
+            else {damage=new GunDamage();if(ammunition==3)damage.setDamageBypassesArmor();}
+            float amount=projectileDamage(ammunition);
+            if(amount<=0)return false;
+            boolean hit=target.attackEntityFrom(damage,amount);
             if(hit && ammunition==4)target.hurtResistantTime=0;
             return hit;
         }
@@ -534,7 +555,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public boolean isUseableByPlayer(EntityPlayer player){return canManage(player);}
     @Override public void openInventory(){}
     @Override public void closeInventory(){}
-    @Override public boolean isItemValidForSlot(int slot,ItemStack stack){return slot==0 && stack!=null && stack.stackSize>0 && stack.getItem()==IEContent.itemBullet && (stack.getItemDamage()==2 || stack.getItemDamage()==3 || stack.getItemDamage()==4 || stack.getItemDamage()==7) && !stack.hasTagCompound();}
+    @Override public boolean isItemValidForSlot(int slot,ItemStack stack){return slot==0 && stack!=null && stack.stackSize>0 && stack.getItem()==IEContent.itemBullet && (stack.getItemDamage()==2 || stack.getItemDamage()==3 || stack.getItemDamage()==4 || stack.getItemDamage()==7 || stack.getItemDamage()==9) && !stack.hasTagCompound();}
     @Override public int[] getAccessibleSlotsFromSide(int side){return firing?NONE.clone():side==0?OUTPUT.clone():INPUT.clone();}
     @Override public boolean canInsertItem(int slot,ItemStack stack,int side){return !firing && side>0 && side<6 && isItemValidForSlot(slot,stack);}
     @Override public boolean canExtractItem(int slot,ItemStack stack,int side){return !firing && side==0 && (slot==1 || (slot==0 && !enabled));}

@@ -14,6 +14,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 public class GunTurretProjectileTest {
  static void check(boolean v){if(!v)throw new AssertionError();}
  static class Monster extends EntityLivingBase implements IMob {}
+ static class Pet extends net.minecraft.entity.passive.EntityTameable implements IMob {}
  static class Case {
   final World world=new World();final TileEntityGunTurretPrototype turret=new TileEntityGunTurretPrototype();final EntityPlayer owner=new EntityPlayer();final Monster target=new Monster();
   Case(int ammo){turret.worldObj=world;turret.yCoord=10;world.tile=turret;owner.worldObj=world;turret.setOwner(owner);target.worldObj=world;target.posX=8;target.posY=10;world.entities.add(target);turret.setInventorySlotContents(0,new ItemStack(IEContent.itemBullet,2,ammo));turret.receiveEnergy(ForgeDirection.UP,256,false);check(turret.toggleEnabled(owner));}
@@ -21,11 +22,18 @@ public class GunTurretProjectileTest {
   void finish(EntityTurretShot shot){for(int i=0;i<30 && !shot.isDead;i++)shot.onUpdate();check(shot.isDead);}
  }
  public static void main(String[] args)throws Exception {
+  blusunrize.immersiveengineering.common.Config.damage.put("gun_turret_damage_casull",7.5);Case custom=new Case(2);EntityTurretShot configShot=custom.fire();custom.finish(configShot);check(custom.target.damage==7.5f);blusunrize.immersiveengineering.common.Config.damage.clear();
+  blusunrize.immersiveengineering.common.Config.damage.put("gun_turret_damage_silver",Double.NaN);Case invalidDamage=new Case(9);configShot=invalidDamage.fire();invalidDamage.finish(configShot);check(invalidDamage.target.damage==4);blusunrize.immersiveengineering.common.Config.damage.clear();
+  blusunrize.immersiveengineering.common.Config.damage.put("gun_turret_damage_armor_piercing",9000d);Case maxDamage=new Case(3);configShot=maxDamage.fire();maxDamage.finish(configShot);check(maxDamage.target.damage==2048);blusunrize.immersiveengineering.common.Config.damage.clear();
+  blusunrize.immersiveengineering.common.Config.damage.put("gun_turret_damage_homing",-1d);Case zeroDamage=new Case(7);configShot=zeroDamage.fire();zeroDamage.finish(configShot);check(zeroDamage.target.attacks==0);blusunrize.immersiveengineering.common.Config.damage.clear();
+  Case liveConfig=new Case(2);configShot=liveConfig.fire();blusunrize.immersiveengineering.common.Config.damage.put("gun_turret_damage_casull",0d);liveConfig.finish(configShot);check(liveConfig.target.attacks==0);blusunrize.immersiveengineering.common.Config.damage.clear();
   Case normal=new Case(2);EntityTurretShot s=normal.fire();double x=s.posX;s.onUpdate();check(!s.isDead && s.posX>x && normal.target.attacks==0);normal.finish(s);check(normal.target.attacks==1 && !normal.target.bypass && normal.target.damage==4);
   Case high=new Case(2);high.target.posX=4;high.target.posY=14;high.target.posZ=3;s=high.fire();high.finish(s);check(high.target.attacks==1);
   Case low=new Case(2);low.target.posX=4;low.target.posY=6;low.target.posZ=-2;s=low.fire();low.finish(s);check(low.target.attacks==1);
   final Case nested=new Case(2);final EntityTurretShot nestedShot=nested.fire();nested.target.attackHook=new Runnable(){public void run(){nestedShot.onUpdate();check(!nested.turret.toggleEnabled(nested.owner));}};nested.finish(nestedShot);check(nested.target.attacks==1);
   Case piercing=new Case(3);s=piercing.fire();piercing.finish(s);check(piercing.target.attacks==1 && piercing.target.bypass);
+  Case silver=new Case(9);s=silver.fire();silver.finish(s);check(silver.target.attacks==1 && silver.target.damage==4 && !silver.target.bypass && silver.target.source instanceof com.emoniph.witchery.util.EntityDamageSourceIndirectSilver && silver.target.source.projectile && silver.target.type.equals("ieRevolver_silver"));check(((net.minecraft.util.EntityDamageSourceIndirect)silver.target.source).direct==s && ((net.minecraft.util.EntityDamageSourceIndirect)silver.target.source).indirect==null && silver.turret.getStackInSlot(1).getItemDamage()==0);
+  Case silverDenied=new Case(9);s=silverDenied.fire();Protection.denyDamage=true;silverDenied.finish(s);Protection.denyDamage=false;check(silverDenied.target.attacks==0);
   Case forged=new Case(2);s=forged.fire();check(!forged.turret.impactProjectile(s,forged.target,3,forged.target.posX,forged.target.posY,forged.target.posZ));check(forged.target.attacks==0);forged.finish(s);check(forged.target.attacks==1 && !forged.target.bypass);
   Case shifted=new Case(2);s=shifted.fire();shifted.turret.yCoord=11;shifted.finish(s);check(shifted.target.attacks==0);
   Case wall=new Case(2);s=wall.fire();wall.world.blocked=true;wall.finish(s);check(wall.target.attacks==0);
@@ -43,6 +51,8 @@ public class GunTurretProjectileTest {
   Case expired=new Case(2);s=expired.fire();s.motionX=0;s.motionY=0;s.motionZ=-1;expired.finish(s);check(expired.target.attacks==0);
   Case invalidVelocity=new Case(2);s=invalidVelocity.fire();s.motionX=Double.NaN;invalidVelocity.finish(s);check(invalidVelocity.target.attacks==0);
   Case spawnFailure=new Case(2);spawnFailure.world.rejectSpawn=true;for(int i=0;i<5;i++){spawnFailure.turret.updateEntity();spawnFailure.world.time++;}check(spawnFailure.target.attacks==0 && spawnFailure.turret.getGuiEnergy()==176 && spawnFailure.turret.getStackInSlot(1).stackSize==1);
+  Case friend=new Case(2);friend.world.entities.remove(friend.target);Pet pet=new Pet();pet.worldObj=friend.world;pet.posX=8;pet.posY=10;pet.tamed=true;friend.world.entities.add(pet);for(int i=0;i<5;i++){friend.turret.updateEntity();friend.world.time++;}check(pet.attacks==0 && friend.turret.getGuiEnergy()==256);
+  pet.tamed=false;while(friend.world.time%20!=0){friend.turret.updateEntity();friend.world.time++;}for(int i=0;i<5;i++){friend.turret.updateEntity();friend.world.time++;}EntityTurretShot petShot=null;for(Entity e:friend.world.entities)if(e instanceof EntityTurretShot)petShot=(EntityTurretShot)e;check(petShot!=null);pet.tamed=true;friend.finish(petShot);check(pet.attacks==0);
   Case missing=new Case(2);s=missing.fire();missing.world.entities.remove(missing.target);missing.finish(s);check(missing.target.attacks==0);
   Case changed=new Case(2);s=changed.fire();changed.target.posZ=4;changed.finish(s);check(changed.target.attacks==0);
   Case noChunk=new Case(2);s=noChunk.fire();noChunk.world.loaded=false;noChunk.finish(s);check(noChunk.target.attacks==0);

@@ -165,6 +165,11 @@ public class Config
 		setInt("assembler_consumption", config.get("machines", "Assembler: Consumed", 80, "The RF the Assembler will consume to craft an item from a recipe").getInt());
 		setInt("gun_turret_shot_rf", config.get("machines", "Gun Turret Prototype: RF per shot", 80, "Experimental gun turret RF per cartridge (1-16000; clamped).").getInt());
 		setInt("gun_turret_idle_rf", config.get("machines", "Gun Turret Prototype: RF per active tick", 0, "Experimental gun turret passive RF per powered, enabled tick (0-256; clamped). Default 0 preserves earlier prototypes.").getInt());
+		setDouble("gun_turret_damage_casull", config.get("machines", "Gun Turret Prototype: Casull damage", 4D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
+		setDouble("gun_turret_damage_armor_piercing", config.get("machines", "Gun Turret Prototype: Armor-piercing damage", 4D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
+		setDouble("gun_turret_damage_buckshot", config.get("machines", "Gun Turret Prototype: Buckshot pellet damage", 2D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
+		setDouble("gun_turret_damage_homing", config.get("machines", "Gun Turret Prototype: Homing damage", 4D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
+		setDouble("gun_turret_damage_silver", config.get("machines", "Gun Turret Prototype: Silver damage", 4D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
 		setInt("cloche_consumption", config.get("machines", "Garden Cloche: RF per tick", 8, "RF per growth tick (1-256; values outside this range are clamped).").getInt());
 		setInt("cloche_fluid", config.get("machines", "Garden Cloche: Fluid per dose", 250, "mB per nutrient dose (1-4000; values outside this range are clamped).").getInt());
 		setInt("cloche_duration", config.get("machines", "Garden Cloche: Dose duration", 6000, "Growth ticks per nutrient dose (1-32767; changes affect the next dose). Values outside this range are clamped.").getInt());

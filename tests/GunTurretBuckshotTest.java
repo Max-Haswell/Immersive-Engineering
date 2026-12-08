@@ -21,6 +21,7 @@ public class GunTurretBuckshotTest {
  }
  public static void main(String[] args){
   Setup hit=new Setup();hit.fire();check(hit.count()==10 && hit.gun.getGuiEnergy()==176 && hit.gun.getStackInSlot(0).stackSize==1 && hit.gun.getStackInSlot(1).getItemDamage()==1);hit.w.tickShots();check(hit.target.attacks==10 && hit.target.damage==2 && !hit.target.bypass && hit.target.hurtResistantTime==0);
+  blusunrize.immersiveengineering.common.Config.damage.put("gun_turret_damage_buckshot",.5);Setup custom=new Setup();custom.fire();custom.w.tickShots();check(custom.target.attacks==10 && custom.target.damage==.5f);blusunrize.immersiveengineering.common.Config.damage.clear();
   Setup spread=new Setup();spread.w.rand=new java.util.Random(42);spread.fire();check(spread.count()==10);double x=0;boolean different=false;for(Entity e:spread.w.entities)if(e instanceof EntityTurretShot){if(x==0)x=e.motionZ;else if(e.motionZ!=x)different=true;}check(different);spread.w.tickShots();check(spread.target.attacks<=10);
   Setup blocked=new Setup();blocked.fire();blocked.w.blocked=true;blocked.w.tickShots();check(blocked.target.attacks==0);
   Setup revoked=new Setup();revoked.fire();Protection.denyDamage=true;revoked.w.tickShots();Protection.denyDamage=false;check(revoked.target.attacks==0);
