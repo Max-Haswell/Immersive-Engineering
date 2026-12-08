@@ -21,12 +21,17 @@ public final class EntityTurretShot extends Entity
     private boolean processing,impacting;
     public EntityTurretShot(World world){super(world);setSize(.125f,.125f);}
     public EntityTurretShot(World world,TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition)
+    {this(world,source,target,ammunition,0,0,0);}
+    public EntityTurretShot(World world,TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition,double spreadX,double spreadY,double spreadZ)
     {
         this(world);this.source=source;this.target=target;this.ammunition=ammunition;sourceEpoch=source.getProjectileEpoch();sourceX=source.xCoord;sourceY=source.yCoord;sourceZ=source.zCoord;
         double ox=source.xCoord+.5,oy=source.yCoord+.5,oz=source.zCoord+.5;
         double dx=target.posX-ox,dy=target.posY+target.height*.5-oy,dz=target.posZ-oz;
-        double max=Math.max(Math.abs(dx),Math.max(Math.abs(dy),Math.abs(dz))),length=Math.sqrt(dx*dx+dy*dy+dz*dz);
-        if(max<=.501 || !finite(length) || length<=0)return;
+        double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if(!finite(length) || length<=.501 || !finite(spreadX) || !finite(spreadY) || !finite(spreadZ))return;
+        dx=dx/length+spreadX;dy=dy/length+spreadY;dz=dz/length+spreadZ;
+        double max=Math.max(Math.abs(dx),Math.max(Math.abs(dy),Math.abs(dz)));length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if(max<=0 || !finite(length) || length<=0)return;
         double step=.501/max;setPosition(ox+dx*step,oy+dy*step,oz+dz*step);
         motionX=dx/length;motionY=dy/length;motionZ=dz/length;
         rotationYaw=(float)(Math.atan2(motionX,motionZ)*180/Math.PI);

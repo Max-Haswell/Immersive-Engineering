@@ -94,6 +94,7 @@ public class GunTurretPrototypeTest {
   restored.decrStackSize(0,64);restored.decrStackSize(1,64);check(restored.isEmptyForRemoval());
   player.inventory.held=new ItemStack(IEContent.itemBullet,12,2);
   check(restored.exchangeAmmo(player) && player.getHeldItem()==null && restored.getStackInSlot(0).stackSize==12);
+  player.inventory.held=new ItemStack(IEContent.itemBullet,3,3);check(!restored.exchangeAmmo(player) && player.getHeldItem().stackSize==3 && restored.getStackInSlot(0).stackSize==12 && restored.getStackInSlot(0).getItemDamage()==2);
   player.inventory.held=new ItemStack(IEContent.itemBullet,60,2);
   check(restored.exchangeAmmo(player) && player.getHeldItem().stackSize==8 && restored.getStackInSlot(0).stackSize==64);
   check(!restored.exchangeAmmo(player));player.inventory.held=null;

@@ -1089,7 +1089,7 @@ desc.ImmersiveEngineering.teslaPrototype.helpRecovery=Приседание с м
 
 tile.ImmersiveEngineering.gunTurretPrototype.name=Оружейная турель (прототип)
 desc.ImmersiveEngineering.gunTurretPrototype.help=Только творческий режим: приседание с красной пылью включает турель. Нужен сигнал редстоуна.
-desc.ImmersiveEngineering.gunTurretPrototype.helpAmmo=Приседание с патронами Casull или бронебойными: загрузка; пустой рукой: забрать гильзы или патроны выключенной турели.
+desc.ImmersiveEngineering.gunTurretPrototype.helpAmmo=Приседание с патронами Casull, бронебойными или картечью: загрузка; пустой рукой: забрать гильзы или патроны выключенной турели.
 desc.ImmersiveEngineering.gunTurretPrototype.helpPower=Приседание с молотом: переключить отдачу RF; с RF-предметом: забрать энергию.
 desc.ImmersiveEngineering.gunTurretPrototype.enabled=Турель включена.
 desc.ImmersiveEngineering.gunTurretPrototype.disabled=Турель выключена.

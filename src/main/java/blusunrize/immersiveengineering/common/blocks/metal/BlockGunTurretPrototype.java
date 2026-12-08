@@ -71,7 +71,7 @@ public final class BlockGunTurretPrototype extends BlockContainer
             return true;
         }
         boolean redstone=held!=null && held.getItem()==Items.redstone;
-        boolean ammo=held!=null && held.getItem()==IEContent.itemBullet && (held.getItemDamage()==2 || held.getItemDamage()==3);
+        boolean ammo=held!=null && held.getItem()==IEContent.itemBullet && (held.getItemDamage()==2 || held.getItemDamage()==3 || held.getItemDamage()==4);
         boolean rf=held!=null && held.getItem() instanceof cofh.api.energy.IEnergyContainerItem;
         if(!hammer && !redstone && !ammo && !rf && held!=null)return false;
         TileEntity tile=world.getTileEntity(x,y,z);if(!(tile instanceof TileEntityGunTurretPrototype))return false;

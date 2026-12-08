@@ -4,13 +4,13 @@ import net.minecraft.entity.Entity;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 public class World {
- public boolean isRemote,powered=true,loaded=true,blocked,air=true; public long time; public int queries, sounds; public String lastSound;
- public int unloadedFromX=Integer.MAX_VALUE; public boolean rejectSpawn; public TileEntity tile, below; public final List<Entity> entities=new ArrayList<Entity>();
+ public java.util.Random rand=new java.util.Random(42); public boolean isRemote,powered=true,loaded=true,blocked,air=true; public long time; public int queries, sounds; public String lastSound;
+ public int unloadedFromX=Integer.MAX_VALUE; public boolean rejectSpawn; public int spawnAttempts,spawnLimit=Integer.MAX_VALUE; public Runnable spawnHook; public TileEntity tile, below; public final List<Entity> entities=new ArrayList<Entity>();
  public Entity getEntityByID(int id){for(Entity e:entities)if(e.getEntityId()==id)return e;return null;}
  public int getActualHeight(){return 256;}
  public boolean isAirBlock(int x,int y,int z){return air;}
  public net.minecraft.util.MovingObjectPosition rayTraceBlocks(net.minecraft.util.Vec3 a,net.minecraft.util.Vec3 b){return blocked ? new net.minecraft.util.MovingObjectPosition(a) : null;}
- public boolean spawnEntityInWorld(Entity e){if(rejectSpawn)return false;entities.add(e);return true;}
+ public boolean spawnEntityInWorld(Entity e){spawnAttempts++;if(rejectSpawn || spawnAttempts>spawnLimit)return false;entities.add(e);if(spawnHook!=null)spawnHook.run();return true;}
  public void tickShots(){for(int i=0;i<24;i++){for(Entity e:new ArrayList<Entity>(entities))if(e.getClass().getSimpleName().equals("EntityTurretShot") && !e.isDead)e.onUpdate();}for(java.util.Iterator<Entity> it=entities.iterator();it.hasNext();)if(it.next().isDead)it.remove();}
  public boolean blockExists(int x,int y,int z){return loaded && x<unloadedFromX;}
  public TileEntity getTileEntity(int x,int y,int z){return tile!=null && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z ? tile : below!=null && below.xCoord==x && below.yCoord==y && below.zCoord==z ? below : null;}
