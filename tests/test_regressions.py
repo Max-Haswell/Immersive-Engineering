@@ -1713,6 +1713,8 @@ class RegressionChecks(unittest.TestCase):
             self.assertIn('EventHelper', notes)
             self.assertIn('Immersive.Engineering-v0.7.11-client.jar', notes)
             self.assertIn('Immersive.Engineering-v0.7.11-server.jar', notes)
+            self.assertIn('5. Удалите предыдущие версии Immersive Engineering на клиенте и сервере, если таковые имеются.', notes)
+            self.assertNotIn('из соответствующих папок `mods` и перезапустите клиент и сервер', notes)
             self.assertIn('### Внесённые изменения\n\n| # | Описание изменения | Коммит |\n|---|---|---|\n', notes)
             self.assertNotIn('| Тип |', notes)
             custom = Path(tmp) / 'changes'; custom.mkdir()

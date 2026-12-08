@@ -75,7 +75,7 @@ if branch in ('1.7.10', 'arena/7b85b4be-immersive-engineering'):
 2. На клиенте поместите `{client}` в папку `mods`.
 3. На сервере поместите `{server}` в папку `mods` вместо клиентского JAR.
 4. Установите на сервер [EventHelper](https://github.com/Max-Haswell/EventHelper/releases). Клиентская сборка не требует EventHelper.
-5. Удалите предыдущие версии Immersive Engineering из соответствующих папок `mods` и перезапустите клиент и сервер.
+5. Удалите предыдущие версии Immersive Engineering на клиенте и сервере, если таковые имеются.
 
 '''.format(version=version, changes=change_table(changes_for_version(version)), client=clients[0], server=servers[0])
 else:
