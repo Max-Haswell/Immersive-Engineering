@@ -344,16 +344,24 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		energy.writeToNBT(nbt); nbt.setTag("tank", tank.writeToNBT(new NBTTagCompound()));
 		nbt.setTag("inventory", Utils.writeInventory(inventory));
 	}
+	private boolean inventoryBusy()
+	{
+		return switchingRedstone || checkingGuiInventory || process.isTicking() || transferringFluid
+				|| manualCharge.isActive() || potionTransfer.isActive();
+	}
 	@Override public int getSizeInventory() { return controller() == null ? 0 : 8; }
 	@Override public ItemStack getStackInSlot(int slot)
 	{
 		TileEntityMixer master = controller();
-		return master != null && slot >= 0 && slot < 8 ? master.inventory[slot] : null;
+		if (master == null || slot < 0 || slot >= 8) return null;
+		ItemStack stack=master.inventory[slot];
+		if (stack == null || !master.inventoryBusy()) return stack;
+		try { return stack.copy(); } catch (RuntimeException ex) { return null; }
 	}
 	@Override public ItemStack decrStackSize(int slot, int count)
 	{
 		TileEntityMixer master = controller(); ItemStack stack = getStackInSlot(slot);
-		if (master == null || stack == null || count <= 0) return null;
+		if (master == null || master.inventoryBusy() || stack == null || count <= 0) return null;
 		ItemStack result;
 		if (count >= stack.stackSize) { result = stack; master.inventory[slot] = null; }
 		else result = stack.splitStack(count);
@@ -362,13 +370,14 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	@Override public ItemStack getStackInSlotOnClosing(int slot)
 	{
 		TileEntityMixer master = controller(); ItemStack stack = getStackInSlot(slot);
-		if (master != null && stack != null) { master.inventory[slot] = null; master.markDirty(); }
+		if (master == null || master.inventoryBusy()) return null;
+		if (stack != null) { master.inventory[slot] = null; master.markDirty(); }
 		return stack;
 	}
 	@Override public void setInventorySlotContents(int slot, ItemStack stack)
 	{
 		TileEntityMixer master = controller();
-		if (master == null || slot < 0 || slot >= 8) return;
+		if (master == null || master.inventoryBusy() || slot < 0 || slot >= 8) return;
 		master.inventory[slot] = stack;
 		if (stack != null && stack.stackSize > 64) stack.stackSize = 64;
 		master.markDirty();
@@ -412,8 +421,8 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}
-	@Override public boolean isItemValidForSlot(int slot, ItemStack stack) { return controller() != null && slot >= 0 && slot < 8 && stack != null; }
-	@Override public int[] getAccessibleSlotsFromSide(int side) { return pos == ITEM_PORT && controller() != null ? SLOTS.clone() : NONE.clone(); }
+	@Override public boolean isItemValidForSlot(int slot, ItemStack stack) { TileEntityMixer m=controller(); return m != null && !m.inventoryBusy() && slot >= 0 && slot < 8 && stack != null; }
+	@Override public int[] getAccessibleSlotsFromSide(int side) { TileEntityMixer m=controller(); return pos == ITEM_PORT && m != null && !m.inventoryBusy() ? SLOTS.clone() : NONE.clone(); }
 	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return pos == ITEM_PORT && isItemValidForSlot(slot, stack); }
 	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return false; }
 	@Override public boolean canConnectEnergy(ForgeDirection from) { return pos == ENERGY_PORT && controller() != null; }

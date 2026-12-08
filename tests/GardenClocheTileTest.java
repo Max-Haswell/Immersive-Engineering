@@ -43,7 +43,10 @@ public class GardenClocheTileTest {
   rsPlayer.edit=false;check(!rs.toggleRedstoneInverted(rsPlayer));rsPlayer.edit=true;Protection.deny=true;check(!rs.toggleRedstoneInverted(rsPlayer));Protection.deny=false;
   final int[] revoke={0};Protection.hook=new Runnable(){public void run(){if(++revoke[0]==2)Protection.deny=true;}};
   check(!rs.toggleRedstoneInverted(rsPlayer) && !rs.isRedstoneInverted());Protection.hook=null;Protection.deny=false;check(rs.canModifyInventory());
-  Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rs.toggleRedstoneInverted(rsPlayer));Protection.hook=null;check(rs.canModifyInventory());
+  final boolean[] guiNested={false};Protection.hook=new Runnable(){public void run(){guiNested[0]|=rs.canModifyInventoryForPlayer(rsPlayer);}};
+        check(rs.canModifyInventoryForPlayer(rsPlayer));Protection.hook=null;check(!guiNested[0]);
+        Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rs.canModifyInventoryForPlayer(rsPlayer));Protection.hook=null;check(rs.canModifyInventoryForPlayer(rsPlayer));
+        Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rs.toggleRedstoneInverted(rsPlayer));Protection.hook=null;check(rs.canModifyInventory());
   final boolean[] nested={false};Protection.hook=new Runnable(){public void run(){nested[0]|=rs.toggleRedstoneInverted(rsPlayer);}};
   check(rs.toggleRedstoneInverted(rsPlayer));Protection.hook=null;check(!nested[0] && rs.isRedstoneInverted());
   rs.updateEntity();check(rs.getProgress()==8);rsWorld.powered=true;rs.updateEntity();check(rs.getProgress()==16);

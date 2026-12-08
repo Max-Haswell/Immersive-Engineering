@@ -36,14 +36,16 @@ public final class ContainerAutoWorkbench extends Container
 		if(button==2) return tile.selectRecipe(player,-1);
 		return button==3 && tile.chargeHeldItem(player);
 	}
+	private boolean canChangeInventory(EntityPlayer player)
+	{ return player!=null && player.openContainer==this && tile.canModifyInventoryForPlayer(player) && player.openContainer==this; }
 	@Override public ItemStack slotClick(int slot,int button,int mode,EntityPlayer player)
 	{
-		if(!canInteractWith(player) || !tile.canModifyInventory()) return null;
+		if(!canChangeInventory(player)) return null;
 		return super.slotClick(slot,button,mode,player);
 	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player,int index)
 	{
-		if(!canInteractWith(player) || !tile.canModifyInventory() || index<0 || index>=inventorySlots.size()) return null;
+		if(!canChangeInventory(player) || index<0 || index>=inventorySlots.size()) return null;
 		Slot slot=(Slot)inventorySlots.get(index); if(slot==null || !slot.getHasStack()) return null;
 		ItemStack stack=slot.getStack(), original=stack.copy();
 		if(index<18) { if(!mergeItemStack(stack,18,54,true)) return null; }

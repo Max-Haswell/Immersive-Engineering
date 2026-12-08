@@ -8,7 +8,7 @@ public class GardenClocheContainerTest {
     public static void main(String[] args) {
         TileEntityGardenCloche tile=new TileEntityGardenCloche(); EntityPlayer player=new EntityPlayer();
         ContainerGardenCloche c=new ContainerGardenCloche(new InventoryPlayer(),tile);player.openContainer=c;
-        check(c.enchantItem(player,0) && tile.inverted);player.openContainer=null;check(!c.enchantItem(player,0));player.openContainer=c;
+        check(c.enchantItem(player,0) && tile.inverted);player.openContainer=null;check(c.slotClick(0,0,0,player)==null && c.transferStackInSlot(player,0)==null);player.openContainer=null;check(!c.enchantItem(player,0));player.openContainer=c;
         tile.allowed=false;check(!c.enchantItem(player,0));tile.allowed=true;tile.modify=false;check(!c.enchantItem(player,0));tile.modify=true;check(!c.enchantItem(player,1));
         c.inventorySlots.get(0).item=new ItemStack();
         check(c.canInteractWith(player)); check(c.slotClick(0,0,0,player)!=null && c.clicks==1);

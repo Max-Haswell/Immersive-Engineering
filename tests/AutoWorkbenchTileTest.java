@@ -62,6 +62,9 @@ public class AutoWorkbenchTileTest {
         Protection.deniedPosition=World.key(10+red[0],50+red[1],10+red[2]);check(!rm.toggleRedstoneInverted(ru));Protection.deniedPosition=null;
         final int[] revoked={0};Protection.hook=new Runnable(){public void run(){if(++revoked[0]==3)Protection.deny=true;}};
         check(!rm.toggleRedstoneInverted(ru) && !rm.isRedstoneInverted());Protection.hook=null;Protection.deny=false;check(rm.canModifyInventory());
+        final boolean[] guiNested={false};Protection.hook=new Runnable(){public void run(){guiNested[0]|=rm.canModifyInventoryForPlayer(ru);}};
+        check(rm.canModifyInventoryForPlayer(ru));Protection.hook=null;check(!guiNested[0]);
+        Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rm.canModifyInventoryForPlayer(ru));Protection.hook=null;check(rm.canModifyInventoryForPlayer(ru));
         Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rm.toggleRedstoneInverted(ru));Protection.hook=null;check(rm.canModifyInventory());
         final boolean[] recursive={false};Protection.hook=new Runnable(){public void run(){recursive[0]|=rm.toggleRedstoneInverted(ru);}};
         check(rm.toggleRedstoneInverted(ru));Protection.hook=null;check(!recursive[0] && rm.isRedstoneInverted());

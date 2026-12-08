@@ -34,7 +34,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private ItemStack visualItem;
 	private ItemStack[] visualExtra=new ItemStack[0];
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
-	private boolean transferringOutput, updating, selectingRecipe, redstoneInverted;
+	private boolean transferringOutput, updating, selectingRecipe, redstoneInverted, checkingGuiInventory;
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	/** Called only after formation has captured and checked all components. */
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
@@ -465,6 +465,20 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		if (m.worldObj.isRemote) return true;
 		return m.hasIntactStructure() && player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
 				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing);
+	}
+	/** Guard permission callbacks before exposing live inventory slots to a GUI. */
+	public boolean canModifyInventoryForPlayer(EntityPlayer player)
+	{
+		TileEntityAutoWorkbench m=controller();
+		if (m==null || m.checkingGuiInventory || !canModifyInventory()) return false;
+		m.checkingGuiInventory=true;
+		try
+		{
+			return canAccessContainer(player) && controller()==m && isUseableByPlayer(player)
+					&& canModifyInventory() && (m.worldObj.isRemote || m.hasIntactStructure());
+		}
+		catch (RuntimeException ex) { return false; }
+		finally { m.checkingGuiInventory=false; }
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}

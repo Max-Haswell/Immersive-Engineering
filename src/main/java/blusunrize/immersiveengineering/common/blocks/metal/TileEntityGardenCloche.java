@@ -46,7 +46,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private final GardenClocheVisualState visual = new GardenClocheVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private int facing = 2;
-	private boolean transferringOutput, updating, redstoneInverted;
+	private boolean transferringOutput, updating, redstoneInverted, checkingGuiInventory;
 	boolean dismantling;
 	public boolean isDummy() { return getBlockMetadata() == 1 || getBlockMetadata() == 2; }
 	public boolean isFullCloche() { return getBlockMetadata() == BlockGardenCloche.BASE; }
@@ -549,6 +549,19 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (worldObj.isRemote) return true;
 		return hasIntactStructure() && player.canPlayerEdit(xCoord,yCoord,zCoord,facing,player.getHeldItem())
 				&& !Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,facing);
+	}
+	/** Guard permission callbacks before exposing live inventory slots to a GUI. */
+	public boolean canModifyInventoryForPlayer(EntityPlayer player)
+	{
+		if (checkingGuiInventory || !canModifyInventory()) return false;
+		checkingGuiInventory=true;
+		try
+		{
+			return canAccessContainer(player) && isUseableByPlayer(player) && canModifyInventory()
+					&& (worldObj.isRemote || hasIntactStructure());
+		}
+		catch (RuntimeException ex) { return false; }
+		finally { checkingGuiInventory=false; }
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}

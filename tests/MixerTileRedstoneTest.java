@@ -16,11 +16,21 @@ public class MixerTileRedstoneTest {
  }
  public static void main(String[] args){
   final World w=new World();final TileEntityMixer[] p=create(w);final TileEntityMixer m=p[13];final EntityPlayer player=new EntityPlayer();player.worldObj=w;
-  check(m.hasIntactStructure() && !m.isRedstoneInverted());m.updateEntity();check(m.getDisplayProgress()==10);
+  final net.minecraft.item.ItemStack input=new net.minecraft.item.ItemStack(new net.minecraft.item.Item(),4);
+  m.setInventorySlotContents(0,input);
+  blusunrize.immersiveengineering.common.blocks.metal.MixerProcess.hook=new Runnable(){public void run(){
+   net.minecraft.item.ItemStack exposed=m.getStackInSlot(0);check(exposed!=null && exposed!=input);exposed.stackSize=1;
+   check(m.decrStackSize(0,1)==null && m.getStackInSlotOnClosing(0)==null);
+   m.setInventorySlotContents(0,null);check(!m.isItemValidForSlot(0,input));
+   check(p[16].getAccessibleSlotsFromSide(0).length==0 && !m.canModifyInventory(player));
+  }};
+  check(m.hasIntactStructure() && !m.isRedstoneInverted());m.updateEntity();
+  blusunrize.immersiveengineering.common.blocks.metal.MixerProcess.hook=null;
+  check(m.getStackInSlot(0)==input && input.stackSize==4 && m.getDisplayProgress()==10);
   player.edit=false;check(!m.toggleRedstoneInverted(player));check(!m.canModifyInventory(player));player.edit=true;
   check(m.canModifyInventory(player));final boolean[] guiRecursive={false};
-  Protection.hook=new Runnable(){public void run(){guiRecursive[0]|=m.canModifyInventory(player);}};
-  check(m.canModifyInventory(player));Protection.hook=null;check(!guiRecursive[0]);
+  Protection.hook=new Runnable(){public void run(){guiRecursive[0]|=m.canModifyInventory(player);m.setInventorySlotContents(0,null);check(m.decrStackSize(0,1)==null);check(m.getStackInSlot(0)!=input);}};
+  check(m.canModifyInventory(player));Protection.hook=null;check(!guiRecursive[0] && m.getStackInSlot(0)==input && input.stackSize==4);
   Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!m.canModifyInventory(player));Protection.hook=null;check(m.canModifyInventory(player));
   int[] d=MixerLayout.offset(0,-1,1,2,false);Protection.deniedPosition=World.key(10+d[0],50+d[1],10+d[2]);check(!m.toggleRedstoneInverted(player));Protection.deniedPosition=null;
   final int[] revoke={0};Protection.hook=new Runnable(){public void run(){if(++revoke[0]==3)Protection.deny=true;}};

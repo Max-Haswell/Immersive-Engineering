@@ -5,7 +5,7 @@ public class TileEntityAutoWorkbench {
  public boolean allowed=true,modify=true,inverted;
  public boolean isRedstoneInverted(){return inverted;} public void setClientRedstoneInverted(boolean v){inverted=v;} public boolean toggleRedstoneInverted(EntityPlayer p){if(!allowed || !modify || p==null)return false;inverted=!inverted;return true;}
  public boolean canAccessContainer(EntityPlayer p){return p!=null && allowed;}
- public boolean canModifyInventory(){return modify;}
+ public boolean canModifyInventory(){return modify;} public boolean canModifyInventoryForPlayer(EntityPlayer p){return p!=null && allowed && modify;}
  public boolean isItemValidForSlot(int slot,ItemStack stack){return stack!=null && (slot!=0 || stack.blueprint);}
  public boolean cycleRecipe(EntityPlayer p,int dir){return true;}
  public boolean selectRecipe(EntityPlayer p,int index){return true;}
