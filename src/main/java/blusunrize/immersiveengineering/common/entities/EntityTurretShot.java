@@ -18,7 +18,8 @@ public final class EntityTurretShot extends Entity
     private EntityLivingBase target;
     private int ammunition,age,sourceX,sourceY,sourceZ;
     private long sourceEpoch;
-    private boolean processing,impacting;
+    private boolean processing,impacting,wolfpackFragment;
+    public boolean isWolfpackFragment(){return ammunition==8 && wolfpackFragment;}
     public EntityTurretShot(World world){super(world);setSize(.125f,.125f);}
     public EntityTurretShot(World world,TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition)
     {this(world,source,target,ammunition,0,0,0);}
@@ -36,6 +37,12 @@ public final class EntityTurretShot extends Entity
         motionX=dx/length;motionY=dy/length;motionZ=dz/length;
         rotationYaw=(float)(Math.atan2(motionX,motionZ)*180/Math.PI);
         rotationPitch=(float)(Math.atan2(motionY,Math.sqrt(motionX*motionX+motionZ*motionZ))*180/Math.PI);
+    }
+    private EntityTurretShot(World world,TileEntityGunTurretPrototype source,EntityLivingBase target,Vec3 point,double dx,double dy,double dz)
+    {
+        this(world);this.source=source;this.target=target;this.ammunition=8;this.wolfpackFragment=true;
+        sourceEpoch=source.getProjectileEpoch();sourceX=source.xCoord;sourceY=source.yCoord;sourceZ=source.zCoord;
+        setPosition(point.xCoord,point.yCoord,point.zCoord);motionX=dx;motionY=dy;motionZ=dz;
     }
     private static boolean finite(double v){return !Double.isNaN(v) && !Double.isInfinite(v);}
     @Override protected void entityInit(){}
@@ -94,15 +101,16 @@ public final class EntityTurretShot extends Entity
                 || motionX*motionX+motionY*motionY+motionZ*motionZ<.99
                 || motionX*motionX+motionY*motionY+motionZ*motionZ>1.01)
         {setDead();return;}
-        if(ammunition==7 && age>5)
+        if((ammunition==7 && age>5) || (isWolfpackFragment() && age>2))
         {
-            if(!source.mayGuideProjectile(this,target)){setDead();return;}
+            if(!source.mayGuideProjectile(this,target,ammunition)){setDead();return;}
             double dx=target.posX-posX,dy=target.posY+target.height*.5-posY,dz=target.posZ-posZ;
             double length=Math.sqrt(dx*dx+dy*dy+dz*dz);
             if(!finite(length)){setDead();return;}
             if(length>.0001)
             {
-                dx=.75*motionX+.25*dx/length;dy=.75*motionY+.25*dy/length;dz=.75*motionZ+.25*dz/length;
+                double turn=isWolfpackFragment()?.65:.25;
+                dx=(1-turn)*motionX+turn*dx/length;dy=(1-turn)*motionY+turn*dy/length;dz=(1-turn)*motionZ+turn*dz/length;
                 length=Math.sqrt(dx*dx+dy*dy+dz*dz);
                 if(!finite(length) || length<.0001){setDead();return;}
                 motionX=dx/length;motionY=dy/length;motionZ=dz/length;
@@ -117,32 +125,50 @@ public final class EntityTurretShot extends Entity
                 Math.max(start.xCoord,end.xCoord),Math.max(start.yCoord,end.yCoord),Math.max(start.zCoord,end.zCoord)).expand(.2,.2,.2);
         List<?> entities=worldObj.getEntitiesWithinAABBExcludingEntity(this,bounds);
         if(entities==null || entities.size()>256){setDead();return;}
-        Entity hit=null;double hitX=0,hitY=0,hitZ=0;
+        Entity hit=null;Vec3 hitPoint=null;double hitX=0,hitY=0,hitZ=0;
         for(Object value:entities)
         {
             if(!(value instanceof Entity)){setDead();return;}
             Entity candidate=(Entity)value;
             double cx=candidate.posX,cy=candidate.posY,cz=candidate.posZ;
             if(candidate==this || candidate.isDead || !candidate.canBeCollidedWith())continue;
+            if(isWolfpackFragment() && age<=2 && candidate==target)continue;
             if(candidate.posX!=cx || candidate.posY!=cy || candidate.posZ!=cz){setDead();return;}
             AxisAlignedBB box=candidate.boundingBox;if(box==null){setDead();return;}
             box=box.expand(.0625,.0625,.0625);
             MovingObjectPosition intersection=box.calculateIntercept(start,end);
             if(intersection!=null && intersection.hitVec==null){setDead();return;}
             double distance=box.isVecInside(start)?0:intersection==null?Double.POSITIVE_INFINITY:start.distanceTo(intersection.hitVec);
-            if(distance<closest || (distance==closest && hit==target && candidate!=target)){closest=distance;hit=candidate;hitX=cx;hitY=cy;hitZ=cz;}
+            if(distance<closest || (distance==closest && hit==target && candidate!=target)){closest=distance;hit=candidate;hitX=cx;hitY=cy;hitZ=cz;hitPoint=distance==0?start:intersection.hitVec;}
         }
         if(hit!=null)
         {
             if(hit==target)
             {
                 impacting=true;
-                try{source.impactProjectile(this,target,ammunition,hitX,hitY,hitZ);}
+                boolean applied;
+                try{applied=source.impactProjectile(this,target,ammunition,hitX,hitY,hitZ);}
                 finally{impacting=false;}
+                if(applied && ammunition==8 && !wolfpackFragment && hitPoint!=null
+                        && target.posX==hitX && target.posY==hitY && target.posZ==hitZ)
+                    spawnWolfpackFragments(hitPoint,hitX,hitY,hitZ);
             }
             setDead();return;
         }
         if(block!=null){setDead();return;}
         setPosition(end.xCoord,end.yCoord,end.zCoord);
+    }
+    /** Split only after a successful authorized hit; no fragments or effects on block impact. */
+    private void spawnWolfpackFragments(Vec3 point,double tx,double ty,double tz)
+    {
+        if(!finite(point.xCoord) || !finite(point.yCoord) || !finite(point.zCoord) || !loaded(point,point))return;
+        final double[][] directions={{1,0,0},{-1,0,0},{0,1,0},{0,-1,0},{0,0,1},{0,0,-1}};
+        for(double[] direction:directions)
+        {
+            if(target.posX!=tx || target.posY!=ty || target.posZ!=tz || !source.mayGuideProjectile(this,target,8)
+                    || !loaded(point,point))return;
+            EntityTurretShot part=new EntityTurretShot(worldObj,source,target,point,direction[0],direction[1],direction[2]);
+            worldObj.spawnEntityInWorld(part);
+        }
     }
 }

@@ -169,6 +169,8 @@ public class Config
 		setDouble("gun_turret_damage_armor_piercing", config.get("machines", "Gun Turret Prototype: Armor-piercing damage", 4D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
 		setDouble("gun_turret_damage_buckshot", config.get("machines", "Gun Turret Prototype: Buckshot pellet damage", 2D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
 		setDouble("gun_turret_damage_homing", config.get("machines", "Gun Turret Prototype: Homing damage", 4D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
+		setDouble("gun_turret_damage_wolfpack", config.get("machines", "Gun Turret Prototype: Wolfpack damage", 4D, "Damage from the Wolfpack main projectile (0-2048; clamped).").getDouble());
+		setDouble("gun_turret_damage_wolfpack_part", config.get("machines", "Gun Turret Prototype: Wolfpack fragment damage", 2D, "Damage per Wolfpack fragment (0-2048; clamped).").getDouble());
 		setDouble("gun_turret_damage_silver", config.get("machines", "Gun Turret Prototype: Silver damage", 4D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
 		setInt("cloche_consumption", config.get("machines", "Garden Cloche: RF per tick", 8, "RF per growth tick (1-256; values outside this range are clamped).").getInt());
 		setInt("cloche_fluid", config.get("machines", "Garden Cloche: Fluid per dose", 250, "mB per nutrient dose (1-4000; values outside this range are clamped).").getInt());
