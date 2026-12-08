@@ -1682,9 +1682,14 @@ class RegressionChecks(unittest.TestCase):
                 (release / ('Immersive.Engineering-v0.7.11-' + kind + '.jar')).touch()
             env = dict(os.environ, BRANCH='arena/7b85b4be-immersive-engineering',
                        COMMIT=commit, RUN_ID='1', RUN_ATTEMPT='1')
-            subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')],
-                           cwd=tmp, env=env, check=True, capture_output=True)
+            result = subprocess.run(['python3', str(ROOT / '.github/scripts/release_notes.py')],
+                                    cwd=tmp, env=env, check=True, capture_output=True, text=True)
+            self.assertEqual(result.stdout.strip(), 'Immersive Engineering - v0.7.11')
             notes = (release / 'RELEASE_NOTES.md').read_text()
+            self.assertTrue(notes.startswith('## Внесённые изменения\n'))
+            self.assertNotIn('Релиз содержит клиентскую и серверную сборки', notes)
+            self.assertNotIn('В столбце «Коммит» указан коммит', notes)
+            self.assertNotIn('**Immersive Engineering 0.7.11', notes)
             self.assertIn('[{}](https://github.com/Max-Haswell/Immersive-Engineering/commit/{})'.format(commit[:7], commit), notes)
             self.assertNotIn('Последний коммит', notes)
             self.assertIn('EventHelper', notes)

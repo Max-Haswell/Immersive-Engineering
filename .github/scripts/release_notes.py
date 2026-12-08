@@ -63,16 +63,10 @@ if branch in ('1.7.10', 'arena/7b85b4be-immersive-engineering'):
     if not match or servers[0] != 'Immersive.Engineering-v' + match.group(1) + '-server.jar':
         raise SystemExit('Client and server release versions do not match')
     version = match.group(1)
-    title = 'Immersive Engineering — v{}'.format(version)
-    body = '''**Immersive Engineering {version} для Minecraft 1.7.10.**
-
-Релиз содержит клиентскую и серверную сборки из общей базы исходников. Устанавливайте только один JAR на каждой стороне.
-
-## Внесённые изменения
+    title = 'Immersive Engineering - v{}'.format(version)
+    body = '''## Внесённые изменения
 
 {changes}
-
-В столбце «Коммит» указан коммит, из которого собран этот релиз.
 
 ## Установка
 
@@ -86,14 +80,10 @@ if branch in ('1.7.10', 'arena/7b85b4be-immersive-engineering'):
 else:
     if len(files) != 1:
         raise SystemExit('Expected exactly one Minecraft 1.12.2 JAR')
-    title = 'Immersive Engineering — Minecraft 1.12.2 (сборка {})'.format(run_id)
-    body = '''**Immersive Engineering для Minecraft 1.12.2.**
-
-## Внесённые изменения
+    title = 'Immersive Engineering - Minecraft 1.12.2 (сборка {})'.format(run_id)
+    body = '''## Внесённые изменения
 
 {changes}
-
-В столбце «Коммит» указан коммит, из которого собран этот релиз.
 
 ## Установка
 
