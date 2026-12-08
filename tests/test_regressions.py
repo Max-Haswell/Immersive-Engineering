@@ -12,6 +12,70 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_version_tags_use_artifact_version_and_reject_mismatches(self):
+        import importlib.util
+        import json
+        import zipfile
+        spec = importlib.util.spec_from_file_location('release_tag', ROOT / '.github/scripts/release_tag.py')
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as output:
+            out = Path(output)
+            (out / 'Immersive.Engineering-v0.8.133-client.jar').touch()
+            (out / 'Immersive.Engineering-v0.8.133-server.jar').touch()
+            self.assertEqual(module.version_tag(out, 'arena/7b85b4be-immersive-engineering'), 'v0.8.133')
+            (out / 'Immersive.Engineering-v0.8.133-server.jar').rename(out / 'Immersive.Engineering-v0.8.134-server.jar')
+            with self.assertRaises(ValueError):
+                module.version_tag(out, 'arena/7b85b4be-immersive-engineering')
+        with tempfile.TemporaryDirectory() as output:
+            jar = Path(output) / 'ImmersiveEngineering.jar'
+            with zipfile.ZipFile(jar, 'w') as z:
+                z.writestr('mcmod.info', json.dumps([{'modid': 'immersiveengineering', 'version': '0.12-98'}]))
+            self.assertEqual(module.version_tag(output, 'master'), 'v0.12-98')
+        workflow = (ROOT / '.github/workflows/release.yml').read_text()
+        self.assertIn('git ls-remote --exit-code --tags origin', workflow)
+        self.assertNotIn('tag="mc${mc_version}-build-', workflow)
+
+    def test_sorter_partial_routing_and_remainder(self):
+        source = (METAL / 'TileEntityConveyorSorter.java').read_text()
+        method = source.split('\tpublic void routeItem(', 1)[1].split('\n\tprivate static int[] normalizeSideFilter', 1)[0]
+        harness = r"""public class SorterRoutingTest {
+ static class ItemStack {int size; ItemStack(int n){size=n;} ItemStack copy(){return new ItemStack(size);}}
+ static class EntityItem {double motionX,motionY,motionZ; ItemStack stack; EntityItem(World w,double x,double y,double z,ItemStack s){stack=s;}}
+ static class ForgeDirection {int offsetX,offsetY,offsetZ; static ForgeDirection getOrientation(int s){return new ForgeDirection();}}
+ static class World {boolean isRemote=false; int dropped=0; java.util.Random rand=new java.util.Random(){public int nextInt(int n){return 0;}}; void spawnEntityInWorld(EntityItem e){dropped+=e.stack.size;}}
+ World worldObj=new World(); int xCoord,yCoord,zCoord; int[] accepted=new int[6];
+ Integer[][] getValidOutputs(int side,ItemStack s,boolean a,boolean b){return new Integer[][]{{},{},{2,3},{}};}
+ ItemStack outputItemToInv(ItemStack s,int side){if(s==null)return null; int n=Math.min(s.size,16-accepted[side]); accepted[side]+=n; return n==s.size?null:new ItemStack(s.size-n);}
+ public void routeItem(""" + method + r"""
+ public static void main(String[] args){SorterRoutingTest p=new SorterRoutingTest();p.routeItem(0,new ItemStack(64));
+ if(p.accepted[2]!=16 || p.accepted[3]!=16 || p.worldObj.dropped!=32) throw new AssertionError("items not conserved");}
+}"""
+        with tempfile.TemporaryDirectory() as output:
+            java = Path(output) / 'SorterRoutingTest.java'
+            java.write_text(harness)
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(java)], check=True)
+            subprocess.run(['java', '-cp', output, 'SorterRoutingTest'], check=True)
+
+    def test_audit_network_and_inventory_guards(self):
+        assembler = (METAL / 'TileEntityAssembler.java').read_text()
+        self.assertIn('r < 0 || r >= this.patterns.length', assembler)
+        self.assertIn('slot < 0 || slot >= 9 || seen[slot]', assembler)
+        self.assertIn('System.arraycopy(updated, 0, pattern.inv, 0, updated.length)', assembler)
+        sorter = (METAL / 'TileEntityConveyorSorter.java').read_text()
+        self.assertIn('finally { this.isRouting = false; }', sorter)
+        self.assertIn('normalizeSideFilter(nbt.getIntArray("sideFilter"))', sorter)
+        net = (ROOT / 'src/main/java/com/gamerforea/immersiveengineering/NetworkMessageHandler.java').read_text()
+        self.assertIn('sorter != tile || Protection.cantInteract', net)
+        self.assertIn('assembler != tile || Protection.cantInteract', net)
+        util = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/Utils.java').read_text()
+        self.assertIn('if(inventory.isItemValidForSlot(i, stack) && OreDictionary.itemMatches', util)
+        shader = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/network/MessageMinecartShaderSync.java').read_text()
+        server = shader.split('class HandlerServer', 1)[1].split('class HandlerClient', 1)[0]
+        self.assertIn('message.request && player.dimension == message.dimension', server)
+        self.assertIn('sendTo(new MessageMinecartShaderSync(entity, properties), player)', server)
+        self.assertNotIn('sendToAll(', server)
+
     def test_shield_original_assets_and_hand_scale(self):
         assets = ROOT / 'src/main/resources/assets/immersiveengineering'
         # Exact bytes from upstream 1.12.2 commit e7563329ddc61589ba552c17fc86e2a6e36fb408.

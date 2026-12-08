@@ -41,10 +41,14 @@ public class MessageSkyhookSync implements IMessage
 		connection = Connection.readFromNBT(tag);
 		target = new ChunkCoordinates(buf.readInt(),buf.readInt(),buf.readInt());
 		int l = buf.readInt();
+		if(l < 0 || l > 4096 || buf.readableBytes() < 4 || l > (buf.readableBytes()-4)/24)
+			throw new IllegalArgumentException("Invalid skyhook point count");
 		subPoints = new Vec3[l];
 		for(int i=0; i<l; i++)
 			subPoints[i] = Vec3.createVectorHelper(buf.readDouble(), buf.readDouble(), buf.readDouble());
 		targetPoint = buf.readInt();
+		if(targetPoint < 0 || (l == 0 ? targetPoint != 0 : targetPoint >= l))
+			throw new IllegalArgumentException("Invalid skyhook target point");
 	}
 
 	@Override

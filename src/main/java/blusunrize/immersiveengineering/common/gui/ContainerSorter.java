@@ -57,6 +57,7 @@ public class ContainerSorter extends Container
 	@Override
 	public ItemStack slotClick(int id, int button, int modifier, EntityPlayer player)
 	{
+		if (id >= this.inventorySlots.size()) return null;
 		Slot slot = id < 0 ? null : (Slot) this.inventorySlots.get(id);
 		if (!(slot instanceof IESlot.Ghost))
 			return super.slotClick(id, button, modifier, player);

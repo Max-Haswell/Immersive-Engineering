@@ -58,15 +58,16 @@ public class MessageMinecartShaderSync implements IMessage
 		@Override
 		public IMessage onMessage(MessageMinecartShaderSync message, MessageContext ctx)
 		{
-			World world = DimensionManager.getWorld(message.dimension);
-			if(world!=null)
+			net.minecraft.entity.player.EntityPlayerMP player = ctx.getServerHandler().playerEntity;
+			World world = player.worldObj;
+			if(message.request && player.dimension == message.dimension && world!=null)
 			{
 				Entity entity = world.getEntityByID(message.entityID);
-				if(entity!=null)
+				if(entity instanceof EntityMinecart && player.getDistanceSqToEntity(entity) <= 16384)
 				{
 					EntityPropertiesShaderCart properties = (EntityPropertiesShaderCart)entity.getExtendedProperties(EntityPropertiesShaderCart.PROPERTY_NAME);
 					if(properties!=null)
-						ImmersiveEngineering.packetHandler.sendToAll(new MessageMinecartShaderSync(entity, properties));
+						ImmersiveEngineering.packetHandler.sendTo(new MessageMinecartShaderSync(entity, properties), player);
 				}
 			}
 			return null;

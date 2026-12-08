@@ -53,7 +53,7 @@ public final class NetworkMessageHandler
 						if (!(openContainer instanceof ContainerSorter))
 							return;
 						TileEntityConveyorSorter sorter = ((ContainerSorter) openContainer).getTile();
-						if (sorter == null || sorter.xCoord != x || sorter.yCoord != y || sorter.zCoord != z)
+						if (sorter != tile || Protection.cantInteract(player, player.getHeldItem(), x, y, z, 1) || !player.canPlayerEdit(x, y, z, 1, player.getHeldItem()))
 							return;
 					}
 					else if (tile instanceof TileEntityAssembler)
@@ -62,7 +62,7 @@ public final class NetworkMessageHandler
 						if (!(openContainer instanceof ContainerAssembler))
 							return;
 						TileEntityAssembler assembler = ((ContainerAssembler) openContainer).getTile();
-						if (assembler == null || assembler.xCoord != x || assembler.yCoord != y || assembler.zCoord != z)
+						if (assembler != tile || Protection.cantInteract(player, player.getHeldItem(), x, y, z, 1) || !player.canPlayerEdit(x, y, z, 1, player.getHeldItem()))
 							return;
 					}
 

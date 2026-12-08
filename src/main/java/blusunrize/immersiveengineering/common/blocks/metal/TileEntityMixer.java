@@ -424,7 +424,14 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack) { TileEntityMixer m=controller(); return m != null && !m.inventoryBusy() && slot >= 0 && slot < 8 && stack != null; }
 	@Override public int[] getAccessibleSlotsFromSide(int side) { TileEntityMixer m=controller(); return pos == ITEM_PORT && m != null && !m.inventoryBusy() ? SLOTS.clone() : NONE.clone(); }
 	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return pos == ITEM_PORT && isItemValidForSlot(slot, stack); }
-	@Override public boolean canExtractItem(int slot, ItemStack stack, int side) { return false; }
+	/** External automation can extract any input, including container remainders. */
+	@Override public boolean canExtractItem(int slot, ItemStack stack, int side)
+	{
+		TileEntityMixer m = controller();
+		if (pos != ITEM_PORT || side < 0 || side > 5 || slot < 0 || slot >= 8 || stack == null
+				|| m == null || m.worldObj.isRemote || m.inventoryBusy() || !m.hasIntactStructure()) return false;
+		return controller() == m && !m.inventoryBusy() && m.inventory[slot] != null;
+	}
 	@Override public boolean canConnectEnergy(ForgeDirection from) { return pos == ENERGY_PORT && controller() != null; }
 	@Override public int receiveEnergy(ForgeDirection from, int amount, boolean simulate)
 	{

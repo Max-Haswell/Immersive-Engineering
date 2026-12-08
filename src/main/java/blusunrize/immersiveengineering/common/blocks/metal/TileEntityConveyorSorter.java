@@ -74,7 +74,7 @@ public class TileEntityConveyorSorter extends TileEntityIEBase implements ISided
 						for(int i=0; i<validOutputs[2].length; i++)
 							if(i!=rand)
 							{
-								stack = this.outputItemToInv(stack, validOutputs[2][rand]);
+								stack = this.outputItemToInv(stack, validOutputs[2][i]);
 								if(stack==null)
 									break outputting;
 							}
@@ -83,7 +83,7 @@ public class TileEntityConveyorSorter extends TileEntityIEBase implements ISided
 				if(stack!=null && validOutputs[3].length>0)
 				{
 					int rand = worldObj.rand.nextInt(validOutputs[3].length);
-					ForgeDirection fd = ForgeDirection.getOrientation(validOutputs[1][rand]);
+					ForgeDirection fd = ForgeDirection.getOrientation(validOutputs[3][rand]);
 					EntityItem ei = new EntityItem(worldObj, xCoord+.5+fd.offsetX, yCoord+.5+fd.offsetY, zCoord+.5+fd.offsetZ, stack.copy());
 					ei.motionX = (0.075F * fd.offsetX);
 					ei.motionY = 0.025000000372529D;
@@ -92,8 +92,18 @@ public class TileEntityConveyorSorter extends TileEntityIEBase implements ISided
 					break outputting;
 				}
 
+				// The inventory interface cannot return a remainder: eject it rather than discard it.
+				if(stack!=null)
+					worldObj.spawnEntityInWorld(new EntityItem(worldObj, xCoord+.5, yCoord+1.0, zCoord+.5, stack.copy()));
 			}
 		}
+	}
+
+	private static int[] normalizeSideFilter(int[] values)
+	{
+		int[] result = new int[6];
+		for(int i=0; i<result.length && i<values.length; i++) result[i] = values[i] & 7;
+		return result;
 	}
 
 	public boolean doOredict(int side)
@@ -119,7 +129,7 @@ public class TileEntityConveyorSorter extends TileEntityIEBase implements ISided
 	public void receiveMessageFromClient(NBTTagCompound message)
 	{
 		if(message.hasKey("sideConfig"))
-			this.sideFilter = message.getIntArray("sideConfig");
+			this.sideFilter = normalizeSideFilter(message.getIntArray("sideConfig"));
 	}
 
 	public Integer[][] getValidOutputs(int inputSide, ItemStack stack, boolean allowUnmapped, boolean allowThrowing)
@@ -127,6 +137,8 @@ public class TileEntityConveyorSorter extends TileEntityIEBase implements ISided
 		if(isRouting || stack==null)
 			return new Integer[][]{{},{},{},{}};
 		this.isRouting = true;
+		try
+		{
 		ArrayList<Integer> validFilteredInvOuts = new ArrayList<Integer>(6);
 		ArrayList<Integer> validFilteredEntityOuts = new ArrayList<Integer>(6);
 		ArrayList<Integer> validUnfilteredInvOuts = new ArrayList<Integer>(6);
@@ -185,13 +197,14 @@ public class TileEntityConveyorSorter extends TileEntityIEBase implements ISided
 						validUnfilteredEntityOuts.add(side);
 				}
 			}
-		this.isRouting = false;
 		return new Integer[][]{ 
 				validFilteredInvOuts.toArray(new Integer[validFilteredInvOuts.size()]),
 				validFilteredEntityOuts.toArray(new Integer[validFilteredEntityOuts.size()]),
 				validUnfilteredInvOuts.toArray(new Integer[validUnfilteredInvOuts.size()]),
 				validUnfilteredEntityOuts.toArray(new Integer[validUnfilteredEntityOuts.size()])
 		};
+		}
+		finally { this.isRouting = false; }
 	}
 
 
@@ -315,7 +328,7 @@ public class TileEntityConveyorSorter extends TileEntityIEBase implements ISided
 	@Override
 	public void readCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
-		sideFilter = nbt.getIntArray("sideFilter");
+		sideFilter = normalizeSideFilter(nbt.getIntArray("sideFilter"));
 		if(!descPacket)
 		{
 			NBTTagList filterList = nbt.getTagList("filter", 10);

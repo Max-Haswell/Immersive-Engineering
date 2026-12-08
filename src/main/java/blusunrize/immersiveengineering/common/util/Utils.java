@@ -553,7 +553,7 @@ public class Utils
 					if(existingStack==null)
 						return true;
 					else
-						if(OreDictionary.itemMatches(existingStack, stack, true)&&ItemStack.areItemStackTagsEqual(stack, existingStack))
+						if(inventory.isItemValidForSlot(i, stack) && OreDictionary.itemMatches(existingStack, stack, true)&&ItemStack.areItemStackTagsEqual(stack, existingStack))
 							if(existingStack.stackSize+stack.stackSize<=inventory.getInventoryStackLimit() && existingStack.stackSize+stack.stackSize<=existingStack.getMaxStackSize())
 								return true;
 				}

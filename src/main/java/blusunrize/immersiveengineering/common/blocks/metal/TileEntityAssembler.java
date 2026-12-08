@@ -422,18 +422,30 @@ public class TileEntityAssembler extends TileEntityMultiblockPart
 				{
 					pattern.inv[i] = null;
 				}
+				pattern.recalculateOutput();
 			}
 		}
 		else if (message.hasKey("patternSync"))
 		{
+			if (!message.hasKey("recipe", 99) || !message.hasKey("patternSync", 9)) return;
 			int r = message.getInteger("recipe");
 			NBTTagList list = message.getTagList("patternSync", 10);
+			if (r < 0 || r >= this.patterns.length || list.tagCount() > 10) return;
 			CrafterPatternInventory pattern = this.patterns[r];
+			ItemStack[] updated = pattern.inv.clone();
+			boolean[] seen = new boolean[updated.length];
 			for (int i = 0; i < list.tagCount(); i++)
 			{
 				NBTTagCompound itemTag = list.getCompoundTagAt(i);
-				pattern.inv[itemTag.getInteger("slot")] = ItemStack.loadItemStackFromNBT(itemTag);
+				if (!itemTag.hasKey("slot", 99)) return;
+				int slot = itemTag.getInteger("slot");
+				if (slot < 0 || slot >= 9 || seen[slot]) return;
+				seen[slot] = true;
+				updated[slot] = ItemStack.loadItemStackFromNBT(itemTag);
+				if (updated[slot] != null) updated[slot].stackSize = 1;
 			}
+			System.arraycopy(updated, 0, pattern.inv, 0, updated.length);
+			pattern.recalculateOutput();
 		}
 	}
 

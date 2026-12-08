@@ -22,11 +22,22 @@ public class MixerTileRedstoneTest {
    net.minecraft.item.ItemStack exposed=m.getStackInSlot(0);check(exposed!=null && exposed!=input);exposed.stackSize=1;
    check(m.decrStackSize(0,1)==null && m.getStackInSlotOnClosing(0)==null);
    m.setInventorySlotContents(0,null);check(!m.isItemValidForSlot(0,input));
-   check(p[16].getAccessibleSlotsFromSide(0).length==0 && !m.canModifyInventory(player));
+   check(p[16].getAccessibleSlotsFromSide(0).length==0 && !p[16].canExtractItem(0,input,0) && !m.canModifyInventory(player));
   }};
   check(m.hasIntactStructure() && !m.isRedstoneInverted());m.updateEntity();
   blusunrize.immersiveengineering.common.blocks.metal.MixerProcess.hook=null;
   check(m.getStackInSlot(0)==input && input.stackSize==4 && m.getDisplayProgress()==10);
+  // Input-port extraction is permitted only for a valid, intact server machine.
+  check(p[16].canExtractItem(0,input,0) && p[16].canExtractItem(0,input,5));
+  check(!m.canExtractItem(0,input,0) && !p[16].canExtractItem(-1,input,0));
+  check(!p[16].canExtractItem(8,input,0) && !p[16].canExtractItem(0,input,6));
+  check(!p[16].canExtractItem(1,input,0) && !p[16].canExtractItem(0,null,0));
+  int[] portOffset=MixerLayout.offset(0,-1,1,2,false);String unloaded=World.key(10+portOffset[0],50+portOffset[1],10+portOffset[2]);
+  w.unloaded.add(unloaded);check(!p[16].canExtractItem(0,input,0));w.unloaded.remove(unloaded);
+  w.isRemote=true;check(!p[16].canExtractItem(0,input,0));w.isRemote=false;
+  check(p[16].decrStackSize(0,1).stackSize==1 && m.getStackInSlot(0).stackSize==3);
+  m.setInventorySlotContents(0,input);input.stackSize=4;
+
   player.edit=false;check(!m.toggleRedstoneInverted(player));check(!m.canModifyInventory(player));player.edit=true;
   check(m.canModifyInventory(player));final boolean[] guiRecursive={false};
   Protection.hook=new Runnable(){public void run(){guiRecursive[0]|=m.canModifyInventory(player);m.setInventorySlotContents(0,null);check(m.decrStackSize(0,1)==null);check(m.getStackInSlot(0)!=input);}};
