@@ -15,11 +15,10 @@ succeed. For a detailed Russian change list, add a UTF-8 Markdown bullet list at
 `.github/release-notes/<version>.md` for the version in `build.gradle`. The
 release generator validates and uses that file; if absent, it uses bullet points
 from the release commit message or, as a last resort, its subject. Each bullet
-becomes a separate row in the Russian table `# | Тип | Описание изменения | Коммит`.
-Prefix a bullet with a category, for example `- [Исправлено] Description`.
-Supported categories are `Добавлено`, `Изменено`, `Исправлено`, `Удалено`,
-`Проверено` and `Ограничение`; untagged historical bullets default to
-`Изменено`. The commit column identifies the built release commit, not
+becomes a separate row in the Russian table `# | Описание изменения | Коммит`.
+For backward compatibility, known leading category tags in older notes are
+removed when rendering; ordinary Markdown links remain part of the description.
+The commit column identifies the built release commit, not
 necessarily the original author of every individual change. Use accurate,
 specific descriptions, including important limitations and actual test status.
 Keep notes accurate about incomplete features and verify them before publishing. Each release uses a unique tag containing the Minecraft version, run

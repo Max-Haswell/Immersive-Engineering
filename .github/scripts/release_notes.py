@@ -20,27 +20,26 @@ CHANGE_TYPES = frozenset(('Добавлено', 'Изменено', 'Испра�
 
 
 def change_table(entries):
-    """Render each reviewed bullet separately; untagged historical notes stay neutral."""
+    """Render each reviewed bullet separately, accepting legacy category tags."""
     rows = []
     for line in entries.splitlines():
         if not line.strip():
             continue
         text = line.strip()[2:].strip()
-        category = 'Изменено'
         match = re.match(r'^\[([^\]]+)\](?:\s+|$)(.*)$', text)
         if match and match.group(1) in CHANGE_TYPES:
-            category, text = match.groups()
+            text = match.group(2)
         text = text.strip()
         if not text:
             raise SystemExit('Release change descriptions must not be empty')
         # Escape Markdown table separators without removing legitimate inline formatting.
         text = text.replace('|', '&#124;')
-        rows.append('| {number} | {category} | {description} | [{short}](https://github.com/{repository}/commit/{commit}) |'
-                    .format(number=len(rows)+1, category=category, description=text,
+        rows.append('| {number} | {description} | [{short}](https://github.com/{repository}/commit/{commit}) |'
+                    .format(number=len(rows)+1, description=text,
                             short=commit[:7], repository=repository, commit=commit))
     if not rows:
         raise SystemExit('Release changes must not be empty')
-    return '| # | Тип | Описание изменения | Коммит |\n|---|---|---|---|\n' + '\n'.join(rows)
+    return '| # | Описание изменения | Коммит |\n|---|---|---|\n' + '\n'.join(rows)
 
 
 def changes_for_version(version):
