@@ -64,9 +64,11 @@ if branch in ('1.7.10', 'arena/7b85b4be-immersive-engineering'):
         raise SystemExit('Client and server release versions do not match')
     version = match.group(1)
     title = 'Immersive Engineering - v{}'.format(version)
-    body = '''## Внесённые изменения
+    body = '''### Внесённые изменения
 
 {changes}
+
+---
 
 ## Установка
 
@@ -81,9 +83,11 @@ else:
     if len(files) != 1:
         raise SystemExit('Expected exactly one Minecraft 1.12.2 JAR')
     title = 'Immersive Engineering - Minecraft 1.12.2 (сборка {})'.format(run_id)
-    body = '''## Внесённые изменения
+    body = '''### Внесённые изменения
 
 {changes}
+
+---
 
 ## Установка
 
