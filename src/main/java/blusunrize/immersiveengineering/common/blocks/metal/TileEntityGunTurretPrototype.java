@@ -26,7 +26,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 /** Creative-only, opt-in, stationary test turret. Never targets players or neutral mobs. */
 public final class TileEntityGunTurretPrototype extends TileEntityIEBase implements ISidedInventory, IEnergyHandler
 {
-    private static final int COST=80, RANGE=16;
+    private static final int COST=80, RANGE=16, CHARGE_TICKS=5, COOLDOWN_TICKS=5;
     private static final int[] INPUT={0}, OUTPUT={0,1}, NONE={};
     private static final class GunDamage extends DamageSource { GunDamage(){super("ieTurretPrototype");} }
     private final EnergyStorage energy=new EnergyStorage(16000,256,16000);
@@ -35,14 +35,37 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private boolean enabled,export,firing,shortRange,redstoneInverted,whitelist,autoOutput;
     private final List<String> targetNames=new ArrayList<String>();
     public static final int MAX_TARGET_NAMES=8, MAX_TARGET_NAME_LENGTH=32;
+    private EntityLivingBase chargingTarget;
+    private ItemStack chargingAmmo,chargingCasings;
+    private int chargeTicks,cooldownTicks,aimX,aimY,aimZ;
+    private boolean aimActive,clientAimActive;
+    private int clientAimX,clientAimY,clientAimZ;
     private int traceSequence,traceLifetime,traceX,traceY,traceZ;
     private int clientTraceSequence,clientTraceTicks,clientTraceX,clientTraceY,clientTraceZ;
     public int getClientTraceTicks(){return clientTraceTicks;}
-    public boolean hasClientAim(){return clientTraceSequence!=0;}
+    public boolean hasClientAim(){return clientAimActive || clientTraceSequence!=0;}
+    public boolean isClientTracking(){return clientAimActive;}
+    public double getClientAimX(){return (clientAimActive?clientAimX:clientTraceX)/256.0;}
+    public double getClientAimY(){return (clientAimActive?clientAimY:clientTraceY)/256.0;}
+    public double getClientAimZ(){return (clientAimActive?clientAimZ:clientTraceZ)/256.0;}
     @Override public AxisAlignedBB getRenderBoundingBox(){return AxisAlignedBB.getBoundingBox(xCoord-1,yCoord-1,zCoord-1,xCoord+2,yCoord+2,zCoord+2);}
     public double getClientTraceX(){return clientTraceX/256.0;}
     public double getClientTraceY(){return clientTraceY/256.0;}
     public double getClientTraceZ(){return clientTraceZ/256.0;}
+    private void updateAim(EntityLivingBase target)
+    {
+        boolean active=target!=null;int x=0,y=0,z=0;
+        if(active){x=(int)Math.round((target.posX-(xCoord+.5))*256);y=(int)Math.round((target.posY+target.height*.5-(yCoord+.5))*256);z=(int)Math.round((target.posZ-(zCoord+.5))*256);}
+        if(aimActive!=active || (active && (x!=aimX || y!=aimY || z!=aimZ)))
+        {
+            aimActive=active;aimX=x;aimY=y;aimZ=z;
+            if(worldObj!=null && !worldObj.isRemote && worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this)
+                worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
+        }
+    }
+    private void cancelCharge(){chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;updateAim(null);}
+    private boolean chargeInventoryUnchanged()
+    {return ItemStack.areItemStacksEqual(chargingAmmo,inventory[0]) && ItemStack.areItemStacksEqual(chargingCasings,inventory[1]);}
     private void recordTrace(double tx,double ty,double tz)
     {
         traceX=(int)Math.round((tx-(xCoord+.5))*256);
@@ -51,7 +74,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(++traceSequence==0)traceSequence=1;
         traceLifetime=5;worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
     }
-    public void setOwner(EntityPlayer player){if(firing || player==null)return;owner.setRealPlayer(player);markDirty();}
+    public void setOwner(EntityPlayer player){if(firing || player==null)return;owner.setRealPlayer(player);cancelCharge();markDirty();}
     /** Access for the prototype GUI. Never trust client-side authorization on the server. */
     public boolean canAccessGui(EntityPlayer player)
     {
@@ -64,6 +87,10 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         catch (RuntimeException failure) { return false; }
         finally { firing=false; }
     }
+    public int getGuiCharge(){return chargeTicks;}
+    public int getGuiCooldown(){return cooldownTicks;}
+    public void setClientGuiCharge(int value){if(worldObj!=null && worldObj.isRemote)chargeTicks=Math.max(0,Math.min(CHARGE_TICKS,value));}
+    public void setClientGuiCooldown(int value){if(worldObj!=null && worldObj.isRemote)cooldownTicks=Math.max(0,Math.min(COOLDOWN_TICKS,value));}
     public int getGuiEnergy(){return energy.getEnergyStored();}
     public void setClientGuiEnergy(int value){if(worldObj!=null && worldObj.isRemote)energy.setEnergyStored(Math.max(0,Math.min(16000,value)));}
     public void setClientGuiFlags(int flags)
@@ -130,7 +157,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public boolean toggleRange(EntityPlayer player)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;shortRange=!shortRange;markDirty();return true;}
+        try{if(!canManage(player))return false;shortRange=!shortRange;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
     private int range(){return shortRange ? 8 : RANGE;}
@@ -147,13 +174,13 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public boolean toggleEnabled(EntityPlayer player)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;enabled=!enabled;markDirty();return true;}
+        try{if(!canManage(player))return false;enabled=!enabled;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
     public boolean toggleExport(EntityPlayer player)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;export=!export;markDirty();return true;}
+        try{if(!canManage(player))return false;export=!export;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
     /** Manual ammunition exchange. All debits precede writes to the other inventory. */
@@ -238,7 +265,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private boolean validTarget(EntityLivingBase target)
     {
         if(worldObj==null || worldObj.isRemote || !enabled || export || !owner.hasOwner() || target==null
-                || !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.worldObj!=worldObj || !nameAllowed(target)
+                || !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.getHealth()<=0 || target.worldObj!=worldObj || worldObj.getEntityByID(target.getEntityId())!=target || !nameAllowed(target)
                 || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
                 || !isPowered()) return false;
         net.minecraft.world.World shotWorld=worldObj;
@@ -265,7 +292,8 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 && target.worldObj==worldObj && !target.isDead && target.posX==tx && target.posY+target.height*.5==ty
                 && target.posZ==tz && enabled && !export && worldObj.blockExists(xCoord,yCoord,zCoord)
                 && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered() && nameAllowed(target)
-                && target.worldObj==worldObj && !target.isDead && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz
+                && target.worldObj==worldObj && !target.isDead && target.getHealth()>0 && worldObj.getEntityByID(target.getEntityId())==target
+                && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz
                 && worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && enabled && !export && isPowered();
     }
     /** Other collidable entities block a shot, but are never themselves damaged by this check. */
@@ -323,53 +351,63 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     {
         if(worldObj==null)return;
         if(worldObj.isRemote){if(clientTraceTicks>0)clientTraceTicks--;return;}
+        if(firing)return;
         if(traceLifetime>0)traceLifetime--;
-        if(!firing && autoOutput && worldObj.getTotalWorldTime()%20==((xCoord^zCoord)&15))pushCasings();
-        if(firing || !enabled || export || !owner.hasOwner()
-                || energy.getEnergyStored()<COST || !ammoReady() || !chunksLoaded()
-                || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
-                || !isPowered()
-                || worldObj.getTotalWorldTime()%20!=((xCoord^zCoord)&15))return;
-        int r=range();
-        AxisAlignedBB box=AxisAlignedBB.getBoundingBox(xCoord+.5-r,yCoord+.5-r,zCoord+.5-r,
-                xCoord+.5+r,yCoord+.5+r,zCoord+.5+r);
+        if(autoOutput && worldObj.getTotalWorldTime()%20==((xCoord^zCoord)&15))pushCasings();
+        if(cooldownTicks>0)cooldownTicks--;
         firing=true;
         try
         {
-            List<?> candidates=worldObj.getEntitiesWithinAABB(EntityLivingBase.class,box);
-            EntityLivingBase best=null;double bestDistance=Double.POSITIVE_INFINITY;int scanned=0;
-            for(Object candidate:candidates)
+            if(!enabled || export || !owner.hasOwner() || energy.getEnergyStored()<COST || !ammoReady() || !chunksLoaded()
+                    || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this || !isPowered())
+            {cancelCharge();return;}
+            if(cooldownTicks>0){cancelCharge();return;}
+            if(chargingTarget==null)
             {
-                if(++scanned>64)break;
-                if(!(candidate instanceof EntityLivingBase))continue;
-                EntityLivingBase living=(EntityLivingBase)candidate;
-                if(!validTarget(living))continue;
-                double dx=living.posX-(xCoord+.5),dy=living.posY+living.height*.5-(yCoord+.5),dz=living.posZ-(zCoord+.5);
-                double distance=dx*dx+dy*dy+dz*dz;
-                if(distance<bestDistance){best=living;bestDistance=distance;}
+                if(worldObj.getTotalWorldTime()%20!=((xCoord^zCoord)&15))return;
+                int r=range();AxisAlignedBB box=AxisAlignedBB.getBoundingBox(xCoord+.5-r,yCoord+.5-r,zCoord+.5-r,
+                        xCoord+.5+r,yCoord+.5+r,zCoord+.5+r);
+                List<?> candidates=worldObj.getEntitiesWithinAABB(EntityLivingBase.class,box);
+                if(candidates==null)return;
+                EntityLivingBase best=null;double bestDistance=Double.POSITIVE_INFINITY;int scanned=0;
+                for(Object candidate:candidates)
+                {
+                    if(++scanned>64)break;
+                    if(!(candidate instanceof EntityLivingBase))continue;
+                    EntityLivingBase living=(EntityLivingBase)candidate;
+                    if(!validTarget(living))continue;
+                    double dx=living.posX-(xCoord+.5),dy=living.posY+living.height*.5-(yCoord+.5),dz=living.posZ-(zCoord+.5);
+                    double distance=dx*dx+dy*dy+dz*dz;
+                    if(distance<bestDistance){best=living;bestDistance=distance;}
+                }
+                if(best==null)return;
+                chargingTarget=best;chargeTicks=0;chargingAmmo=inventory[0].copy();chargingCasings=inventory[1]==null?null:inventory[1].copy();
             }
-            if(best==null || !chunksLoaded() || !validTarget(best) || !ammoReady() || energy.getEnergyStored()<COST)return;
+            EntityLivingBase target=chargingTarget;
+            if(!chunksLoaded() || !validTarget(target) || !ammoReady() || !chargeInventoryUnchanged() || energy.getEnergyStored()<COST)
+            {cancelCharge();return;}
+            updateAim(target);
+            if(++chargeTicks<CHARGE_TICKS)return;
+            if(!chunksLoaded() || !validTarget(target) || !ammoReady() || !chargeInventoryUnchanged() || energy.getEnergyStored()<COST)
+            {cancelCharge();return;}
             int ammunition=inventory[0].getItemDamage();
-            if(energy.extractEnergy(COST,false)!=COST){markDirty();return;}
+            if(energy.extractEnergy(COST,false)!=COST){markDirty();cancelCharge();return;}
             if(--inventory[0].stackSize==0)inventory[0]=null;
             if(inventory[1]==null)inventory[1]=new ItemStack(IEContent.itemBullet,1,0);else inventory[1].stackSize++;
-            markDirty();
-            // Permission hooks and world state can change; never refund an uncertain shot.
-            if(chunksLoaded() && validTarget(best))
+            markDirty();cooldownTicks=COOLDOWN_TICKS;
+            if(chunksLoaded() && validTarget(target))
             {
-                double tx=best.posX,ty=best.posY+best.height*.5,tz=best.posZ;
+                double tx=target.posX,ty=target.posY+target.height*.5,tz=target.posZ;
                 net.minecraft.world.World shotWorld=worldObj;int x=xCoord,y=yCoord,z=zCoord;
-                DamageSource damage=new GunDamage();
-                if(ammunition==3)damage.setDamageBypassesArmor();
-                best.attackEntityFrom(damage,4f);
+                DamageSource damage=new GunDamage();if(ammunition==3)damage.setDamageBypassesArmor();
+                target.attackEntityFrom(damage,4f);
                 if(worldObj==shotWorld && xCoord==x && yCoord==y && zCoord==z
                         && worldObj.blockExists(x,y,z) && worldObj.getTileEntity(x,y,z)==this)
-                {
-                    recordTrace(tx,ty,tz);
-                    shotWorld.playSoundEffect(x+.5,y+.5,z+.5,"immersiveengineering:revolverFire",1f,1f);
-                }
+                {recordTrace(tx,ty,tz);shotWorld.playSoundEffect(x+.5,y+.5,z+.5,"immersiveengineering:revolverFire",1f,1f);}
             }
+            cancelCharge();
         }
+        catch(RuntimeException failure){cancelCharge();}
         finally{firing=false;}
     }
     @Override public void readFromNBT(NBTTagCompound nbt)
@@ -384,9 +422,12 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(!desc){owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();
             int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
             for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name))targetNames.add(name);}
-            enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;}
-        else if(worldObj!=null && worldObj.isRemote && nbt.hasKey("gunTraceSequence"))
+            enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;cooldownTicks=0;aimActive=false;clientAimActive=false;}
+        else if(worldObj!=null && worldObj.isRemote)
         {
+            int ax=nbt.getInteger("gunAimX"),ay=nbt.getInteger("gunAimY"),az=nbt.getInteger("gunAimZ");
+            clientAimActive=nbt.getBoolean("gunAimActive") && ax>=-4096 && ax<=4096 && ay>=-4096 && ay<=4096 && az>=-4096 && az<=4096;
+            if(clientAimActive){clientAimX=ax;clientAimY=ay;clientAimZ=az;}
             int sequence=nbt.getInteger("gunTraceSequence"),x=nbt.getInteger("gunTraceX"),y=nbt.getInteger("gunTraceY"),z=nbt.getInteger("gunTraceZ");
             if(sequence!=0 && sequence!=clientTraceSequence && x>=-4096 && x<=4096 && y>=-4096 && y<=4096 && z>=-4096 && z<=4096)
             {clientTraceSequence=sequence;clientTraceX=x;clientTraceY=y;clientTraceZ=z;clientTraceTicks=5;}
@@ -396,7 +437,11 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     {
         energy.writeToNBT(nbt);
         if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));nbt.setBoolean("gunShortRange",shortRange);nbt.setBoolean("gunRedstoneInverted",redstoneInverted);nbt.setBoolean("gunWhitelist",whitelist);nbt.setBoolean("gunAutoOutput",autoOutput);nbt.setInteger("gunTargetCount",targetNames.size());for(int i=0;i<targetNames.size();i++)nbt.setString("gunTarget"+i,targetNames.get(i));}
-        else if(traceLifetime>0){nbt.setInteger("gunTraceSequence",traceSequence);nbt.setInteger("gunTraceX",traceX);nbt.setInteger("gunTraceY",traceY);nbt.setInteger("gunTraceZ",traceZ);}
+        else {
+            nbt.setBoolean("gunAimActive",aimActive);
+            if(aimActive){nbt.setInteger("gunAimX",aimX);nbt.setInteger("gunAimY",aimY);nbt.setInteger("gunAimZ",aimZ);}
+            if(traceLifetime>0){nbt.setInteger("gunTraceSequence",traceSequence);nbt.setInteger("gunTraceX",traceX);nbt.setInteger("gunTraceY",traceY);nbt.setInteger("gunTraceZ",traceZ);}
+        }
     }
     @Override public int getSizeInventory(){return 2;}
     @Override public ItemStack getStackInSlot(int i)

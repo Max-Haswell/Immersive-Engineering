@@ -1129,3 +1129,4 @@ gui.ImmersiveEngineering.gunTurretPrototype.redstone=Сменить редсто
 gui.ImmersiveEngineering.gunTurretPrototype.targets=Имена целей (ASCII)
 gui.ImmersiveEngineering.gunTurretPrototype.filter=Белый/чёрный список; изменение только при выключенной турели
 gui.ImmersiveEngineering.gunTurretPrototype.output=Включить выгрузку гильз в инвентарь снизу
+gui.ImmersiveEngineering.gunTurretPrototype.charge=Наведение (жёлтый) или перезарядка (синий)

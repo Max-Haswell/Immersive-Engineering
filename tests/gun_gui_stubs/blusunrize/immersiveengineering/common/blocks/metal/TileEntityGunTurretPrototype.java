@@ -13,6 +13,7 @@ public class TileEntityGunTurretPrototype {
  public boolean toggleWhitelist(EntityPlayer p,Object container){if(!canAccessGui(p)||enabled||p.openContainer!=container)return false;whitelist=!whitelist;return true;}
  public boolean editTargetName(EntityPlayer p,String name,boolean add,Object container){if(!canAccessGui(p)||enabled||p.openContainer!=container||name.length()==0)return false;if(add){names.add(name);return true;}return names.remove(name);}
  public boolean toggleAutoOutput(EntityPlayer p){return canAccessGui(p);}
+ public int charge,cooldown;public int getGuiCharge(){return charge;}public int getGuiCooldown(){return cooldown;}public void setClientGuiCharge(int n){charge=n;}public void setClientGuiCooldown(int n){cooldown=n;}
  public int getGuiEnergy(){return energy;}public int getGuiFlags(){return (enabled?1:0)|(export?2:0)|(range?4:0)|(inverted?8:0);}
  public void setClientGuiEnergy(int n){energy=n;}public void setClientGuiFlags(int n){enabled=(n&1)!=0;export=(n&2)!=0;range=(n&4)!=0;inverted=(n&8)!=0;}
 }

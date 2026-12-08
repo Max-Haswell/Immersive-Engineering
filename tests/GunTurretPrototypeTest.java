@@ -20,6 +20,7 @@ public class GunTurretPrototypeTest {
   public boolean isItemValidForSlot(int slot,ItemStack s){return true;}public int[] getAccessibleSlotsFromSide(int s){side=s;return new int[]{0};}
   public boolean canInsertItem(int i,ItemStack s,int side){return side==1;}public boolean canExtractItem(int i,ItemStack s,int side){return false;}
  }
+ static void cycle(TileEntityGunTurretPrototype tile){World w=tile.worldObj;int phase=(tile.xCoord^tile.zCoord)&15;while(w.time%20!=phase){tile.updateEntity();w.time++;}for(int n=0;n<5;n++){tile.updateEntity();w.time++;}}
  static void check(boolean value){if(!value)throw new AssertionError();}
  static class Monster extends EntityLivingBase implements IMob {}
  static class HostilePlayer extends EntityPlayer implements IMob {}
@@ -41,19 +42,19 @@ public class GunTurretPrototypeTest {
   ItemStack bullets=new ItemStack(IEContent.itemBullet,3,2);
   check(tile.isItemValidForSlot(0,bullets) && !tile.isItemValidForSlot(1,bullets));
   tile.setInventorySlotContents(0,bullets);check(tile.receiveEnergy(ForgeDirection.UP,256,false)==256);
-  check(tile.toggleEnabled(player));tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3); // no owner
-  tile.setOwner(player);world.blocked=true;tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3);
-  world.blocked=false;Protection.denyDamage=true;tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3);
-  Protection.denyDamage=false;world.loaded=false;tile.updateEntity();check(hostile.attacks==0);world.loaded=true;
-  world.powered=false;tile.updateEntity();check(hostile.attacks==0);world.powered=true;
-  victim.posZ=.33;tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3 && victim.attacks==0);victim.posZ=5;
-  passive.posZ=.44;tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3);passive.posZ=5;
+  check(tile.toggleEnabled(player));cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3); // no owner
+  tile.setOwner(player);world.blocked=true;cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3);
+  world.blocked=false;Protection.denyDamage=true;cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3);
+  Protection.denyDamage=false;world.loaded=false;cycle(tile);check(hostile.attacks==0);world.loaded=true;
+  world.powered=false;cycle(tile);check(hostile.attacks==0);world.powered=true;
+  victim.posZ=.33;cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3 && victim.attacks==0);victim.posZ=5;
+  passive.posZ=.44;cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3);passive.posZ=5;
   for(int i=0;i<257;i++){net.minecraft.entity.Entity e=new net.minecraft.entity.Entity();e.worldObj=world;e.posX=3;e.posZ=.2;e.collidable=false;world.entities.add(e);}
-  tile.updateEntity();check(hostile.attacks==0 && bullets.stackSize==3);
+  cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3);
   while(world.entities.size()>3)world.entities.remove(world.entities.size()-1);
   final Monster moving=hostile;
   Protection.hook=new Runnable(){public void run(){moving.posX=6;}};
-  tile.updateEntity();Protection.hook=null;check(hostile.attacks==0 && bullets.stackSize==3);hostile.posX=5;
+  cycle(tile);Protection.hook=null;check(hostile.attacks==0 && bullets.stackSize==3);hostile.posX=5;
   final boolean[] blocked={false};
   Protection.hook=new Runnable(){public void run(){
    check(!tile.toggleEnabled(player) && !tile.toggleExport(player) && tile.decrStackSize(0,1)==null);
@@ -63,7 +64,7 @@ public class GunTurretPrototypeTest {
    boolean a=false,b=false;try{tile.readCustomNBT(new NBTTagCompound(),false);}catch(IllegalStateException expected){a=true;}
    try{tile.readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){b=true;}check(a && b);blocked[0]=true;
   }};
-  tile.updateEntity();Protection.hook=null;
+  cycle(tile);Protection.hook=null;
   check(blocked[0] && hostile.attacks==1 && !hostile.bypass && hostile.damage==4 && victim.attacks==0 && passive.attacks==0);
   check(world.sounds==1 && "immersiveengineering:revolverFire".equals(world.lastSound));
   check(bullets.stackSize==2 && tile.getStackInSlot(1).stackSize==1 && tile.getEnergyStored(ForgeDirection.UP)==176);
@@ -78,16 +79,16 @@ public class GunTurretPrototypeTest {
   visual.readCustomNBT(invalidTrace,true);check(visual.getClientTraceTicks()==4);
   for(int i=0;i<4;i++)visual.updateEntity();check(visual.getClientTraceTicks()==0 && visual.hasClientAim());
   final int[] calls={0};
-  Protection.hook=new Runnable(){public void run(){if(++calls[0]==3)Protection.denyDamage=true;}};
-  tile.updateEntity();Protection.hook=null;Protection.denyDamage=false;
+  Protection.hook=new Runnable(){public void run(){if(++calls[0]==8)Protection.denyDamage=true;}};
+  cycle(tile);Protection.hook=null;Protection.denyDamage=false;
   check(hostile.attacks==1 && bullets.stackSize==1 && tile.getStackInSlot(1).stackSize==2 && tile.getEnergyStored(ForgeDirection.UP)==96 && world.sounds==1);
   check(!tile.canExtractItem(0,bullets,0) && tile.canExtractItem(1,tile.getStackInSlot(1),0));
-  tile.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,64,0));tile.updateEntity();check(hostile.attacks==1 && bullets.stackSize==1);
+  tile.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,64,0));cycle(tile);check(hostile.attacks==1 && bullets.stackSize==1);
   tile.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,1,0));
   NBTTagCompound saved=new NBTTagCompound();tile.writeCustomNBT(saved,false);
   TileEntityGunTurretPrototype restored=new TileEntityGunTurretPrototype();restored.worldObj=world;world.tile=restored;restored.readCustomNBT(saved,false);
   check(!restored.isEnabled() && !restored.isExport() && restored.getStackInSlot(0).stackSize==1 && restored.getStackInSlot(1).stackSize==1 && restored.getEnergyStored(ForgeDirection.UP)==96);
-  restored.updateEntity();check(hostile.attacks==1);
+  cycle(restored);check(hostile.attacks==1);
   check(restored.canExtractItem(0,restored.getStackInSlot(0),0));
   check(restored.toggleExport(player));check(restored.extractEnergy(ForgeDirection.DOWN,500,false)==96 && !restored.isEmptyForRemoval());
   restored.decrStackSize(0,64);restored.decrStackSize(1,64);check(restored.isEmptyForRemoval());
@@ -116,8 +117,8 @@ public class GunTurretPrototypeTest {
   ItemStack armorPiercing=new ItemStack(IEContent.itemBullet,2,3);check(ap.isItemValidForSlot(0,armorPiercing));
   armorPiercing.energy=1;check(!ap.isItemValidForSlot(0,armorPiercing));armorPiercing.energy=0;
   ap.setInventorySlotContents(0,armorPiercing);ap.receiveEnergy(ForgeDirection.UP,256,false);apWorld.powered=true;check(ap.toggleEnabled(apPlayer));
-  Protection.denyDamage=true;ap.updateEntity();check(apTarget.attacks==0 && armorPiercing.stackSize==2);Protection.denyDamage=false;
-  ap.updateEntity();check(apTarget.attacks==1 && apTarget.bypass && apTarget.damage==4 && armorPiercing.stackSize==1 && ap.getStackInSlot(1).stackSize==1 && ap.getGuiEnergy()==176);
+  Protection.denyDamage=true;cycle(ap);check(apTarget.attacks==0 && armorPiercing.stackSize==2);Protection.denyDamage=false;
+  cycle(ap);check(apTarget.attacks==1 && apTarget.bypass && apTarget.damage==4 && armorPiercing.stackSize==1 && ap.getStackInSlot(1).stackSize==1 && ap.getGuiEnergy()==176);
   // Optional casing delivery targets only the inventory below, with owner checks and reentrancy lock.
   World ow=new World();final TileEntityGunTurretPrototype outputGun=new TileEntityGunTurretPrototype();outputGun.worldObj=ow;outputGun.yCoord=10;ow.tile=outputGun;
   CasingTarget sink=new CasingTarget();sink.worldObj=ow;sink.yCoord=9;ow.below=sink;final EntityPlayer op=new EntityPlayer();op.worldObj=ow;outputGun.setOwner(op);
@@ -138,17 +139,17 @@ public class GunTurretPrototypeTest {
   filtered.setInventorySlotContents(0,new ItemStack(IEContent.itemBullet,4,2));filtered.receiveEnergy(ForgeDirection.UP,256,false);
   check(!filtered.editTargetName(fp," Zombie",true,gui) && !filtered.editTargetName(fp,"",true,gui));
   check(filtered.editTargetName(fp,"Zombie",true,gui) && !filtered.editTargetName(fp,"zombie",true,gui));
-  check(filtered.toggleEnabled(fp));filtered.updateEntity();check(named.attacks==0 && filtered.getGuiEnergy()==256);
+  check(filtered.toggleEnabled(fp));cycle(filtered);check(named.attacks==0 && filtered.getGuiEnergy()==256);
   check(!filtered.toggleWhitelist(fp,gui) && !filtered.editTargetName(fp,"Zombie",false,gui));
   check(filtered.toggleEnabled(fp) && filtered.toggleWhitelist(fp,gui));
   NBTTagCompound filterSave=new NBTTagCompound();filtered.writeCustomNBT(filterSave,false);
   TileEntityGunTurretPrototype loadedFilter=new TileEntityGunTurretPrototype();loadedFilter.worldObj=fw;fw.tile=loadedFilter;loadedFilter.readCustomNBT(filterSave,false);
   check(loadedFilter.isWhitelist() && loadedFilter.getTargetNames().length==1 && !loadedFilter.isEnabled());
-  check(loadedFilter.toggleEnabled(fp));loadedFilter.updateEntity();check(named.attacks==1 && loadedFilter.getGuiEnergy()==176);
+  check(loadedFilter.toggleEnabled(fp));cycle(loadedFilter);check(named.attacks==1 && loadedFilter.getGuiEnergy()==176);
   check(loadedFilter.toggleEnabled(fp));fp.openContainer=null;check(!loadedFilter.editTargetName(fp,"Zombie",false,gui));fp.openContainer=gui;
   Protection.interactHook=new Runnable(){public void run(){fp.openContainer=null;}};
   check(!loadedFilter.editTargetName(fp,"Zombie",false,gui));Protection.interactHook=null;fp.openContainer=gui;
-  check(loadedFilter.editTargetName(fp,"zombie",false,gui));check(loadedFilter.toggleEnabled(fp));loadedFilter.updateEntity();check(named.attacks==1);
+  check(loadedFilter.editTargetName(fp,"zombie",false,gui));check(loadedFilter.toggleEnabled(fp));cycle(loadedFilter);check(named.attacks==1);
   check(loadedFilter.toggleEnabled(fp));for(int i=0;i<8;i++)check(loadedFilter.editTargetName(fp,"mob"+i,true,gui));
   check(!loadedFilter.editTargetName(fp,"overflow",true,gui));
   NBTTagCompound corrupt=new NBTTagCompound();loadedFilter.writeCustomNBT(corrupt,false);corrupt.setInteger("gunTargetCount",999999);corrupt.setString("gunTarget0"," invalid");corrupt.setString("gunTarget1","mob2");
@@ -158,18 +159,18 @@ public class GunTurretPrototypeTest {
   EntityPlayer operator=new EntityPlayer();operator.worldObj=rw;ranged.setOwner(operator);Monster far=new Monster();far.worldObj=rw;far.posX=12;rw.entities.add(far);
   ranged.setInventorySlotContents(0,new ItemStack(IEContent.itemBullet,2,2));ranged.receiveEnergy(ForgeDirection.UP,256,false);
   Protection.deny=true;check(!ranged.toggleRange(operator));Protection.deny=false;
-  check(ranged.toggleRange(operator) && ranged.isShortRange() && ranged.toggleEnabled(operator));ranged.updateEntity();check(far.attacks==0 && ranged.getEnergyStored(ForgeDirection.UP)==256);
+  check(ranged.toggleRange(operator) && ranged.isShortRange() && ranged.toggleEnabled(operator));cycle(ranged);check(far.attacks==0 && ranged.getEnergyStored(ForgeDirection.UP)==256);
   NBTTagCompound rangeSave=new NBTTagCompound();ranged.writeCustomNBT(rangeSave,false);TileEntityGunTurretPrototype rangeReload=new TileEntityGunTurretPrototype();rangeReload.worldObj=rw;rw.tile=rangeReload;rangeReload.readCustomNBT(rangeSave,false);
-  check(rangeReload.isShortRange() && !rangeReload.isEnabled());check(rangeReload.toggleRange(operator) && !rangeReload.isShortRange() && rangeReload.toggleEnabled(operator));rangeReload.updateEntity();check(far.attacks==1 && rangeReload.getEnergyStored(ForgeDirection.UP)==176);
+  check(rangeReload.isShortRange() && !rangeReload.isEnabled());check(rangeReload.toggleRange(operator) && !rangeReload.isShortRange() && rangeReload.toggleEnabled(operator));cycle(rangeReload);check(far.attacks==1 && rangeReload.getEnergyStored(ForgeDirection.UP)==176);
   // Inversion requires a disarmed, authorized player and survives reload without arming.
   check(!rangeReload.toggleRedstoneInverted(operator));check(rangeReload.toggleEnabled(operator));
   Protection.deny=true;check(!rangeReload.toggleRedstoneInverted(operator));Protection.deny=false;
   check(rangeReload.toggleRedstoneInverted(operator) && rangeReload.isRedstoneInverted());
   NBTTagCompound invertedSave=new NBTTagCompound();rangeReload.writeCustomNBT(invertedSave,false);
   TileEntityGunTurretPrototype inverted=new TileEntityGunTurretPrototype();inverted.worldObj=rw;rw.tile=inverted;inverted.readCustomNBT(invertedSave,false);
-  check(inverted.isRedstoneInverted() && !inverted.isEnabled());inverted.updateEntity();check(far.attacks==1);
-  check(inverted.toggleEnabled(operator));rw.powered=true;inverted.updateEntity();check(far.attacks==1);
-  rw.powered=false;inverted.updateEntity();check(far.attacks==2 && inverted.getEnergyStored(ForgeDirection.UP)==96);
+  check(inverted.isRedstoneInverted() && !inverted.isEnabled());cycle(inverted);check(far.attacks==1);
+  check(inverted.toggleEnabled(operator));rw.powered=true;cycle(inverted);check(far.attacks==1);
+  rw.powered=false;cycle(inverted);check(far.attacks==2 && inverted.getEnergyStored(ForgeDirection.UP)==96);
 
 
  }

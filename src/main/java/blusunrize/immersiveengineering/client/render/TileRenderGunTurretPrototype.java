@@ -10,7 +10,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraftforge.client.model.obj.WavefrontObject;
 import org.lwjgl.opengl.GL11;
 
-/** Visual aim follows the most recent shot, without changing server targeting. */
+/** Visual aim follows the tracked target or most recent shot, without changing server targeting. */
 public final class TileRenderGunTurretPrototype extends TileEntitySpecialRenderer
 {
     private static final WavefrontObject MODEL=ClientUtils.getModel("immersiveengineering:models/gun_turret/gun_turret_prototype.obj");
@@ -35,7 +35,7 @@ public final class TileRenderGunTurretPrototype extends TileEntitySpecialRendere
                 GL11.glTranslatef(.51f, .48f, .68f);
                 if(turret.hasClientAim())
                 {
-                    double dx=turret.getClientTraceX(),dy=turret.getClientTraceY(),dz=turret.getClientTraceZ();
+                    double dx=turret.getClientAimX(),dy=turret.getClientAimY(),dz=turret.getClientAimZ();
                     GL11.glRotatef(TurretVisualAim.yaw(dx,dz),0,1,0);
                     GL11.glRotatef(TurretVisualAim.pitch(dx,dy,dz),1,0,0);
                 }

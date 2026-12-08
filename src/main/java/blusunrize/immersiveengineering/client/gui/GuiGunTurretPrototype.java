@@ -55,6 +55,9 @@ public final class GuiGunTurretPrototype extends GuiContainer
         drawRect(guiLeft+7,guiTop+25,guiLeft+169,guiTop+128,0xffc6c6c6);
         drawTexturedModalRect(guiLeft+43,guiTop+34,7,17,18,18);
         drawTexturedModalRect(guiLeft+79,guiTop+34,7,17,18,18);
+        ClientUtils.drawGradientRect(guiLeft+8,guiTop+53,guiLeft+108,guiTop+57,0xff555555,0xff555555);
+        if(tile.getGuiCharge()>0)ClientUtils.drawGradientRect(guiLeft+8,guiTop+53,guiLeft+8+20*tile.getGuiCharge(),guiTop+57,0xffedbf2d,0xffb67b16);
+        else if(tile.getGuiCooldown()>0)ClientUtils.drawGradientRect(guiLeft+8,guiTop+53,guiLeft+8+20*tile.getGuiCooldown(),guiTop+57,0xff7777aa,0xff444477);
     }
     @Override protected void drawGuiContainerForegroundLayer(int x,int y)
     {
@@ -73,6 +76,7 @@ public final class GuiGunTurretPrototype extends GuiContainer
             if(key!=null)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype."+key));}
         if(y>=guiTop+57 && y<guiTop+75 && x>=guiLeft+122 && x<guiLeft+167)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.filter"));
         if(y>=guiTop+31 && y<guiTop+49 && x>=guiLeft+8 && x<guiLeft+38)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.output"));
+        if(y>=guiTop+53 && y<guiTop+57 && x>=guiLeft+8 && x<guiLeft+108)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.charge"));
         if(!tip.isEmpty())ClientUtils.drawHoveringText(tip,x,y,fontRendererObj,guiLeft+xSize,-1);
     }
 }

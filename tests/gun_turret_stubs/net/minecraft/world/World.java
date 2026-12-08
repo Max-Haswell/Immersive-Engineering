@@ -6,6 +6,7 @@ import net.minecraft.util.AxisAlignedBB;
 public class World {
  public boolean isRemote,powered=true,loaded=true,blocked,air=true; public long time; public int queries, sounds; public String lastSound;
  public TileEntity tile, below; public final List<Entity> entities=new ArrayList<Entity>();
+ public Entity getEntityByID(int id){for(Entity e:entities)if(e.getEntityId()==id)return e;return null;}
  public int getActualHeight(){return 256;}
  public boolean isAirBlock(int x,int y,int z){return air;}
  public Object rayTraceBlocks(net.minecraft.util.Vec3 a,net.minecraft.util.Vec3 b){return blocked ? new Object() : null;}

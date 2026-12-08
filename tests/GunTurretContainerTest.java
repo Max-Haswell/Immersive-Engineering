@@ -20,6 +20,7 @@ public class GunTurretContainerTest {
   c.updateProgressBar(20,100);check(c.getDisplayTargetName(0).length()==32);c.updateProgressBar(20,6);
   final java.util.List<String> updates=new java.util.ArrayList<String>();net.minecraft.inventory.ICrafting crafter=new net.minecraft.inventory.ICrafting(){public void sendProgressBarUpdate(net.minecraft.inventory.Container cont,int id,int n){updates.add(id+":"+n);}};
   t.energy=100;c.addCraftingToCrafters(crafter);check(updates.contains("0:100") && updates.contains("1:14"));
+  c.updateProgressBar(2,3);c.updateProgressBar(3,4);check(t.charge==3 && t.cooldown==4);
   c.updateProgressBar(0,200);c.updateProgressBar(1,1);check(t.energy==200 && t.enabled && !t.export && !t.range && !t.inverted);
  }
 }

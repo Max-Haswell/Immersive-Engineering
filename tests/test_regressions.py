@@ -1167,7 +1167,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('GUIID_GunTurretPrototype', (root / 'common/CommonProxy.java').read_text())
         self.assertIn('GuiGunTurretPrototype', (root / 'client/ClientProxy.java').read_text())
         for lang in ('en_US','ru_RU'):
-            for key in ('title','power','energy','range','redstone','targets','filter','output'):
+            for key in ('title','power','energy','range','redstone','targets','filter','output','charge'):
                 self.assertIn('gui.ImmersiveEngineering.gunTurretPrototype.'+key+'=',(ROOT / ('src/main/resources/assets/immersiveengineering/lang/'+lang+'.lang')).read_text())
 
     def test_gun_turret_prototype(self):
@@ -1179,6 +1179,15 @@ class RegressionChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'GunTurretPrototypeTest'], check=True)
+
+    def test_gun_turret_charge_cycle(self):
+        root = ROOT / 'src/main/java'
+        stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
+        sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
+        sources += [METAL / 'MixerChargeItem.java', METAL / 'AutoWorkbenchItemOutput.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', METAL / 'TileEntityGunTurretPrototype.java', ROOT / 'tests/GunTurretCycleTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'GunTurretCycleTest'],check=True)
 
     def test_turret_visual_aim(self):
         source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java'

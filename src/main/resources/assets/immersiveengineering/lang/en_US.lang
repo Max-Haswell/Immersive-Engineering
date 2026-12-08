@@ -1129,3 +1129,4 @@ gui.ImmersiveEngineering.gunTurretPrototype.redstone=Toggle redstone mode while 
 gui.ImmersiveEngineering.gunTurretPrototype.targets=Target names (ASCII)
 gui.ImmersiveEngineering.gunTurretPrototype.filter=Switch allow/deny list; edit only while disabled
 gui.ImmersiveEngineering.gunTurretPrototype.output=Toggle casing export to inventory below
+gui.ImmersiveEngineering.gunTurretPrototype.charge=Target charge (yellow) or cooldown (blue)
