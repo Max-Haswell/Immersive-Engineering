@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 import java.util.List;
 import java.util.ArrayList;
 import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.entities.EntityTurretShot;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.blocks.turret.TurretTargetRules;
 import blusunrize.immersiveengineering.common.util.Utils;
@@ -66,14 +67,6 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private void cancelCharge(){chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;updateAim(null);}
     private boolean chargeInventoryUnchanged()
     {return ItemStack.areItemStacksEqual(chargingAmmo,inventory[0]) && ItemStack.areItemStacksEqual(chargingCasings,inventory[1]);}
-    private void recordTrace(double tx,double ty,double tz)
-    {
-        traceX=(int)Math.round((tx-(xCoord+.5))*256);
-        traceY=(int)Math.round((ty-(yCoord+.5))*256);
-        traceZ=(int)Math.round((tz-(zCoord+.5))*256);
-        if(++traceSequence==0)traceSequence=1;
-        traceLifetime=5;worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
-    }
     public void setOwner(EntityPlayer player){if(firing || player==null)return;owner.setRealPlayer(player);cancelCharge();markDirty();}
     /** Access for the prototype GUI. Never trust client-side authorization on the server. */
     public boolean canAccessGui(EntityPlayer player)
@@ -312,6 +305,21 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         }
         return true;
     }
+    /** A shot may only damage its bound target after rechecking the live owner and world. */
+    public boolean impactProjectile(EntityTurretShot shot,EntityLivingBase target,int ammunition,double tx,double ty,double tz)
+    {
+        if(firing || shot==null || target==null || (ammunition!=2 && ammunition!=3) || !shot.isBoundTo(this,target,ammunition))return false;
+        firing=true;
+        try
+        {
+            if(!chunksLoaded() || !validTarget(target) || !shot.isBoundTo(this,target,ammunition)
+                    || target.posX!=tx || target.posY!=ty || target.posZ!=tz)return false;
+            DamageSource damage=new GunDamage();if(ammunition==3)damage.setDamageBypassesArmor();
+            return target.attackEntityFrom(damage,4f);
+        }
+        catch(RuntimeException failure){return false;}
+        finally{firing=false;}
+    }
     /** Bounded casing export to the inventory below, never a world item drop. */
     private void pushCasings()
     {
@@ -397,13 +405,11 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
             markDirty();cooldownTicks=COOLDOWN_TICKS;
             if(chunksLoaded() && validTarget(target))
             {
-                double tx=target.posX,ty=target.posY+target.height*.5,tz=target.posZ;
                 net.minecraft.world.World shotWorld=worldObj;int x=xCoord,y=yCoord,z=zCoord;
-                DamageSource damage=new GunDamage();if(ammunition==3)damage.setDamageBypassesArmor();
-                target.attackEntityFrom(damage,4f);
+                EntityTurretShot shot=new EntityTurretShot(shotWorld,this,target,ammunition);
                 if(worldObj==shotWorld && xCoord==x && yCoord==y && zCoord==z
-                        && worldObj.blockExists(x,y,z) && worldObj.getTileEntity(x,y,z)==this)
-                {recordTrace(tx,ty,tz);shotWorld.playSoundEffect(x+.5,y+.5,z+.5,"immersiveengineering:revolverFire",1f,1f);}
+                        && worldObj.blockExists(x,y,z) && worldObj.getTileEntity(x,y,z)==this && shotWorld.spawnEntityInWorld(shot))
+                {shotWorld.playSoundEffect(x+.5,y+.5,z+.5,"immersiveengineering:revolverFire",1f,1f);}
             }
             cancelCharge();
         }

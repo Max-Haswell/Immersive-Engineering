@@ -1,1 +1,1 @@
-package net.minecraft.util; public class MovingObjectPosition {}
+package net.minecraft.util; public class MovingObjectPosition { public Vec3 hitVec; public MovingObjectPosition(){hitVec=Vec3.createVectorHelper(0,0,0);} public MovingObjectPosition(Vec3 v){hitVec=v;} }

@@ -20,7 +20,7 @@ public class GunTurretPrototypeTest {
   public boolean isItemValidForSlot(int slot,ItemStack s){return true;}public int[] getAccessibleSlotsFromSide(int s){side=s;return new int[]{0};}
   public boolean canInsertItem(int i,ItemStack s,int side){return side==1;}public boolean canExtractItem(int i,ItemStack s,int side){return false;}
  }
- static void cycle(TileEntityGunTurretPrototype tile){World w=tile.worldObj;int phase=(tile.xCoord^tile.zCoord)&15;while(w.time%20!=phase){tile.updateEntity();w.time++;}for(int n=0;n<5;n++){tile.updateEntity();w.time++;}}
+ static void cycle(TileEntityGunTurretPrototype tile){World w=tile.worldObj;int phase=(tile.xCoord^tile.zCoord)&15;while(w.time%20!=phase){tile.updateEntity();w.time++;}for(int n=0;n<5;n++){tile.updateEntity();w.time++;}w.tickShots();}
  static void check(boolean value){if(!value)throw new AssertionError();}
  static class Monster extends EntityLivingBase implements IMob {}
  static class HostilePlayer extends EntityPlayer implements IMob {}
@@ -68,7 +68,7 @@ public class GunTurretPrototypeTest {
   check(blocked[0] && hostile.attacks==1 && !hostile.bypass && hostile.damage==4 && victim.attacks==0 && passive.attacks==0);
   check(world.sounds==1 && "immersiveengineering:revolverFire".equals(world.lastSound));
   check(bullets.stackSize==2 && tile.getStackInSlot(1).stackSize==1 && tile.getEnergyStored(ForgeDirection.UP)==176);
-  NBTTagCompound trace=new NBTTagCompound();tile.writeCustomNBT(trace,true);check(trace.getInteger("gunTraceSequence")!=0);
+  NBTTagCompound trace=new NBTTagCompound();trace.setInteger("gunTraceSequence",1);trace.setInteger("gunTraceX",1152);
   World client=new World();client.isRemote=true;TileEntityGunTurretPrototype visual=new TileEntityGunTurretPrototype();visual.worldObj=client;
   client.tile=visual;EntityPlayer cp=new EntityPlayer();cp.worldObj=client;check(visual.canAccessGui(cp));
   visual.setClientGuiEnergy(50000);visual.setClientGuiFlags(15);check(visual.getGuiEnergy()==16000 && visual.getGuiFlags()==15);

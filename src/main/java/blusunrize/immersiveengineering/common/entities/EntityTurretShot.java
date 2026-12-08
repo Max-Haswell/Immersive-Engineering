@@ -1,0 +1,115 @@
+package blusunrize.immersiveengineering.common.entities;
+
+import java.util.List;
+import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityLivingBase;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.MathHelper;
+import net.minecraft.util.MovingObjectPosition;
+import net.minecraft.util.Vec3;
+import net.minecraft.world.World;
+
+/** Short-lived, non-persistent projectile bound to the live prototype and its selected target. */
+public final class EntityTurretShot extends Entity
+{
+    private TileEntityGunTurretPrototype source;
+    private EntityLivingBase target;
+    private int ammunition,age,sourceX,sourceY,sourceZ;
+    private boolean processing,impacting;
+    public EntityTurretShot(World world){super(world);setSize(.125f,.125f);}
+    public EntityTurretShot(World world,TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition)
+    {
+        this(world);this.source=source;this.target=target;this.ammunition=ammunition;sourceX=source.xCoord;sourceY=source.yCoord;sourceZ=source.zCoord;
+        double ox=source.xCoord+.5,oy=source.yCoord+.5,oz=source.zCoord+.5;
+        double dx=target.posX-ox,dy=target.posY+target.height*.5-oy,dz=target.posZ-oz;
+        double max=Math.max(Math.abs(dx),Math.max(Math.abs(dy),Math.abs(dz))),length=Math.sqrt(dx*dx+dy*dy+dz*dz);
+        if(max<=.501 || !finite(length) || length<=0)return;
+        double step=.501/max;setPosition(ox+dx*step,oy+dy*step,oz+dz*step);
+        motionX=dx/length;motionY=dy/length;motionZ=dz/length;
+        rotationYaw=(float)(Math.atan2(motionX,motionZ)*180/Math.PI);
+        rotationPitch=(float)(Math.atan2(motionY,Math.sqrt(motionX*motionX+motionZ*motionZ))*180/Math.PI);
+    }
+    private static boolean finite(double v){return !Double.isNaN(v) && !Double.isInfinite(v);}
+    @Override protected void entityInit(){}
+    @Override protected void readEntityFromNBT(NBTTagCompound nbt){source=null;target=null;}
+    @Override protected void writeEntityToNBT(NBTTagCompound nbt){}
+    @Override public boolean canBeCollidedWith(){return false;}
+    public boolean isBoundTo(TileEntityGunTurretPrototype source,EntityLivingBase target,int ammunition)
+    {return !isDead && impacting && this.ammunition==ammunition && this.source==source && this.target==target && worldObj!=null
+            && source.getWorldObj()==worldObj && source.xCoord==sourceX && source.yCoord==sourceY && source.zCoord==sourceZ;}
+    /** Check all columns touched by a one-block step without causing chunk loads. */
+    private boolean loaded(Vec3 a,Vec3 b)
+    {
+        int x0=MathHelper.floor_double(Math.min(a.xCoord,b.xCoord)-.0625),x1=MathHelper.floor_double(Math.max(a.xCoord,b.xCoord)+.0625);
+        int y0=MathHelper.floor_double(Math.min(a.yCoord,b.yCoord)-.0625),y1=MathHelper.floor_double(Math.max(a.yCoord,b.yCoord)+.0625);
+        int z0=MathHelper.floor_double(Math.min(a.zCoord,b.zCoord)-.0625),z1=MathHelper.floor_double(Math.max(a.zCoord,b.zCoord)+.0625);
+        if(y0<0 || y1>=worldObj.getActualHeight() || (long)x1-x0>2 || (long)y1-y0>2 || (long)z1-z0>2)return false;
+        for(int x=x0;;x++){for(int y=y0;;y++){for(int z=z0;;z++){if(!worldObj.blockExists(x,y,z))return false;if(z==z1)break;}if(y==y1)break;}if(x==x1)break;}
+        return true;
+    }
+    @Override public void onUpdate()
+    {
+        if(processing || isDead)return;
+        processing=true;
+        try
+        {
+            super.onUpdate();
+            if(worldObj==null || isDead)return;
+            if(worldObj.isRemote){setPosition(posX+motionX,posY+motionY,posZ+motionZ);return;}
+            updateServer();
+        }
+        catch(RuntimeException failure){setDead();}
+        finally{processing=false;}
+    }
+    private void updateServer()
+    {
+        if(++age>24 || source==null || target==null || target.isDead || target.worldObj!=worldObj
+                || worldObj.getEntityByID(target.getEntityId())!=target || source.getWorldObj()!=worldObj
+                || source.xCoord!=sourceX || source.yCoord!=sourceY || source.zCoord!=sourceZ
+                || !worldObj.blockExists(source.xCoord,source.yCoord,source.zCoord)
+                || worldObj.getTileEntity(source.xCoord,source.yCoord,source.zCoord)!=source
+                || !finite(posX) || !finite(posY) || !finite(posZ) || !finite(motionX) || !finite(motionY) || !finite(motionZ)
+                || Math.abs(motionX)>1 || Math.abs(motionY)>1 || Math.abs(motionZ)>1
+                || motionX*motionX+motionY*motionY+motionZ*motionZ<.99
+                || motionX*motionX+motionY*motionY+motionZ*motionZ>1.01)
+        {setDead();return;}
+        Vec3 start=Vec3.createVectorHelper(posX,posY,posZ),end=Vec3.createVectorHelper(posX+motionX,posY+motionY,posZ+motionZ);
+        if(!loaded(start,end)){setDead();return;}
+        MovingObjectPosition block=worldObj.rayTraceBlocks(start,end);
+        if(block!=null && block.hitVec==null){setDead();return;}
+        double closest=block==null?Double.POSITIVE_INFINITY:start.distanceTo(block.hitVec);
+        AxisAlignedBB bounds=AxisAlignedBB.getBoundingBox(Math.min(start.xCoord,end.xCoord),Math.min(start.yCoord,end.yCoord),Math.min(start.zCoord,end.zCoord),
+                Math.max(start.xCoord,end.xCoord),Math.max(start.yCoord,end.yCoord),Math.max(start.zCoord,end.zCoord)).expand(.2,.2,.2);
+        List<?> entities=worldObj.getEntitiesWithinAABBExcludingEntity(this,bounds);
+        if(entities==null || entities.size()>256){setDead();return;}
+        Entity hit=null;double hitX=0,hitY=0,hitZ=0;
+        for(Object value:entities)
+        {
+            if(!(value instanceof Entity)){setDead();return;}
+            Entity candidate=(Entity)value;
+            double cx=candidate.posX,cy=candidate.posY,cz=candidate.posZ;
+            if(candidate==this || candidate.isDead || !candidate.canBeCollidedWith())continue;
+            if(candidate.posX!=cx || candidate.posY!=cy || candidate.posZ!=cz){setDead();return;}
+            AxisAlignedBB box=candidate.boundingBox;if(box==null){setDead();return;}
+            box=box.expand(.0625,.0625,.0625);
+            MovingObjectPosition intersection=box.calculateIntercept(start,end);
+            if(intersection!=null && intersection.hitVec==null){setDead();return;}
+            double distance=box.isVecInside(start)?0:intersection==null?Double.POSITIVE_INFINITY:start.distanceTo(intersection.hitVec);
+            if(distance<closest || (distance==closest && hit==target && candidate!=target)){closest=distance;hit=candidate;hitX=cx;hitY=cy;hitZ=cz;}
+        }
+        if(hit!=null)
+        {
+            if(hit==target)
+            {
+                impacting=true;
+                try{source.impactProjectile(this,target,ammunition,hitX,hitY,hitZ);}
+                finally{impacting=false;}
+            }
+            setDead();return;
+        }
+        if(block!=null){setDead();return;}
+        setPosition(end.xCoord,end.yCoord,end.zCoord);
+    }
+}

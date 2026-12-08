@@ -536,6 +536,7 @@ public class IEContent
 		EntityRegistry.registerModEntity(EntityChemthrowerShot.class, "chemthrowerShot", 5, ImmersiveEngineering.instance, 64, 1, true);
 		EntityRegistry.registerModEntity(EntityRailgunShot.class, "railgunShot", 6, ImmersiveEngineering.instance, 64, 5, true);
 		EntityRegistry.registerModEntity(blusunrize.immersiveengineering.common.entities.EntityFluorescentTube.class, "fluorescentTube", 7, ImmersiveEngineering.instance, 64, 1, true);
+		EntityRegistry.registerModEntity(blusunrize.immersiveengineering.common.entities.EntityTurretShot.class, "turretShot", 8, ImmersiveEngineering.instance, 64, 1, true);
 		int villagerId = Config.getInt("villager_engineer");
 		VillagerRegistry.instance().registerVillagerId(villagerId);
 		if (Config.getBoolean("buildVillage"))
@@ -721,6 +722,7 @@ public class IEContent
 		IERecipes.postInitCrusherAndArcRecipes();
 		//Villager Trades
 		//These are done so late to account for Blueprints added by addons
+		EntityRegistry.registerModEntity(blusunrize.immersiveengineering.common.entities.EntityTurretShot.class, "turretShot", 8, ImmersiveEngineering.instance, 64, 1, true);
 		int villagerId = Config.getInt("villager_engineer");
 		IEVillagerTradeHandler.instance = new IEVillagerTradeHandler();
 		VillagerRegistry.instance().registerVillageTradeHandler(villagerId, IEVillagerTradeHandler.instance);

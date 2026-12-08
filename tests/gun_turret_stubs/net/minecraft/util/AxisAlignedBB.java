@@ -8,7 +8,7 @@ public class AxisAlignedBB {
   double[] start={p.xCoord,p.yCoord,p.zCoord},delta={q.xCoord-p.xCoord,q.yCoord-p.yCoord,q.zCoord-p.zCoord},lo={a,b,c},hi={d,e,f};double min=0,max=1;
   for(int i=0;i<3;i++){if(delta[i]==0){if(start[i]<lo[i]||start[i]>hi[i])return null;continue;}
    double t1=(lo[i]-start[i])/delta[i],t2=(hi[i]-start[i])/delta[i];if(t1>t2){double tmp=t1;t1=t2;t2=tmp;}min=Math.max(min,t1);max=Math.min(max,t2);if(min>max)return null;}
-  return new MovingObjectPosition();
+  return new MovingObjectPosition(Vec3.createVectorHelper(start[0]+min*delta[0],start[1]+min*delta[1],start[2]+min*delta[2]));
  }
  public boolean overlaps(AxisAlignedBB o){return d>o.a && a<o.d && e>o.b && b<o.e && f>o.c && c<o.f;}
 }

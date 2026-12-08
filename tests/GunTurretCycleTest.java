@@ -24,8 +24,8 @@ public class GunTurretCycleTest {
   World clientWorld=new World();clientWorld.isRemote=true;TileEntityGunTurretPrototype client=new TileEntityGunTurretPrototype();client.worldObj=clientWorld;client.readCustomNBT(aim,true);
   check(client.isClientTracking() && Math.abs(client.getClientAimX()-4.5)<.001 && client.getClientTraceTicks()==0);
   a.target.posX=6;a.tick();NBTTagCompound moved=new NBTTagCompound();a.gun.writeCustomNBT(moved,true);check(moved.getInteger("gunAimX")==1408);client.readCustomNBT(moved,true);check(Math.abs(client.getClientAimX()-5.5)<.001);
-  a.tick();a.tick();check(a.target.attacks==0 && a.gun.getGuiCharge()==4);a.tick();check(a.target.attacks==1 && a.gun.getGuiEnergy()==176 && a.gun.getGuiCooldown()==5 && a.gun.getStackInSlot(1).stackSize==1);
-  NBTTagCompound after=new NBTTagCompound();a.gun.writeCustomNBT(after,true);check(!after.getBoolean("gunAimActive") && after.getInteger("gunTraceSequence")!=0);client.readCustomNBT(after,true);check(!client.isClientTracking() && client.getClientTraceTicks()==5);
+  a.tick();a.tick();check(a.target.attacks==0 && a.gun.getGuiCharge()==4);a.tick();check(a.target.attacks==0);a.w.tickShots();check(a.target.attacks==1 && a.gun.getGuiEnergy()==176 && a.gun.getGuiCooldown()==5 && a.gun.getStackInSlot(1).stackSize==1);
+  NBTTagCompound after=new NBTTagCompound();a.gun.writeCustomNBT(after,true);check(!after.getBoolean("gunAimActive") && after.getInteger("gunTraceSequence")==0);client.readCustomNBT(after,true);check(!client.isClientTracking() && client.getClientTraceTicks()==0);
   NBTTagCompound bad=new NBTTagCompound();bad.setBoolean("gunAimActive",true);bad.setInteger("gunAimX",5000);client.readCustomNBT(bad,true);check(!client.isClientTracking());
   a.w.time=20;a.tick();check(a.target.attacks==1 && a.gun.getGuiCooldown()==4 && a.gun.getGuiCharge()==0);
   Setup rearm=new Setup();rearm.first();check(rearm.gun.toggleEnabled(rearm.player) && rearm.gun.toggleEnabled(rearm.player));rearm.tick();rearm.unchanged();

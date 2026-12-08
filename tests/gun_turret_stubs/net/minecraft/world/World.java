@@ -9,7 +9,9 @@ public class World {
  public Entity getEntityByID(int id){for(Entity e:entities)if(e.getEntityId()==id)return e;return null;}
  public int getActualHeight(){return 256;}
  public boolean isAirBlock(int x,int y,int z){return air;}
- public Object rayTraceBlocks(net.minecraft.util.Vec3 a,net.minecraft.util.Vec3 b){return blocked ? new Object() : null;}
+ public net.minecraft.util.MovingObjectPosition rayTraceBlocks(net.minecraft.util.Vec3 a,net.minecraft.util.Vec3 b){return blocked ? new net.minecraft.util.MovingObjectPosition(a) : null;}
+ public boolean spawnEntityInWorld(Entity e){entities.add(e);return true;}
+ public void tickShots(){for(int i=0;i<24;i++){for(Entity e:new ArrayList<Entity>(entities))if(e.getClass().getSimpleName().equals("EntityTurretShot") && !e.isDead)e.onUpdate();}for(java.util.Iterator<Entity> it=entities.iterator();it.hasNext();)if(it.next().isDead)it.remove();}
  public boolean blockExists(int x,int y,int z){return loaded;}
  public TileEntity getTileEntity(int x,int y,int z){return tile!=null && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z ? tile : below!=null && below.xCoord==x && below.yCoord==y && below.zCoord==z ? below : null;}
  public boolean isBlockIndirectlyGettingPowered(int x,int y,int z){return powered;}
