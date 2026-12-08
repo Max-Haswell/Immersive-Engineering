@@ -15,8 +15,10 @@ public final class ContainerGunTurretPrototype extends Container
     private int lastEnergy=-1,lastFlags=-1,lastCharge=-1,lastCooldown=-1;
     private String[] lastNames=null;
     private final StringBuilder input=new StringBuilder();
-    private final char[][] displayNames=new char[8][32];
-    private final int[] displayLengths=new int[8];
+    private boolean unicodeInput;
+    private int pendingNibble,pendingCount;
+    private final char[][] displayNames=new char[16][32];
+    private final int[] displayLengths=new int[16];
     public ContainerGunTurretPrototype(InventoryPlayer player,final TileEntityGunTurretPrototype tile)
     {
         this.tile=tile;
@@ -46,30 +48,36 @@ public final class ContainerGunTurretPrototype extends Container
         switch(button){case 0:return tile.toggleEnabled(player);case 1:return tile.toggleExport(player);
             case 2:return tile.toggleRange(player);case 3:return tile.toggleRedstoneInverted(player);
             case 4:return tile.toggleWhitelist(player,this);case 7:return tile.toggleAutoOutput(player);default:break;}
-        // The text protocol is bounded and scoped to the open container; no world-coordinate packet.
-        if(!canChange(player))return false;
-        if(button==20){input.setLength(0);return true;}
-        if(button>=32 && button<=126)
-        {if(input.length()>=32)return false;input.append((char)button);return true;}
+        // Button values are bytes on the wire. Unicode uses four bounded nibbles per UTF-16 unit.
+        if(!canChange(player)){input.setLength(0);pendingCount=0;return false;}
+        if(button==20 || button==23){input.setLength(0);pendingCount=0;pendingNibble=0;unicodeInput=button==23;return true;}
         if(button==21 || button==22)
-        {String name=input.toString();input.setLength(0);return tile.editTargetName(player,name,button==21,this);}
-        return false;
+        {
+            if(pendingCount!=0){input.setLength(0);pendingCount=0;return false;}
+            String name=input.toString();input.setLength(0);return tile.editTargetName(player,name,button==21,this);
+        }
+        if(unicodeInput && button>=32 && button<=47)
+        {
+            if(input.length()>=32)return false;
+            pendingNibble=(pendingNibble<<4)|(button-32);
+            if(++pendingCount==4){input.append((char)pendingNibble);pendingCount=0;pendingNibble=0;}
+            return true;
+        }
+        if(!unicodeInput && button>=32 && button<=126)
+        {if(input.length()>=32)return false;input.append((char)button);return true;}
+        input.setLength(0);pendingCount=0;return false;
     }
     private void sendNames(ICrafting crafter,String[] names)
     {
-        for(int slot=0;slot<8;slot++)
+        for(int slot=0;slot<16;slot++)
         {
             String name=slot<names.length ? names[slot] : "";
-            crafter.sendProgressBarUpdate(this,20+slot*17,name.length());
-            for(int i=0;i<16;i++)
-            {
-                int a=i*2<name.length()?name.charAt(i*2):0,b=i*2+1<name.length()?name.charAt(i*2+1):0;
-                crafter.sendProgressBarUpdate(this,21+slot*17+i,(a<<7)|b);
-            }
+            crafter.sendProgressBarUpdate(this,20+slot*33,name.length());
+            for(int i=0;i<name.length();i++)crafter.sendProgressBarUpdate(this,21+slot*33+i,name.charAt(i));
         }
     }
     public String getDisplayTargetName(int slot)
-    {return slot<0 || slot>=8 ? "" : new String(displayNames[slot],0,displayLengths[slot]);}
+    {return slot<0 || slot>=16 ? "" : new String(displayNames[slot],0,displayLengths[slot]);}
     @Override public void addCraftingToCrafters(ICrafting crafter)
     {super.addCraftingToCrafters(crafter);crafter.sendProgressBarUpdate(this,0,tile.getGuiEnergy());crafter.sendProgressBarUpdate(this,1,tile.getGuiFlags());crafter.sendProgressBarUpdate(this,2,tile.getGuiCharge());crafter.sendProgressBarUpdate(this,3,tile.getGuiCooldown());sendNames(crafter,tile.getTargetNames());}
     @Override public void detectAndSendChanges()
@@ -83,11 +91,11 @@ public final class ContainerGunTurretPrototype extends Container
     {
         if(id==0)tile.setClientGuiEnergy(value);else if(id==1)tile.setClientGuiFlags(value);
         else if(id==2)tile.setClientGuiCharge(value);else if(id==3)tile.setClientGuiCooldown(value);
-        else if(id>=20 && id<20+8*17)
+        else if(id>=20 && id<20+16*33)
         {
-            int slot=(id-20)/17,field=(id-20)%17;
+            int slot=(id-20)/33,field=(id-20)%33;
             if(field==0)displayLengths[slot]=Math.max(0,Math.min(32,value));
-            else {int i=(field-1)*2;displayNames[slot][i]=(char)((value>>7)&127);displayNames[slot][i+1]=(char)(value&127);}
+            else displayNames[slot][field-1]=(char)(value&65535);
         }
     }
 }

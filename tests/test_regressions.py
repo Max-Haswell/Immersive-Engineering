@@ -1167,7 +1167,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('GUIID_GunTurretPrototype', (root / 'common/CommonProxy.java').read_text())
         self.assertIn('GuiGunTurretPrototype', (root / 'client/ClientProxy.java').read_text())
         for lang in ('en_US','ru_RU'):
-            for key in ('title','power','energy','range','redstone','targets','filter','output','charge'):
+            for key in ('title','power','energy','range','redstone','targets','filter','output','charge','page','select','nameHelp'):
                 self.assertIn('gui.ImmersiveEngineering.gunTurretPrototype.'+key+'=',(ROOT / ('src/main/resources/assets/immersiveengineering/lang/'+lang+'.lang')).read_text())
 
     def test_gun_turret_prototype(self):

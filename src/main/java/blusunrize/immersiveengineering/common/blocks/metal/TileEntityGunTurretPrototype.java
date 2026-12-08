@@ -35,7 +35,8 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private ItemStack[] inventory=new ItemStack[2];
     private boolean enabled,export,firing,shortRange,redstoneInverted,whitelist,autoOutput;
     private final List<String> targetNames=new ArrayList<String>();
-    public static final int MAX_TARGET_NAMES=8, MAX_TARGET_NAME_LENGTH=32;
+    private final List<Boolean> targetIds=new ArrayList<Boolean>();
+    public static final int MAX_TARGET_NAMES=16, MAX_TARGET_NAME_LENGTH=32;
     private EntityLivingBase chargingTarget;
     private ItemStack chargingAmmo,chargingCasings;
     private int chargeTicks,cooldownTicks,aimX,aimY,aimZ;
@@ -107,8 +108,18 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public String[] getTargetNames(){return targetNames.toArray(new String[targetNames.size()]);}
     private static boolean validTargetName(String name)
     {
-        if(name==null || name.length()==0 || name.length()>MAX_TARGET_NAME_LENGTH || !name.equals(name.trim()))return false;
-        for(int i=0;i<name.length();i++)if(name.charAt(i)<32 || name.charAt(i)>126)return false;
+        if(name==null || name.length()==0 || name.length()>MAX_TARGET_NAME_LENGTH)return false;
+        int first=name.codePointAt(0),last=name.codePointBefore(name.length());
+        if(Character.isWhitespace(first) || Character.isSpaceChar(first) || Character.isWhitespace(last) || Character.isSpaceChar(last))return false;
+        for(int i=0;i<name.length();)
+        {
+            char ch=name.charAt(i);
+            if(Character.isHighSurrogate(ch)) {if(i+1>=name.length() || !Character.isLowSurrogate(name.charAt(i+1)))return false;}
+            else if(Character.isLowSurrogate(ch))return false;
+            int cp=name.codePointAt(i),type=Character.getType(cp);
+            if(Character.isISOControl(cp) || cp==0xa7 || type==Character.FORMAT || type==Character.LINE_SEPARATOR || type==Character.PARAGRAPH_SEPARATOR)return false;
+            i+=Character.charCount(cp);
+        }
         return true;
     }
     public boolean toggleWhitelist(EntityPlayer player,Object container)
@@ -124,8 +135,8 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         {
             if(!canManage(player) || enabled || player.openContainer!=container)return false;
             int found=-1;for(int i=0;i<targetNames.size();i++)if(targetNames.get(i).equalsIgnoreCase(name)){found=i;break;}
-            if(add){if(found>=0 || targetNames.size()>=MAX_TARGET_NAMES)return false;targetNames.add(name);}
-            else {if(found<0)return false;targetNames.remove(found);}
+            if(add){if(found>=0 || targetNames.size()>=MAX_TARGET_NAMES)return false;targetNames.add(name);targetIds.add(name.length()>1 && name.charAt(0)=='@');}
+            else {if(found<0)return false;targetNames.remove(found);targetIds.remove(found);}
             markDirty();return true;
         }
         catch(RuntimeException failure){return false;}finally{firing=false;}
@@ -135,8 +146,17 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     {
         try
         {
-            String name=target.getCommandSenderName();boolean found=false;
-            if(name!=null)for(String entry:targetNames)if(entry.equalsIgnoreCase(name)){found=true;break;}
+            String name=target.getCommandSenderName(),registryName=null;boolean found=false,registryRead=false;
+            for(int i=0;i<targetNames.size();i++)
+            {
+                String entry=targetNames.get(i);
+                if(targetIds.get(i))
+                {
+                    if(!registryRead){registryName=net.minecraft.entity.EntityList.getEntityString(target);registryRead=true;}
+                    if(registryName!=null && entry.substring(1).equalsIgnoreCase(registryName)){found=true;break;}
+                }
+                else if(name!=null && entry.equalsIgnoreCase(name)){found=true;break;}
+            }
             return whitelist ? found : !found;
         }
         catch(RuntimeException failure){return false;}
@@ -430,9 +450,9 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     {
         if(firing) throw new IllegalStateException("Gun turret is busy");
         energy.readFromNBT(nbt);energy.setEnergyStored(energy.getEnergyStored());
-        if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();
+        if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();targetIds.clear();
             int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
-            for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name))targetNames.add(name);}
+            for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name)){targetNames.add(name);targetIds.add(name.length()>1 && name.charAt(0)=='@' && nbt.getBoolean("gunTargetId"+i));}}
             enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;cooldownTicks=0;aimActive=false;clientAimActive=false;}
         else if(worldObj!=null && worldObj.isRemote)
         {
@@ -447,7 +467,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public void writeCustomNBT(NBTTagCompound nbt,boolean desc)
     {
         energy.writeToNBT(nbt);
-        if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));nbt.setBoolean("gunShortRange",shortRange);nbt.setBoolean("gunRedstoneInverted",redstoneInverted);nbt.setBoolean("gunWhitelist",whitelist);nbt.setBoolean("gunAutoOutput",autoOutput);nbt.setInteger("gunTargetCount",targetNames.size());for(int i=0;i<targetNames.size();i++)nbt.setString("gunTarget"+i,targetNames.get(i));}
+        if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));nbt.setBoolean("gunShortRange",shortRange);nbt.setBoolean("gunRedstoneInverted",redstoneInverted);nbt.setBoolean("gunWhitelist",whitelist);nbt.setBoolean("gunAutoOutput",autoOutput);nbt.setInteger("gunTargetCount",targetNames.size());for(int i=0;i<targetNames.size();i++){nbt.setString("gunTarget"+i,targetNames.get(i));nbt.setBoolean("gunTargetId"+i,targetIds.get(i));}}
         else {
             nbt.setBoolean("gunAimActive",aimActive);
             if(aimActive){nbt.setInteger("gunAimX",aimX);nbt.setInteger("gunAimY",aimY);nbt.setInteger("gunAimZ",aimZ);}

@@ -138,6 +138,20 @@ public class GunTurretPrototypeTest {
   Monster named=new Monster();named.name="Zombie";named.worldObj=fw;named.posX=5;fw.entities.add(named);
   filtered.setInventorySlotContents(0,new ItemStack(IEContent.itemBullet,4,2));filtered.receiveEnergy(ForgeDirection.UP,256,false);
   check(!filtered.editTargetName(fp," Zombie",true,gui) && !filtered.editTargetName(fp,"",true,gui));
+  check(!filtered.editTargetName(fp," x\n",true,gui) && !filtered.editTargetName(fp,"\u00a7cZombie",true,gui) && !filtered.editTargetName(fp,"\uD83D",true,gui));
+  check(filtered.editTargetName(fp,"Зомби 雪 \uD83D\uDC7E",true,gui));check(!filtered.editTargetName(fp,"зомби 雪 \uD83D\uDC7E",true,gui));
+  NBTTagCompound unicodeSave=new NBTTagCompound();filtered.writeCustomNBT(unicodeSave,false);TileEntityGunTurretPrototype unicodeReload=new TileEntityGunTurretPrototype();unicodeReload.readCustomNBT(unicodeSave,false);check(unicodeReload.getTargetNames()[0].equals("Зомби 雪 \uD83D\uDC7E"));
+  check(filtered.editTargetName(fp,"зомби 雪 \uD83D\uDC7E",false,gui));
+  check(filtered.editTargetName(fp,"@zombie",true,gui));
+  NBTTagCompound idSave=new NBTTagCompound();filtered.writeCustomNBT(idSave,false);
+  TileEntityGunTurretPrototype idReload=new TileEntityGunTurretPrototype();idReload.worldObj=fw;fw.tile=idReload;idReload.readCustomNBT(idSave,false);
+  check(idReload.toggleEnabled(fp));cycle(idReload);check(named.attacks==0);check(idReload.toggleEnabled(fp));
+  // Old NBT entries starting with @ remain literal display names, not new registry filters.
+  idSave.setBoolean("gunTargetId0",false);TileEntityGunTurretPrototype oldId=new TileEntityGunTurretPrototype();oldId.worldObj=fw;fw.tile=oldId;oldId.readCustomNBT(idSave,false);
+  check(oldId.toggleEnabled(fp));cycle(oldId);check(named.attacks==1);check(oldId.toggleEnabled(fp));
+  fw.tile=filtered;named.attacks=0;
+  check(filtered.toggleEnabled(fp));cycle(filtered);check(named.attacks==0);check(filtered.toggleEnabled(fp));
+  check(filtered.editTargetName(fp,"@Zombie",false,gui));
   check(filtered.editTargetName(fp,"Zombie",true,gui) && !filtered.editTargetName(fp,"zombie",true,gui));
   check(filtered.toggleEnabled(fp));cycle(filtered);check(named.attacks==0 && filtered.getGuiEnergy()==256);
   check(!filtered.toggleWhitelist(fp,gui) && !filtered.editTargetName(fp,"Zombie",false,gui));
@@ -150,10 +164,11 @@ public class GunTurretPrototypeTest {
   Protection.interactHook=new Runnable(){public void run(){fp.openContainer=null;}};
   check(!loadedFilter.editTargetName(fp,"Zombie",false,gui));Protection.interactHook=null;fp.openContainer=gui;
   check(loadedFilter.editTargetName(fp,"zombie",false,gui));check(loadedFilter.toggleEnabled(fp));cycle(loadedFilter);check(named.attacks==1);
-  check(loadedFilter.toggleEnabled(fp));for(int i=0;i<8;i++)check(loadedFilter.editTargetName(fp,"mob"+i,true,gui));
+  check(loadedFilter.toggleEnabled(fp));for(int i=0;i<16;i++)check(loadedFilter.editTargetName(fp,"mob"+i,true,gui));
   check(!loadedFilter.editTargetName(fp,"overflow",true,gui));
+  NBTTagCompound fullSave=new NBTTagCompound();loadedFilter.writeCustomNBT(fullSave,false);TileEntityGunTurretPrototype fullReload=new TileEntityGunTurretPrototype();fullReload.readCustomNBT(fullSave,false);check(fullReload.getTargetNames().length==16 && fullReload.getTargetNames()[15].equals("mob15"));
   NBTTagCompound corrupt=new NBTTagCompound();loadedFilter.writeCustomNBT(corrupt,false);corrupt.setInteger("gunTargetCount",999999);corrupt.setString("gunTarget0"," invalid");corrupt.setString("gunTarget1","mob2");
-  loadedFilter.readCustomNBT(corrupt,false);check(loadedFilter.getTargetNames().length<=7 && loadedFilter.isWhitelist());
+  loadedFilter.readCustomNBT(corrupt,false);check(loadedFilter.getTargetNames().length<=15 && loadedFilter.isWhitelist());
   // Range can be reduced without widening the original footprint; it survives reload but arming does not.
   World rw=new World();TileEntityGunTurretPrototype ranged=new TileEntityGunTurretPrototype();ranged.worldObj=rw;rw.tile=ranged;
   EntityPlayer operator=new EntityPlayer();operator.worldObj=rw;ranged.setOwner(operator);Monster far=new Monster();far.worldObj=rw;far.posX=12;rw.entities.add(far);

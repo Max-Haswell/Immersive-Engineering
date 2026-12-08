@@ -5,6 +5,6 @@ public class Entity {
  protected void entityInit(){} protected void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound tag){} protected void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound tag){}
  public void onUpdate(){} public void setDead(){isDead=true;} public void setSize(float x,float y){height=y;} public void setPosition(double x,double y,double z){posX=x;posY=y;posZ=z;}
  public int getEntityId(){return System.identityHashCode(this);}
- public String name="Monster";public String getCommandSenderName(){return name;}
+ public String registryName="Zombie",name="Monster";public String getCommandSenderName(){return name;}
  public boolean canBeCollidedWith(){return collidable;}
 }
