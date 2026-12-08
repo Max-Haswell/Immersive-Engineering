@@ -34,7 +34,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private final MixerProcess process = new MixerProcess();
 	private final MixerVisualState visual = new MixerVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
-	private boolean transferringFluid, redstoneInverted, switchingRedstone;
+	private boolean transferringFluid, redstoneInverted, switchingRedstone, checkingGuiInventory;
 	private final MixerManualPotionTransfer potionTransfer = new MixerManualPotionTransfer();
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	public void setOwner(EntityPlayer player) { if(player==null || switchingRedstone) return; owner.setRealPlayer(player); markDirty(); }
@@ -393,6 +393,22 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		if (m.worldObj.isRemote) return true;
 		return m.hasIntactStructure() && player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
 				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing);
+	}
+	/** Fail closed on reentrant permission checks or active machine operations. */
+	public boolean canModifyInventory(EntityPlayer player)
+	{
+		TileEntityMixer m = controller();
+		if (m == null || m.checkingGuiInventory || m.switchingRedstone || m.process.isTicking()
+				|| m.transferringFluid || m.manualCharge.isActive() || m.potionTransfer.isActive()) return false;
+		m.checkingGuiInventory = true;
+		try
+		{
+			return canAccessContainer(player) && controller() == m && isUseableByPlayer(player)
+					&& (m.worldObj.isRemote || m.hasIntactStructure()) && !m.switchingRedstone && !m.process.isTicking() && !m.transferringFluid
+					&& !m.manualCharge.isActive() && !m.potionTransfer.isActive();
+		}
+		catch (RuntimeException ex) { return false; }
+		finally { m.checkingGuiInventory = false; }
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}

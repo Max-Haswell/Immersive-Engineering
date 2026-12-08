@@ -17,7 +17,11 @@ public class MixerTileRedstoneTest {
  public static void main(String[] args){
   final World w=new World();final TileEntityMixer[] p=create(w);final TileEntityMixer m=p[13];final EntityPlayer player=new EntityPlayer();player.worldObj=w;
   check(m.hasIntactStructure() && !m.isRedstoneInverted());m.updateEntity();check(m.getDisplayProgress()==10);
-  player.edit=false;check(!m.toggleRedstoneInverted(player));player.edit=true;
+  player.edit=false;check(!m.toggleRedstoneInverted(player));check(!m.canModifyInventory(player));player.edit=true;
+  check(m.canModifyInventory(player));final boolean[] guiRecursive={false};
+  Protection.hook=new Runnable(){public void run(){guiRecursive[0]|=m.canModifyInventory(player);}};
+  check(m.canModifyInventory(player));Protection.hook=null;check(!guiRecursive[0]);
+  Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!m.canModifyInventory(player));Protection.hook=null;check(m.canModifyInventory(player));
   int[] d=MixerLayout.offset(0,-1,1,2,false);Protection.deniedPosition=World.key(10+d[0],50+d[1],10+d[2]);check(!m.toggleRedstoneInverted(player));Protection.deniedPosition=null;
   final int[] revoke={0};Protection.hook=new Runnable(){public void run(){if(++revoke[0]==3)Protection.deny=true;}};
   check(!m.toggleRedstoneInverted(player) && !m.isRedstoneInverted());Protection.hook=null;Protection.deny=false;

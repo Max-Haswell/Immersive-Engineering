@@ -33,9 +33,18 @@ public final class ContainerMixer extends Container
 		if (button == 3) return tile.emptyHeldPotion(player);
 		return button == 4 && tile.fillHeldPotion(player);
 	}
+	private boolean canChangeInventory(EntityPlayer player)
+	{
+		return player != null && player.openContainer == this && tile.canModifyInventory(player) && player.openContainer == this;
+	}
+	@Override public ItemStack slotClick(int slot, int button, int mode, EntityPlayer player)
+	{
+		if (!canChangeInventory(player)) return null;
+		return super.slotClick(slot, button, mode, player);
+	}
 	@Override public ItemStack transferStackInSlot(EntityPlayer player, int index)
 	{
-		if (index < 0 || index >= inventorySlots.size()) return null;
+		if (!canChangeInventory(player) || index < 0 || index >= inventorySlots.size()) return null;
 		Slot slot = (Slot)inventorySlots.get(index);
 		if (slot == null || !slot.getHasStack()) return null;
 		ItemStack stack = slot.getStack(), original = stack.copy();
