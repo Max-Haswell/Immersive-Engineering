@@ -16,12 +16,31 @@ message = subprocess.check_output(['git', 'log', '-1', '--format=%B', commit], t
 subject = ' '.join(message.splitlines()[0].split())
 repository = os.environ.get('GITHUB_REPOSITORY', 'Max-Haswell/Immersive-Engineering')
 
+CHANGE_TYPES = frozenset(('Добавлено', 'Изменено', 'Исправлено', 'Удалено', 'Проверено', 'Ограничение'))
+
+
 def change_table(entries):
-    description = '<br>'.join(line[2:].replace('|', '&#124;') for line in entries.splitlines() if line.strip())
-    return ('| # | Коммит | Описание изменения |\n'
-            '|---|---|---|\n'
-            '| 1 | [{short}](https://github.com/{repository}/commit/{commit}) | {description} |'
-            .format(short=commit[:7], repository=repository, commit=commit, description=description))
+    """Render each reviewed bullet separately; untagged historical notes stay neutral."""
+    rows = []
+    for line in entries.splitlines():
+        if not line.strip():
+            continue
+        text = line.strip()[2:].strip()
+        category = 'Изменено'
+        match = re.match(r'^\[([^\]]+)\](?:\s+|$)(.*)$', text)
+        if match and match.group(1) in CHANGE_TYPES:
+            category, text = match.groups()
+        text = text.strip()
+        if not text:
+            raise SystemExit('Release change descriptions must not be empty')
+        # Escape Markdown table separators without removing legitimate inline formatting.
+        text = text.replace('|', '&#124;')
+        rows.append('| {number} | {category} | {description} | [{short}](https://github.com/{repository}/commit/{commit}) |'
+                    .format(number=len(rows)+1, category=category, description=text,
+                            short=commit[:7], repository=repository, commit=commit))
+    if not rows:
+        raise SystemExit('Release changes must not be empty')
+    return '| # | Тип | Описание изменения | Коммит |\n|---|---|---|---|\n' + '\n'.join(rows)
 
 
 def changes_for_version(version):
@@ -30,7 +49,7 @@ def changes_for_version(version):
     notes = root / (version + '.md')
     if notes.is_file():
         text = notes.read_text(encoding='utf-8').strip()
-        if not text or not all(line.startswith('- ') for line in text.splitlines() if line.strip()):
+        if not text or not all(line.startswith('- ') and line[2:].strip() for line in text.splitlines() if line.strip()):
             raise SystemExit('Release change notes must be a non-empty Markdown bullet list')
         return text
     entries = [line.strip() for line in message.splitlines()[1:] if line.strip().startswith('- ')]
@@ -53,6 +72,8 @@ if branch in ('1.7.10', 'arena/7b85b4be-immersive-engineering'):
 
 {changes}
 
+В столбце «Коммит» указан коммит, из которого собран этот релиз.
+
 ## Установка
 
 1. Установите Minecraft 1.7.10 и совместимый Forge (сборка использует Forge 10.13.4.1614).
@@ -71,6 +92,8 @@ else:
 ## Внесённые изменения
 
 {changes}
+
+В столбце «Коммит» указан коммит, из которого собран этот релиз.
 
 ## Установка
 
