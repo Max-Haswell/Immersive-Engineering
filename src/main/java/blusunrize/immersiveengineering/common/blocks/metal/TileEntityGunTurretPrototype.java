@@ -48,6 +48,25 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         traceLifetime=5;worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
     }
     public void setOwner(EntityPlayer player){if(firing || player==null)return;owner.setRealPlayer(player);markDirty();}
+    /** Access for the prototype GUI. Never trust client-side authorization on the server. */
+    public boolean canAccessGui(EntityPlayer player)
+    {
+        if (firing || player==null || worldObj==null) return false;
+        if (worldObj.isRemote)
+            return player.worldObj==worldObj && worldObj.blockExists(xCoord,yCoord,zCoord)
+                    && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && player.getDistanceSq(xCoord+.5,yCoord+.5,zCoord+.5)<=64;
+        firing=true;
+        try { return canManage(player); }
+        catch (RuntimeException failure) { return false; }
+        finally { firing=false; }
+    }
+    public int getGuiEnergy(){return energy.getEnergyStored();}
+    public void setClientGuiEnergy(int value){if(worldObj!=null && worldObj.isRemote)energy.setEnergyStored(Math.max(0,Math.min(16000,value)));}
+    public void setClientGuiFlags(int flags)
+    {
+        if(worldObj!=null && worldObj.isRemote){enabled=(flags&1)!=0;export=(flags&2)!=0;shortRange=(flags&4)!=0;redstoneInverted=(flags&8)!=0;}
+    }
+    public int getGuiFlags(){return (enabled?1:0)|(export?2:0)|(shortRange?4:0)|(redstoneInverted?8:0);}
     public boolean isEnabled(){return enabled;}
     public boolean isExport(){return export;}
     public boolean isShortRange(){return shortRange;}
@@ -163,7 +182,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private boolean ammoReady()
     {
         ItemStack ammo=inventory[0], casing=inventory[1];
-        return ammo!=null && ammo.stackSize>0 && ammo.stackSize<=64 && ammo.getItem()==IEContent.itemBullet && ammo.getItemDamage()==2 && !ammo.hasTagCompound()
+        return ammo!=null && ammo.stackSize>0 && ammo.stackSize<=64 && isItemValidForSlot(0,ammo)
                 && (casing==null || (casing.getItem()==IEContent.itemBullet && casing.getItemDamage()==0
                 && casing.stackSize>0 && casing.stackSize<Math.min(64,casing.getMaxStackSize()) && !casing.hasTagCompound()));
     }
@@ -243,6 +262,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 if(distance<bestDistance){best=living;bestDistance=distance;}
             }
             if(best==null || !chunksLoaded() || !validTarget(best) || !ammoReady() || energy.getEnergyStored()<COST)return;
+            int ammunition=inventory[0].getItemDamage();
             if(energy.extractEnergy(COST,false)!=COST){markDirty();return;}
             if(--inventory[0].stackSize==0)inventory[0]=null;
             if(inventory[1]==null)inventory[1]=new ItemStack(IEContent.itemBullet,1,0);else inventory[1].stackSize++;
@@ -252,7 +272,9 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
             {
                 double tx=best.posX,ty=best.posY+best.height*.5,tz=best.posZ;
                 net.minecraft.world.World shotWorld=worldObj;int x=xCoord,y=yCoord,z=zCoord;
-                best.attackEntityFrom(new GunDamage(),4f);
+                DamageSource damage=new GunDamage();
+                if(ammunition==3)damage.setDamageBypassesArmor();
+                best.attackEntityFrom(damage,4f);
                 if(worldObj==shotWorld && xCoord==x && yCoord==y && zCoord==z
                         && worldObj.blockExists(x,y,z) && worldObj.getTileEntity(x,y,z)==this)
                 {
@@ -287,7 +309,12 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         else if(traceLifetime>0){nbt.setInteger("gunTraceSequence",traceSequence);nbt.setInteger("gunTraceX",traceX);nbt.setInteger("gunTraceY",traceY);nbt.setInteger("gunTraceZ",traceZ);}
     }
     @Override public int getSizeInventory(){return 2;}
-    @Override public ItemStack getStackInSlot(int i){return i>=0 && i<2?inventory[i]:null;}
+    @Override public ItemStack getStackInSlot(int i)
+    {
+        ItemStack stack=i>=0 && i<2?inventory[i]:null;
+        if(stack==null || !firing)return stack;
+        try{return stack.copy();}catch(RuntimeException failure){return null;}
+    }
     @Override public ItemStack decrStackSize(int i,int n)
     {
         ItemStack stack=getStackInSlot(i);if(firing || stack==null || n<=0)return null;
@@ -306,7 +333,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public boolean isUseableByPlayer(EntityPlayer player){return canManage(player);}
     @Override public void openInventory(){}
     @Override public void closeInventory(){}
-    @Override public boolean isItemValidForSlot(int slot,ItemStack stack){return slot==0 && stack!=null && stack.stackSize>0 && stack.getItem()==IEContent.itemBullet && stack.getItemDamage()==2 && !stack.hasTagCompound();}
+    @Override public boolean isItemValidForSlot(int slot,ItemStack stack){return slot==0 && stack!=null && stack.stackSize>0 && stack.getItem()==IEContent.itemBullet && (stack.getItemDamage()==2 || stack.getItemDamage()==3) && !stack.hasTagCompound();}
     @Override public int[] getAccessibleSlotsFromSide(int side){return firing?NONE.clone():side==0?OUTPUT.clone():INPUT.clone();}
     @Override public boolean canInsertItem(int slot,ItemStack stack,int side){return !firing && side>0 && side<6 && isItemValidForSlot(slot,stack);}
     @Override public boolean canExtractItem(int slot,ItemStack stack,int side){return !firing && side==0 && (slot==1 || (slot==0 && !enabled));}

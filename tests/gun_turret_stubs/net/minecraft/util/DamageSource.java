@@ -1,1 +1,1 @@
-package net.minecraft.util; public class DamageSource { private final String type; protected DamageSource(String t){type=t;} public DamageSource setDamageBypassesArmor(){return this;} public String getDamageType(){return type;} }
+package net.minecraft.util; public class DamageSource { private final String type; public boolean bypass; protected DamageSource(String t){type=t;} public DamageSource setDamageBypassesArmor(){bypass=true;return this;} public String getDamageType(){return type;} }

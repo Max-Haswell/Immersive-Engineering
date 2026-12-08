@@ -41,6 +41,8 @@ public class CommonProxy implements IGuiHandler
 			return new ContainerMixer(player.inventory, (TileEntityMixer)te);
 		if (ID == Lib.GUIID_AutoWorkbench && te instanceof TileEntityAutoWorkbench && ((TileEntityAutoWorkbench)te).canAccessContainer(player))
 			return new ContainerAutoWorkbench(player.inventory, (TileEntityAutoWorkbench)te);
+		if (ID == Lib.GUIID_GunTurretPrototype && te instanceof TileEntityGunTurretPrototype && ((TileEntityGunTurretPrototype)te).canAccessGui(player))
+			return new ContainerGunTurretPrototype(player.inventory, (TileEntityGunTurretPrototype)te);
 		if (ID == Lib.GUIID_CokeOven && te instanceof TileEntityCokeOven)
 			return new ContainerCokeOven(player.inventory, (TileEntityCokeOven) te);
 		if (ID == Lib.GUIID_BlastFurnace && te instanceof TileEntityBlastFurnace)

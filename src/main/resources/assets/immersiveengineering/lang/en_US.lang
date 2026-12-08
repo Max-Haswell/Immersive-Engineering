@@ -1089,7 +1089,7 @@ desc.ImmersiveEngineering.teslaPrototype.helpRecovery=Sneak with hammer: RF outp
 
 tile.ImmersiveEngineering.gunTurretPrototype.name=Gun Turret (Prototype)
 desc.ImmersiveEngineering.gunTurretPrototype.help=Creative-only prototype: sneak with redstone to arm. Requires redstone signal.
-desc.ImmersiveEngineering.gunTurretPrototype.helpAmmo=Sneak with Casull ammo to load; sneak empty-handed to recover casings or disarmed ammo.
+desc.ImmersiveEngineering.gunTurretPrototype.helpAmmo=Sneak with Casull or armor-piercing ammo to load; sneak empty-handed to recover casings or disarmed ammo.
 desc.ImmersiveEngineering.gunTurretPrototype.helpPower=Sneak with hammer to switch RF output; sneak with an RF item to recover energy.
 desc.ImmersiveEngineering.gunTurretPrototype.enabled=Turret armed.
 desc.ImmersiveEngineering.gunTurretPrototype.disabled=Turret disarmed.
@@ -1120,3 +1120,9 @@ desc.ImmersiveEngineering.gunTurretPrototype.redstoneNormal=Turret fires when th
 desc.ImmersiveEngineering.gardenCloche.noFertilizerEffect=Fertilizer does not speed growth
 desc.ImmersiveEngineering.machineRedstoneOn=Runs with redstone signal
 desc.ImmersiveEngineering.machineRedstoneOff=Stops with redstone signal
+
+gui.ImmersiveEngineering.gunTurretPrototype.title=Turret prototype
+gui.ImmersiveEngineering.gunTurretPrototype.power=Enable or disable the turret
+gui.ImmersiveEngineering.gunTurretPrototype.energy=Toggle RF input and output
+gui.ImmersiveEngineering.gunTurretPrototype.range=Toggle range: 8 or 16 blocks
+gui.ImmersiveEngineering.gunTurretPrototype.redstone=Toggle redstone mode while disabled

@@ -613,6 +613,8 @@ public class ClientProxy extends CommonProxy
 			return new blusunrize.immersiveengineering.client.gui.GuiMixer(player.inventory, (blusunrize.immersiveengineering.common.blocks.metal.TileEntityMixer)te);
 		if(ID == Lib.GUIID_AutoWorkbench && te instanceof blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench)
 			return new blusunrize.immersiveengineering.client.gui.GuiAutoWorkbench(player.inventory, (blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench)te);
+		if(ID == Lib.GUIID_GunTurretPrototype && te instanceof blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype)
+			return new blusunrize.immersiveengineering.client.gui.GuiGunTurretPrototype(player.inventory, (blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype)te);
 		if(ID==Lib.GUIID_CokeOven && te instanceof TileEntityCokeOven)
 			return new GuiCokeOven(player.inventory, (TileEntityCokeOven) te);
 		if(ID==Lib.GUIID_BlastFurnace && te instanceof TileEntityBlastFurnace)

@@ -34,6 +34,7 @@ public class Lib
 	public static final int GUIID_GardenCloche = 14;
 	public static final int GUIID_Mixer = 15;
 	public static final int GUIID_AutoWorkbench = 16;
+	public static final int GUIID_GunTurretPrototype = 17;
 	
 	public static final int colour_nixieTubeText = 0xff9900;
 	

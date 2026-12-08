@@ -21,6 +21,9 @@ public class GunTurretPrototypeTest {
   final World world=new World(); final TileEntityGunTurretPrototype tile=new TileEntityGunTurretPrototype();
   tile.worldObj=world;world.tile=tile;
   final EntityPlayer player=new EntityPlayer();player.worldObj=world;
+  check(tile.canAccessGui(player));Protection.deny=true;check(!tile.canAccessGui(player));Protection.deny=false;
+  final boolean[] guiNested={false};Protection.interactHook=new Runnable(){public void run(){guiNested[0]|=tile.canAccessGui(player);check(!tile.toggleEnabled(player));}};
+  check(tile.canAccessGui(player));Protection.interactHook=null;check(!guiNested[0]);
   Monster hostile=new Monster();hostile.worldObj=world;hostile.posX=5;hostile.posY=0;hostile.posZ=0;
   EntityLivingBase passive=new EntityLivingBase();passive.worldObj=world;passive.posX=1;passive.posZ=5;
   HostilePlayer victim=new HostilePlayer();victim.worldObj=world;victim.posX=2;victim.posZ=5;
@@ -44,17 +47,21 @@ public class GunTurretPrototypeTest {
   final boolean[] blocked={false};
   Protection.hook=new Runnable(){public void run(){
    check(!tile.toggleEnabled(player) && !tile.toggleExport(player) && tile.decrStackSize(0,1)==null);
+   ItemStack preview=tile.getStackInSlot(0);check(preview!=bullets && preview.stackSize==bullets.stackSize);preview.stackSize=1;
    int dirty=tile.dirty;tile.setOwner(player);check(tile.dirty==dirty);
    check(tile.receiveEnergy(ForgeDirection.UP,50,false)==0);tile.updateEntity();
    boolean a=false,b=false;try{tile.readCustomNBT(new NBTTagCompound(),false);}catch(IllegalStateException expected){a=true;}
    try{tile.readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){b=true;}check(a && b);blocked[0]=true;
   }};
   tile.updateEntity();Protection.hook=null;
-  check(blocked[0] && hostile.attacks==1 && hostile.damage==4 && victim.attacks==0 && passive.attacks==0);
+  check(blocked[0] && hostile.attacks==1 && !hostile.bypass && hostile.damage==4 && victim.attacks==0 && passive.attacks==0);
   check(world.sounds==1 && "immersiveengineering:revolverFire".equals(world.lastSound));
   check(bullets.stackSize==2 && tile.getStackInSlot(1).stackSize==1 && tile.getEnergyStored(ForgeDirection.UP)==176);
   NBTTagCompound trace=new NBTTagCompound();tile.writeCustomNBT(trace,true);check(trace.getInteger("gunTraceSequence")!=0);
   World client=new World();client.isRemote=true;TileEntityGunTurretPrototype visual=new TileEntityGunTurretPrototype();visual.worldObj=client;
+  client.tile=visual;EntityPlayer cp=new EntityPlayer();cp.worldObj=client;check(visual.canAccessGui(cp));
+  visual.setClientGuiEnergy(50000);visual.setClientGuiFlags(15);check(visual.getGuiEnergy()==16000 && visual.getGuiFlags()==15);
+  tile.setClientGuiFlags(15);tile.setClientGuiEnergy(5000);check(!tile.isExport() && tile.getGuiEnergy()==176);
   check(!visual.hasClientAim());visual.readCustomNBT(trace,true);check(visual.hasClientAim() && visual.getClientTraceTicks()==5 && Math.abs(visual.getClientTraceX()-4.5)<.01);
   visual.updateEntity();check(visual.getClientTraceTicks()==4);visual.readCustomNBT(trace,true);check(visual.getClientTraceTicks()==4);
   NBTTagCompound invalidTrace=new NBTTagCompound();invalidTrace.setInteger("gunTraceSequence",100);invalidTrace.setInteger("gunTraceX",4097);
@@ -93,6 +100,14 @@ public class GunTurretPrototypeTest {
   check(restored.toggleExport(player));final Battery battery=new Battery(); player.inventory.held=new ItemStack(battery);
   battery.hook=new Runnable(){public void run(){check(!restored.chargeHeldItem(player));check(!restored.toggleExport(player));}};
   check(restored.chargeHeldItem(player) && player.getHeldItem().energy==100 && restored.isEmptyForRemoval());
+  // AP rounds use the same protected hitscan path and consume a casing and RF.
+  World apWorld=new World();TileEntityGunTurretPrototype ap=new TileEntityGunTurretPrototype();ap.worldObj=apWorld;apWorld.tile=ap;
+  EntityPlayer apPlayer=new EntityPlayer();apPlayer.worldObj=apWorld;ap.setOwner(apPlayer);Monster apTarget=new Monster();apTarget.worldObj=apWorld;apTarget.posX=5;apWorld.entities.add(apTarget);
+  ItemStack armorPiercing=new ItemStack(IEContent.itemBullet,2,3);check(ap.isItemValidForSlot(0,armorPiercing));
+  armorPiercing.energy=1;check(!ap.isItemValidForSlot(0,armorPiercing));armorPiercing.energy=0;
+  ap.setInventorySlotContents(0,armorPiercing);ap.receiveEnergy(ForgeDirection.UP,256,false);apWorld.powered=true;check(ap.toggleEnabled(apPlayer));
+  Protection.denyDamage=true;ap.updateEntity();check(apTarget.attacks==0 && armorPiercing.stackSize==2);Protection.denyDamage=false;
+  ap.updateEntity();check(apTarget.attacks==1 && apTarget.bypass && apTarget.damage==4 && armorPiercing.stackSize==1 && ap.getStackInSlot(1).stackSize==1 && ap.getGuiEnergy()==176);
   // Range can be reduced without widening the original footprint; it survives reload but arming does not.
   World rw=new World();TileEntityGunTurretPrototype ranged=new TileEntityGunTurretPrototype();ranged.worldObj=rw;rw.tile=ranged;
   EntityPlayer operator=new EntityPlayer();operator.worldObj=rw;ranged.setOwner(operator);Monster far=new Monster();far.worldObj=rw;far.posX=12;rw.entities.add(far);

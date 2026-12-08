@@ -7,6 +7,7 @@ public class ItemStack {
     public ItemStack copy() { ItemStack out=new ItemStack(item.block,damage);out.stackSize=stackSize;return out; }
     public ItemStack(Block b, int count, int meta) { this(b,meta); stackSize=count; }
     public ItemStack(Item i) { item=i; damage=0; }
+    public ItemStack(Item i,int count,int meta) { item=i; stackSize=count; damage=meta; }
     public ItemStack(Block b, int meta) { item = new Item(b); damage=meta; }
     public Item getItem() { return item; }
     public int getItemDamage() { return damage; }
