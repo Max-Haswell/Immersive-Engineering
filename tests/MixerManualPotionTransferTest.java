@@ -93,6 +93,35 @@ public class MixerManualPotionTransferTest {
   Ctx taggedIn=new Ctx(new ItemStack(fullItem));check(transfer.transfer(generic,potion,taggedIn) && generic.getFluid().tag.getInteger("type")==42);
   check(transfer.fillBottle(generic,potion,taggedIn) && generic.getFluidAmount()==0 && taggedIn.held.getItem()==fullItem);
   FluidContainerRegistry.data=new FluidContainerRegistry.FluidContainerData[0];
+  // Dynamic fluid item callbacks receive detached copies and both phases must agree.
+  final class PortableTank extends net.minecraft.item.Item implements IFluidContainerItem {
+   boolean mismatch,throwing,lie,mutateSimulation; Runnable hook;
+   public FluidStack getFluid(ItemStack s){if(hook!=null)hook.run();return s.energy<=0?null:new FluidStack(oil,s.energy);}
+   public int getCapacity(ItemStack s){return 1200;}
+   public int fill(ItemStack s,FluidStack f,boolean execute){if(hook!=null)hook.run();if(throwing)throw new IllegalStateException();
+    int n=Math.min(1200-s.energy,f.amount);if(execute)s.energy+=lie ? 0 : n;else if(mutateSimulation)s.energy=0;return execute && mismatch?n-1:n;}
+   public FluidStack drain(ItemStack s,int amount,boolean execute){if(hook!=null)hook.run();if(throwing)throw new IllegalStateException();
+    int n=Math.min(s.energy,amount);if(n<=0)return null;if(execute)s.energy-=lie ? 0 : n;else if(mutateSimulation)s.energy=0;
+    return new FluidStack(oil,execute && mismatch?n-1:n);}
+  }
+  PortableTank portable=new PortableTank();ItemStack filledTank=new ItemStack(portable);filledTank.energy=1200;
+  Ctx dynamicIn=new Ctx(filledTank);MultiFluidTank fluidTank=new MultiFluidTank(1000);
+  check(transfer.transfer(fluidTank,potion,dynamicIn) && filledTank.energy==1200 && dynamicIn.held.energy==200 && fluidTank.getFluidAmount()==1000);
+  Ctx dynamicOut=new Ctx(new ItemStack(portable));check(transfer.fillBottle(fluidTank,potion,dynamicOut));
+  check(dynamicOut.held.energy==1000 && fluidTank.getFluidAmount()==0);
+  portable.mutateSimulation=true;dynamicOut.held.energy=100;fluidTank.fill(new FluidStack(oil,800),true);
+  check(transfer.fillBottle(fluidTank,potion,dynamicOut) && dynamicOut.held.energy==900 && fluidTank.getFluidAmount()==0);portable.mutateSimulation=false;
+  portable.mismatch=true;fluidTank.fill(new FluidStack(oil,1000),true);ItemStack beforeDynamic=new ItemStack(portable);beforeDynamic.energy=100;
+  Ctx mismatch=new Ctx(beforeDynamic);check(!transfer.fillBottle(fluidTank,potion,mismatch) && mismatch.held==beforeDynamic && fluidTank.getFluidAmount()==1000);
+  check(!transfer.transfer(fluidTank,potion,new Ctx(filledTank)));portable.mismatch=false;
+  portable.lie=true;check(!transfer.fillBottle(fluidTank,potion,mismatch) && fluidTank.getFluidAmount()==1000);portable.lie=false;
+  portable.throwing=true;check(!transfer.fillBottle(fluidTank,potion,mismatch) && mismatch.held==beforeDynamic);portable.throwing=false;
+  final Ctx revokedDynamic=new Ctx(new ItemStack(portable));portable.hook=new Runnable(){public void run(){revokedDynamic.permitted=false;}};
+  check(!transfer.fillBottle(fluidTank,potion,revokedDynamic) && fluidTank.getFluidAmount()==1000 && revokedDynamic.held.energy==0);portable.hook=null;
+  final Ctx changedHeld=new Ctx(new ItemStack(portable));portable.hook=new Runnable(){public void run(){changedHeld.held.energy=4;}};
+  check(!transfer.fillBottle(fluidTank,potion,changedHeld) && fluidTank.getFluidAmount()==1000);portable.hook=null;
+  MultiFluidTank dynamicNoRoom=new MultiFluidTank(250);dynamicNoRoom.fill(new FluidStack(oil,250),true);
+  check(!transfer.transfer(dynamicNoRoom,potion,new Ctx(filledTank)) && dynamicNoRoom.getFluidAmount()==250);
   Ctx throwsDuringReplace=new Ctx(bottle(101));throwsDuringReplace.onReplace=new Runnable(){public void run(){throw new IllegalStateException();}};
   check(!transfer.transfer(tank,potion,throwsDuringReplace) && tank.getFluidAmount()==750 && !transfer.isActive());
  }

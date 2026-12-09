@@ -636,6 +636,55 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			finally { updating=false; }
 		}
 	}
+	/** Explicit dynamic-container transfer; all item callbacks receive detached copies. */
+	public boolean transferHeldDynamicFluid(EntityPlayer player,int clickedY,int side,boolean intoCloche)
+	{
+		if(worldObj==null || worldObj.isRemote || player==null || !canModifyInventory()) return false;
+		final net.minecraft.world.World world=worldObj; final int x=xCoord,y=yCoord,z=zCoord;
+		boolean reserved=false; updating=true;
+		try
+		{
+			int slot=player.inventory.currentItem;
+			if(slot<0 || slot>=9 || !manualAccess(player,world,x,y,z,clickedY,side)) return false;
+			ItemStack held=player.getHeldItem(); if(held==null || held.stackSize!=1) return false;
+			ItemStack snapshot=held.copy(); FluidStack before=water.getFluid()==null?null:water.getFluid().copy();
+			MixerDynamicFluidContainer.Transfer plan;
+			if(intoCloche)
+				plan=MixerDynamicFluidContainer.drain(snapshot,4000-water.getFluidAmount());
+			else
+				plan=MixerDynamicFluidContainer.fill(snapshot,before,4000);
+			if(plan==null || GardenClocheFluidFertilizer.findMultiplier(plan.fluid.getFluid())<=0
+					|| !manualAccess(player,world,x,y,z,clickedY,side) || player.inventory.currentItem!=slot
+					|| player.getHeldItem()!=held || !ItemStack.areItemStacksEqual(held,snapshot) || !sameTank(before)) return false;
+			if(intoCloche)
+			{
+				if(water.fill(plan.fluid,false)!=plan.fluid.amount) return false;
+				ItemStack result=plan.result.copy(), expected=result.copy();
+				player.inventory.setInventorySlotContents(slot,result); player.inventory.markDirty();
+				if(!manualAccess(player,world,x,y,z,clickedY,side) || player.inventory.currentItem!=slot
+						|| player.getHeldItem()!=result || !ItemStack.areItemStacksEqual(result,expected)
+						|| !sameTank(before) || GardenClocheFluidFertilizer.findMultiplier(plan.fluid.getFluid())<=0
+						|| water.fill(plan.fluid,false)!=plan.fluid.amount) return false;
+				if(water.fill(plan.fluid,true)!=plan.fluid.amount) return false;
+				reserved=true; return true;
+			}
+			FluidStack available=water.drain(plan.fluid.amount,false);
+			if(available==null || available.amount!=plan.fluid.amount || !available.isFluidEqual(plan.fluid)) return false;
+			FluidStack taken=water.drain(plan.fluid.amount,true);
+			if(taken==null || taken.amount!=plan.fluid.amount || !taken.isFluidEqual(plan.fluid)) return false;
+			reserved=true; FluidStack after=water.getFluid()==null?null:water.getFluid().copy();
+			if(!manualAccess(player,world,x,y,z,clickedY,side) || player.inventory.currentItem!=slot
+					|| player.getHeldItem()!=held || !ItemStack.areItemStacksEqual(held,snapshot) || !sameTank(after)
+					|| GardenClocheFluidFertilizer.findMultiplier(plan.fluid.getFluid())<=0) return false;
+			player.inventory.setInventorySlotContents(slot,plan.result.copy()); player.inventory.markDirty(); return true;
+		}
+		catch(RuntimeException failure) { return false; }
+		finally
+		{
+			try { if(reserved) { markDirty(); world.markBlockForUpdate(x,y,z); } }
+			finally { updating=false; }
+		}
+	}
 	/** Choose a single extraction path before making any changes. */
 	public boolean drainHeldContainer(EntityPlayer player,int clickedY,int side)
 	{

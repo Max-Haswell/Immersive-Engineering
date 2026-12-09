@@ -671,7 +671,7 @@ class RegressionChecks(unittest.TestCase):
         stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name not in ('FluidStack.java','ApiUtils.java')]
         stubs += list((ROOT / 'tests/potion_stubs').rglob('*.java'))
         stubs += list((ROOT / 'tests/mixer_manual_stubs').rglob('*.java'))
-        sources = [base / 'common/blocks/metal/MixerManualPotionTransfer.java', base / 'common/blocks/metal/MixerRegisteredFluidContainer.java', base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'tests/MixerManualPotionTransferTest.java']
+        sources = [base / 'common/blocks/metal/MixerManualPotionTransfer.java', base / 'common/blocks/metal/MixerRegisteredFluidContainer.java', base / 'common/blocks/metal/MixerDynamicFluidContainer.java', base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'tests/MixerManualPotionTransferTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerManualPotionTransferTest'], check=True)
@@ -1440,7 +1440,7 @@ class RegressionChecks(unittest.TestCase):
         stubs=list((ROOT / 'tests/cloche_tile_stubs').rglob('*.java'))
         sources=[base / ('cofh/api/energy/'+name+'.java') for name in ('EnergyStorage','IEnergyStorage','IEnergyConnection','IEnergyReceiver')]
         sources += [base / ('blusunrize/immersiveengineering/api/crafting/'+name+'.java') for name in ('GardenClocheRecipe','GardenClocheFertilizer','GardenClocheFluidFertilizer')]
-        sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','GardenClocheManualNutrient','ClocheOutputPlanner','AutoWorkbenchItemOutput','MixerRemainderResolver')]
+        sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','GardenClocheManualNutrient','MixerDynamicFluidContainer','ClocheOutputPlanner','AutoWorkbenchItemOutput','MixerRemainderResolver')]
         sources += [base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheHarvestCraft.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheActuallyAdditions.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMagicalCrops.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheExtraUtilities.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMFR.java', ROOT / 'tests/GardenClocheMFRTest.java', ROOT / 'tests/GardenClocheTileTest.java', ROOT / 'tests/GardenClocheManualWaterTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)

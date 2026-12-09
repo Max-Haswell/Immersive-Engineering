@@ -53,7 +53,15 @@ public final class BlockGardenCloche extends BlockContainer
 	{
 		if (player == null) return false;
 		int meta = world.getBlockMetadata(x, y, z), masterY = baseY(y, meta);
-		if (player.isSneaking()) return false;
+		if (player.isSneaking())
+		{
+			ItemStack held=player.getHeldItem();
+			if (held==null || !(held.getItem() instanceof net.minecraftforge.fluids.IFluidContainerItem)) return false;
+			if ((meta == 1 || meta == 2) && !isPart(world,x,masterY,z,0)) return false;
+			if (!world.isRemote && world.getTileEntity(x,masterY,z) instanceof TileEntityGardenCloche)
+				((TileEntityGardenCloche)world.getTileEntity(x,masterY,z)).transferHeldDynamicFluid(player,y,side,false);
+			return true;
+		}
 		if (TileEntityGardenCloche.isManualWaterContainer(player.getHeldItem()))
 		{
 			if ((meta == 1 || meta == 2) && !isPart(world, x, masterY, z, 0)) return false;
@@ -74,6 +82,14 @@ public final class BlockGardenCloche extends BlockContainer
 			if ((meta == 1 || meta == 2) && !isPart(world, x, masterY, z, 0)) return false;
 			if (!world.isRemote && world.getTileEntity(x, masterY, z) instanceof TileEntityGardenCloche)
 				((TileEntityGardenCloche)world.getTileEntity(x, masterY, z)).fillHeldNutrient(player,y,side);
+			return true;
+		}
+		ItemStack held=player.getHeldItem();
+		if (held!=null && held.getItem() instanceof net.minecraftforge.fluids.IFluidContainerItem)
+		{
+			if ((meta == 1 || meta == 2) && !isPart(world,x,masterY,z,0)) return false;
+			if (!world.isRemote && world.getTileEntity(x,masterY,z) instanceof TileEntityGardenCloche)
+				((TileEntityGardenCloche)world.getTileEntity(x,masterY,z)).transferHeldDynamicFluid(player,y,side,true);
 			return true;
 		}
 		if ((meta == 1 || meta == 2) && !isPart(world, x, masterY, z, 0)) return false;

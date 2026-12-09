@@ -46,13 +46,19 @@ public final class MixerManualPotionTransfer
             if (slot<0 || slot>=9 || held==null) return false;
             ItemStack snapshot=held.copy(); FluidStack fluid=fluid(snapshot,potion);
             MixerRegisteredFluidContainer.Transfer registered=null;
+            MixerDynamicFluidContainer.Transfer dynamic=null;
             if(fluid==null)
             {
                 registered=MixerRegisteredFluidContainer.fromFilled(snapshot);
-                if(registered==null) return false;
-                fluid=registered.fluid.copy();
+                if(registered!=null) fluid=registered.fluid.copy();
+                else
+                {
+                    dynamic=MixerDynamicFluidContainer.drain(snapshot,Math.min(8000,tank.getCapacity()-tank.getFluidAmount()));
+                    if(dynamic==null) return false;
+                    fluid=dynamic.fluid.copy();
+                }
             }
-            ItemStack empty=registered==null ? new ItemStack(Items.glass_bottle) : registered.empty.copy();
+            ItemStack empty=dynamic!=null ? dynamic.result.copy() : registered!=null ? registered.empty.copy() : new ItemStack(Items.glass_bottle);
             ItemStack emptySnapshot=empty.copy();
             if (tank.fill(fluid,false)!=fluid.amount || !valid(context,slot,held,snapshot)
                     || !tankBefore.equals(tank.writeToNBT(new NBTTagCompound()))
@@ -97,15 +103,21 @@ public final class MixerManualPotionTransfer
                     { output=r.output.copy(); break; }
             }
             MixerRegisteredFluidContainer.Transfer registered=null;
+            MixerDynamicFluidContainer.Transfer dynamic=null;
             if(output==null)
             {
                 registered=MixerRegisteredFluidContainer.fromEmpty(snapshot,top);
-                if(registered==null) return false;
-                output=registered.filled.copy();
+                if(registered!=null) output=registered.filled.copy();
+                else
+                {
+                    dynamic=MixerDynamicFluidContainer.fill(snapshot,top,8000);
+                    if(dynamic==null) return false;
+                    output=dynamic.result.copy();
+                }
             }
             if (!valid(context,slot,held,snapshot) || !before.equals(tank.writeToNBT(new NBTTagCompound()))
                     || (registered!=null && !MixerRegisteredFluidContainer.same(registered,MixerRegisteredFluidContainer.fromEmpty(snapshot,top)))) return false;
-            FluidStack request=top.copy(); request.amount=registered==null ? 250 : registered.fluid.amount;
+            FluidStack request=top.copy(); request.amount=dynamic!=null ? dynamic.fluid.amount : registered!=null ? registered.fluid.amount : 250;
             FluidStack available=tank.drain(request,false);
             if (available==null || available.amount!=request.amount || !available.isFluidEqual(request)) return false;
             // Reserve liquid before invoking inventory callbacks, preventing duplicate output.

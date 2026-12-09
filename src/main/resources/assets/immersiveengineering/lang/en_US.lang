@@ -1105,9 +1105,9 @@ desc.ImmersiveEngineering.multiblockPart.unformed=This is an unformed technical 
 fluid.immersiveengineering_potion=Potion Fluid
 fluid.immersiveengineering_potion.variant=Potion Fluid: %s
 
-desc.ImmersiveEngineering.mixerEmptyPotion=Empty one water/potion bottle or statically registered filled container into the mixer
+desc.ImmersiveEngineering.mixerEmptyPotion=Empty the selected fluid container or bottle into the mixer
 
-desc.ImmersiveEngineering.mixerFillPotion=Fill one glass bottle or registered empty container from the top layer
+desc.ImmersiveEngineering.mixerFillPotion=Fill the selected fluid container or bottle from the top layer
 
 desc.ImmersiveEngineering.gardenCloche.baseFluidMultiplier=Base fluid multiplier
 
@@ -1133,4 +1133,4 @@ gui.ImmersiveEngineering.gunTurretPrototype.charge=Target charge (yellow) or coo
 gui.ImmersiveEngineering.gunTurretPrototype.page=Switch name page
 gui.ImmersiveEngineering.gunTurretPrototype.select=Click a name to edit or remove it
 gui.ImmersiveEngineering.gunTurretPrototype.nameHelp=Name or @entity ID; Enter adds, Shift+Enter removes
-desc.ImmersiveEngineering.gardenCloche.manualWater=Use one registered fluid container on the cloche to fill or withdraw water or nutrient.
+desc.ImmersiveEngineering.gardenCloche.manualWater=Use a fluid container to fill; sneak with a dynamic container to withdraw.

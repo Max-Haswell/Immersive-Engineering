@@ -95,6 +95,31 @@ public class GardenClocheManualWaterTest {
    new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData(new FluidStack(nutrient,1000),new ItemStack(fullItem),new ItemStack(fullItem))};
   Setup identical=new Setup();identical.held(new ItemStack(fullItem));check(!identical.t.fillHeldNutrient(identical.p,10,1) && identical.t.getWater()==0);
   net.minecraftforge.fluids.FluidContainerRegistry.data=new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData[0];
+  final class Portable extends net.minecraft.item.Item implements net.minecraftforge.fluids.IFluidContainerItem {
+   boolean mismatch,fail; Runnable hook;
+   public FluidStack getFluid(ItemStack s){if(hook!=null)hook.run();return s.energy==0?null:new FluidStack(nutrient,s.energy);}
+   public int getCapacity(ItemStack s){return 1200;}
+   public int fill(ItemStack s,FluidStack f,boolean execute){if(hook!=null)hook.run();if(fail)throw new IllegalStateException();
+    if(f.getFluid()!=nutrient)return 0;int n=Math.min(1200-s.energy,f.amount);if(execute)s.energy+=n;return execute && mismatch?n-1:n;}
+   public FluidStack drain(ItemStack s,int amount,boolean execute){if(hook!=null)hook.run();if(fail)throw new IllegalStateException();
+    int n=Math.min(s.energy,amount);if(n==0)return null;if(execute)s.energy-=n;return new FluidStack(nutrient,execute && mismatch?n-1:n);}
+  }
+  Portable portable=new Portable();ItemStack sourceStack=new ItemStack(portable);sourceStack.energy=1200;
+  Setup dyn=new Setup();dyn.held(sourceStack);check(dyn.t.transferHeldDynamicFluid(dyn.p,12,1,true));
+  check(dyn.t.getWater()==1200 && sourceStack.energy==1200 && dyn.p.getHeldItem().energy==0);
+  check(dyn.t.transferHeldDynamicFluid(dyn.p,11,1,false) && dyn.t.getWater()==0 && dyn.p.getHeldItem().energy==1200);
+  Setup dynPartial=new Setup();dynPartial.t.fill(ForgeDirection.UP,new FluidStack(nutrient,3500),true);
+  ItemStack partialContainer=new ItemStack(portable);partialContainer.energy=1000;dynPartial.held(partialContainer);
+  check(dynPartial.t.transferHeldDynamicFluid(dynPartial.p,10,1,true) && dynPartial.t.getWater()==4000 && dynPartial.p.getHeldItem().energy==500);
+  Setup dynReject=new Setup();dynReject.held(sourceStack);portable.mismatch=true;
+  check(!dynReject.t.transferHeldDynamicFluid(dynReject.p,10,1,true) && dynReject.t.getWater()==0 && dynReject.p.getHeldItem()==sourceStack);
+  portable.mismatch=false;portable.fail=true;check(!dynReject.t.transferHeldDynamicFluid(dynReject.p,10,1,true) && dynReject.t.getWater()==0);portable.fail=false;
+  portable.hook=new Runnable(){public void run(){Protection.deny=true;}};
+  check(!dynReject.t.transferHeldDynamicFluid(dynReject.p,10,1,true) && dynReject.t.getWater()==0 && dynReject.p.getHeldItem()==sourceStack);
+  portable.hook=null;Protection.deny=false;
+  Setup dynRollback=new Setup();dynRollback.t.fill(ForgeDirection.UP,new FluidStack(nutrient,1000),true);dynRollback.held(new ItemStack(portable));
+  dynRollback.p.inventory.hook=new Runnable(){public void run(){throw new IllegalStateException();}};
+  check(!dynRollback.t.transferHeldDynamicFluid(dynRollback.p,10,1,false) && dynRollback.t.getWater()==0 && dynRollback.t.canModifyInventory());
   World old=new World();TileEntityGardenCloche legacy=new TileEntityGardenCloche();old.put(0,10,0,0,legacy);EntityPlayer player=new EntityPlayer();player.worldObj=old;player.inventory.items[0]=new ItemStack(Items.water_bucket);check(legacy.fillHeldWater(player,10,1) && legacy.getWater()==1000);
  }
 }
