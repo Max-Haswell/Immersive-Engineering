@@ -45,7 +45,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private static int idleCost(){return Math.max(0,Math.min(256,Config.getInt("gun_turret_idle_rf")));}
     private static float projectileDamage(int ammunition,boolean fragment)
     {
-        String type=ammunition==2?"casull":ammunition==3?"armor_piercing":ammunition==4?"buckshot":ammunition==7?"homing":ammunition==8?(fragment?"wolfpack_part":"wolfpack"):"silver";
+        String type=ammunition==2?"casull":ammunition==3?"armor_piercing":ammunition==4?"buckshot":ammunition==6?"dragon":ammunition==7?"homing":ammunition==8?(fragment?"wolfpack_part":"wolfpack"):"silver";
         double value=Config.getDouble("gun_turret_damage_"+type);
         if(Double.isNaN(value) || Double.isInfinite(value))value=ammunition==4 || (ammunition==8 && fragment)?2:4;
         return (float)Math.max(0,Math.min(2048,value));
@@ -296,7 +296,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     {
         ItemStack ammo=inventory[0], casing=inventory[1];
         return ammo!=null && ammo.stackSize>0 && ammo.stackSize<=64 && isItemValidForSlot(0,ammo)
-                && (casing==null || (casing.getItem()==IEContent.itemBullet && casing.getItemDamage()==(ammo.getItemDamage()==4?1:0)
+                && (casing==null || (casing.getItem()==IEContent.itemBullet && casing.getItemDamage()==((ammo.getItemDamage()==4 || ammo.getItemDamage()==6)?1:0)
                 && casing.stackSize>0 && casing.stackSize<Math.min(64,casing.getMaxStackSize()) && !casing.hasTagCompound()));
     }
     private boolean validTarget(EntityLivingBase target)
@@ -382,7 +382,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     /** A shot may only damage its bound target after rechecking the live owner and world. */
     public boolean impactProjectile(EntityTurretShot shot,EntityLivingBase target,int ammunition,double tx,double ty,double tz)
     {
-        if(firing || shot==null || target==null || (ammunition!=2 && ammunition!=3 && ammunition!=4 && ammunition!=7 && ammunition!=8 && ammunition!=9) || !shot.isBoundTo(this,target,ammunition))return false;
+        if(firing || shot==null || target==null || (ammunition!=2 && ammunition!=3 && ammunition!=4 && ammunition!=6 && ammunition!=7 && ammunition!=8 && ammunition!=9) || !shot.isBoundTo(this,target,ammunition))return false;
         firing=true;
         try
         {
@@ -404,6 +404,12 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
             try{hit=target.attackEntityFrom(damage,amount);}
             finally{if(fragment && !hit && target.hurtResistantTime==0)target.hurtResistantTime=previousImmunity;}
             if(hit && ammunition==4)target.hurtResistantTime=0;
+            // Damage callbacks can revoke access, move the target or replace the turret.
+            // Fire is a separate effect and must be authorized again after the hit.
+            if(hit && ammunition==6 && target.posX==tx && target.posY==ty && target.posZ==tz
+                    && chunksLoaded() && shot.isBoundTo(this,target,ammunition) && validTarget(target)
+                    && target.posX==tx && target.posY==ty && target.posZ==tz
+                    && shot.isBoundTo(this,target,ammunition) && chunksLoaded()) target.setFire(3);
             return hit;
         }
         catch(RuntimeException failure){return false;}
@@ -498,7 +504,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
             int ammunition=inventory[0].getItemDamage();
             if(energy.extractEnergy(cost,false)!=cost){markDirty();cancelCharge();return;}
             if(--inventory[0].stackSize==0)inventory[0]=null;
-            if(inventory[1]==null)inventory[1]=new ItemStack(IEContent.itemBullet,1,ammunition==4?1:0);else inventory[1].stackSize++;
+            if(inventory[1]==null)inventory[1]=new ItemStack(IEContent.itemBullet,1,(ammunition==4 || ammunition==6)?1:0);else inventory[1].stackSize++;
             markDirty();cooldownTicks=COOLDOWN_TICKS;
             if(chunksLoaded() && validTarget(target) && chargingRange==range())
             {
@@ -584,7 +590,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public boolean isUseableByPlayer(EntityPlayer player){return canManage(player);}
     @Override public void openInventory(){}
     @Override public void closeInventory(){}
-    @Override public boolean isItemValidForSlot(int slot,ItemStack stack){return slot==0 && stack!=null && stack.stackSize>0 && stack.getItem()==IEContent.itemBullet && (stack.getItemDamage()==2 || stack.getItemDamage()==3 || stack.getItemDamage()==4 || stack.getItemDamage()==7 || stack.getItemDamage()==8 || stack.getItemDamage()==9) && !stack.hasTagCompound();}
+    @Override public boolean isItemValidForSlot(int slot,ItemStack stack){return slot==0 && stack!=null && stack.stackSize>0 && stack.getItem()==IEContent.itemBullet && (stack.getItemDamage()==2 || stack.getItemDamage()==3 || stack.getItemDamage()==4 || stack.getItemDamage()==6 || stack.getItemDamage()==7 || stack.getItemDamage()==8 || stack.getItemDamage()==9) && !stack.hasTagCompound();}
     @Override public int[] getAccessibleSlotsFromSide(int side){return firing?NONE.clone():side==0?OUTPUT.clone():INPUT.clone();}
     @Override public boolean canInsertItem(int slot,ItemStack stack,int side){return !firing && side>0 && side<6 && isItemValidForSlot(slot,stack);}
     @Override public boolean canExtractItem(int slot,ItemStack stack,int side){return !firing && side==0 && (slot==1 || (slot==0 && !enabled));}

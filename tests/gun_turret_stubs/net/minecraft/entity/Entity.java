@@ -1,5 +1,5 @@
 package net.minecraft.entity;
-public class Entity {
+public class Entity { public int fireSeconds; public void setFire(int seconds){fireSeconds=seconds;}
  public net.minecraft.world.World worldObj; public double posX,posY,posZ,motionX,motionY,motionZ; public boolean isDead,collidable=true; public float height=1.8f,rotationYaw,rotationPitch,prevRotationYaw,prevRotationPitch; public net.minecraft.util.AxisAlignedBB boundingBox;
  public Entity(){} public Entity(net.minecraft.world.World world){worldObj=world;entityInit();}
  protected void entityInit(){} protected void readEntityFromNBT(net.minecraft.nbt.NBTTagCompound tag){} protected void writeEntityToNBT(net.minecraft.nbt.NBTTagCompound tag){}
