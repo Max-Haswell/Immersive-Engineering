@@ -187,6 +187,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (!worldObj.blockExists(x, y, z)) return;
 		final TileEntity target = worldObj.getTileEntity(x, y, z);
 		if (!(target instanceof IInventory) || target == this) return;
+		final net.minecraft.world.World outputWorld=worldObj; final int cx=xCoord,cy=yCoord,cz=zCoord,initialFacing=facing;
 		transferringOutput = true;
 		try
 		{
@@ -198,10 +199,11 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 					public ItemStack peek() { return inventory[slot]; }
 					public boolean allowed(ItemStack stack)
 					{
-						return worldObj!=null && owner.hasOwner() && hasIntactStructure()
-								&& worldObj.blockExists(x,y,z) && worldObj.getTileEntity(x,y,z)==target
-								&& owner.canInteract(stack.copy(),px,py,pz,back.ordinal())
-								&& owner.canInteract(stack.copy(),x,y,z,back.getOpposite().ordinal());
+						if(!validOutputTarget(outputWorld,target,cx,cy,cz,initialFacing,x,y,z)) return false;
+						if(!owner.canInteract(stack.copy(),px,py,pz,back.ordinal())
+								|| !validOutputTarget(outputWorld,target,cx,cy,cz,initialFacing,x,y,z)) return false;
+						return owner.canInteract(stack.copy(),x,y,z,back.getOpposite().ordinal())
+								&& validOutputTarget(outputWorld,target,cx,cy,cz,initialFacing,x,y,z);
 					}
 					public boolean reserve(ItemStack expected,int count)
 					{
@@ -216,6 +218,11 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			}
 		}
 		finally { transferringOutput=false; }
+	}
+	private boolean validOutputTarget(net.minecraft.world.World world,TileEntity target,int cx,int cy,int cz,int expectedFacing,int x,int y,int z)
+	{
+		return worldObj==world && !world.isRemote && xCoord==cx && yCoord==cy && zCoord==cz && facing==expectedFacing
+				&& owner.hasOwner() && hasIntactStructure() && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==target;
 	}
 	/** Do not grow or export when a linked part is absent or its chunk is unloaded. */
 	public boolean hasIntactStructure()

@@ -55,6 +55,12 @@ public class GunTurretPrototypeTest {
   final Monster moving=hostile;
   Protection.hook=new Runnable(){public void run(){moving.posX=6;}};
   cycle(tile);Protection.hook=null;check(hostile.attacks==0 && bullets.stackSize==3);hostile.posX=5;
+  final int[] targetChecks={0};
+  Protection.interactHook=new Runnable(){public void run(){targetChecks[0]++;world.loaded=false;}};
+  cycle(tile);check(targetChecks[0]==1 && hostile.attacks==0 && bullets.stackSize==3);
+  Protection.interactHook=null;world.loaded=true;
+  targetChecks[0]=0;Protection.interactHook=new Runnable(){public void run(){targetChecks[0]++;moving.posX=6;}};
+  world.time=0;tile.updateEntity();check(targetChecks[0]==1 && hostile.attacks==0);Protection.interactHook=null;hostile.posX=5;
   final boolean[] blocked={false};
   Protection.hook=new Runnable(){public void run(){
    check(!tile.toggleEnabled(player) && !tile.toggleExport(player) && tile.decrStackSize(0,1)==null);

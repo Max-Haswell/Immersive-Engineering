@@ -162,6 +162,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		if(!worldObj.blockExists(tx,ty,tz)) return;
 		final TileEntity target=worldObj.getTileEntity(tx,ty,tz);
 		if(!(target instanceof IInventory) || target instanceof TileEntityAutoWorkbench) return;
+		final net.minecraft.world.World outputWorld=worldObj; final int cx=xCoord,cy=yCoord,cz=zCoord,initialFacing=facing; final boolean initialMirrored=mirrored;
 		transferringOutput=true;
 		try
 		{
@@ -170,9 +171,11 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 				public ItemStack peek() { return inventory[17]; }
 				public boolean allowed(ItemStack stack)
 				{
-					return owner.hasOwner() && worldObj.blockExists(tx,ty,tz) && worldObj.getTileEntity(tx,ty,tz)==target
-							&& hasIntactStructure() && owner.canInteract(stack.copy(),px,py,pz,outward.ordinal())
-							&& owner.canInteract(stack.copy(),tx,ty,tz,outward.getOpposite().ordinal());
+					if(!validOutputTarget(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz)) return false;
+					if(!owner.canInteract(stack.copy(),px,py,pz,outward.ordinal())
+							|| !validOutputTarget(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz)) return false;
+					return owner.canInteract(stack.copy(),tx,ty,tz,outward.getOpposite().ordinal())
+							&& validOutputTarget(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz);
 				}
 				public boolean reserve(ItemStack expected,int count)
 				{
@@ -186,6 +189,12 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 			},(IInventory)target,outward.getOpposite().ordinal(),16);
 		}
 		finally { transferringOutput=false; }
+	}
+	private boolean validOutputTarget(net.minecraft.world.World world,TileEntity target,int x,int y,int z,int expectedFacing,boolean expectedMirrored,int tx,int ty,int tz)
+	{
+		return worldObj==world && !world.isRemote && xCoord==x && yCoord==y && zCoord==z
+				&& facing==expectedFacing && mirrored==expectedMirrored && owner.hasOwner() && hasIntactStructure()
+				&& world.blockExists(tx,ty,tz) && world.getTileEntity(tx,ty,tz)==target;
 	}
 	public int getSelectedRecipe() { TileEntityAutoWorkbench m=controller(); return m==null ? -1 : m.selectedRecipe; }
 	public int getProgress() { TileEntityAutoWorkbench m=controller(); return m==null ? 0 : m.worldObj.isRemote ? m.clientProgress : m.process.getProgress(); }

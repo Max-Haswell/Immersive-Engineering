@@ -433,6 +433,13 @@ public class AutoWorkbenchTileTest {
             Protection.deniedPosition=World.key(px,py,pz); outputMaster.updateEntity(); check(target.value==null);
             Protection.deniedPosition=null; outputWorld.unloaded.add(World.key(tx,ty,tz)); outputMaster.updateEntity(); check(target.value==null);
             outputWorld.unloaded.clear();
+            final int[] safetyCalls={0};
+            Protection.hook=new Runnable(){public void run(){safetyCalls[0]++;outputWorld.unloaded.add(World.key(tx,ty,tz));}};
+            outputMaster.updateEntity();check(safetyCalls[0]==1 && target.value==null && outputMaster.getStackInSlot(17).stackSize==20);
+            Protection.hook=null;outputWorld.unloaded.clear();safetyCalls[0]=0;
+            Protection.hook=new Runnable(){public void run(){if(++safetyCalls[0]==2)outputWorld.put(tx,ty,tz,new Target());}};
+            outputMaster.updateEntity();check(safetyCalls[0]==2 && target.value==null && outputMaster.getStackInSlot(17).stackSize==20);
+            Protection.hook=null;outputWorld.put(tx,ty,tz,target);
             final int[] calls={0}; final ItemStack live=outputMaster.getStackInSlot(17);
             Protection.hook=new Runnable(){public void run(){if(++calls[0]==5)live.stackSize--;}};
             outputMaster.updateEntity();Protection.hook=null;

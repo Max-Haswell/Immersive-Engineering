@@ -19,7 +19,7 @@ public class TeslaCoilCombatTest {
  static void check(boolean b){if(!b)throw new AssertionError();}
  static void addEnergy(TileEntityTeslaCoil c,int n){while(n>0){int got=c.receiveEnergy(ForgeDirection.UP,n,false);check(got>0);n-=got;}}
  public static void main(String[] args){
-  World w=new World(); TileEntityTeslaCoil c=new TileEntityTeslaCoil(); c.worldObj=w;c.xCoord=16;c.yCoord=64;c.zCoord=16;w.tile=c;
+  final World w=new World(); TileEntityTeslaCoil c=new TileEntityTeslaCoil(); c.worldObj=w;c.xCoord=16;c.yCoord=64;c.zCoord=16;w.tile=c;
   EntityPlayer actor=new EntityPlayer();actor.worldObj=w;c.setOwner(actor);
   HostilePlayer player=new HostilePlayer();player.worldObj=w;player.posX=17;player.posY=64;player.posZ=16;w.entities.add(player);
   EntityLivingBase peaceful=new EntityLivingBase();peaceful.worldObj=w;peaceful.posX=17;peaceful.posY=64;peaceful.posZ=16;w.entities.add(peaceful);
@@ -33,6 +33,9 @@ public class TeslaCoilCombatTest {
   w.loaded=false;c.updateEntity();check(mob.attacks==0);w.loaded=true;
   mob.posX=26;c.updateEntity();check(mob.attacks==0);mob.posX=17;
   Protection.hook=new Runnable(){public void run(){mob.posX=30;}};c.updateEntity();Protection.hook=null;check(mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);mob.posX=17;
+  final int[] checks={0};Protection.interactHook=new Runnable(){public void run(){if(++checks[0]==2)w.loaded=false;}};
+  c.updateEntity();check(checks[0]==2 && mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);
+  Protection.interactHook=null;w.loaded=true;
   c.updateEntity();check(mob.attacks==1 && mob.damage==6f && "flux".equals(mob.type) && c.getEnergyStored(ForgeDirection.UP)==0);
   check(player.attacks==0 && peaceful.attacks==0);
   NBTTagCompound packet=new NBTTagCompound();c.writeCustomNBT(packet,true);

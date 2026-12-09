@@ -14,8 +14,8 @@ public class TeslaCoilPrototypeTest {
  }
  static void check(boolean b){if(!b)throw new AssertionError();}
  public static void main(String[] args){
-  World w=new World(); TileEntityTeslaCoil c=new TileEntityTeslaCoil();c.worldObj=w;c.xCoord=16;c.yCoord=64;c.zCoord=16;w.tile=c;
-  EntityFluorescentTube t=new EntityFluorescentTube();t.worldObj=w;t.posX=17;t.posY=64;t.posZ=16;w.entities.add(t);
+  final World w=new World(); final TileEntityTeslaCoil c=new TileEntityTeslaCoil();c.worldObj=w;c.xCoord=16;c.yCoord=64;c.zCoord=16;w.tile=c;
+  final EntityFluorescentTube t=new EntityFluorescentTube();t.worldObj=w;t.posX=17;t.posY=64;t.posZ=16;w.entities.add(t);
   check(c.receiveEnergy(ForgeDirection.UP,300,true)==256 && c.getEnergyStored(ForgeDirection.UP)==0);
   check(c.receiveEnergy(ForgeDirection.UP,300,false)==256);c.updateEntity();check(t.pulses==0);
   c.setOwner(new EntityPlayer()); w.time=1;c.updateEntity();check(t.pulses==0);
@@ -24,6 +24,13 @@ public class TeslaCoilPrototypeTest {
   Protection.denyDamage=true;c.updateEntity();check(t.pulses==0);Protection.denyDamage=false;
   w.loaded=false;c.updateEntity();check(t.pulses==0);w.loaded=true;
   t.posX=26;c.updateEntity();check(t.pulses==0);t.posX=17;
+  final int[] checks={0};
+  Protection.interactHook=new Runnable(){public void run(){checks[0]++;w.loaded=false;}};
+  check(!c.canActivate(t,false) && checks[0]==1);Protection.interactHook=null;w.loaded=true;
+  checks[0]=0;Protection.interactHook=new Runnable(){public void run(){checks[0]++;t.posX=18;}};
+  check(!c.canActivate(t,false) && checks[0]==1);Protection.interactHook=null;t.posX=17;
+  Protection.interactHook=new Runnable(){public void run(){w.isRemote=true;}};
+  check(!c.canActivate(t,false));Protection.interactHook=null;w.isRemote=false;
   t.recursive=true;c.updateEntity();check(t.pulses==1 && w.queries==3 && c.getEnergyStored(ForgeDirection.UP)==255);
   w.isRemote=true;c.updateEntity();check(t.pulses==1 && c.receiveEnergy(ForgeDirection.UP,1,false)==0);w.isRemote=false;
   NBTTagCompound saved=new NBTTagCompound();c.writeCustomNBT(saved,false);

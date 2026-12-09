@@ -6,7 +6,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 public class ChemthrowerImpactGuardTest {
  static void check(boolean v){if(!v)throw new AssertionError();}
  public static void main(String[] args){
-  final World w=new World();MovingObjectPosition hit=new MovingObjectPosition();hit.blockX=10;hit.blockY=50;hit.blockZ=10;
+  final World w=new World();final MovingObjectPosition hit=new MovingObjectPosition();hit.typeOfHit=MovingObjectPosition.MovingObjectType.BLOCK;hit.blockX=10;hit.blockY=50;hit.blockZ=10;
   Protection.Owner owner=new Protection.Owner();
   for(int i=0;i<6;i++){
    hit.sideHit=i;ForgeDirection d=ForgeDirection.getOrientation(i);check(ChemthrowerImpactGuard.canExtinguish(w,hit,owner));
@@ -17,7 +17,19 @@ public class ChemthrowerImpactGuardTest {
   hit.sideHit=6;check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner));hit.sideHit=1;hit.blockY=255;check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner));
   hit.blockY=50;hit.blockX=Integer.MAX_VALUE;hit.sideHit=5;check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner));
   hit.blockX=10;hit.sideHit=0;w.isRemote=true;check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner));w.isRemote=false;
-  owner.callback=new Runnable(){public void run(){w.loaded=false;}};
+  owner.calls=0;owner.callback=new Runnable(){public void run(){w.loaded=false;}};
+  check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner) && owner.calls==1);w.loaded=true;
+  owner.calls=0;owner.callback=new Runnable(){public void run(){hit.sideHit=1;}};
+  check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner) && owner.calls==1);hit.sideHit=0;
+  owner.callback=new Runnable(){public void run(){hit.blockX=11;}};
+  check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner));hit.blockX=10;
+  owner.callback=new Runnable(){public void run(){w.block=new net.minecraft.block.Block();}};
+  check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner));
+  owner.callback=new Runnable(){public void run(){w.meta++;}};
+  check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner));
+  owner.callback=new Runnable(){public void run(){w.tile=new net.minecraft.tileentity.TileEntity();}};
+  check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner));
+  owner.callback=new Runnable(){public void run(){w.isRemote=true;}};
   check(!ChemthrowerImpactGuard.canExtinguish(w,hit,owner));
  }
 }

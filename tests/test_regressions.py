@@ -193,7 +193,7 @@ class RegressionChecks(unittest.TestCase):
         for text in ('process.tick(tank, energy, inventory', 'worldObj.isRemote', 'worldObj.blockExists', 'Utils.writeInventory(inventory)', 'tank.writeToNBT', 'pos == ITEM_PORT', 'pos == ENERGY_PORT', 'pos != FLUID_INPUT', 'pos != FLUID_OUTPUT'):
             self.assertIn(text, tile)
         self.assertIn('if (!formed || offset == null || offset.length != 3', tile)
-        self.assertIn('if (controller() != this || switchingRedstone) return;', tile)
+        self.assertIn('if (controller() != this || switchingRedstone || checkingMode) return;', tile)
         self.assertIn('if (!hasIntactStructure() || energyExport || manualCharge.isActive() || potionTransfer.isActive()) { setVisualActive(false); return; }', tile)
         self.assertIn('!java.util.Arrays.equals(part.offset, shift)', tile)
         gui = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/gui/GuiMixer.java').read_text()
@@ -251,7 +251,7 @@ class RegressionChecks(unittest.TestCase):
         tile = (base / 'common/blocks/metal/TileEntityMixer.java').read_text()
         client = (base / 'client/ClientProxy.java').read_text()
         particle = (base / 'client/fx/EntityFXMixer.java').read_text()
-        client_tick = tile[tile.index('if (worldObj.isRemote)'):tile.index('if (controller() != this || switchingRedstone) return;')]
+        client_tick = tile[tile.index('if (worldObj.isRemote)'):tile.index('if (controller() != this || switchingRedstone || checkingMode) return;')]
         self.assertIn('visual.isActive() && tank.getFluidAmount()>0 && worldObj.rand.nextInt(8)==0', client_tick)
         self.assertIn('FluidStack fluid=tank.getFluid()', client_tick)
         self.assertIn('ImmersiveEngineering.proxy.spawnMixerParticle', client_tick)
@@ -601,8 +601,8 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'MixerActiveFluidOutputTest'], check=True)
         tile = (root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
-        self.assertIn('owner.canInteract(null, tx, ty, tz', tile)
-        self.assertIn('worldObj.getTileEntity(tx, ty, tz) != target', tile)
+        self.assertIn('owner.canInteract(null,tx,ty,tz', tile)
+        self.assertIn('world.getTileEntity(tx,ty,tz)==target', tile)
         self.assertIn('m.transferringFluid', tile)
         self.assertIn('owner.readFromNBT(nbt.getCompoundTag("mixerOwner"))', tile)
 
@@ -615,7 +615,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerFluidOutputTest'], check=True)
         tile = (root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityMixer.java').read_text()
         self.assertIn('MixerFluidOutput.drain(m.tank, fluid, m.outputAllFluids, execute)', tile)
-        self.assertIn('canSwitchMode(player, -1, -1, 0)', tile)
+        self.assertIn('canSwitchMode(player,-1,-1,0,true)', tile)
         self.assertIn('nbt.setBoolean("outputAllFluids", outputAllFluids)', tile)
 
     def test_concrete_curing_rules(self):
@@ -1192,7 +1192,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + [root / 'ChemthrowerImpactGuard.java', ROOT / 'tests/ChemthrowerImpactGuardTest.java'])), check=True)
             subprocess.run(['java', '-cp', output, 'ChemthrowerImpactGuardTest'], check=True)
         shot = (root / 'EntityChemthrowerShot.java').read_text()
-        for value in ('ChemthrowerImpactGuard.canExtinguish(this.worldObj, mop, this.fake)', 'this.getShooter() instanceof EntityPlayer', 'nbt.setString("ieFluid", this.fluid.getName())', 'FluidRegistry.getFluid(nbt.getString("ieFluid"))'):
+        for value in ('ChemthrowerImpactGuard.canImpactBlock(impactWorld,mop,this.fake', 'this.getShooter() instanceof EntityPlayer', 'nbt.setString("ieFluid", this.fluid.getName())', 'FluidRegistry.getFluid(nbt.getString("ieFluid"))'):
             self.assertIn(value, shot)
 
     def test_gun_turret_prototype_model(self):
@@ -1671,7 +1671,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if (worldObj == null || isDummy()) return;', tile)
         self.assertIn('if (updating || transferringOutput) return;', tile)
         self.assertIn('finally { transferringOutput=false; }', tile)
-        self.assertIn('worldObj.getTileEntity(x,y,z)==target', tile)
+        self.assertIn('world.getTileEntity(x,y,z)==target', tile)
         self.assertIn('try { exportOutput(); } catch (RuntimeException failedTransfer) { return; }', tile)
         self.assertIn('finally { updating=false; }', tile)
         self.assertIn('try { return stack.copy(); } catch (RuntimeException failed) { return null; }', tile)

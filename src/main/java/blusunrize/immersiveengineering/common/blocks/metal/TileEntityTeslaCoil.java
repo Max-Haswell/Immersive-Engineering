@@ -126,12 +126,10 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		net.minecraft.world.World world=worldObj; int cx=xCoord,cy=yCoord,cz=zCoord;
 		double tx=tube.posX,ty=tube.posY,tz=tube.posZ;
 		int x=MathHelper.floor_double(tx), y=MathHelper.floor_double(ty), z=MathHelper.floor_double(tz);
-		if(!world.blockExists(x,y,z) || !owner.canInteract(null,cx,cy,cz,1)
-				|| !owner.canInteract(null,x,y,z,1) || !owner.canDamage(tube)) return false;
-		return worldObj==world && xCoord==cx && yCoord==cy && zCoord==cz && world.blockExists(cx,cy,cz)
-				&& world.getTileEntity(cx,cy,cz)==this && world.blockExists(x,y,z) && tube.worldObj==world && !tube.isDead
-				&& tube.posX==tx && tube.posY==ty && tube.posZ==tz && owner.hasOwner() && !energyExport
-				&& lowPower==pulseLowPower && isPowered() && energyStorage.getEnergyStored()>=1;
+		if(!fieldTargetValid(world,tube,cx,cy,cz,tx,ty,tz,pulseLowPower,false,1)) return false;
+		if(!owner.canInteract(null,cx,cy,cz,1) || !fieldTargetValid(world,tube,cx,cy,cz,tx,ty,tz,pulseLowPower,false,1)) return false;
+		if(!owner.canInteract(null,x,y,z,1) || !fieldTargetValid(world,tube,cx,cy,cz,tx,ty,tz,pulseLowPower,false,1)) return false;
+		return owner.canDamage(tube) && fieldTargetValid(world,tube,cx,cy,cz,tx,ty,tz,pulseLowPower,false,1);
 	}
 	/** Require all chunks touched by the scan to be loaded; do not trigger chunk loading. */
 	private boolean scanChunksLoaded(int radius)
@@ -156,12 +154,20 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		net.minecraft.world.World world=worldObj; int cx=xCoord,cy=yCoord,cz=zCoord; boolean power=lowPower;
 		double tx=target.posX,ty=target.posY,tz=target.posZ;
 		int x=MathHelper.floor_double(tx), y=MathHelper.floor_double(ty), z=MathHelper.floor_double(tz);
-		if(!world.blockExists(x,y,z) || !owner.canInteract(null,cx,cy,cz,1)
-				|| !owner.canInteract(null,x,y,z,1) || !owner.canDamage(target)) return false;
-		return worldObj==world && xCoord==cx && yCoord==cy && zCoord==cz && world.blockExists(cx,cy,cz)
-				&& world.getTileEntity(cx,cy,cz)==this && world.blockExists(x,y,z) && target.worldObj==world && !target.isDead
-				&& target.posX==tx && target.posY==ty && target.posZ==tz && owner.hasOwner() && hostileMode
-				&& !energyExport && lowPower==power && isPowered() && energyStorage.getEnergyStored()>=cost;
+		if(!fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost)) return false;
+		if(!owner.canInteract(null,cx,cy,cz,1) || !fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost)) return false;
+		if(!owner.canInteract(null,x,y,z,1) || !fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost)) return false;
+		return owner.canDamage(target) && fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost);
+	}
+	private boolean fieldTargetValid(net.minecraft.world.World world,net.minecraft.entity.Entity target,
+			int cx,int cy,int cz,double tx,double ty,double tz,boolean power,boolean hostile,int cost)
+	{
+		return worldObj==world && !world.isRemote && xCoord==cx && yCoord==cy && zCoord==cz
+				&& world.blockExists(cx,cy,cz) && world.getTileEntity(cx,cy,cz)==this
+				&& target.worldObj==world && !target.isDead && target.posX==tx && target.posY==ty && target.posZ==tz
+				&& world.blockExists(MathHelper.floor_double(tx),MathHelper.floor_double(ty),MathHelper.floor_double(tz))
+				&& owner.hasOwner() && (!hostile || hostileMode) && !energyExport && lowPower==power
+				&& isPowered() && energyStorage.getEnergyStored()>=cost;
 	}
 	private void shockHostile(AxisAlignedBB box)
 	{

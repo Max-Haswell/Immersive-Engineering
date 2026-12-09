@@ -5,6 +5,14 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 public class MixerTileRedstoneTest {
+ static class Target extends net.minecraft.tileentity.TileEntity implements net.minecraftforge.fluids.IFluidHandler {
+  int calls;public int fill(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.FluidStack f,boolean execute){calls++;return f.amount;}
+  public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.FluidStack f,boolean b){return null;}
+  public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.common.util.ForgeDirection d,int n,boolean b){return null;}
+  public boolean canFill(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.Fluid f){return true;}
+  public boolean canDrain(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.Fluid f){return false;}
+  public net.minecraftforge.fluids.FluidTankInfo[] getTankInfo(net.minecraftforge.common.util.ForgeDirection d){return new net.minecraftforge.fluids.FluidTankInfo[0];}
+ }
  static void check(boolean v){if(!v)throw new AssertionError();}
  static TileEntityMixer[] create(World w){
   TileEntityMixer[] result=new TileEntityMixer[27];
@@ -38,6 +46,27 @@ public class MixerTileRedstoneTest {
   check(p[16].decrStackSize(0,1).stackSize==1 && m.getStackInSlot(0).stackSize==3);
   m.setInventorySlotContents(0,input);input.stackSize=4;
 
+  // Fluid-output mode must not change reentrantly or after a protection callback invalidates access.
+  final boolean[] fluidNested={false};Protection.hook=new Runnable(){public void run(){fluidNested[0]|=m.toggleOutputAllFluids(player);}};
+  check(m.toggleOutputAllFluids(player) && m.isOutputAllFluids());Protection.hook=null;check(!fluidNested[0]);
+  Protection.hook=new Runnable(){public void run(){player.distance=100;}};
+  check(!m.toggleOutputAllFluids(player) && m.isOutputAllFluids());Protection.hook=null;player.distance=0;
+  Protection.hook=new Runnable(){public void run(){throw new RuntimeException();}};
+  check(!m.toggleOutputAllFluids(player));Protection.hook=null;
+  check(m.toggleOutputAllFluids(player) && !m.isOutputAllFluids());
+
+  // Active output rechecks both source and receiver after each permission callback.
+  m.setOwner(player);check(m.toggleOutputAllFluids(player));
+  blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=100;
+  int[] offset=MixerLayout.offset(-1,-1,0,2,false);final int tx=10+offset[0],ty=50+offset[1],tz=10+offset[2]+1;
+  final Target target=new Target();w.put(tx,ty,tz,target);final int[] outputChecks={0};
+  Protection.hook=new Runnable(){public void run(){outputChecks[0]++;w.unloaded.add(World.key(tx,ty,tz));}};
+  m.updateEntity();check(outputChecks[0]==1 && target.calls==0);Protection.hook=null;w.unloaded.clear();outputChecks[0]=0;
+  Protection.hook=new Runnable(){public void run(){if(++outputChecks[0]==2)w.put(tx,ty,tz,new Target());}};
+  m.updateEntity();check(outputChecks[0]==2 && target.calls==0);Protection.hook=null;w.put(tx,ty,tz,target);
+  m.updateEntity();check(target.calls==2);blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=0;
+  check(m.toggleOutputAllFluids(player));
+
   // Export switching and RF input are server-only, structure-checked and reentrancy-safe.
   net.minecraftforge.common.util.ForgeDirection north=net.minecraftforge.common.util.ForgeDirection.NORTH;
   check(p[22].receiveEnergy(north,256,false)==256);
@@ -58,8 +87,8 @@ public class MixerTileRedstoneTest {
   Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!m.toggleRedstoneInverted(player));Protection.hook=null;
   final boolean[] recursive={false},blocked={false};Protection.hook=new Runnable(){public void run(){recursive[0]|=m.toggleRedstoneInverted(player);try{m.readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){blocked[0]=true;}}};
   check(m.toggleRedstoneInverted(player));Protection.hook=null;check(!recursive[0] && blocked[0] && m.isRedstoneInverted());
-  m.updateEntity();check(m.getDisplayProgress()==10);w.powered=true;m.updateEntity();check(m.getDisplayProgress()==20);
-  NBTTagCompound saved=new NBTTagCompound();m.writeCustomNBT(saved,false);World loadWorld=new World();TileEntityMixer load=create(loadWorld)[13];load.readCustomNBT(saved,false);check(load.isRedstoneInverted());load.updateEntity();check(load.getDisplayProgress()==20);loadWorld.powered=true;load.updateEntity();check(load.getDisplayProgress()==30);
+  m.updateEntity();check(m.getDisplayProgress()==40);w.powered=true;m.updateEntity();check(m.getDisplayProgress()==50);
+  NBTTagCompound saved=new NBTTagCompound();m.writeCustomNBT(saved,false);World loadWorld=new World();TileEntityMixer load=create(loadWorld)[13];load.readCustomNBT(saved,false);check(load.isRedstoneInverted());load.updateEntity();check(load.getDisplayProgress()==50);loadWorld.powered=true;load.updateEntity();check(load.getDisplayProgress()==60);
   NBTTagCompound packet=new NBTTagCompound();load.writeCustomNBT(packet,true);World clientWorld=new World();clientWorld.isRemote=true;TileEntityMixer client=create(clientWorld)[13];client.readCustomNBT(packet,true);check(client.isRedstoneInverted());
   saved.removeTag("mixerRedstoneInverted");load.readCustomNBT(saved,false);check(!load.isRedstoneInverted());
  }

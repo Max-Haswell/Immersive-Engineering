@@ -340,6 +340,16 @@ public class GardenClocheTileTest {
   p2[1].setInventorySlotContents(3,null);check(p2[0].getStackInSlot(3)==null);p2[0].setInventorySlotContents(3,new ItemStack(Items.wheat,3));
 
   w2.unloaded.add(World.key(0,12,0));check(p2[1].getSizeInventory()==0 && p2[1].decrStackSize(3,1)==null);w2.unloaded.clear();
+  // Revalidate the receiver after each permission callback, before invoking the next one.
+  final World safeWorld=new World();final TileEntityGardenCloche safe=create(safeWorld)[0];prepare(safe);
+  safe.setOwner(new EntityPlayer());safe.setFacing(2);safe.setInventorySlotContents(3,new ItemStack(Items.wheat,20));safeWorld.time=8;
+  final Target safeTarget=new Target();safeWorld.put(0,11,1,0,safeTarget);final int[] safetyCalls={0};
+  Protection.hook=new Runnable(){public void run(){safetyCalls[0]++;safeWorld.unloaded.add(World.key(0,11,1));}};
+  safe.updateEntity();check(safetyCalls[0]==1 && safeTarget.stacks[0]==null && safe.getStackInSlot(3).stackSize==20);
+  Protection.hook=null;safeWorld.unloaded.clear();safetyCalls[0]=0;
+  Protection.hook=new Runnable(){public void run(){if(++safetyCalls[0]==2)safeWorld.put(0,11,1,0,new Target());}};
+  safe.updateEntity();check(safetyCalls[0]==2 && safeTarget.stacks[0]==null && safe.getStackInSlot(3).stackSize==20);
+  Protection.hook=null;
   // A malicious callback during export cannot re-enter or mutate through public APIs.
   World w5=new World();final TileEntityGardenCloche[] p5=create(w5);final TileEntityGardenCloche source=p5[0];prepare(source);
   source.setOwner(new EntityPlayer());source.setInventorySlotContents(3,new ItemStack(Items.wheat,20));source.setFacing(2);w5.time=8;

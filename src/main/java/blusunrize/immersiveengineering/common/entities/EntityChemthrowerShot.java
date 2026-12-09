@@ -6,6 +6,7 @@ import com.gamerforea.immersiveengineering.Protection;
 import com.gamerforea.immersiveengineering.ModUtils;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -22,6 +23,7 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 {
 	private Fluid fluid;
 	private FluidStack fluidStack;
+	private boolean impacting;
 	static final int dataMarker_fluid = 13;
 
 	// TODO gamerforEA code start
@@ -39,6 +41,7 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 	@Override
 	public void readEntityFromNBT(NBTTagCompound nbt)
 	{
+		if (impacting) throw new IllegalStateException("Chemthrower impact in progress");
 		super.readEntityFromNBT(nbt);
 		this.fake.readFromNBT(nbt);
 		this.fluid = FluidRegistry.getFluid(nbt.getString("ieFluid"));
@@ -137,7 +140,10 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 	@Override
 	public void onImpact(MovingObjectPosition mop)
 	{
-		if (!this.worldObj.isRemote && this.getFluid() != null)
+		if (impacting || this.isDead || this.worldObj==null || this.worldObj.isRemote || this.getFluid()==null || mop==null) return;
+		final World impactWorld=this.worldObj;
+		impacting=true;
+		try
 		{
 			ChemthrowerEffect effect = ChemthrowerHandler.getEffect(this.getFluid());
 			boolean fire = this.getFluid().getTemperature() > 1000;
@@ -151,7 +157,7 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 				if (mop.typeOfHit == MovingObjectType.ENTITY)
 				{
 					// TODO gamerforEA code start
-					if (!(mop.entityHit instanceof EntityLivingBase) || this.fake.cantDamage(mop.entityHit))
+					if (!(mop.entityHit instanceof EntityLivingBase) || (!ChemthrowerImpactGuard.canAffectEntity(impactWorld,mop,this.fake) || (this.worldObj!=impactWorld || this.isDead)))
 						return;
 					// TODO gamerforEA code end
 
@@ -160,8 +166,8 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 				else if (mop.typeOfHit == MovingObjectType.BLOCK)
 				{
 					// TODO gamerforEA code start
-					if (this.fake.cantBreak(mop.blockX, mop.blockY, mop.blockZ)
-							|| (effect instanceof ChemthrowerHandler.ChemthrowerEffect_Extinguish && !ChemthrowerImpactGuard.canExtinguish(this.worldObj, mop, this.fake)))
+					if (!ChemthrowerImpactGuard.canImpactBlock(impactWorld,mop,this.fake,
+							effect instanceof ChemthrowerHandler.ChemthrowerEffect_Extinguish) || this.worldObj!=impactWorld || this.isDead)
 						return;
 					// TODO gamerforEA code end
 
@@ -171,14 +177,15 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 			else if (mop.entityHit != null && this.getFluid().getTemperature() > 500)
 			{
 				// TODO gamerforEA code start
-				if (this.fake.cantDamage(mop.entityHit))
+				if ((!ChemthrowerImpactGuard.canAffectEntity(impactWorld,mop,this.fake) || (this.worldObj!=impactWorld || this.isDead)))
 					return;
 				// TODO gamerforEA code end
 
 				int tempDiff = this.getFluid().getTemperature() - 300;
 				int damage = Math.abs(tempDiff) / 500;
-				if (mop.entityHit.attackEntityFrom(DamageSource.lava, damage))
-					mop.entityHit.hurtResistantTime = (int) (mop.entityHit.hurtResistantTime * .75);
+				Entity target=mop.entityHit;
+				if (target.attackEntityFrom(DamageSource.lava, damage))
+					target.hurtResistantTime = (int) (target.hurtResistantTime * .75);
 			}
 			if (mop.entityHit != null)
 			{
@@ -186,16 +193,19 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 				if (f > 0)
 				{
 					// TODO gamerforEA code start
-					if (this.fake.cantDamage(mop.entityHit))
+					if ((!ChemthrowerImpactGuard.canAffectEntity(impactWorld,mop,this.fake) || (this.worldObj!=impactWorld || this.isDead)))
 						return;
 					// TODO gamerforEA code end
 
-					mop.entityHit.setFire(f);
-					if (mop.entityHit.attackEntityFrom(DamageSource.inFire, 2))
-						mop.entityHit.hurtResistantTime = (int) (mop.entityHit.hurtResistantTime * .75);
+					Entity target=mop.entityHit;
+					target.setFire(f);
+					if (mop.entityHit!=target || this.worldObj!=impactWorld || this.isDead || !ChemthrowerImpactGuard.canAffectEntity(impactWorld,mop,this.fake) || this.worldObj!=impactWorld || this.isDead) return;
+					if (target.attackEntityFrom(DamageSource.inFire, 2))
+						target.hurtResistantTime = (int) (target.hurtResistantTime * .75);
 				}
 			}
 		}
+		finally { impacting=false; }
 	}
 
 	//	@Override

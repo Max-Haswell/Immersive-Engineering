@@ -311,8 +311,13 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         int checkedRange=range();
         if(!TurretTargetRules.inRange(ox,oy,oz,tx,ty,tz,checkedRange))return false;
         int x=MathHelper.floor_double(tx),y=MathHelper.floor_double(ty),z=MathHelper.floor_double(tz);
-        if(!worldObj.blockExists(x,y,z) || !owner.canInteract(null,xCoord,yCoord,zCoord,1)
-                || !owner.canInteract(null,x,y,z,1) || !owner.canDamage(target))return false;
+        if(!targetSnapshotValid(shotWorld,target,ox,oy,oz,tx,ty,tz,x,y,z,checkedRange))return false;
+        if(!owner.canInteract(null,xCoord,yCoord,zCoord,1)
+                || !targetSnapshotValid(shotWorld,target,ox,oy,oz,tx,ty,tz,x,y,z,checkedRange))return false;
+        if(!owner.canInteract(null,x,y,z,1)
+                || !targetSnapshotValid(shotWorld,target,ox,oy,oz,tx,ty,tz,x,y,z,checkedRange))return false;
+        if(!owner.canDamage(target)
+                || !targetSnapshotValid(shotWorld,target,ox,oy,oz,tx,ty,tz,x,y,z,checkedRange))return false;
         // Protection hooks are external code: reject stale positions or a replaced tile.
         if(worldObj!=shotWorld || xCoord+.5!=ox || yCoord+.5!=oy || zCoord+.5!=oz || !owner.hasOwner()
                 || target.isDead || target.worldObj!=worldObj || target.posX!=tx || target.posY+target.height*.5!=ty
@@ -337,6 +342,15 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 && target.worldObj==worldObj && !target.isDead && target.getHealth()>0 && worldObj.getEntityByID(target.getEntityId())==target
                 && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz && enabled && !export && owner.hasOwner() && worldObj.blockExists(xCoord,yCoord,zCoord)
                 && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered() && range()==checkedRange;
+    }
+    private boolean targetSnapshotValid(net.minecraft.world.World world,EntityLivingBase target,
+            double ox,double oy,double oz,double tx,double ty,double tz,int x,int y,int z,int checkedRange)
+    {
+        return worldObj==world && !world.isRemote && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz
+                && owner.hasOwner() && enabled && !export && range()==checkedRange
+                && world.blockExists(xCoord,yCoord,zCoord) && world.getTileEntity(xCoord,yCoord,zCoord)==this
+                && world.blockExists(x,y,z) && target.worldObj==world && !target.isDead
+                && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz && isPowered();
     }
     private static boolean isTamed(EntityLivingBase target)
     {return target instanceof net.minecraft.entity.passive.EntityTameable && ((net.minecraft.entity.passive.EntityTameable)target).isTamed();}
