@@ -62,6 +62,12 @@ public class FeedthroughWorldCheckTest {
         f.b.energyStored=1;
         Protection.hook=new Runnable(){public void run(){changing.b.energyStored=0;}};
         check(!f.check());Protection.hook=null;f.b.energyStored=0;
+        final int[] transientCalls={0};
+        Protection.hook=new Runnable(){public void run(){transientCalls[0]++;changing.b.energyStored=transientCalls[0]==1?1:0;}};
+        check(!f.check() && transientCalls[0]==1); Protection.hook=null;f.b.energyStored=0;
+        final int[] wireCalls={0};
+        Protection.hook=new Runnable(){public void run(){wireCalls[0]++;ImmersiveNetHandler.INSTANCE.connections.put(changing.first,new HashSet<ImmersiveNetHandler.Connection>(Arrays.asList(new ImmersiveNetHandler.Connection())));}};
+        check(!f.check() && wireCalls[0]==1); Protection.hook=null;ImmersiveNetHandler.INSTANCE.connections.clear();
         f.player.distance=Double.NaN;check(!f.check());f.player.distance=0;
         check(!FeedthroughWorldCheck.canForm(f.world,Integer.MAX_VALUE,40,10,5,f.player));
         check(!FeedthroughWorldCheck.canForm(f.world,10,255,10,1,f.player));

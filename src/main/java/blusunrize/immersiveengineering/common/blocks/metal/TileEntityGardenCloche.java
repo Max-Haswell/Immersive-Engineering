@@ -65,18 +65,27 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	/** Server-side GUI action, guarded against recursive permission callbacks. */
 	public boolean toggleRedstoneInverted(EntityPlayer player)
 	{
-		if(worldObj==null || worldObj.isRemote || !canModifyInventory() || player==null) return false;
-		final net.minecraft.world.World world=worldObj; final int x=xCoord,y=yCoord,z=zCoord;
-		updating=true;
+		if(worldObj==null || worldObj.isRemote || !canModifyInventory() || player==null || player.openContainer==null || !isFullCloche()) return false;
+		final net.minecraft.world.World world=worldObj; final int x=xCoord,y=yCoord,z=zCoord,side=facing;
+		final Object container=player.openContainer; final ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
+		final boolean previous=redstoneInverted; updating=true;
 		try
 		{
-			if(!canAccessContainer(player) || worldObj!=world || xCoord!=x || yCoord!=y || zCoord!=z
-					|| !canAccessContainer(player) || worldObj!=world || xCoord!=x || yCoord!=y || zCoord!=z
-					|| !isUseableByPlayer(player) || !hasIntactStructure()) return false;
-			redstoneInverted=!redstoneInverted; markDirty(); syncAppearance(); return true;
+			if(!redstoneSwitchValid(world,player,container,held,snapshot,x,y,z,side,previous) || !canAccessContainer(player)
+					|| !redstoneSwitchValid(world,player,container,held,snapshot,x,y,z,side,previous) || !canAccessContainer(player)
+					|| !redstoneSwitchValid(world,player,container,held,snapshot,x,y,z,side,previous)) return false;
+			redstoneInverted=!previous; markDirty(); syncAppearance(); return true;
 		}
 		catch(RuntimeException failure) { return false; }
 		finally { updating=false; }
+	}
+	private boolean redstoneSwitchValid(net.minecraft.world.World world,EntityPlayer player,Object container,ItemStack held,ItemStack snapshot,
+			int x,int y,int z,int side,boolean previous)
+	{
+		return worldObj==world && !world.isRemote && player.worldObj==world && player.openContainer==container
+				&& player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot)
+				&& xCoord==x && yCoord==y && zCoord==z && facing==side && redstoneInverted==previous
+				&& isUseableByPlayer(player) && hasIntactStructure() && isFullCloche();
 	}
 	/** Automatic harvest output is enabled for old saves unless explicitly disabled. */
 	public boolean isAutoOutputEnabled() { return !autoOutputDisabled; }

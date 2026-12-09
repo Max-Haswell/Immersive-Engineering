@@ -38,7 +38,7 @@ public class GardenClocheTileTest {
  }
  public static void main(String[] args){
   // Redstone polarity is permission checked, saved and applied to actual progress.
-  World rsWorld=new World();final TileEntityGardenCloche rs=create(rsWorld)[0];prepare(rs);final EntityPlayer rsPlayer=new EntityPlayer();rsPlayer.worldObj=rsWorld;
+  World rsWorld=new World();final TileEntityGardenCloche rs=create(rsWorld)[0];prepare(rs);final EntityPlayer rsPlayer=new EntityPlayer();rsPlayer.worldObj=rsWorld;rsPlayer.openContainer=new Object();
   check(!rs.isRedstoneInverted());rs.updateEntity();check(rs.getProgress()==8);
   rsPlayer.edit=false;check(!rs.toggleRedstoneInverted(rsPlayer));rsPlayer.edit=true;Protection.deny=true;check(!rs.toggleRedstoneInverted(rsPlayer));Protection.deny=false;
   final int[] revoke={0};Protection.hook=new Runnable(){public void run(){if(++revoke[0]==2)Protection.deny=true;}};
@@ -47,6 +47,14 @@ public class GardenClocheTileTest {
         check(rs.canModifyInventoryForPlayer(rsPlayer));Protection.hook=null;check(!guiNested[0]);
         Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rs.canModifyInventoryForPlayer(rsPlayer));Protection.hook=null;check(rs.canModifyInventoryForPlayer(rsPlayer));
         Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rs.toggleRedstoneInverted(rsPlayer));Protection.hook=null;check(rs.canModifyInventory());
+  final Object originalContainer=rsPlayer.openContainer;
+  final int[] changeScreenCalls={0};Protection.hook=new Runnable(){public void run(){changeScreenCalls[0]++;rsPlayer.openContainer=null;}};
+  check(!rs.toggleRedstoneInverted(rsPlayer) && !rs.isRedstoneInverted() && changeScreenCalls[0]==1);
+  Protection.hook=null;rsPlayer.openContainer=originalContainer;
+  rsPlayer.inventory.items[0]=new ItemStack(Items.wheat,1);final int[] changeHeldCalls={0};
+  Protection.hook=new Runnable(){public void run(){changeHeldCalls[0]++;rsPlayer.inventory.items[0]=new ItemStack(Items.carrot,1);}};
+  check(!rs.toggleRedstoneInverted(rsPlayer) && !rs.isRedstoneInverted() && changeHeldCalls[0]==1);
+  Protection.hook=null;rsPlayer.inventory.items[0]=null;
   final boolean[] nested={false};Protection.hook=new Runnable(){public void run(){nested[0]|=rs.toggleRedstoneInverted(rsPlayer);}};
   check(rs.toggleRedstoneInverted(rsPlayer));Protection.hook=null;check(!nested[0] && rs.isRedstoneInverted());
   rs.updateEntity();check(rs.getProgress()==8);rsWorld.powered=true;rs.updateEntity();check(rs.getProgress()==16);

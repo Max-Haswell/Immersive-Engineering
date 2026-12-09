@@ -36,7 +36,7 @@ public final class FeedthroughWorldCheck
         return -1; // Reject relays, structural connectors and foreign subclasses.
     }
     private static boolean unchanged(World world,EntityPlayer player,int x,int y,int z,
-            int[] xs,int[] ys,int[] zs,Block[] blocks,int[] metadata,TileEntity[] tiles,ItemStack tool,ItemStack snapshot)
+            int[] xs,int[] ys,int[] zs,Block[] blocks,int[] metadata,TileEntity[] tiles,ItemStack tool,ItemStack snapshot,int side)
     {
         if (world.isRemote || player.worldObj!=world || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)
                 || player.getHeldItem()!=tool || !ItemStack.areItemStacksEqual(tool,snapshot)) return false;
@@ -44,7 +44,7 @@ public final class FeedthroughWorldCheck
         for (int i=0;i<3;i++)
             if (world.getBlock(xs[i],ys[i],zs[i])!=blocks[i] || world.getBlockMetadata(xs[i],ys[i],zs[i])!=metadata[i]
                     || world.getTileEntity(xs[i],ys[i],zs[i])!=tiles[i]) return false;
-        return true;
+        return validStructure(world,xs,ys,zs,side);
     }
     public static boolean canForm(World world,int x,int y,int z,int side,EntityPlayer player)
     {
@@ -73,14 +73,14 @@ public final class FeedthroughWorldCheck
         ItemStack tool=player.getHeldItem(), snapshot=tool==null ? null : tool.copy();
         for (int i=0;i<3;i++)
         {
-            if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot)) return false;
+            if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot,side)) return false;
             if (!player.canPlayerEdit(xs[i],ys[i],zs[i],side,tool)) return false;
-            if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot)) return false;
+            if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot,side)) return false;
             if (Protection.cantBreak(player,xs[i],ys[i],zs[i])) return false;
-            if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot)) return false;
+            if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot,side)) return false;
             if (Protection.cantInteract(player,tool,xs[i],ys[i],zs[i],side)) return false;
         }
-        if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot)) return false;
+        if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot,side)) return false;
         return validStructure(world,xs,ys,zs,side);
     }
     private static boolean validStructure(World world,int[] xs,int[] ys,int[] zs,int side)

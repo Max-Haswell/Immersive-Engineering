@@ -8,7 +8,7 @@ public class FluidPlacerWorldCheckTest {
  static void check(boolean v){if(!v)throw new AssertionError();}
  public static void main(String[] args){
   final World world=new World();final TileEntity tile=new TileEntity();tile.worldObj=world;tile.yCoord=50;world.tile=tile;
-  Protection.TileOwner owner=new Protection.TileOwner(tile);EntityPlayer player=new EntityPlayer();player.worldObj=world;
+  final Protection.TileOwner owner=new Protection.TileOwner(tile);EntityPlayer player=new EntityPlayer();player.worldObj=world;
   final Pos p=new Pos(1,50,0);check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));
   owner.setRealPlayer(player);check(FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));
   check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,new Pos(0,50,0),8));
@@ -24,6 +24,9 @@ public class FluidPlacerWorldCheckTest {
   final int[] calls={0};
   Protection.interactHook=new Runnable(){public void run(){calls[0]++;world.loaded=false;}};
   check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8) && calls[0]==1);Protection.interactHook=null;world.loaded=true;
+  final int[] ownerCalls={0};final EntityPlayer replacement=new EntityPlayer();replacement.worldObj=world;
+  Protection.interactHook=new Runnable(){public void run(){ownerCalls[0]++;owner.setRealPlayer(replacement);}};
+  check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8) && ownerCalls[0]==1);Protection.interactHook=null;owner.setRealPlayer(player);
   Protection.interactHook=new Runnable(){public void run(){world.isRemote=true;}};
   check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));Protection.interactHook=null;world.isRemote=false;
   Protection.interactHook=new Runnable(){public void run(){world.air=false;}};
