@@ -5,13 +5,13 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 public class World {
  public boolean isRemote,powered=true,loaded=true; public long time; public int queries;
- public TileEntity tile; public final List<Entity> entities=new ArrayList<Entity>();
+ public Runnable queryHook; public TileEntity tile; public final List<Entity> entities=new ArrayList<Entity>();
  public boolean blockExists(int x,int y,int z){return loaded;}
  public TileEntity getTileEntity(int x,int y,int z){return tile!=null && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z ? tile : null;}
  public boolean isBlockIndirectlyGettingPowered(int x,int y,int z){return powered;}
  public long getTotalWorldTime(){return time;}
  public void markBlockForUpdate(int x,int y,int z){}
  public List<Entity> getEntitiesWithinAABB(Class<?> type,AxisAlignedBB box){
-  queries++; List<Entity> out=new ArrayList<Entity>(); for(Entity e:entities) if(type.isInstance(e) && e.posX>=box.a && e.posX<=box.d && e.posY>=box.b && e.posY<=box.e && e.posZ>=box.c && e.posZ<=box.f)out.add(e); return out;
+  queries++; if(queryHook!=null)queryHook.run(); List<Entity> out=new ArrayList<Entity>(); for(Entity e:entities) if(type.isInstance(e) && e.posX>=box.a && e.posX<=box.d && e.posY>=box.b && e.posY<=box.e && e.posZ>=box.c && e.posZ<=box.f)out.add(e); return out;
  }
 }

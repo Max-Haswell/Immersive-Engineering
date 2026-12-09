@@ -15,7 +15,7 @@ import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MathHelper;
 import net.minecraftforge.common.util.ForgeDirection;
 
-/** Creative-only prototype: emits only non-damaging pulses to permitted fluorescent tubes. */
+/** Creative-only prototype with guarded tube pulses and opt-in hostile strikes. */
 public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHandler
 {
 	public final EnergyStorage energyStorage=new EnergyStorage(48000,256,48000);
@@ -57,14 +57,27 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	private boolean isPowered() { return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord) != redstoneInverted; }
 	/** Do not discard energy or remove the tile while a field callback is in progress. */
 	public boolean isEmptyForRemoval() { return !emitting && !charging && energyStorage.getEnergyStored()==0; }
+	private boolean managementStateValid(net.minecraft.world.World world,EntityPlayer player,int x,int y,int z,
+			net.minecraft.item.ItemStack held,net.minecraft.item.ItemStack snapshot,int slot)
+	{
+		return worldObj==world && !world.isRemote && player.worldObj==world && xCoord==x && yCoord==y && zCoord==z
+				&& world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==this
+				&& player.getDistanceSq(x+.5,y+.5,z+.5)<=64 && player.inventory.currentItem==slot
+				&& player.getHeldItem()==held && net.minecraft.item.ItemStack.areItemStacksEqual(held,snapshot);
+	}
 	private boolean canManage(EntityPlayer player)
 	{
 		if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj) return false;
-		net.minecraft.world.World world=worldObj; int x=xCoord,y=yCoord,z=zCoord;
-		if(!world.blockExists(x,y,z) || world.getTileEntity(x,y,z)!=this || player.getDistanceSq(x+.5,y+.5,z+.5)>64
-				|| !player.canPlayerEdit(x,y,z,1,player.getHeldItem()) || Protection.cantInteract(player,player.getHeldItem(),x,y,z,1)) return false;
-		return worldObj==world && player.worldObj==world && xCoord==x && yCoord==y && zCoord==z
-				&& world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==this && player.getDistanceSq(x+.5,y+.5,z+.5)<=64;
+		net.minecraft.world.World world=worldObj; int x=xCoord,y=yCoord,z=zCoord,slot=player.inventory.currentItem;
+		net.minecraft.item.ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
+		try
+		{
+			if(!managementStateValid(world,player,x,y,z,held,snapshot,slot)) return false;
+			if(!player.canPlayerEdit(x,y,z,1,held) || !managementStateValid(world,player,x,y,z,held,snapshot,slot)) return false;
+			if(Protection.cantInteract(player,held,x,y,z,1) || !managementStateValid(world,player,x,y,z,held,snapshot,slot)) return false;
+			return player.canPlayerEdit(x,y,z,1,held) && managementStateValid(world,player,x,y,z,held,snapshot,slot);
+		}
+		catch(RuntimeException failure) { return false; }
 	}
 	public boolean toggleEnergyExport(EntityPlayer player)
 	{
@@ -189,6 +202,13 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 			return; // At most one attempted strike per pulse.
 		}
 	}
+	private boolean pulseStateValid(net.minecraft.world.World world,int x,int y,int z,boolean power,int radius)
+	{
+		return worldObj==world && !world.isRemote && xCoord==x && yCoord==y && zCoord==z
+				&& world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==this
+				&& owner.hasOwner() && !energyExport && lowPower==power && energyStorage.getEnergyStored()>=1
+				&& isPowered() && scanChunksLoaded(radius);
+	}
 	@Override public void updateEntity()
 	{
 		if (worldObj==null) return;
@@ -201,16 +221,19 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		emitting=true;
 		try
 		{
-		int radius=lowPower ? 5 : 9;
-		if(!scanChunksLoaded(radius) || !owner.canInteract(null,xCoord,yCoord,zCoord,1)) return;
+		int radius=lowPower ? 5 : 9, x=xCoord, y=yCoord, z=zCoord;
+		boolean power=lowPower; net.minecraft.world.World world=worldObj;
+		if(!pulseStateValid(world,x,y,z,power,radius) || !owner.canInteract(null,x,y,z,1)
+				|| !pulseStateValid(world,x,y,z,power,radius)) return;
 		AxisAlignedBB box=AxisAlignedBB.getBoundingBox(xCoord+.5-radius,yCoord+.5-radius,zCoord+.5-radius,
 				xCoord+.5+radius,yCoord+.5+radius,zCoord+.5+radius);
-		List<?> targets=worldObj.getEntitiesWithinAABB(EntityFluorescentTube.class,box);
+		List<?> targets=world.getEntitiesWithinAABB(EntityFluorescentTube.class,box);
+			if(!pulseStateValid(world,x,y,z,power,radius)) return;
 			shockHostile(box);
 			int scanned=0;
 			for(Object target:targets)
 			{
-				if(++scanned>64 || energyStorage.getEnergyStored()<1) break;
+				if(++scanned>64 || !pulseStateValid(world,x,y,z,power,radius)) break;
 				if(target instanceof EntityFluorescentTube && canActivate((EntityFluorescentTube)target,lowPower))
 					((EntityFluorescentTube)target).onHit(this,lowPower);
 			}
