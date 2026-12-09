@@ -55,6 +55,18 @@ public class GardenClocheManualWaterTest {
   Setup nf=new Setup();nf.held(new ItemStack(fullItem));check(nf.t.fillHeldNutrient(nf.p,12,1));
   check(nf.t.getWater()==1000 && nf.p.getHeldItem().getItem()==emptyItem);
   nf.held(new ItemStack(fullItem));check(nf.t.fillHeldNutrient(nf.p,10,1) && nf.t.getWater()==2000);
+  // Registered empty container extracts the matching nutrient and round-trips exactly.
+  nf.held(new ItemStack(emptyItem));check(nf.t.drainHeldContainer(nf.p,11,1));
+  check(nf.t.getWater()==1000 && nf.p.getHeldItem().getItem()==fullItem);
+  Setup nshort=new Setup();nshort.t.fill(ForgeDirection.UP,new FluidStack(nutrient,999),true);nshort.held(new ItemStack(emptyItem));
+  check(!nshort.t.drainHeldContainer(nshort.p,10,1) && nshort.t.getWater()==999);
+  Setup nwrong=new Setup();nwrong.t.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);nwrong.held(new ItemStack(emptyItem));
+  check(!nwrong.t.drainHeldContainer(nwrong.p,10,1) && nwrong.t.getWater()==1000);
+  Setup nrefuse=new Setup();nrefuse.t.fill(ForgeDirection.UP,new FluidStack(nutrient,1000),true);nrefuse.held(new ItemStack(emptyItem));
+  Protection.deniedPosition="0,12,0";check(!nrefuse.t.drainHeldContainer(nrefuse.p,12,1) && nrefuse.t.getWater()==1000);Protection.deniedPosition=null;
+  Setup nreturnThrow=new Setup();nreturnThrow.t.fill(ForgeDirection.UP,new FluidStack(nutrient,1000),true);nreturnThrow.held(new ItemStack(emptyItem));
+  nreturnThrow.p.inventory.hook=new Runnable(){public void run(){throw new IllegalStateException();}};
+  check(!nreturnThrow.t.drainHeldContainer(nreturnThrow.p,10,1) && nreturnThrow.t.getWater()==0 && nreturnThrow.t.canModifyInventory());
   Setup nmix=new Setup();nmix.t.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);nmix.held(new ItemStack(fullItem));
   check(!nmix.t.fillHeldNutrient(nmix.p,10,1) && nmix.t.getWater()==1000 && nmix.p.getHeldItem().getItem()==fullItem);
   Setup nfull=new Setup();nfull.t.fill(ForgeDirection.UP,new FluidStack(nutrient,3500),true);nfull.held(new ItemStack(fullItem));
@@ -72,6 +84,10 @@ public class GardenClocheManualWaterTest {
   Setup nchanged=new Setup();nchanged.held(new ItemStack(fullItem));nchanged.p.inventory.hook=new Runnable(){public void run(){
    net.minecraftforge.fluids.FluidContainerRegistry.data=new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData[0];}};
   check(!nchanged.t.fillHeldNutrient(nchanged.p,10,1) && nchanged.t.getWater()==0 && nchanged.p.getHeldItem().getItem()==emptyItem);
+  net.minecraftforge.fluids.FluidContainerRegistry.data=new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData[]{
+   new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData(new FluidStack(FluidRegistry.WATER,1000),new ItemStack(fullItem),new ItemStack(emptyItem))};
+  Setup waterStatic=new Setup();waterStatic.held(new ItemStack(fullItem));check(waterStatic.t.fillHeldNutrient(waterStatic.p,10,1));
+  waterStatic.held(new ItemStack(emptyItem));check(waterStatic.t.drainHeldContainer(waterStatic.p,10,1) && waterStatic.t.getWater()==0);
   Fluid unknownFluid=new Fluid();net.minecraftforge.fluids.FluidContainerRegistry.data=new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData[]{
    new net.minecraftforge.fluids.FluidContainerRegistry.FluidContainerData(new FluidStack(unknownFluid,1000),new ItemStack(fullItem),new ItemStack(emptyItem))};
   Setup unknownN=new Setup();unknownN.held(new ItemStack(fullItem));check(!unknownN.t.fillHeldNutrient(unknownN.p,10,1));

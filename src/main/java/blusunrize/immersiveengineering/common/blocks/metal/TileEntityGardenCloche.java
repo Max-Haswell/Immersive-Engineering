@@ -636,6 +636,49 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 			finally { updating=false; }
 		}
 	}
+	/** Choose a single extraction path before making any changes. */
+	public boolean drainHeldContainer(EntityPlayer player,int clickedY,int side)
+	{
+		FluidStack current=water.getFluid();
+		if(isManualEmptyWaterContainer(player==null?null:player.getHeldItem()) && current!=null
+				&& current.isFluidEqual(new FluidStack(net.minecraftforge.fluids.FluidRegistry.WATER,1)))
+			return drainHeldWater(player,clickedY,side);
+		return drainHeldRegisteredFluid(player,clickedY,side);
+	}
+	/** Reserve a registered fluid before replacing a single empty container. */
+	public boolean drainHeldRegisteredFluid(EntityPlayer player,int clickedY,int side)
+	{
+		if(worldObj==null || worldObj.isRemote || player==null || !canModifyInventory()) return false;
+		final net.minecraft.world.World world=worldObj; final int x=xCoord,y=yCoord,z=zCoord;
+		boolean reserved=false; updating=true;
+		try
+		{
+			int slot=player.inventory.currentItem;
+			if(slot<0 || slot>=9 || !manualAccess(player,world,x,y,z,clickedY,side)) return false;
+			ItemStack held=player.getHeldItem(); if(held==null) return false;
+			ItemStack snapshot=held.copy(); FluidStack before=water.getFluid()==null?null:water.getFluid().copy();
+			if(before==null) return false;
+			GardenClocheManualNutrient.Transfer transfer=GardenClocheManualNutrient.resolveEmpty(snapshot,before);
+			if(transfer==null || !manualAccess(player,world,x,y,z,clickedY,side) || player.inventory.currentItem!=slot
+					|| player.getHeldItem()!=held || !ItemStack.areItemStacksEqual(held,snapshot) || !sameTank(before)
+					|| !GardenClocheManualNutrient.same(transfer,GardenClocheManualNutrient.resolveEmpty(snapshot,before))) return false;
+			FluidStack available=water.drain(transfer.fluid.amount,false);
+			if(available==null || available.amount!=transfer.fluid.amount || !available.isFluidEqual(transfer.fluid)) return false;
+			FluidStack taken=water.drain(transfer.fluid.amount,true);
+			if(taken==null || taken.amount!=transfer.fluid.amount || !taken.isFluidEqual(transfer.fluid)) return false;
+			reserved=true; FluidStack after=water.getFluid()==null?null:water.getFluid().copy();
+			if(!manualAccess(player,world,x,y,z,clickedY,side) || player.inventory.currentItem!=slot
+					|| player.getHeldItem()!=held || !ItemStack.areItemStacksEqual(held,snapshot) || !sameTank(after)
+					|| !GardenClocheManualNutrient.same(transfer,GardenClocheManualNutrient.resolveEmpty(snapshot,before))) return false;
+			player.inventory.setInventorySlotContents(slot,transfer.filled.copy()); player.inventory.markDirty(); return true;
+		}
+		catch(RuntimeException failure) { return false; }
+		finally
+		{
+			try { if(reserved) { markDirty(); world.markBlockForUpdate(x,y,z); } }
+			finally { updating=false; }
+		}
+	}
 	/** Accept a single statically registered nutrient container, never a dynamic drain callback. */
 	public boolean fillHeldNutrient(EntityPlayer player,int clickedY,int side)
 	{

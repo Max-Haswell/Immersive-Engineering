@@ -61,11 +61,12 @@ public final class BlockGardenCloche extends BlockContainer
 				((TileEntityGardenCloche)world.getTileEntity(x, masterY, z)).fillHeldWater(player,y,side);
 			return true;
 		}
-		if (TileEntityGardenCloche.isManualEmptyWaterContainer(player.getHeldItem()))
+		if (TileEntityGardenCloche.isManualEmptyWaterContainer(player.getHeldItem())
+				|| GardenClocheManualNutrient.recognizesEmpty(player.getHeldItem()))
 		{
 			if ((meta == 1 || meta == 2) && !isPart(world, x, masterY, z, 0)) return false;
 			if (!world.isRemote && world.getTileEntity(x, masterY, z) instanceof TileEntityGardenCloche)
-				((TileEntityGardenCloche)world.getTileEntity(x, masterY, z)).drainHeldWater(player,y,side);
+				((TileEntityGardenCloche)world.getTileEntity(x, masterY, z)).drainHeldContainer(player,y,side);
 			return true;
 		}
 		if (GardenClocheManualNutrient.resolve(player.getHeldItem()) != null)

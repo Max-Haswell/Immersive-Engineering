@@ -9,7 +9,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
-/** Explicit one-bottle action. No adjacent inventory or global fluid-container registration. */
+/** Explicit single-container actions; never writes to adjacent inventories. */
 public final class MixerManualPotionTransfer
 {
     public interface Context {
@@ -45,21 +45,31 @@ public final class MixerManualPotionTransfer
             int slot=context.selectedSlot(); ItemStack held=context.held();
             if (slot<0 || slot>=9 || held==null) return false;
             ItemStack snapshot=held.copy(); FluidStack fluid=fluid(snapshot,potion);
-            if (fluid==null || tank.fill(fluid,false)!=250 || !valid(context,slot,held,snapshot)
-                    || !tankBefore.equals(tank.writeToNBT(new NBTTagCompound()))) return false;
-            ItemStack empty=new ItemStack(Items.glass_bottle), emptySnapshot=empty.copy();
-            // Reserve the bottle first: a failing/malicious callback can lose it, never duplicate it.
+            MixerRegisteredFluidContainer.Transfer registered=null;
+            if(fluid==null)
+            {
+                registered=MixerRegisteredFluidContainer.fromFilled(snapshot);
+                if(registered==null) return false;
+                fluid=registered.fluid.copy();
+            }
+            ItemStack empty=registered==null ? new ItemStack(Items.glass_bottle) : registered.empty.copy();
+            ItemStack emptySnapshot=empty.copy();
+            if (tank.fill(fluid,false)!=fluid.amount || !valid(context,slot,held,snapshot)
+                    || !tankBefore.equals(tank.writeToNBT(new NBTTagCompound()))
+                    || (registered!=null && !MixerRegisteredFluidContainer.same(registered,MixerRegisteredFluidContainer.fromFilled(snapshot)))) return false;
+            // Reserve the container first: a failing/malicious callback can lose it, never duplicate it.
             context.replace(slot,empty);
             if (!valid(context,slot,empty,emptySnapshot) || !tankBefore.equals(tank.writeToNBT(new NBTTagCompound()))
-                    || tank.fill(fluid,false)!=250) return false;
-            if (tank.fill(fluid,true)!=250) return false;
+                    || (registered!=null && !MixerRegisteredFluidContainer.same(registered,MixerRegisteredFluidContainer.fromFilled(snapshot)))
+                    || tank.fill(fluid,false)!=fluid.amount) return false;
+            if (tank.fill(fluid,true)!=fluid.amount) return false;
             try { context.changed(); } catch (RuntimeException ignored) { /* transfer already completed */ }
             return true;
         }
         catch (RuntimeException failure) { return false; }
         finally { active=false; }
     }
-    /** Fill exactly one held glass bottle from the top fluid layer. */
+    /** Fill one held compatible container from the top fluid layer. */
     public boolean fillBottle(MultiFluidTank tank,Fluid potion,Context context)
     {
         if (active || tank==null || context==null) return false;
@@ -69,13 +79,13 @@ public final class MixerManualPotionTransfer
             NBTTagCompound before=tank.writeToNBT(new NBTTagCompound());
             if (!context.allowed()) return false;
             int slot=context.selectedSlot(); ItemStack held=context.held();
-            if (slot<0 || slot>=9 || held==null || held.stackSize!=1 || held.hasTagCompound()
-                    || !held.isItemEqual(new ItemStack(Items.glass_bottle))) return false;
+            if (slot<0 || slot>=9 || held==null || held.stackSize!=1) return false;
             ItemStack snapshot=held.copy(); FluidStack top=tank.getFluid();
-            if (top==null || top.amount<250) return false;
+            if (top==null) return false;
+            boolean bottle=!held.hasTagCompound() && held.isItemEqual(new ItemStack(Items.glass_bottle));
             ItemStack output=null;
-            if (top.getFluid()==FluidRegistry.WATER && top.tag==null) output=new ItemStack(Items.potionitem,1,0);
-            else if (top.getFluid()==potion && potion!=null)
+            if (bottle && top.amount>=250 && top.getFluid()==FluidRegistry.WATER && top.tag==null) output=new ItemStack(Items.potionitem,1,0);
+            else if (bottle && top.amount>=250 && top.getFluid()==potion && potion!=null)
             {
                 for (BottlingMachineRecipe r:BottlingMachineRecipe.recipeList)
                     if (r!=null && r.input instanceof ItemStack && ((ItemStack)r.input).isItemEqual(snapshot)
@@ -86,17 +96,25 @@ public final class MixerManualPotionTransfer
                             && r.output.getItemDamage()==top.tag.getInteger("IEPotionMeta"))
                     { output=r.output.copy(); break; }
             }
-            if (output==null || !valid(context,slot,held,snapshot)
-                    || !before.equals(tank.writeToNBT(new NBTTagCompound()))) return false;
-            FluidStack request=top.copy(); request.amount=250;
+            MixerRegisteredFluidContainer.Transfer registered=null;
+            if(output==null)
+            {
+                registered=MixerRegisteredFluidContainer.fromEmpty(snapshot,top);
+                if(registered==null) return false;
+                output=registered.filled.copy();
+            }
+            if (!valid(context,slot,held,snapshot) || !before.equals(tank.writeToNBT(new NBTTagCompound()))
+                    || (registered!=null && !MixerRegisteredFluidContainer.same(registered,MixerRegisteredFluidContainer.fromEmpty(snapshot,top)))) return false;
+            FluidStack request=top.copy(); request.amount=registered==null ? 250 : registered.fluid.amount;
             FluidStack available=tank.drain(request,false);
-            if (available==null || available.amount!=250 || !available.isFluidEqual(request)) return false;
+            if (available==null || available.amount!=request.amount || !available.isFluidEqual(request)) return false;
             // Reserve liquid before invoking inventory callbacks, preventing duplicate output.
             FluidStack taken=tank.drain(request,true);
-            if (taken==null || taken.amount!=250 || !taken.isFluidEqual(request)) return false;
+            if (taken==null || taken.amount!=request.amount || !taken.isFluidEqual(request)) return false;
             reserved=true;
             NBTTagCompound after=tank.writeToNBT(new NBTTagCompound());
-            if (!valid(context,slot,held,snapshot) || !after.equals(tank.writeToNBT(new NBTTagCompound()))) return false;
+            if (!valid(context,slot,held,snapshot) || !after.equals(tank.writeToNBT(new NBTTagCompound()))
+                    || (registered!=null && !MixerRegisteredFluidContainer.same(registered,MixerRegisteredFluidContainer.fromEmpty(snapshot,top)))) return false;
             context.replace(slot,output);
             return true;
         }

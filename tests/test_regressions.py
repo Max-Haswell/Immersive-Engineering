@@ -670,7 +670,8 @@ class RegressionChecks(unittest.TestCase):
         base = root / 'blusunrize/immersiveengineering'
         stubs = [p for p in (ROOT / 'tests/mixer_stubs').rglob('*.java') if p.name not in ('FluidStack.java','ApiUtils.java')]
         stubs += list((ROOT / 'tests/potion_stubs').rglob('*.java'))
-        sources = [base / 'common/blocks/metal/MixerManualPotionTransfer.java', base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'tests/MixerManualPotionTransferTest.java']
+        stubs += list((ROOT / 'tests/mixer_manual_stubs').rglob('*.java'))
+        sources = [base / 'common/blocks/metal/MixerManualPotionTransfer.java', base / 'common/blocks/metal/MixerRegisteredFluidContainer.java', base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'tests/MixerManualPotionTransferTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerManualPotionTransferTest'], check=True)
@@ -1600,7 +1601,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('Protection.cantInteract', block)
         self.assertIn('TileEntityGardenCloche.isManualWaterContainer(player.getHeldItem())', block)
         self.assertIn('.fillHeldWater(player,y,side)', block)
-        self.assertIn('.drainHeldWater(player,y,side)', block)
+        self.assertIn('.drainHeldContainer(player,y,side)', block)
         self.assertIn('GardenClocheManualNutrient.resolve(player.getHeldItem())', block)
         self.assertIn('.fillHeldNutrient(player,y,side)', block)
         self.assertIn('world.isAirBlock(x, py, z)', item)

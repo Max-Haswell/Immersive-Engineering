@@ -30,8 +30,8 @@ public final class GuiMixer extends GuiContainer
 		fluidMode = new GuiButton(1, guiLeft+134, guiTop+40, 23, 18, "1");
 		buttonList.add(fluidMode);
 		buttonList.add(new GuiButton(2, guiLeft+53, guiTop+62, 23, 18, "+RF"));
-		buttonList.add(new GuiButton(3, guiLeft+79, guiTop+62, 23, 18, "+P"));
-		buttonList.add(new GuiButton(4, guiLeft+105, guiTop+62, 23, 18, "-P"));
+		buttonList.add(new GuiButton(3, guiLeft+79, guiTop+62, 23, 18, "+F"));
+		buttonList.add(new GuiButton(4, guiLeft+105, guiTop+62, 23, 18, "-F"));
 		redstoneMode=new GuiButton(5,guiLeft+134,guiTop+20,23,18,"RS"); buttonList.add(redstoneMode);
 	}
 	@Override protected void actionPerformed(GuiButton button)
