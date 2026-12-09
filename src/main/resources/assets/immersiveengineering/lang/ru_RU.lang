@@ -1146,3 +1146,6 @@ tile.ImmersiveEngineering.stoneSlab.blastBrick.name=Плита из огнеуп
 tile.ImmersiveEngineering.stoneSlab.blastBrickReinforced.name=Плита из укреплённого огнеупорного кирпича
 desc.ImmersiveEngineering.autoWorkbench.energyExportOn=Выдача RF включена; приём и работа приостановлены
 desc.ImmersiveEngineering.autoWorkbench.energyExportOff=Выдача RF выключена; нажмите для включения
+
+desc.ImmersiveEngineering.clocheOutputOn=Автоматическая выгрузка урожая включена
+desc.ImmersiveEngineering.clocheOutputOff=Автоматическая выгрузка урожая выключена

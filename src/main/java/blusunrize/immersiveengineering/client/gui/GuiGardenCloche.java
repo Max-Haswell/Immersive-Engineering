@@ -21,20 +21,24 @@ public final class GuiGardenCloche extends GuiContainer
 		super(new ContainerGardenCloche(inventory, tile));
 		this.tile = tile;
 	}
-	private GuiButton redstoneMode;
+	private GuiButton redstoneMode,outputMode;
 	@Override public void initGui()
 	{
 		super.initGui(); redstoneMode=new GuiButton(0,guiLeft+38,guiTop+60,24,18,"RS"); buttonList.add(redstoneMode);
+		outputMode=new GuiButton(1,guiLeft+84,guiTop+60,28,18,"O+"); buttonList.add(outputMode);
 	}
 	@Override protected void actionPerformed(GuiButton button)
-	{ if(button.id==0) mc.playerController.sendEnchantPacket(inventorySlots.windowId,0); }
+	{ if(button.id==0 || button.id==1) mc.playerController.sendEnchantPacket(inventorySlots.windowId,button.id); }
 	@Override public void drawScreen(int mx, int my, float partial)
 	{
 		if(redstoneMode!=null) redstoneMode.displayString=tile.isRedstoneInverted() ? "RS+" : "RS-";
+		if(outputMode!=null) outputMode.displayString=tile.isAutoOutputEnabled() ? "O+" : "O-";
 		super.drawScreen(mx, my, partial);
 		ArrayList<String> tooltip = new ArrayList<String>();
 		if(mx>=guiLeft+38 && mx<guiLeft+62 && my>=guiTop+60 && my<guiTop+78)
 			tooltip.add(StatCollector.translateToLocal(tile.isRedstoneInverted() ? "desc.ImmersiveEngineering.machineRedstoneOn" : "desc.ImmersiveEngineering.machineRedstoneOff"));
+		if(mx>=guiLeft+84 && mx<guiLeft+112 && my>=guiTop+60 && my<guiTop+78)
+			tooltip.add(StatCollector.translateToLocal(tile.isAutoOutputEnabled() ? "desc.ImmersiveEngineering.clocheOutputOn" : "desc.ImmersiveEngineering.clocheOutputOff"));
 		ClientUtils.handleGuiTank(tile.getWaterTank(), guiLeft+8, guiTop+8, 16, 47, 176, 30, 20, 51, mx, my, TEXTURE, tooltip);
 		if(mx>=guiLeft+8 && mx<guiLeft+24 && my>=guiTop+8 && my<guiTop+55)
 			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.gardenCloche.manualWater"));

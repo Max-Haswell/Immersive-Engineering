@@ -11,7 +11,7 @@ import net.minecraft.item.ItemStack;
 public final class ContainerGardenCloche extends Container
 {
 	private final TileEntityGardenCloche tile;
-	private int lastProgress = -1, lastEnergy = -1, lastWater = -1, lastFertilizer = -1, lastCapacity = -1, lastRedstone = -1;
+	private int lastProgress = -1, lastEnergy = -1, lastWater = -1, lastFertilizer = -1, lastCapacity = -1, lastRedstone = -1, lastOutput = -1;
 	public ContainerGardenCloche(InventoryPlayer player, final TileEntityGardenCloche tile)
 	{
 		this.tile = tile;
@@ -32,7 +32,11 @@ public final class ContainerGardenCloche extends Container
 	}
 	@Override public boolean canInteractWith(EntityPlayer player) { return tile.canAccessContainer(player); }
 	@Override public boolean enchantItem(EntityPlayer player,int button)
-	{ return player!=null && player.openContainer==this && button==0 && tile.toggleRedstoneInverted(player); }
+	{
+		if(player==null || player.openContainer!=this) return false;
+		if(button==0) return tile.toggleRedstoneInverted(player);
+		return button==1 && tile.toggleAutoOutput(player);
+	}
 	private boolean canChangeInventory(EntityPlayer player)
 	{ return player!=null && player.openContainer==this && tile.canModifyInventoryForPlayer(player) && player.openContainer==this; }
 	@Override public ItemStack slotClick(int slot, int button, int mode, EntityPlayer player)
@@ -82,23 +86,25 @@ public final class ContainerGardenCloche extends Container
 		crafter.sendProgressBarUpdate(this, 4, tile.getFertilizerCapacity());
 		crafter.sendProgressBarUpdate(this, 3, tile.getFertilizerTicks());
 		crafter.sendProgressBarUpdate(this, 5, tile.isRedstoneInverted() ? 1 : 0);
+		crafter.sendProgressBarUpdate(this, 6, tile.isAutoOutputEnabled() ? 1 : 0);
 	}
 	@Override public void detectAndSendChanges()
 	{
 		super.detectAndSendChanges();
 		int progress = tile.getProgress(), energy = tile.getEnergy(), water = tile.getWater(), fertilizer = tile.getFertilizerTicks(), capacity = tile.getFertilizerCapacity();
-		int redstone=tile.isRedstoneInverted() ? 1 : 0;
+		int redstone=tile.isRedstoneInverted() ? 1 : 0, output=tile.isAutoOutputEnabled() ? 1 : 0;
 		for (Object value : crafters)
 		{
 			ICrafting crafter = (ICrafting)value;
 			if (redstone != lastRedstone) crafter.sendProgressBarUpdate(this, 5, redstone);
+			if (output != lastOutput) crafter.sendProgressBarUpdate(this, 6, output);
 			if (progress != lastProgress) crafter.sendProgressBarUpdate(this, 0, progress);
 			if (energy != lastEnergy) crafter.sendProgressBarUpdate(this, 1, energy);
 			if (water != lastWater) crafter.sendProgressBarUpdate(this, 2, water);
 			if (capacity != lastCapacity) crafter.sendProgressBarUpdate(this, 4, capacity);
 			if (fertilizer != lastFertilizer || capacity != lastCapacity) crafter.sendProgressBarUpdate(this, 3, fertilizer);
 		}
-		lastProgress = progress; lastEnergy = energy; lastWater = water; lastFertilizer = fertilizer; lastCapacity = capacity; lastRedstone=redstone;
+		lastProgress = progress; lastEnergy = energy; lastWater = water; lastFertilizer = fertilizer; lastCapacity = capacity; lastRedstone=redstone; lastOutput=output;
 	}
 	@Override public void updateProgressBar(int id, int value)
 	{
@@ -108,5 +114,6 @@ public final class ContainerGardenCloche extends Container
 		if (id == 3) tile.setClientFertilizerTicks(value);
 		if (id == 4) tile.setClientFertilizerCapacity(value);
 		if (id == 5) tile.setClientRedstoneInverted(value==1);
+		if (id == 6) tile.setClientAutoOutputEnabled(value==1);
 	}
 }

@@ -46,7 +46,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private final GardenClocheVisualState visual = new GardenClocheVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private int facing = 2;
-	private boolean transferringOutput, updating, redstoneInverted, checkingGuiInventory;
+	private boolean transferringOutput, updating, redstoneInverted, checkingGuiInventory, autoOutputDisabled;
 	boolean dismantling;
 	public boolean isDummy() { return getBlockMetadata() == 1 || getBlockMetadata() == 2; }
 	public boolean isFullCloche() { return getBlockMetadata() == BlockGardenCloche.BASE; }
@@ -77,6 +77,37 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		}
 		catch(RuntimeException failure) { return false; }
 		finally { updating=false; }
+	}
+	/** Automatic harvest output is enabled for old saves unless explicitly disabled. */
+	public boolean isAutoOutputEnabled() { return !autoOutputDisabled; }
+	public void setClientAutoOutputEnabled(boolean enabled)
+	{ if(worldObj!=null && worldObj.isRemote && canModifyInventory()) autoOutputDisabled=!enabled; }
+	public boolean toggleAutoOutput(EntityPlayer player)
+	{
+		if(worldObj==null || worldObj.isRemote || player==null || player.openContainer==null || !canModifyInventory() || !isFullCloche()) return false;
+		final net.minecraft.world.World world=worldObj; final int x=xCoord,y=yCoord,z=zCoord,side=facing;
+		final Object container=player.openContainer; final ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
+		final boolean previous=autoOutputDisabled; updating=true;
+		try
+		{
+			if(!outputSwitchValid(world,player,container,held,snapshot,x,y,z,side,previous) || !canAccessContainer(player)
+					|| !outputSwitchValid(world,player,container,held,snapshot,x,y,z,side,previous)) return false;
+			if(!player.canPlayerEdit(x,y+1,z,side,held)
+					|| !outputSwitchValid(world,player,container,held,snapshot,x,y,z,side,previous)) return false;
+			if(Protection.cantInteract(player,held,x,y+1,z,side)
+					|| !outputSwitchValid(world,player,container,held,snapshot,x,y,z,side,previous)) return false;
+			autoOutputDisabled=!previous; markDirty(); syncAppearance(); return true;
+		}
+		catch(RuntimeException failure) { return false; }
+		finally { updating=false; }
+	}
+	private boolean outputSwitchValid(net.minecraft.world.World world,EntityPlayer player,Object container,ItemStack held,ItemStack snapshot,
+			int x,int y,int z,int side,boolean previous)
+	{
+		return worldObj==world && !world.isRemote && player.worldObj==world && player.openContainer==container
+				&& player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot)
+				&& xCoord==x && yCoord==y && zCoord==z && facing==side && autoOutputDisabled==previous
+				&& isUseableByPlayer(player) && hasIntactStructure() && isFullCloche();
 	}
 	public int getFacing() { return facing; }
 	public boolean hasOwner() { return owner.hasOwner(); }
@@ -180,7 +211,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	/** Push towards the back without loading chunks or duplicating on receiver callbacks. */
 	private void exportOutput()
 	{
-		if (transferringOutput || !isFullCloche() || !owner.hasOwner() || worldObj.getTotalWorldTime() % 8 != 0) return;
+		if (transferringOutput || autoOutputDisabled || !isFullCloche() || !owner.hasOwner() || worldObj.getTotalWorldTime() % 8 != 0) return;
 		final ForgeDirection back = ForgeDirection.getOrientation(facing).getOpposite();
 		final int px=xCoord, py=yCoord+1, pz=zCoord;
 		final int x=px+back.offsetX, y=py, z=pz+back.offsetZ;
@@ -222,7 +253,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private boolean validOutputTarget(net.minecraft.world.World world,TileEntity target,int cx,int cy,int cz,int expectedFacing,int x,int y,int z)
 	{
 		return worldObj==world && !world.isRemote && xCoord==cx && yCoord==cy && zCoord==cz && facing==expectedFacing
-				&& owner.hasOwner() && hasIntactStructure() && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==target;
+				&& !autoOutputDisabled && owner.hasOwner() && hasIntactStructure() && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==target;
 	}
 	/** Do not grow or export when a linked part is absent or its chunk is unloaded. */
 	public boolean hasIntactStructure()
@@ -402,6 +433,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		energy.readFromNBT(nbt);
 		if (!descPacket) owner.readFromNBT(nbt.getCompoundTag("clocheOwner"));
 		redstoneInverted=nbt.getBoolean("clocheRedstoneInverted");
+		autoOutputDisabled=nbt.getBoolean("clocheAutoOutputDisabled");
 		int savedFacing = nbt.getInteger("facing");
 		facing = savedFacing >= 2 && savedFacing <= 5 ? savedFacing : 2;
 		water.readFromNBT(nbt.getCompoundTag("water"));
@@ -423,6 +455,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		energy.writeToNBT(nbt);
 		nbt.setInteger("facing", facing);
 		nbt.setBoolean("clocheRedstoneInverted",redstoneInverted);
+		nbt.setBoolean("clocheAutoOutputDisabled",autoOutputDisabled);
 		if (!descPacket) { NBTTagCompound ownerTag = new NBTTagCompound(); owner.writeToNBT(ownerTag); nbt.setTag("clocheOwner", ownerTag); }
 		NBTTagCompound tank = new NBTTagCompound(); water.writeToNBT(tank); nbt.setTag("water", tank);
 		nbt.setTag("inventory", Utils.writeInventory(inventory));

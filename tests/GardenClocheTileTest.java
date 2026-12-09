@@ -350,6 +350,23 @@ public class GardenClocheTileTest {
   Protection.hook=new Runnable(){public void run(){if(++safetyCalls[0]==2)safeWorld.put(0,11,1,0,new Target());}};
   safe.updateEntity();check(safetyCalls[0]==2 && safeTarget.stacks[0]==null && safe.getStackInSlot(3).stackSize==20);
   Protection.hook=null;
+  // A saved GUI-controlled output switch pauses automatic transfer without stopping growth.
+  final World switchWorld=new World();final TileEntityGardenCloche sw=create(switchWorld)[0];prepare(sw);sw.setFacing(2);
+  final EntityPlayer operator=new EntityPlayer();operator.worldObj=switchWorld;operator.openContainer=new Object();sw.setOwner(operator);
+  sw.setInventorySlotContents(3,new ItemStack(Items.wheat,20));switchWorld.time=8;Target switchTarget=new Target();switchWorld.put(0,11,1,0,switchTarget);
+  check(sw.isAutoOutputEnabled());final boolean[] nestedOutput={false};
+  Protection.hook=new Runnable(){public void run(){nestedOutput[0]|=sw.toggleAutoOutput(operator);}};
+  check(sw.toggleAutoOutput(operator) && !sw.isAutoOutputEnabled() && !nestedOutput[0]);Protection.hook=null;
+  sw.updateEntity();check(switchTarget.stacks[0]==null && sw.getStackInSlot(3).stackSize==20 && sw.getProgress()>0);
+  NBTTagCompound switchSave=new NBTTagCompound();sw.writeCustomNBT(switchSave,false);
+  World savedWorld=new World();TileEntityGardenCloche loaded=create(savedWorld)[0];loaded.readCustomNBT(switchSave,false);
+  check(!loaded.isAutoOutputEnabled());switchSave.removeTag("clocheAutoOutputDisabled");loaded.readCustomNBT(switchSave,false);check(loaded.isAutoOutputEnabled());
+  final Object screen=operator.openContainer;
+  Protection.hook=new Runnable(){public void run(){operator.openContainer=null;}};
+  check(!sw.toggleAutoOutput(operator) && !sw.isAutoOutputEnabled());Protection.hook=null;operator.openContainer=screen;
+  Protection.deniedPosition=World.key(0,11,0);check(!sw.toggleAutoOutput(operator));Protection.deniedPosition=null;
+  check(sw.toggleAutoOutput(operator) && sw.isAutoOutputEnabled());sw.updateEntity();check(switchTarget.stacks[0].stackSize==16);
+
   // A malicious callback during export cannot re-enter or mutate through public APIs.
   World w5=new World();final TileEntityGardenCloche[] p5=create(w5);final TileEntityGardenCloche source=p5[0];prepare(source);
   source.setOwner(new EntityPlayer());source.setInventorySlotContents(3,new ItemStack(Items.wheat,20));source.setFacing(2);w5.time=8;

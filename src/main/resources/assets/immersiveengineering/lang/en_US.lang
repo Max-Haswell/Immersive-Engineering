@@ -1146,3 +1146,6 @@ tile.ImmersiveEngineering.stoneSlab.blastBrick.name=Blast Brick Slab
 tile.ImmersiveEngineering.stoneSlab.blastBrickReinforced.name=Reinforced Blast Brick Slab
 desc.ImmersiveEngineering.autoWorkbench.energyExportOn=RF export enabled; processing and input paused
 desc.ImmersiveEngineering.autoWorkbench.energyExportOff=RF export disabled; click to enable
+
+desc.ImmersiveEngineering.clocheOutputOn=Automatic harvest output enabled
+desc.ImmersiveEngineering.clocheOutputOff=Automatic harvest output disabled
