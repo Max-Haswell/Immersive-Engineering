@@ -23,6 +23,7 @@ import blusunrize.immersiveengineering.common.IEVillagerTradeHandler;
 import blusunrize.immersiveengineering.common.crafting.ArcRecyclingThreadHandler;
 import blusunrize.immersiveengineering.common.items.ItemRevolver;
 import blusunrize.immersiveengineering.common.util.IELogger;
+import blusunrize.immersiveengineering.common.util.update.UpdateChecker;
 import blusunrize.immersiveengineering.common.util.Lib;
 import blusunrize.immersiveengineering.common.util.commands.CommandHandler;
 import blusunrize.immersiveengineering.common.util.compat.IECompatModule;
@@ -77,6 +78,7 @@ public class ImmersiveEngineering
 	{
 		IELogger.debug = VERSION.startsWith("${");
 		Config.init(event);
+		UpdateChecker.start(Config.getBoolean("checkForUpdates"), VERSION);
 		IEContent.preInit();
 
 		WireType.cableLossRatio=Config.getDoubleArray("cableLossRatio");

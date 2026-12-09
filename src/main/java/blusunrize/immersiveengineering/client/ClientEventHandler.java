@@ -88,6 +88,7 @@ import net.minecraftforge.oredict.OreDictionary;
 
 public class ClientEventHandler
 {
+	private boolean updateNotified;
 	public static IIcon iconItemBlank;
 	public static int itemSheetWidth;
 	public static int itemSheetHeight;
@@ -214,6 +215,12 @@ public class ClientEventHandler
 	{
 		if(event.side.isClient() && event.phase==TickEvent.Phase.START && event.player==ClientUtils.mc().thePlayer)
 		{
+			String update = blusunrize.immersiveengineering.common.util.update.UpdateChecker.availableVersion();
+			if(!updateNotified && event.player!=null && update!=null)
+			{
+				event.player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("ie.chat.info.updateAvailable", update, blusunrize.immersiveengineering.common.util.update.UpdateChecker.RELEASES_PAGE));
+				updateNotified=true;
+			}
 			boolean pressed = ClientProxy.SHIELD_MAGNET_KEY.isPressed();
 			if (pressed && ClientUtils.mc().currentScreen == null)
 				ImmersiveEngineering.packetHandler.sendToServer(new blusunrize.immersiveengineering.common.util.network.MessageShieldMagnet());

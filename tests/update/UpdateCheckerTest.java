@@ -1,0 +1,41 @@
+package blusunrize.immersiveengineering.common.util.update;
+import com.google.gson.stream.*;
+import java.io.*;
+import java.net.*;
+
+public final class UpdateCheckerTest {
+ static void check(boolean value){if(!value)throw new AssertionError();}
+ static void t(JsonToken token,Object value){JsonReader.add(token,value);}
+ static void field(String key,JsonToken token,Object value){t(JsonToken.NAME,key);t(token,value);}
+ static void release(String tag,boolean draft,boolean pre){t(JsonToken.BEGIN_OBJECT,null);field("tag_name",JsonToken.STRING,tag);field("draft",JsonToken.BOOLEAN,draft);field("prerelease",JsonToken.BOOLEAN,pre);t(JsonToken.END_OBJECT,null);}
+ static JsonReader reader(){return new JsonReader(new StringReader(""));}
+ static class Fake extends HttpURLConnection {
+  int status=200; boolean opened,closed; ByteArrayInputStream data=new ByteArrayInputStream(new byte[0]);
+  Fake()throws Exception{super(new URL("https://example.invalid"));}
+  public void connect(){} public void disconnect(){} public boolean usingProxy(){return false;}
+  public int getResponseCode(){return status;}
+  public InputStream getInputStream(){opened=true;return new FilterInputStream(data){public void close() throws IOException{closed=true;super.close();}};}
+ }
+ public static void main(String[] args)throws Exception {
+  check(ReleaseVersion.parse("v0.8.143").compareTo(ReleaseVersion.parse("0.8.99"))>0);
+  check(ReleaseVersion.parse("0.8.0009").compareTo(ReleaseVersion.parse("0.8.9"))==0);
+  check(ReleaseVersion.parse("0.8.9999999999999999999").compareTo(ReleaseVersion.parse("0.8.10"))>0);
+  for(String invalid:new String[]{"${version}","0.8.1-rc1","0.8","vv0.8.1","v0.8.1\n","0.8.123456789012345678901234567890123"}) check(ReleaseVersion.parse(invalid)==null);
+  check(!ReleaseVersion.parse("0.12.1").sameLine(ReleaseVersion.parse("0.8.142")));
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);
+  release("v0.8.145",false,false);release("v0.12.999",false,false);release("v0.8.999",true,false);
+  release("v0.8.800",false,true);release("v0.8.150",false,false);release("v0.8.151-rc1",false,false);release("v0.8.149",false,false);
+  t(JsonToken.END_ARRAY,null);check("0.8.150".equals(UpdateChecker.findNewest(reader(),"0.8.142")));
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);release("v0.8.142",false,false);t(JsonToken.END_ARRAY,null);check(UpdateChecker.findNewest(reader(),"0.8.142")==null);
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);t(JsonToken.BEGIN_OBJECT,null);field("tag_name",JsonToken.STRING,"v0.8.999");field("draft",JsonToken.BOOLEAN,false);t(JsonToken.END_OBJECT,null);t(JsonToken.END_ARRAY,null);check(UpdateChecker.findNewest(reader(),"0.8.142")==null);
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);for(int i=0;i<21;i++)release("v0.8.999",false,false);t(JsonToken.END_ARRAY,null);try{UpdateChecker.findNewest(reader(),"0.8.142");throw new AssertionError();}catch(IOException expected){}
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);release("v0.8.143",false,false);t(JsonToken.END_ARRAY,null);
+  Fake f=new Fake();check("0.8.143".equals(UpdateChecker.fetch(f,"0.8.142")) && f.opened && f.closed);
+  check(f.getConnectTimeout()==5000 && f.getReadTimeout()==5000 && !f.getInstanceFollowRedirects());
+  Fake bad=new Fake();bad.status=403;try{UpdateChecker.fetch(bad,"0.8.142");throw new AssertionError();}catch(IOException expected){}check(!bad.opened);
+  InputStream limited=new UpdateChecker.LimitedInputStream(new ByteArrayInputStream(new byte[]{1,2,3}),2);
+  check(limited.read()==1 && limited.read()==2);try{limited.read();throw new AssertionError();}catch(IOException expected){}
+  InputStream exact=new UpdateChecker.LimitedInputStream(new ByteArrayInputStream(new byte[]{1,2}),2);byte[] buf=new byte[4];check(exact.read(buf)==2 && exact.read(buf)==-1);
+  UpdateChecker.start(false,"0.8.142");check(UpdateChecker.availableVersion()==null);
+ }
+}

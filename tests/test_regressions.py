@@ -157,6 +157,21 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
             subprocess.run(['java', '-cp', output, 'ShieldRendererTest'], check=True)
 
+    def test_update_checker_policy_and_config(self):
+        root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        sources = list((ROOT / 'tests/update_stubs').rglob('*.java'))
+        sources += list((root / 'common/util/update').glob('*.java')) + [ROOT / 'tests/update/UpdateCheckerTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'blusunrize.immersiveengineering.common.util.update.UpdateCheckerTest'], check=True)
+        config=(root / 'common/Config.java').read_text()
+        mod=(root / 'ImmersiveEngineering.java').read_text()
+        client=(root / 'client/ClientEventHandler.java').read_text()
+        self.assertIn('"Check for Updates", true', config)
+        self.assertIn('UpdateChecker.start(Config.getBoolean("checkForUpdates"), VERSION)', mod)
+        self.assertIn('event.player.addChatMessage', client)
+        self.assertIn('updateNotified=true', client)
+
     def test_contributor_registry_thread_safety(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         item = (root / 'common/items/ItemRevolver.java').read_text()

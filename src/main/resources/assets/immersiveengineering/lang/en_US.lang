@@ -1149,3 +1149,4 @@ desc.ImmersiveEngineering.autoWorkbench.energyExportOff=RF export disabled; clic
 
 desc.ImmersiveEngineering.clocheOutputOn=Automatic harvest output enabled
 desc.ImmersiveEngineering.clocheOutputOff=Automatic harvest output disabled
+ie.chat.info.updateAvailable=Immersive Engineering update available: %s. %s

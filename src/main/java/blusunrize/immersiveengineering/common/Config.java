@@ -61,6 +61,8 @@ public class Config
 			config.getCategory("general").remove("Show Update News");
 		}
 
+		setBoolean("checkForUpdates", config.get("general", "Check for Updates", true, "Check GitHub releases once at startup. Set to false to disable network requests for update checks; restart required.").getBoolean());
+
 		Property connectionValidation = config.get("general", "Validate Connections", false, "Drop connections with non-existing endpoints when loading the world. Use with care and backups and only when suspecting corrupted data. This option will check and load all connection endpoints and may slow down the world loading process.");
 		if(connectionValidation.getBoolean())
 		{
