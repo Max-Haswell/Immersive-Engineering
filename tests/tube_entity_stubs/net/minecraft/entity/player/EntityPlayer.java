@@ -1,0 +1,2 @@
+package net.minecraft.entity.player; import net.minecraft.entity.Entity; import net.minecraft.item.ItemStack;import net.minecraft.world.World;
+public class EntityPlayer extends Entity { public ItemStack held; public double distance; public boolean sneak; public Capabilities capabilities=new Capabilities(); public EntityPlayer(World w){super(w);} public static class Capabilities{public boolean isCreativeMode;} public ItemStack getHeldItem(){return held;} public double getDistanceSq(double x,double y,double z){return distance;} public boolean isSneaking(){return sneak;} }

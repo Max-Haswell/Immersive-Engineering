@@ -21,6 +21,11 @@ public class FluidPlacerWorldCheckTest {
   world.loaded=false;check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));world.loaded=true;
   world.air=false;check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));world.air=true;
   Protection.deny=true;check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));Protection.deny=false;
+  final int[] calls={0};
+  Protection.interactHook=new Runnable(){public void run(){calls[0]++;world.loaded=false;}};
+  check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8) && calls[0]==1);Protection.interactHook=null;world.loaded=true;
+  Protection.interactHook=new Runnable(){public void run(){world.isRemote=true;}};
+  check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));Protection.interactHook=null;world.isRemote=false;
   Protection.interactHook=new Runnable(){public void run(){world.air=false;}};
   check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));Protection.interactHook=null;world.air=true;
   Protection.interactHook=new Runnable(){public void run(){tile.xCoord=100;}};

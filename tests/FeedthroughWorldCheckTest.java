@@ -51,6 +51,17 @@ public class FeedthroughWorldCheckTest {
         check(!f.check());Protection.hook=null;f.player.held=null;
         Protection.hook=new Runnable(){public void run(){changing.player.distance=100;}};
         check(!f.check());Protection.hook=null;f.player.distance=0;
+        Protection.hook=new Runnable(){public void run(){changing.world.blocks.put(changing.mid,new Block());}};
+        check(!f.check());Protection.hook=null;f.world.blocks.put(f.mid,f.middle);
+        Protection.hook=new Runnable(){public void run(){changing.world.tiles.put(changing.last,new TileEntityConnectorLV());}};
+        check(!f.check());Protection.hook=null;f.world.tiles.put(f.last,f.b);
+        Protection.hook=new Runnable(){public void run(){changing.world.metas.put(changing.mid,1);}};
+        check(!f.check());Protection.hook=null;f.world.metas.clear();
+        Protection.hook=new Runnable(){public void run(){changing.world.isRemote=true;}};
+        check(!f.check());Protection.hook=null;f.world.isRemote=false;
+        f.b.energyStored=1;
+        Protection.hook=new Runnable(){public void run(){changing.b.energyStored=0;}};
+        check(!f.check());Protection.hook=null;f.b.energyStored=0;
         f.player.distance=Double.NaN;check(!f.check());f.player.distance=0;
         check(!FeedthroughWorldCheck.canForm(f.world,Integer.MAX_VALUE,40,10,5,f.player));
         check(!FeedthroughWorldCheck.canForm(f.world,10,255,10,1,f.player));

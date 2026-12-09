@@ -1,0 +1,1 @@
+package net.minecraft.item; public class ItemStack { public int count=1,color; public ItemStack(){} public ItemStack(Object item){} public ItemStack copy(){ItemStack s=new ItemStack();s.count=count;s.color=color;return s;} public static boolean areItemStacksEqual(ItemStack a,ItemStack b){return a==b || (a!=null&&b!=null&&a.count==b.count&&a.color==b.color);} }

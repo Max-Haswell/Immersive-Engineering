@@ -1,0 +1,1 @@
+package net.minecraft.nbt;public class NBTTagCompound { public boolean hasKey(String s){return false;} public int getInteger(String s){return 0;} public float getFloat(String s){return 0;} public void setInteger(String s,int n){} public void setFloat(String s,float n){} }

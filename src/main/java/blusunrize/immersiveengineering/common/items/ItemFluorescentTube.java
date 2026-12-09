@@ -45,31 +45,59 @@ public final class ItemFluorescentTube extends Item
 		rgb.setFloat("b", (color & 255) / 255f);
 		stack.getTagCompound().setTag("rgb", rgb);
 	}
+	private boolean placing;
+	private static boolean stable(World world,EntityPlayer player,ItemStack stack,ItemStack snapshot,
+			int x,int y,int z,int minX,int maxX,int minZ,int maxZ,boolean creative,boolean remote)
+	{
+		if(world.isRemote!=remote || player.worldObj!=world || player.getHeldItem()!=stack
+				|| !ItemStack.areItemStacksEqual(stack,snapshot) || stack.stackSize<=0
+				|| player.capabilities.isCreativeMode!=creative || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)
+				|| y<0 || y>=world.getActualHeight()-2 || !world.blockExists(x,y,z)
+				|| !world.blockExists(x,y+1,z) || !world.isAirBlock(x,y+1,z)) return false;
+		for(long bx=minX;bx<=maxX;bx++) for(long bz=minZ;bz<=maxZ;bz++) for(int by=y+1;by<=y+2;by++)
+			if(!world.blockExists((int)bx,by,(int)bz)) return false;
+		return true;
+	}
 	@Override public boolean onItemUse(ItemStack stack, EntityPlayer player, World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ)
 	{
-		if (stack == null || stack.stackSize <= 0 || player == null || world == null || player.worldObj != world
-				|| side != 1 || y < 0 || y >= world.getActualHeight()-2
-				|| player.getDistanceSq(x+.5,y+.5,z+.5) > 64
-				|| Float.isNaN(hitX) || Float.isInfinite(hitX) || hitX < 0 || hitX > 1
-				|| Float.isNaN(hitZ) || Float.isInfinite(hitZ) || hitZ < 0 || hitZ > 1
-				|| !world.blockExists(x,y,z) || !world.blockExists(x,y+1,z) || !world.isAirBlock(x,y+1,z)) return false;
-		// The tube is .75 blocks wide and 1.75 high. Check every block it overlaps,
-		// not just the clicked column, including chunks and region boundaries.
-		double px=x+(double)hitX, pz=z+(double)hitZ;
-		int minX=MathHelper.floor_double(px-.375), maxX=MathHelper.floor_double(px+.375);
-		int minZ=MathHelper.floor_double(pz-.375), maxZ=MathHelper.floor_double(pz+.375);
-		for(int bx=minX;bx<=maxX;bx++) for(int bz=minZ;bz<=maxZ;bz++) for(int by=y+1;by<=y+2;by++)
+		if (placing || stack==null || stack.stackSize<=0 || player==null || world==null || player.worldObj!=world
+				|| player.getHeldItem()!=stack || side!=1 || y<0 || y>=world.getActualHeight()-2
+				|| !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)
+				|| Float.isNaN(hitX) || Float.isInfinite(hitX) || hitX<0 || hitX>1
+				|| Float.isNaN(hitY) || Float.isInfinite(hitY) || hitY<0 || hitY>1
+				|| Float.isNaN(hitZ) || Float.isInfinite(hitZ) || hitZ<0 || hitZ>1) return false;
+		double px=x+(double)hitX,pz=z+(double)hitZ;
+		// MathHelper clamps extreme values; reject instead of wrapping a loop or probing the wrong location.
+		if(px-.375<Integer.MIN_VALUE || px+.375>=Integer.MAX_VALUE || pz-.375<Integer.MIN_VALUE || pz+.375>=Integer.MAX_VALUE) return false;
+		int minX=MathHelper.floor_double(px-.375),maxX=MathHelper.floor_double(px+.375);
+		int minZ=MathHelper.floor_double(pz-.375),maxZ=MathHelper.floor_double(pz+.375);
+		ItemStack snapshot=stack.copy(); boolean creative=player.capabilities.isCreativeMode,remote=world.isRemote;
+		placing=true;
+		try
 		{
-			if(!world.blockExists(bx,by,bz) || !player.canPlayerEdit(bx,by,bz,side,stack)) return false;
-			if(!world.isRemote && (Protection.cantBreak(player,bx,by,bz) || Protection.cantInteract(player,stack,bx,by,bz,side))) return false;
+			for(long bx=minX;bx<=maxX;bx++) for(long bz=minZ;bz<=maxZ;bz++) for(int by=y+1;by<=y+2;by++)
+			{
+				if(!stable(world,player,stack,snapshot,x,y,z,minX,maxX,minZ,maxZ,creative,remote)
+						|| !player.canPlayerEdit((int)bx,by,(int)bz,side,stack)) return false;
+				if(!stable(world,player,stack,snapshot,x,y,z,minX,maxX,minZ,maxZ,creative,remote)) return false;
+				if(!remote && Protection.cantBreak(player,(int)bx,by,(int)bz)) return false;
+				if(!stable(world,player,stack,snapshot,x,y,z,minX,maxX,minZ,maxZ,creative,remote)) return false;
+				if(!remote && Protection.cantInteract(player,stack,(int)bx,by,(int)bz,side)) return false;
+			}
+			if(!stable(world,player,stack,snapshot,x,y,z,minX,maxX,minZ,maxZ,creative,remote)) return false;
+			if(remote) return true;
+			EntityFluorescentTube tube=new EntityFluorescentTube(world);
+			tube.setPosition(px,y+1,pz);
+			tube.rotationYaw=Float.isNaN(player.rotationYaw)||Float.isInfinite(player.rotationYaw)?0:player.rotationYaw;
+			tube.setColor(getColor(stack));
+			if(!world.checkNoEntityCollision(tube.boundingBox) || !world.getCollidingBoundingBoxes(tube,tube.boundingBox).isEmpty()
+					|| !stable(world,player,stack,snapshot,x,y,z,minX,maxX,minZ,maxZ,creative,remote)) return false;
+			// The spawn callback can re-enter or throw after inserting the entity. Reserve first;
+			// an uncertain or rejected spawn loses the item rather than creating a duplicate.
+			if(!creative) --stack.stackSize;
+			try { return world.spawnEntityInWorld(tube); }
+			catch(RuntimeException failure) { return false; }
 		}
-		if (world.isRemote) return true;
-		EntityFluorescentTube tube = new EntityFluorescentTube(world);
-		tube.setPosition(px, y + 1, pz);
-		tube.rotationYaw = player.rotationYaw;
-		tube.setColor(getColor(stack));
-		if (!world.checkNoEntityCollision(tube.boundingBox) || !world.getCollidingBoundingBoxes(tube, tube.boundingBox).isEmpty() || !world.spawnEntityInWorld(tube)) return false;
-		if (!player.capabilities.isCreativeMode) stack.stackSize--;
-		return true;
+		finally { placing=false; }
 	}
 }

@@ -60,30 +60,60 @@ public final class EntityFluorescentTube extends Entity implements ITeslaEntity
 			coil.markEnergyChanged(); dataWatcher.updateObject(ACTIVE, Byte.valueOf((byte)1));
 		}
 	}
+	private boolean playerOperation;
+	private boolean stablePlayer(EntityPlayer player,World world,ItemStack held,ItemStack snapshot,
+			double x,double y,double z,boolean creative)
+	{
+		return player!=null && world!=null && !world.isRemote && worldObj==world && !isDead
+				&& player.worldObj==world && player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot)
+				&& player.capabilities.isCreativeMode==creative && posX==x && posY==y && posZ==z
+				&& !(Double.isNaN(x)||Double.isNaN(y)||Double.isNaN(z)||Double.isInfinite(x)||Double.isInfinite(y)||Double.isInfinite(z))
+				&& y>=0 && y<world.getActualHeight() && !(x<Integer.MIN_VALUE || x>=Integer.MAX_VALUE || z<Integer.MIN_VALUE || z>=Integer.MAX_VALUE)
+				&& player.getDistanceSq(x,y,z)<=64 && world.blockExists(MathHelper.floor_double(x),MathHelper.floor_double(y),MathHelper.floor_double(z));
+	}
 	@Override public boolean interactFirst(EntityPlayer player)
 	{
-		if (!Utils.isHammer(player.getHeldItem())) return false;
-		if (!worldObj.isRemote)
+		if(player==null || playerOperation || isDead || !Utils.isHammer(player.getHeldItem())) return false;
+		if(worldObj==null || player.worldObj!=worldObj) return false;
+		if(worldObj.isRemote) return true;
+		World world=worldObj; ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
+		double x=posX,y=posY,z=posZ; boolean creative=player.capabilities.isCreativeMode;
+		playerOperation=true;
+		try
 		{
-			int x = MathHelper.floor_double(posX), y = MathHelper.floor_double(posY), z = MathHelper.floor_double(posZ);
-			if (Protection.cantInteract(player, player.getHeldItem(), x, y, z, 1) || Protection.cantDamage(player, this)) return false;
-			dataWatcher.updateObject(ANGLE, Float.valueOf((getTubeAngle() + (player.isSneaking() ? 10f : 1f)) % 360f));
+			if(!stablePlayer(player,world,held,snapshot,x,y,z,creative)) return false;
+			if(Protection.cantInteract(player,held,MathHelper.floor_double(x),MathHelper.floor_double(y),MathHelper.floor_double(z),1)) return false;
+			if(!stablePlayer(player,world,held,snapshot,x,y,z,creative) || Protection.cantDamage(player,this)) return false;
+			if(!stablePlayer(player,world,held,snapshot,x,y,z,creative)) return false;
+			dataWatcher.updateObject(ANGLE,Float.valueOf((getTubeAngle()+(player.isSneaking()?10f:1f))%360f));
+			return true;
 		}
-		return true;
+		finally { playerOperation=false; }
 	}
-	@Override public boolean attackEntityFrom(DamageSource source, float damage)
+	@Override public boolean attackEntityFrom(DamageSource source,float damage)
 	{
-		if (isDead || damage <= 0 || !(source.getEntity() instanceof EntityPlayer)) return false;
-		EntityPlayer player = (EntityPlayer)source.getEntity();
-		if (worldObj.isRemote) return true;
-		if (Protection.cantDamage(player, this)) return false;
-		if (!player.capabilities.isCreativeMode)
+		if(playerOperation || isDead || !(damage>0) || source==null || !(source.getEntity() instanceof EntityPlayer)) return false;
+		EntityPlayer player=(EntityPlayer)source.getEntity();
+		if(worldObj==null || player.worldObj!=worldObj) return false;
+		if(worldObj.isRemote) return true;
+		World world=worldObj; ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
+		double x=posX,y=posY,z=posZ; boolean creative=player.capabilities.isCreativeMode;
+		playerOperation=true;
+		try
 		{
-			ItemStack stack = new ItemStack(ItemFluorescentTube.instance);
-			ItemFluorescentTube.setColor(stack, getColor());
-			worldObj.spawnEntityInWorld(new EntityItem(worldObj, posX, posY, posZ, stack));
+			if(!stablePlayer(player,world,held,snapshot,x,y,z,creative) || Protection.cantDamage(player,this)
+					|| !stablePlayer(player,world,held,snapshot,x,y,z,creative)) return false;
+			ItemStack drop=null;
+			if(!creative) { drop=new ItemStack(ItemFluorescentTube.instance); ItemFluorescentTube.setColor(drop,getColor()); }
+			// Remove first: a spawn callback may re-enter or throw after registering the drop.
+			setDead();
+			if(drop!=null)
+			{
+				try { world.spawnEntityInWorld(new EntityItem(world,x,y,z,drop)); }
+				catch(RuntimeException ignored) { /* Drop outcome is unknown; never duplicate it. */ }
+			}
+			return true;
 		}
-		setDead();
-		return true;
+		finally { playerOperation=false; }
 	}
 }

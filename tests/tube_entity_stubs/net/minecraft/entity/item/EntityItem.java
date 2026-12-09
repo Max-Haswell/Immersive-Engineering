@@ -1,0 +1,1 @@
+package net.minecraft.entity.item; import net.minecraft.entity.Entity;import net.minecraft.item.ItemStack;import net.minecraft.world.World; public class EntityItem extends Entity {public EntityItem(World w,double x,double y,double z,ItemStack s){super(w);} }

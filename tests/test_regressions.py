@@ -1001,6 +1001,16 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + [source, ROOT / 'tests/FluorescentTubePlacementTest.java']], check=True)
             subprocess.run(['java', '-cp', output, 'FluorescentTubePlacementTest'], check=True)
 
+    def test_fluorescent_tube_entity_callbacks(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/tube_entity_stubs').rglob('*.java'))
+        sources = stubs + [base / 'common/entities/EntityFluorescentTube.java',
+                  base / 'common/entities/FluorescentTubeCharge.java', base / 'api/tool/ITeslaEntity.java',
+                  ROOT / 'tests/FluorescentTubeEntityTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'FluorescentTubeEntityTest'], check=True)
+
     def test_fluorescent_tube_registration_and_resources(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         content = (base / 'common/IEContent.java').read_text()

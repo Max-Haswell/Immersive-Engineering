@@ -35,6 +35,17 @@ public final class FeedthroughWorldCheck
         if (type==TileEntityConnectorHV.class) return BlockMetalDevices.META_connectorHV;
         return -1; // Reject relays, structural connectors and foreign subclasses.
     }
+    private static boolean unchanged(World world,EntityPlayer player,int x,int y,int z,
+            int[] xs,int[] ys,int[] zs,Block[] blocks,int[] metadata,TileEntity[] tiles,ItemStack tool,ItemStack snapshot)
+    {
+        if (world.isRemote || player.worldObj!=world || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)
+                || player.getHeldItem()!=tool || !ItemStack.areItemStacksEqual(tool,snapshot)) return false;
+        for (int i=0;i<3;i++) if (!world.blockExists(xs[i],ys[i],zs[i])) return false;
+        for (int i=0;i<3;i++)
+            if (world.getBlock(xs[i],ys[i],zs[i])!=blocks[i] || world.getBlockMetadata(xs[i],ys[i],zs[i])!=metadata[i]
+                    || world.getTileEntity(xs[i],ys[i],zs[i])!=tiles[i]) return false;
+        return true;
+    }
     public static boolean canForm(World world,int x,int y,int z,int side,EntityPlayer player)
     {
         if (world==null || world.isRemote || player==null || player.worldObj!=world || side<0 || side>=6
@@ -49,15 +60,31 @@ public final class FeedthroughWorldCheck
             xs[i]=(int)xx; ys[i]=(int)yy; zs[i]=(int)zz;
             if (!world.blockExists(xs[i],ys[i],zs[i])) return false;
         }
+        // Capture the positions before invoking protection hooks. A hook may replace a
+        // valid block with another valid block, so checking only the final shape is not enough.
+        Block[] blocks=new Block[3]; int[] metadata=new int[3]; TileEntity[] tiles=new TileEntity[3];
+        for (int i=0;i<3;i++)
+        {
+            blocks[i]=world.getBlock(xs[i],ys[i],zs[i]);
+            metadata[i]=world.getBlockMetadata(xs[i],ys[i],zs[i]);
+            tiles[i]=world.getTileEntity(xs[i],ys[i],zs[i]);
+        }
+        if (!validStructure(world,xs,ys,zs,side)) return false;
         ItemStack tool=player.getHeldItem(), snapshot=tool==null ? null : tool.copy();
         for (int i=0;i<3;i++)
-            if (!player.canPlayerEdit(xs[i],ys[i],zs[i],side,tool)
-                    || Protection.cantBreak(player,xs[i],ys[i],zs[i])
-                    || Protection.cantInteract(player,tool,xs[i],ys[i],zs[i],side)) return false;
-        // Permission callbacks may move the player, replace the tool, or unload a chunk.
-        if (player.worldObj!=world || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)
-                || player.getHeldItem()!=tool || !ItemStack.areItemStacksEqual(tool,snapshot)) return false;
-        for (int i=0;i<3;i++) if (!world.blockExists(xs[i],ys[i],zs[i])) return false;
+        {
+            if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot)) return false;
+            if (!player.canPlayerEdit(xs[i],ys[i],zs[i],side,tool)) return false;
+            if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot)) return false;
+            if (Protection.cantBreak(player,xs[i],ys[i],zs[i])) return false;
+            if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot)) return false;
+            if (Protection.cantInteract(player,tool,xs[i],ys[i],zs[i],side)) return false;
+        }
+        if (!unchanged(world,player,x,y,z,xs,ys,zs,blocks,metadata,tiles,tool,snapshot)) return false;
+        return validStructure(world,xs,ys,zs,side);
+    }
+    private static boolean validStructure(World world,int[] xs,int[] ys,int[] zs,int side)
+    {
         TileEntity a=world.getTileEntity(xs[0],ys[0],zs[0]), b=world.getTileEntity(xs[2],ys[2],zs[2]);
         int type=connectorMetadata(a);
         if (type<0 || type!=connectorMetadata(b) || world.getBlock(xs[0],ys[0],zs[0])!=IEContent.blockMetalDevice

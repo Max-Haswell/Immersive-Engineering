@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.items;import net.minecraft.item.ItemStack;public class ItemFluorescentTube{public static Object instance=new Object();public static void setColor(ItemStack s,int c){s.color=c;} }
