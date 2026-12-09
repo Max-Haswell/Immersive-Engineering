@@ -173,14 +173,14 @@ public class IEManualInstance extends ManualInstance
 			return false;
 		
 		if(entry.getCategory().equalsIgnoreCase(ManualHelper.CAT_UPDATE))
-			return Config.getBoolean("showUpdateNews");
+			return false;
 
 		return true;
 	}
 	@Override
 	public boolean showCategoryInList(String category)
 	{
-		return true;
+		return category!=null && !category.equalsIgnoreCase(ManualHelper.CAT_UPDATE);
 	}
 
 	@Override

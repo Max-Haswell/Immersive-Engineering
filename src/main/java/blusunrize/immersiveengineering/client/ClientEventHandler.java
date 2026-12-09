@@ -218,7 +218,11 @@ public class ClientEventHandler
 			String update = blusunrize.immersiveengineering.common.util.update.UpdateChecker.availableVersion();
 			if(!updateNotified && event.player!=null && update!=null)
 			{
-				event.player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("ie.chat.info.updateAvailable", update, blusunrize.immersiveengineering.common.util.update.UpdateChecker.RELEASES_PAGE));
+				net.minecraft.util.ChatComponentText link = new net.minecraft.util.ChatComponentText(blusunrize.immersiveengineering.common.util.update.UpdateChecker.RELEASES_PAGE);
+				link.getChatStyle().setChatClickEvent(new net.minecraft.event.ClickEvent(net.minecraft.event.ClickEvent.Action.OPEN_URL, blusunrize.immersiveengineering.common.util.update.UpdateChecker.RELEASES_PAGE));
+				event.player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("ie.chat.info.updateAvailable",
+						blusunrize.immersiveengineering.common.util.update.UpdateChecker.displayVersion(update),
+						blusunrize.immersiveengineering.common.util.update.UpdateChecker.displayVersion(ImmersiveEngineering.VERSION), link));
 				updateNotified=true;
 			}
 			boolean pressed = ClientProxy.SHIELD_MAGNET_KEY.isPressed();

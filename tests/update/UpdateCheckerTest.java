@@ -17,6 +17,9 @@ public final class UpdateCheckerTest {
   public InputStream getInputStream(){opened=true;return new FilterInputStream(data){public void close() throws IOException{closed=true;super.close();}};}
  }
  public static void main(String[] args)throws Exception {
+  check("v0.8.143".equals(UpdateChecker.displayVersion("0.8.143")));
+  check("v0.8.143".equals(UpdateChecker.displayVersion("v0.8.143")));
+  check("${version}".equals(UpdateChecker.displayVersion("${version}")));
   check(ReleaseVersion.parse("v0.8.143").compareTo(ReleaseVersion.parse("0.8.99"))>0);
   check(ReleaseVersion.parse("0.8.0009").compareTo(ReleaseVersion.parse("0.8.9"))==0);
   check(ReleaseVersion.parse("0.8.9999999999999999999").compareTo(ReleaseVersion.parse("0.8.10"))>0);

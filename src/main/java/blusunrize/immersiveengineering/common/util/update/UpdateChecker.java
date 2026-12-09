@@ -20,6 +20,12 @@ public final class UpdateChecker
     private static boolean started;
     private UpdateChecker() {}
     public static String availableVersion() { return availableVersion; }
+    /** Versions accepted by the checker are numeric; never double a leading v. */
+    public static String displayVersion(String version)
+    {
+        ReleaseVersion parsed=ReleaseVersion.parse(version);
+        return parsed==null ? version : "v"+parsed.toString();
+    }
     public static synchronized void start(boolean enabled,final String current)
     {
         // Unexpanded development builds and incompatible version schemes make no network request.

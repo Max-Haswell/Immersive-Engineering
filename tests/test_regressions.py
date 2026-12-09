@@ -171,6 +171,23 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('UpdateChecker.start(Config.getBoolean("checkForUpdates"), VERSION)', mod)
         self.assertIn('event.player.addChatMessage', client)
         self.assertIn('updateNotified=true', client)
+        self.assertIn('UpdateChecker.displayVersion(update)', client)
+        self.assertIn('UpdateChecker.displayVersion(ImmersiveEngineering.VERSION)', client)
+        self.assertIn('ClickEvent.Action.OPEN_URL', client)
+        for language in ('ru_RU', 'en_US'):
+            lines=(ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + language + '.lang')).read_text().splitlines()
+            templates=[line.split('=',1)[1] for line in lines if line.startswith('ie.chat.info.updateAvailable=')]
+            self.assertEqual(len(templates), 1)
+            message=templates[0] % ('v0.8.146', 'v0.8.143', 'https://github.com/Max-Haswell/Immersive-Engineering/releases')
+            self.assertTrue(message.startswith('[Immersive Engineering]'))
+            self.assertIn('v0.8.146', message)
+            self.assertIn('v0.8.143', message)
+            self.assertIn('https://github.com/Max-Haswell/Immersive-Engineering/releases', message)
+        manual=(root / 'client/IEManualInstance.java').read_text()
+        proxy=(root / 'client/ClientProxy.java').read_text()
+        self.assertNotIn('ManualHelper.addEntry("updateNews_', proxy)
+        self.assertIn('!category.equalsIgnoreCase(ManualHelper.CAT_UPDATE)', manual)
+        self.assertIn('if(entry.getCategory().equalsIgnoreCase(ManualHelper.CAT_UPDATE))\n\t\t\treturn false;', manual)
 
     def test_contributor_registry_thread_safety(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'

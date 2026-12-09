@@ -316,22 +316,6 @@ public class ClientProxy extends CommonProxy
 	public void postInit()
 	{
 		ManualHelper.ieManualInstance = new IEManualInstance();
-		int maxSubVersion = 0;
-		while(!(ManualHelper.ieManualInstance.formatEntryName("updateNews_"+maxSubVersion).equals("ie.manual.entry.updateNews_"+maxSubVersion+".name")))
-			maxSubVersion++;
-		for(int subVersion=(maxSubVersion-1); subVersion>=0; subVersion--)
-		{
-			ArrayList<IManualPage> pages = new ArrayList<IManualPage>();
-			int i=0;
-			String key;
-			while(!ManualHelper.ieManualInstance.formatText(key = "updateNews_"+subVersion+""+i).equals(key) && i<5)
-			{
-				pages.add(new ManualPages.Text(ManualHelper.getManual(), key));
-				i++;
-			}
-			ManualHelper.addEntry("updateNews_"+subVersion, ManualHelper.CAT_UPDATE, pages.toArray(new IManualPage[pages.size()]));
-		}
-
 		ManualHelper.addEntry("introduction", ManualHelper.CAT_GENERAL,
 				new ManualPages.Text(ManualHelper.getManual(), "introduction0"),
 				new ManualPages.Text(ManualHelper.getManual(), "introduction1"),
