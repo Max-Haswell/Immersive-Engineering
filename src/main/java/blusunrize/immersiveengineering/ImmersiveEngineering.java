@@ -1,7 +1,8 @@
 package blusunrize.immersiveengineering;
 
 import java.io.InputStreamReader;
-import java.net.URL;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
 import com.google.gson.Gson;
@@ -205,32 +206,36 @@ public class ImmersiveEngineering
 		{
 			Gson gson = new Gson();
 			try {
-				IELogger.info("Attempting to download special revolvers from GitHub");
-				URL url = new URL("https://raw.githubusercontent.com/BluSunrize/ImmersiveEngineering/master/contributorRevolvers.json");
-				JsonStreamParser parser = new JsonStreamParser(new InputStreamReader(url.openStream()));
-				while(parser.hasNext())
+				InputStream resource = ImmersiveEngineering.class.getResourceAsStream("/assets/immersiveengineering/contributorRevolvers.json");
+				if(resource==null)
+					throw new IllegalStateException("Bundled contributor revolver list is missing");
+				try(InputStreamReader reader = new InputStreamReader(resource, StandardCharsets.UTF_8))
 				{
-					try{
-						JsonElement je = parser.next();
-						ItemRevolver.SpecialRevolver revolver = gson.fromJson(je, ItemRevolver.SpecialRevolver.class);
-						if(revolver!=null)
-						{
-							if(revolver.uuid!=null)
-								synchronized(ItemRevolver.specialRevolvers)
-								{
-									for(String uuid : revolver.uuid)
-										if(uuid != null) ItemRevolver.specialRevolvers.put(uuid, revolver);
-								}
-							String key = revolver.tag != null && !revolver.tag.isEmpty() ? revolver.tag : revolver.flavour;
-							if(key != null) ItemRevolver.specialRevolversByTag.put(key, revolver);
-						}
-					}catch(Exception excepParse)
+					JsonStreamParser parser = new JsonStreamParser(reader);
+					while(parser.hasNext())
 					{
-						IELogger.warn("Error on parsing a SpecialRevolver");
+						try{
+							JsonElement je = parser.next();
+							ItemRevolver.SpecialRevolver revolver = gson.fromJson(je, ItemRevolver.SpecialRevolver.class);
+							if(revolver!=null)
+							{
+								if(revolver.uuid!=null)
+									synchronized(ItemRevolver.specialRevolvers)
+									{
+										for(String uuid : revolver.uuid)
+											if(uuid != null) ItemRevolver.specialRevolvers.put(uuid, revolver);
+									}
+								String key = revolver.tag != null && !revolver.tag.isEmpty() ? revolver.tag : revolver.flavour;
+								if(key != null) ItemRevolver.specialRevolversByTag.put(key, revolver);
+							}
+						}catch(Exception excepParse)
+						{
+							IELogger.warn("Error on parsing a SpecialRevolver");
+						}
 					}
 				}
 			} catch(Exception e) {
-				IELogger.info("Could not load contributor+special revolver list.");
+				IELogger.warn("Could not load bundled contributor+special revolver list.");
 				e.printStackTrace();
 			}
 		}

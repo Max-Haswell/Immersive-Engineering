@@ -169,6 +169,28 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('synchronized(ItemRevolver.specialRevolvers)', botania)
         self.assertLess(downloader.index('activeThread = this;'), downloader.index('start();', downloader.index('activeThread = this;')))
 
+    def test_contributor_list_is_bundled_and_offline(self):
+        import json
+        resource = ROOT / 'src/main/resources/assets/immersiveengineering/contributorRevolvers.json'
+        self.assertEqual(resource.read_bytes(), (ROOT / 'contributorRevolvers.json').read_bytes())
+        content = resource.read_text(encoding='utf-8')
+        decoder = json.JSONDecoder()
+        entries = []
+        while content.strip():
+            content = content.lstrip()
+            entry, end = decoder.raw_decode(content)
+            entries.append(entry)
+            content = content[end:]
+        self.assertTrue(entries)
+        self.assertTrue(all(isinstance(e.get('uuid'), list) and 'baseUpgrades' in e for e in entries))
+        self.assertIn('dev', [e.get('tag') for e in entries])
+        code = (ROOT / 'src/main/java/blusunrize/immersiveengineering/ImmersiveEngineering.java').read_text()
+        loader = code.split('public static class ThreadContributorSpecialsDownloader', 1)[1]
+        self.assertIn('getResourceAsStream("/assets/immersiveengineering/contributorRevolvers.json")', loader)
+        self.assertIn('StandardCharsets.UTF_8', loader)
+        self.assertNotIn('openStream()', loader)
+        self.assertNotIn('https://', loader)
+
     def test_machine_manual_entries(self):
         client = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/ClientProxy.java').read_text()
         for entry in ('autoWorkbench', 'mixer'):
