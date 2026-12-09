@@ -66,7 +66,23 @@ public class ItemBlockIESlabs extends ItemBlockIEBase
 			return super.onItemUse(stack,player,world,x,y,z,side,hitX,hitY,hitZ);
 		if(stackSlab!=null)
 		{
+			// Merging changes an existing block without the ordinary placement event.
+			int sx=stackSlab.xCoord, sy=stackSlab.yCoord, sz=stackSlab.zCoord, oldType=stackSlab.slabType;
+			if(player==null || player.worldObj!=world || stack==null || stack.stackSize<=0 || side<0 || side>=6
+					|| !world.blockExists(sx,sy,sz) || world.getTileEntity(sx,sy,sz)!=stackSlab
+					|| world.getBlock(sx,sy,sz)!=field_150939_a || world.getBlockMetadata(sx,sy,sz)!=stack.getItemDamage()
+					|| !(player.getDistanceSq(sx+.5,sy+.5,sz+.5)<=64)) return false;
+			if(world.isRemote) return true; // Wait for the server's authoritative update.
+			ItemStack snapshot=stack.copy();
+			if(player.getHeldItem()!=stack || !player.canPlayerEdit(sx,sy,sz,side,stack)
+					|| com.gamerforea.immersiveengineering.Protection.cantBreak(player,sx,sy,sz)
+					|| com.gamerforea.immersiveengineering.Protection.cantInteract(player,stack,sx,sy,sz,side)) return false;
+			if(player.worldObj!=world || player.getHeldItem()!=stack || !ItemStack.areItemStacksEqual(stack,snapshot)
+					|| !(player.getDistanceSq(sx+.5,sy+.5,sz+.5)<=64) || !world.blockExists(sx,sy,sz)
+					|| world.getBlock(sx,sy,sz)!=field_150939_a || world.getBlockMetadata(sx,sy,sz)!=snapshot.getItemDamage()
+					|| world.getTileEntity(sx,sy,sz)!=stackSlab || stackSlab.slabType!=oldType || oldType<0 || oldType>1) return false;
 			stackSlab.slabType=2;
+			stackSlab.markDirty();
 			world.markBlockForUpdate(stackSlab.xCoord, stackSlab.yCoord, stackSlab.zCoord);
 			world.playSoundEffect(stackSlab.xCoord+.5, stackSlab.yCoord+.5, stackSlab.zCoord+.5, this.field_150939_a.stepSound.func_150496_b(), (this.field_150939_a.stepSound.getVolume() + 1.0F) / 2.0F, this.field_150939_a.stepSound.getPitch() * 0.8F);
 			--stack.stackSize;

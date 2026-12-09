@@ -38,6 +38,15 @@ public class MixerTileRedstoneTest {
   check(p[16].decrStackSize(0,1).stackSize==1 && m.getStackInSlot(0).stackSize==3);
   m.setInventorySlotContents(0,input);input.stackSize=4;
 
+  // Export switching and RF input are server-only, structure-checked and reentrancy-safe.
+  net.minecraftforge.common.util.ForgeDirection north=net.minecraftforge.common.util.ForgeDirection.NORTH;
+  check(p[22].receiveEnergy(north,256,false)==256);
+  check(p[22].receiveEnergy(null,1,false)==0);
+  w.isRemote=true;check(p[22].receiveEnergy(north,1,false)==0);w.isRemote=false;
+  final boolean[] exportRecursive={false};Protection.hook=new Runnable(){public void run(){exportRecursive[0]|=m.toggleEnergyExport(player);check(p[22].receiveEnergy(north,1,false)==0);}};
+  check(m.toggleEnergyExport(player));Protection.hook=null;check(!exportRecursive[0] && m.isEnergyExport());
+  check(p[22].receiveEnergy(north,1,false)==0 && p[22].extractEnergy(north,256,false)==256);
+  check(m.toggleEnergyExport(player) && !m.isEnergyExport());
   player.edit=false;check(!m.toggleRedstoneInverted(player));check(!m.canModifyInventory(player));player.edit=true;
   check(m.canModifyInventory(player));final boolean[] guiRecursive={false};
   Protection.hook=new Runnable(){public void run(){guiRecursive[0]|=m.canModifyInventory(player);m.setInventorySlotContents(0,null);check(m.decrStackSize(0,1)==null);check(m.getStackInSlot(0)!=input);}};

@@ -19,6 +19,7 @@ public class AutoWorkbenchContainerTest {
   ItemStack moved=gui.transferStackInSlot(player,18);
   check(moved!=null && moved.stackSize==4 && blueprint.item.stackSize==1 && source.item.stackSize==3 && gui.merges==0);
   check(gui.transferStackInSlot(player,18)==null && blueprint.item.stackSize==1 && source.item.stackSize==3);
+  check(gui.enchantItem(player,5) && tile.export);gui.updateProgressBar(4,0);check(!tile.export);
   check(gui.enchantItem(player,4) && tile.inverted);gui.updateProgressBar(3,0);check(!tile.inverted);
   tile.allowed=false;check(!gui.enchantItem(player,4));tile.allowed=true;tile.modify=false;check(!gui.enchantItem(player,4));tile.modify=true;
   player.openContainer=null;check(gui.slotClick(0,0,0,player)==null && gui.transferStackInSlot(player,0)==null);player.openContainer=null;check(!gui.enchantItem(player,0) && !gui.enchantItem(player,4));

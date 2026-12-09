@@ -47,13 +47,15 @@ public class BlockIESlabs extends BlockIEBase
 	public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest)
 	{
 		TileEntity te = world.getTileEntity(x, y, z);
-		if(te instanceof TileEntityIESlab && !player.capabilities.isCreativeMode && willHarvest && world.getGameRules().getGameRuleBooleanValue("doTileDrops"))
-		{
-			EntityItem drop = new EntityItem(world,x+.5,y+.5,z+.5, new ItemStack(this, ((TileEntityIESlab)te).slabType==2?2:1 ,world.getBlockMetadata(x,y,z)));
-			if(!world.isRemote)
-				world.spawnEntityInWorld(drop);
-		}
-		return super.removedByPlayer(world, player, x, y, z, willHarvest);
+		ItemStack drop = null;
+		if(!world.isRemote && te instanceof TileEntityIESlab && !player.capabilities.isCreativeMode && willHarvest && world.getGameRules().getGameRuleBooleanValue("doTileDrops"))
+			drop = new ItemStack(this, ((TileEntityIESlab)te).slabType==2?2:1, world.getBlockMetadata(x,y,z));
+		// Never create the drop before the block removal succeeds: protected or cancelled
+		// removals can return false and leave the original slab in the world.
+		boolean removed = super.removedByPlayer(world, player, x, y, z, willHarvest);
+		if(removed && drop!=null && world.getBlock(x,y,z)!=this)
+			world.spawnEntityInWorld(new EntityItem(world,x+.5,y+.5,z+.5,drop));
+		return removed;
 	}
 
 	@Override

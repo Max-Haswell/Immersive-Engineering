@@ -12,6 +12,10 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_stone_forms_and_protected_slab_lifecycle(self):
+        for name in ('test_stone_forms.py', 'test_slab_interaction.py', 'test_slab_removal.py'):
+            subprocess.run([os.environ.get('PYTHON', 'python3'), str(ROOT / 'tests' / name)], check=True)
+
     def test_version_tags_use_artifact_version_and_reject_mismatches(self):
         import importlib.util
         import json

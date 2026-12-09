@@ -191,6 +191,8 @@ public class IEContent
 	public static BlockIEBase blockStoneDecoration;
 	public static Block blockConcreteStair;
 	public static Block blockConcreteTileStair;
+	public static Block blockConcreteLeadedStair;
+	public static Block blockHempcreteStair;
 	public static Block blockCrop;
 	public static Block blockGardenCloche;
 	public static Block blockMixer;
@@ -238,7 +240,7 @@ public class IEContent
 		blockOres = (BlockIEBase) new BlockIESimple("ore",Material.rock,ItemBlockIEBase.class, "Copper","Aluminum","Lead","Silver","Nickel").setHardness(3f).setResistance(5f);
 		blockStorage = (BlockIEBase) new BlockStorage("Copper","Aluminum","Lead","Silver","Nickel","Constantan","Electrum","Steel", "CoilCopper","CoilElectrum","CoilHV").setHardness(4f).setResistance(5f);
 		blockStorageSlabs = (BlockIEBase) new BlockIESlabs("storageSlab","storage_",Material.iron,"Copper","Aluminum","Lead","Silver","Nickel","Constantan","Electrum","Steel").setHardness(4f).setResistance(5f);
-		blockStoneSlabs = (BlockIEBase) new BlockIESlabs("stoneSlab", "stoneDecoration_", Material.rock, "hempcrete", "concrete", "concreteTile").setHardness(4f).setResistance(5f);
+		blockStoneSlabs = (BlockIEBase) new BlockIESlabs("stoneSlab", "stoneDecoration_", Material.rock, "hempcrete", "concrete", "concreteTile", "concreteLeaded", "alloyBrick", "cokeBrick", "blastBrick", "blastBrickReinforced").setHardness(4f).setResistance(5f);
 		blockMetalDevice = new BlockMetalDevices();
 		blockMetalDevice2 = new BlockMetalDevices2();
 		blockMetalDecoration = new BlockMetalDecoration();
@@ -254,6 +256,8 @@ public class IEContent
 		blockStoneDecoration = new BlockStoneDecoration();
 		blockConcreteStair = new BlockIEStairs("concreteStairs",blockStoneDecoration,4);
 		blockConcreteTileStair = new BlockIEStairs("concreteTileStairs",blockStoneDecoration,5);
+		blockConcreteLeadedStair = new BlockIEStairs("concreteLeadedStairs",blockStoneDecoration,7);
+		blockHempcreteStair = new BlockIEStairs("hempcreteStairs",blockStoneDecoration,0);
 		blockGardenCloche = new blusunrize.immersiveengineering.common.blocks.metal.BlockGardenCloche();
 		blusunrize.immersiveengineering.common.blocks.metal.GardenClocheVanillaRecipes.registerCocoa(new ItemStack(Items.dye,1,3), new ItemStack(Blocks.log,1,3), Blocks.cocoa);
 		blockMixer = new blusunrize.immersiveengineering.common.blocks.metal.BlockMixer();

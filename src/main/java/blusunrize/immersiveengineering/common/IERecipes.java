@@ -239,8 +239,13 @@ public class IERecipes
 		addOredictRecipe(new ItemStack(IEContent.blockStoneDecoration,12,4), "SCS","GBG","SCS", 'C',Items.clay_ball,'S',"itemSlag",'G',Blocks.gravel,'B',Items.water_bucket);
 		addShapelessOredictRecipe(new ItemStack(IEContent.blockStoneDecoration,1,4), new ItemStack(IEContent.blockStoneDecoration,1,5));
 		addOredictRecipe(new ItemStack(IEContent.blockStoneDecoration,4,5), "CC","CC", 'C',new ItemStack(IEContent.blockStoneDecoration,1,4));
+		addOredictRecipe(new ItemStack(IEContent.blockStoneDecoration,1,7), "P", "C", 'P',"plateLead", 'C',new ItemStack(IEContent.blockStoneDecoration,1,4));
+		addOredictRecipe(new ItemStack(IEContent.blockStoneDecoration,2,8), "SB", "BS", 'S',"sandstone", 'B',"ingotBrick");
+		addOredictRecipe(new ItemStack(IEContent.blockConcreteLeadedStair,4), "  C", " CC", "CCC", 'C',new ItemStack(IEContent.blockStoneDecoration,1,7)).setMirrored(true);
+		addOredictRecipe(new ItemStack(IEContent.blockHempcreteStair,4), "  C", " CC", "CCC", 'C',new ItemStack(IEContent.blockStoneDecoration,1,0)).setMirrored(true);
 		addShapelessOredictRecipe(new ItemStack(IEContent.blockStoneDecoration,1,6), new ItemStack(IEContent.blockStoneDecoration,1,2),"plateSteel");
 		addOredictRecipe(new ItemStack(IEContent.blockStoneDevice,2,4), " G ","IDI"," G ", 'G',"blockGlass",'I',"dustIron",'D',"dyeGreen");
+		addOredictRecipe(new ItemStack(IEContent.blockStoneDevice,2,4), " I ","GDG"," I ", 'G',"blockGlass",'I',"dustIron",'D',"dyeGreen");
 		addOredictRecipe(new ItemStack(IEContent.blockConcreteStair,4,0), "  C"," CC","CCC", 'C',new ItemStack(IEContent.blockStoneDecoration,1,4)).setMirrored(true);
 		addOredictRecipe(new ItemStack(IEContent.blockConcreteTileStair,4,0), "  C"," CC","CCC", 'C',new ItemStack(IEContent.blockStoneDecoration,1,5)).setMirrored(true);
 		GameRegistry.addShapedRecipe(new ItemStack(IEContent.blockConcreteStair, 4), "CC", "CC", 'C', new ItemStack(IEContent.blockConcreteTileStair));
@@ -257,6 +262,12 @@ public class IERecipes
 		GameRegistry.addRecipe(new ItemStack(IEContent.blockStoneSlabs, 6, 0), "sss", 's', new ItemStack(IEContent.blockStoneDecoration, 1, 0));
 		GameRegistry.addRecipe(new ItemStack(IEContent.blockStoneSlabs, 6, 1), "sss", 's', new ItemStack(IEContent.blockStoneDecoration, 1, 4));
 		GameRegistry.addRecipe(new ItemStack(IEContent.blockStoneSlabs, 6, 2), "sss", 's', new ItemStack(IEContent.blockStoneDecoration, 1, 5));
+		for(int i=0; i<5; i++)
+		{
+			int[] stoneMeta = {7,8,1,2,6};
+			GameRegistry.addRecipe(new ItemStack(IEContent.blockStoneSlabs, 6, i+3), "sss", 's', new ItemStack(IEContent.blockStoneDecoration, 1, stoneMeta[i]));
+			GameRegistry.addRecipe(new ItemStack(IEContent.blockStoneDecoration, 1, stoneMeta[i]), "s", "s", 's', new ItemStack(IEContent.blockStoneSlabs, 1, i+3));
+		}
 		GameRegistry.addRecipe(new ItemStack(IEContent.blockStoneDecoration, 1, 0), "s", "s", 's', new ItemStack(IEContent.blockStoneSlabs, 1, 0));
 		GameRegistry.addRecipe(new ItemStack(IEContent.blockStoneDecoration, 1, 4), "s", "s", 's', new ItemStack(IEContent.blockStoneSlabs, 1, 1));
 		GameRegistry.addRecipe(new ItemStack(IEContent.blockStoneDecoration, 1, 5), "s", "s", 's', new ItemStack(IEContent.blockStoneSlabs, 1, 2));

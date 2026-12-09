@@ -74,6 +74,23 @@ public class AutoWorkbenchTileTest {
         rloadWorld.powered=true;rload.updateEntity();check(rload.getProgress()==3);
         NBTTagCompound rdesc=new NBTTagCompound();rload.writeCustomNBT(rdesc,true);World rcw=new World();rcw.isRemote=true;TileEntityAutoWorkbench rc=create(rcw,2,false)[13];rc.readCustomNBT(rdesc,true);check(rc.isRedstoneInverted());
         rsave.removeTag("workbenchRedstoneInverted");rload.readCustomNBT(rsave,false);check(!rload.isRedstoneInverted()); }
+        { // RF export requires permissions, pauses work and resets after load.
+        final World ew=new World();final TileEntityAutoWorkbench[] ep=create(ew,2,false);final TileEntityAutoWorkbench em=ep[13];final EntityPlayer eu=new EntityPlayer();eu.worldObj=ew;
+        em.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));em.setInventorySlotContents(1,new ItemStack(ingredient,2));
+        check(em.selectRecipe(eu,0) && ep[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+        eu.edit=false;check(!em.toggleEnergyExport(eu));eu.edit=true;
+        int[] port=TileEntityAutoWorkbench.partOffset(TileEntityAutoWorkbench.ENERGY_PORT,2,false);
+        Protection.deniedPosition=World.key(10+port[0],50+port[1],10+port[2]);check(!em.toggleEnergyExport(eu));Protection.deniedPosition=null;
+        final boolean[] nested={false};Protection.hook=new Runnable(){public void run(){nested[0]|=em.toggleEnergyExport(eu);}};
+        check(em.toggleEnergyExport(eu));Protection.hook=null;check(!nested[0] && em.isEnergyExport());
+        check(ep[9].receiveEnergy(ForgeDirection.NORTH,1,false)==0);em.updateEntity();check(em.getProgress()==0);
+        check(ep[9].extractEnergy(ForgeDirection.NORTH,500,true)==256 && em.getStoredEnergy()==256);
+        check(ep[9].extractEnergy(ForgeDirection.NORTH,100,false)==100 && em.getStoredEnergy()==156);
+        check(ep[8].extractEnergy(ForgeDirection.NORTH,10,false)==0);
+        NBTTagCompound save=new NBTTagCompound();em.writeCustomNBT(save,false);World loadWorld=new World();TileEntityAutoWorkbench[] load=create(loadWorld,2,false);load[13].readCustomNBT(save,false);
+        check(!load[13].isEnergyExport() && load[9].extractEnergy(ForgeDirection.NORTH,1,false)==0);
+        check(em.toggleEnergyExport(eu) && !em.isEnergyExport());em.updateEntity();check(em.getProgress()==1);
+        }
         // Cover callbacks before process.tick(), when the recipe category is resolved.
         final ItemEngineersBlueprint originalBlueprint=IEContent.itemBlueprint;World lw=new World();final TileEntityAutoWorkbench[] lp=create(lw,2,false);
         final TileEntityAutoWorkbench lm=lp[13];final EntityPlayer lu=new EntityPlayer();lu.worldObj=lw;

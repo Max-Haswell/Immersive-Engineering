@@ -1134,3 +1134,15 @@ gui.ImmersiveEngineering.gunTurretPrototype.page=Switch name page
 gui.ImmersiveEngineering.gunTurretPrototype.select=Click a name to edit or remove it
 gui.ImmersiveEngineering.gunTurretPrototype.nameHelp=Name or @entity ID; Enter adds, Shift+Enter removes
 desc.ImmersiveEngineering.gardenCloche.manualWater=Use a fluid container to fill; sneak with a dynamic container to withdraw.
+
+tile.ImmersiveEngineering.stoneDecoration.concreteLeaded.name=Leaded Concrete
+tile.ImmersiveEngineering.stoneDecoration.alloyBrick.name=Alloy Brick
+tile.ImmersiveEngineering.concreteLeadedStairs.name=Leaded Concrete Stairs
+tile.ImmersiveEngineering.hempcreteStairs.name=Hempcrete Stairs
+tile.ImmersiveEngineering.stoneSlab.concreteLeaded.name=Leaded Concrete Slab
+tile.ImmersiveEngineering.stoneSlab.alloyBrick.name=Alloy Brick Slab
+tile.ImmersiveEngineering.stoneSlab.cokeBrick.name=Coke Brick Slab
+tile.ImmersiveEngineering.stoneSlab.blastBrick.name=Blast Brick Slab
+tile.ImmersiveEngineering.stoneSlab.blastBrickReinforced.name=Reinforced Blast Brick Slab
+desc.ImmersiveEngineering.autoWorkbench.energyExportOn=RF export enabled; processing and input paused
+desc.ImmersiveEngineering.autoWorkbench.energyExportOff=RF export disabled; click to enable
