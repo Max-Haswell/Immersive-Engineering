@@ -16,6 +16,23 @@ class RegressionChecks(unittest.TestCase):
         for name in ('test_stone_forms.py', 'test_slab_interaction.py', 'test_slab_removal.py'):
             subprocess.run([os.environ.get('PYTHON', 'python3'), str(ROOT / 'tests' / name)], check=True)
 
+    def test_release_notes_explicit_commits(self):
+        with tempfile.TemporaryDirectory() as output:
+            root=Path(output); (root/'release-jars').mkdir(); (root/'notes').mkdir()
+            for name in ('client','server'):
+                (root/'release-jars'/('Immersive.Engineering-v0.8.137-'+name+'.jar')).touch()
+            old='a73328928819a3899db731617d63aecc4f8ad380'
+            (root/'notes/0.8.137.md').write_text('- [commit:'+old+'] Первый пункт.\n- Новый пункт.\n')
+            subprocess.run(['git','init','-q',str(root)],check=True)
+            subprocess.run(['git','-C',str(root),'-c','user.name=Test','-c','user.email=test@example.invalid','commit','-q','--allow-empty','-m','Test'],check=True)
+            current=subprocess.check_output(['git','-C',str(root),'rev-parse','HEAD'],text=True).strip()
+            env=dict(os.environ,BRANCH='arena/7b85b4be-immersive-engineering',COMMIT=current,RUN_ID='1',RUN_ATTEMPT='1',RELEASE_NOTES_DIR=str(root/'notes'))
+            subprocess.run(['python3',str(ROOT/'.github/scripts/release_notes.py')],cwd=root,env=env,check=True,stdout=subprocess.DEVNULL)
+            text=(root/'release-jars/RELEASE_NOTES.md').read_text()
+            self.assertIn('[a733289](https://github.com/Max-Haswell/Immersive-Engineering/commit/'+old+')',text)
+            self.assertIn('['+current[:7]+'](https://github.com/Max-Haswell/Immersive-Engineering/commit/'+current+')',text)
+            self.assertNotIn('[commit:',text)
+
     def test_version_tags_use_artifact_version_and_reject_mismatches(self):
         import importlib.util
         import json
@@ -1153,7 +1170,7 @@ class RegressionChecks(unittest.TestCase):
     def test_chemthrower_shot(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/entities'
         stubs = list((ROOT / 'tests/chem_shot_stubs').rglob('*.java'))
-        sources = [root / 'ChemthrowerImpactGuard.java', root / 'EntityChemthrowerShot.java', ROOT / 'tests/ChemthrowerShotTest.java']
+        sources = [root / 'ChemthrowerImpactGuard.java', root / 'EntityChemthrowerShot.java', METAL / 'MixerPotionSpray.java', ROOT / 'tests/ChemthrowerShotTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'ChemthrowerShotTest'], check=True)

@@ -1,1 +1,1 @@
-package net.minecraft.entity; public class EntityLivingBase extends Entity {}
+package net.minecraft.entity; public class EntityLivingBase extends Entity {public net.minecraft.potion.PotionEffect effect; public void addPotionEffect(net.minecraft.potion.PotionEffect e){effect=e;}}

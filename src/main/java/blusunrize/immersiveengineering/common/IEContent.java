@@ -604,6 +604,7 @@ public class IEContent
 		DieselHandler.registerFuel(FluidRegistry.getFluid("diesel"), 175);
 
 		ChemthrowerHandler.registerEffect(FluidRegistry.WATER, new ChemthrowerEffect_Extinguish());
+		if(fluidMixerPotion!=null) ChemthrowerHandler.registerEffect(fluidMixerPotion, new blusunrize.immersiveengineering.common.blocks.metal.MixerPotionSpray(fluidMixerPotion));
 		ChemthrowerHandler.registerEffect(fluidCreosote, new ChemthrowerEffect_Potion(null,0, IEPotions.flammable,140,0));
 		ChemthrowerHandler.registerFlammable(fluidCreosote);
 		ChemthrowerHandler.registerEffect(fluidBiodiesel, new ChemthrowerEffect_Potion(null,0, IEPotions.flammable,140,1));

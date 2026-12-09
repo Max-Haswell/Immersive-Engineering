@@ -18,6 +18,7 @@ import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidStack;
 
 public class ChemthrowerHandler
 {
@@ -108,6 +109,13 @@ public class ChemthrowerHandler
 		public abstract void applyToEntity(EntityLivingBase target, EntityPlayer shooter, ItemStack thrower, Fluid fluid);
 
 		public abstract void applyToBlock(World worldObj, MovingObjectPosition mop, EntityPlayer shooter, ItemStack thrower, Fluid fluid);
+
+		/** Stack-aware extension; legacy effects keep their original Fluid callback. */
+		public void applyToEntityStack(EntityLivingBase target, EntityPlayer shooter, ItemStack thrower, FluidStack fluid)
+		{ if(fluid!=null) applyToEntity(target,shooter,thrower,fluid.getFluid()); }
+		public void applyToBlockStack(World world, MovingObjectPosition hit, EntityPlayer shooter, ItemStack thrower, FluidStack fluid)
+		{ if(fluid!=null) applyToBlock(world,hit,shooter,thrower,fluid.getFluid()); }
+
 	}
 	public static class ChemthrowerEffect_Damage extends ChemthrowerEffect
 	{

@@ -16,10 +16,12 @@ import net.minecraft.util.MovingObjectPosition.MovingObjectType;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
 
 public class EntityChemthrowerShot extends EntityIEProjectile
 {
 	private Fluid fluid;
+	private FluidStack fluidStack;
 	static final int dataMarker_fluid = 13;
 
 	// TODO gamerforEA code start
@@ -31,6 +33,7 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 		super.writeEntityToNBT(nbt);
 		this.fake.writeToNBT(nbt);
 		if (this.fluid != null) nbt.setString("ieFluid", this.fluid.getName());
+		if (this.fluidStack != null) nbt.setTag("ieFluidStack", this.fluidStack.writeToNBT(new NBTTagCompound()));
 	}
 
 	@Override
@@ -39,6 +42,8 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 		super.readEntityFromNBT(nbt);
 		this.fake.readFromNBT(nbt);
 		this.fluid = FluidRegistry.getFluid(nbt.getString("ieFluid"));
+		this.fluidStack = nbt.hasKey("ieFluidStack",10) ? FluidStack.loadFluidStackFromNBT(nbt.getCompoundTag("ieFluidStack")) : null;
+		if(this.fluidStack!=null && (this.fluidStack.getFluid()!=this.fluid || this.fluidStack.amount<=0)) this.fluidStack=null;
 		this.setFluidSynced();
 	}
 	// TODO gamerforEA code end
@@ -65,6 +70,17 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 		if (living instanceof EntityPlayer)
 			this.fake.setRealPlayer((EntityPlayer) living);
 		// TODO gamerforEA code end
+	}
+
+	/** Preserve stack NBT without exposing the held tank to effect callbacks. */
+	public EntityChemthrowerShot(World world, EntityLivingBase living, double ax, double ay, double az, FluidStack stack)
+	{
+		this(world,living,ax,ay,az,stack==null ? (Fluid)null : stack.getFluid());
+		if(stack!=null && stack.getFluid()!=null && stack.amount>0) this.fluidStack=stack.copy();
+	}
+	public FluidStack getFluidStack()
+	{
+		return fluidStack!=null ? fluidStack.copy() : fluid!=null ? new FluidStack(fluid,1000) : null;
 	}
 
 	@Override
@@ -139,7 +155,7 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 						return;
 					// TODO gamerforEA code end
 
-					effect.applyToEntity((EntityLivingBase) mop.entityHit, shooter, thrower, this.fluid);
+					effect.applyToEntityStack((EntityLivingBase) mop.entityHit, shooter, thrower, this.getFluidStack());
 				}
 				else if (mop.typeOfHit == MovingObjectType.BLOCK)
 				{
@@ -149,7 +165,7 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 						return;
 					// TODO gamerforEA code end
 
-					effect.applyToBlock(this.worldObj, mop, shooter, thrower, this.fluid);
+					effect.applyToBlockStack(this.worldObj, mop, shooter, thrower, this.getFluidStack());
 				}
 			}
 			else if (mop.entityHit != null && this.getFluid().getTemperature() > 500)

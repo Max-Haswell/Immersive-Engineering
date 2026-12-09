@@ -41,7 +41,18 @@ minecraft {
 repositories {
     maven { url 'https://nexus.gtnewhorizons.com/repository/public/' }
     maven { url 'https://maven.ic2.player.to/' }
-    // The legacy GregTech host times out and no declared dependency uses it.
+    // Only legacy integration artifacts are hosted here; never query it for Forge itself.
+    maven {
+        url 'https://gregtech.overminddl1.com/'
+        content {
+            includeGroup 'thaumcraft'
+            includeGroup 'dan200.computercraft'
+            includeGroup 'com.pahimar.ee3'
+            includeGroup 'k4unl'
+            includeGroup 'cofh'
+            includeGroup 'powercrystals'
+        }
+    }
 }
 
 dependencies {

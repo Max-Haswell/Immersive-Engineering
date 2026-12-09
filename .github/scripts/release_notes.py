@@ -26,6 +26,12 @@ def change_table(entries):
         if not line.strip():
             continue
         text = line.strip()[2:].strip()
+        entry_commit = commit
+        reference = re.match(r'^\[commit:([0-9a-f]{40})\]\s+(.*)$', text)
+        if reference:
+            entry_commit, text = reference.groups()
+        elif text.startswith('[commit:'):
+            raise SystemExit('Invalid release note commit reference')
         match = re.match(r'^\[([^\]]+)\](?:\s+|$)(.*)$', text)
         if match and match.group(1) in CHANGE_TYPES:
             text = match.group(2)
@@ -36,7 +42,7 @@ def change_table(entries):
         text = text.replace('|', '&#124;')
         rows.append('| {number} | {description} | [{short}](https://github.com/{repository}/commit/{commit}) |'
                     .format(number=len(rows)+1, description=text,
-                            short=commit[:7], repository=repository, commit=commit))
+                            short=entry_commit[:7], repository=repository, commit=entry_commit))
     if not rows:
         raise SystemExit('Release changes must not be empty')
     return '| # | Описание изменения | Коммит |\n|---|---|---|\n' + '\n'.join(rows)
