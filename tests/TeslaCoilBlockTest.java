@@ -40,6 +40,10 @@ public class TeslaCoilBlockTest {
   c.empty=true;Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
   p.distance=65;check(!b.removedByPlayer(w,p,10,20,30,true));p.distance=0;
+  final TileEntityTeslaCoil checked=c; Protection.hook=new Runnable(){public void run(){checked.empty=false;}};
+  check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;c.empty=true;
+  Protection.hook=new Runnable(){public void run(){w.unloaded.add(World.key(10,20,30));}};
+  check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;w.unloaded.clear();
   check(b.removedByPlayer(w,p,10,20,30,true) && w.getTileEntity(10,20,30)==null);
  }
 }

@@ -41,7 +41,7 @@ minecraft {
 repositories {
     maven { url 'https://nexus.gtnewhorizons.com/repository/public/' }
     maven { url 'https://maven.ic2.player.to/' }
-    maven { url 'https://gregtech.overminddl1.com/' }
+    // The legacy GregTech host times out and no declared dependency uses it.
 }
 
 dependencies {

@@ -32,12 +32,24 @@ public final class BlockGunTurretPrototype extends BlockContainer
     @Override public int getMobilityFlag(){return 2;}
     @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
     {
-        if(world.isRemote)return super.removedByPlayer(world,player,x,y,z,harvest);
+        if(world.isRemote) return super.removedByPlayer(world,player,x,y,z,harvest);
+        if(player==null || player.worldObj!=world || !world.blockExists(x,y,z) || world.getBlock(x,y,z)!=this
+                || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)) return false;
         TileEntity tile=world.getTileEntity(x,y,z);
-        if(!(tile instanceof TileEntityGunTurretPrototype) || !((TileEntityGunTurretPrototype)tile).isEmptyForRemoval()
-                || player==null || player.worldObj!=world || player.getDistanceSq(x+.5,y+.5,z+.5)>64
-                || !player.canPlayerEdit(x,y,z,1,player.getHeldItem()) || Protection.cantBreak(player,x,y,z)
-                || Protection.cantInteract(player,player.getHeldItem(),x,y,z,1))return false;
+        if(!(tile instanceof TileEntityGunTurretPrototype) || !((TileEntityGunTurretPrototype)tile).isEmptyForRemoval()) return false;
+        int metadata=world.getBlockMetadata(x,y,z);
+        net.minecraft.item.ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
+        try
+        {
+            if(!player.canPlayerEdit(x,y,z,1,held) || Protection.cantBreak(player,x,y,z)
+                    || Protection.cantInteract(player,held,x,y,z,1) || !player.canPlayerEdit(x,y,z,1,held)) return false;
+            // Protection callbacks may replace the machine, fill it, unload the chunk or move the player.
+            if(player.worldObj!=world || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)
+                    || player.getHeldItem()!=held || !net.minecraft.item.ItemStack.areItemStacksEqual(held,snapshot)
+                    || !world.blockExists(x,y,z) || world.getBlock(x,y,z)!=this || world.getBlockMetadata(x,y,z)!=metadata
+                    || world.getTileEntity(x,y,z)!=tile || !((TileEntityGunTurretPrototype)tile).isEmptyForRemoval()) return false;
+        }
+        catch(RuntimeException failure) { return false; }
         return super.removedByPlayer(world,player,x,y,z,harvest);
     }
     @Override public void onBlockExploded(World world,int x,int y,int z,Explosion explosion)

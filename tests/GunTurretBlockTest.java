@@ -15,12 +15,18 @@ public class GunTurretBlockTest {
  }
  public static void main(String[] args){
   BlockGunTurretPrototype b=new BlockGunTurretPrototype(); ItemBlockGunTurretPrototype item=new ItemBlockGunTurretPrototype(b);
-  TestWorld w=new TestWorld();EntityPlayer p=new EntityPlayer();p.worldObj=w;ItemStack stack=new ItemStack(b,0);
+  TestWorld w=new TestWorld();EntityPlayer p=new EntityPlayer();p.worldObj=w;ItemStack stack=new ItemStack(b,0);p.held=stack;
   check(b.getRenderType()==-1 && !b.isOpaqueCube() && !b.renderAsNormalBlock() && b.getMobilityFlag()==2 && b.isSideSolid(null,0,0,0,net.minecraftforge.common.util.ForgeDirection.UP) && !b.isSideSolid(null,0,0,0,net.minecraftforge.common.util.ForgeDirection.UNKNOWN));
   Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
   p.distance=65;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.distance=0;
   w.unloaded.add(World.key(10,20,30));check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));w.unloaded.clear();
+  Protection.hook=new Runnable(){public void run(){stack.stackSize=2;}};
+  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;stack.stackSize=1;
+  Protection.hook=new Runnable(){public void run(){p.distance=65;}};
+  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;p.distance=0;
+  Protection.hook=new Runnable(){public void run(){w.unloaded.add(World.key(10,20,30));}};
+  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;w.unloaded.clear();
   check(item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));
   TileEntityGunTurretPrototype t=(TileEntityGunTurretPrototype)w.getTileEntity(10,20,30);check(t.owner);
   t.empty=false;check(!b.removedByPlayer(w,p,10,20,30,true));b.onBlockExploded(w,10,20,30,new Explosion());check(w.getTileEntity(10,20,30)==t);
@@ -37,6 +43,10 @@ public class GunTurretBlockTest {
   w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && p.guiOpens==1);w.isRemote=false;
   t.empty=true;Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
+  final TileEntityGunTurretPrototype checked=t; Protection.hook=new Runnable(){public void run(){checked.empty=false;}};
+  check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;t.empty=true;
+  Protection.hook=new Runnable(){public void run(){w.unloaded.add(World.key(10,20,30));}};
+  check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;w.unloaded.clear();
   check(b.removedByPlayer(w,p,10,20,30,true));
  }
 }
