@@ -15,7 +15,7 @@ import net.minecraft.item.ItemStack;
 import stanhebben.zenscript.annotations.ZenClass;
 import stanhebben.zenscript.annotations.ZenMethod;
 
-/** A 1.7.10 port extension: built-in cloche recipes keep priority. */
+/** A 1.7.10 port extension. Built-in recipes keep priority unless explicitly excluded. */
 @ZenClass("mods.immersiveengineering.GardenCloche")
 public final class GardenCloche
 {
@@ -231,6 +231,33 @@ public final class GardenCloche
         public String describe(){return "Removing matching Garden Cloche recipes";}
         public String describeUndo(){return "Restoring matching Garden Cloche recipes";}
         public Object getOverrideKey(){return null;}
+    }
+    /** Exclude one exact built-in seed/soil pair; registered recipes remain available. */
+    @ZenMethod public static void disableBuiltinRecipe(IItemStack seed,IItemStack soil)
+    { excludeBuiltin(seed,soil,false); }
+    /** Exclude a built-in seed for all soils, without removing registered recipes. */
+    @ZenMethod public static void disableBuiltinSeed(IItemStack seed)
+    { excludeBuiltin(seed,null,true); }
+    private static void excludeBuiltin(IItemStack seed,IItemStack soil,boolean allSoils)
+    {
+        ItemStack s=seed==null ? null : MTHelper.toStack(seed), ground=soil==null ? null : MTHelper.toStack(soil);
+        if(!concrete(s) || (!allSoils && !concrete(ground)))
+        { IELogger.error("[GardenCloche] Built-in exclusion requires concrete seed and soil"); return; }
+        MineTweakerAPI.apply(new ExcludeBuiltin(s.copy(),allSoils?null:ground.copy()));
+    }
+    private static boolean concrete(ItemStack stack)
+    { return stack!=null && stack.getItem()!=null && stack.stackSize==1 && stack.getItemDamage()>=0 && stack.getItemDamage()!=net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE; }
+    private static final class ExcludeBuiltin implements IUndoableAction
+    {
+        private final ItemStack seed,soil;
+        private GardenClocheRecipe.BuiltinExclusion exclusion;
+        ExcludeBuiltin(ItemStack seed,ItemStack soil) { this.seed=seed; this.soil=soil; }
+        public void apply() { if(exclusion==null) { exclusion=GardenClocheRecipe.excludeBuiltin(seed,soil); if(exclusion==null) IELogger.error("[GardenCloche] Built-in exclusion limit reached"); } }
+        public void undo() { if(exclusion!=null) { GardenClocheRecipe.removeBuiltinExclusion(exclusion); exclusion=null; } }
+        public boolean canUndo() { return true; }
+        public String describe() { return "Excluding built-in Garden Cloche recipe"; }
+        public String describeUndo() { return "Restoring built-in Garden Cloche recipe"; }
+        public Object getOverrideKey() { return null; }
     }
     /** Remove matching optional solid entries; the built-in bone meal is unaffected. */
     @ZenMethod public static void removeFertilizer(IItemStack ingredient)

@@ -180,6 +180,17 @@ public class GardenClocheMineTweakerTest {
   GardenClocheFluidFertilizer.removeEntry(replacement);
   GardenCloche.removeFluidFertilizer(new Liquid(FluidRegistry.WATER,100));GardenCloche.removeFertilizer(null);
   check(MineTweakerAPI.actions.size()==30 && GardenClocheFluidFertilizer.findMultiplier(FluidRegistry.WATER)==1f);
+  // Built-in exclusions are reversible, exact by item and metadata, and independently owned.
+  Object otherSoil=new Object();GardenCloche.disableBuiltinRecipe(seed,soil);IUndoableAction x=MineTweakerAPI.actions.get(30);
+  check(GardenClocheRecipe.isBuiltinExcluded(seed.stack,soil.stack) && !GardenClocheRecipe.isBuiltinExcluded(seed.stack,stack(otherSoil,1).stack));
+  GardenCloche.disableBuiltinSeed(seed);IUndoableAction y=MineTweakerAPI.actions.get(31);
+  check(GardenClocheRecipe.isBuiltinExcluded(seed.stack,stack(otherSoil,1).stack));
+  x.undo();check(GardenClocheRecipe.isBuiltinExcluded(seed.stack,soil.stack));y.undo();check(!GardenClocheRecipe.isBuiltinExcluded(seed.stack,soil.stack));
+  x.apply();y.apply();y.undo();check(GardenClocheRecipe.isBuiltinExcluded(seed.stack,soil.stack) && !GardenClocheRecipe.isBuiltinExcluded(seed.stack,stack(otherSoil,1).stack));x.undo();
+  GardenCloche.disableBuiltinSeed(null);GardenCloche.disableBuiltinRecipe(seed,null);
+  GardenCloche.disableBuiltinSeed(new Stack(new ItemStack(seedItem,1,net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE,null)));
+  check(MineTweakerAPI.actions.size()==32);
+
 
 
 

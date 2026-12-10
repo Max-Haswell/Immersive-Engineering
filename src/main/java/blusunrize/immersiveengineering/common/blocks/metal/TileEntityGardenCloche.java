@@ -173,7 +173,8 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	public static ItemStack[] builtinHarvest(ItemStack seed, ItemStack soil)
 	{
-		if (soil == null || soil.stackSize <= 0 || seed == null || seed.stackSize <= 0 || seed.getItemDamage()!=0) return null;
+		if (soil == null || soil.stackSize <= 0 || seed == null || seed.stackSize <= 0 || seed.getItemDamage()!=0
+				|| GardenClocheRecipe.isBuiltinExcluded(seed,soil)) return null;
 		Item item = seed.getItem();
 		if (GardenClocheSoil.dirt(soil))
 		{

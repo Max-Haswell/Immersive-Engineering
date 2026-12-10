@@ -54,6 +54,15 @@ public class GardenClocheTileTest {
   check(subtype.isItemValidForSlot(1,taggedSeed) && TileEntityGardenCloche.harvestFor(taggedSeed,dirt)[0].getItem()==Items.carrot);
   check(TileEntityGardenCloche.harvestFor(new ItemStack(Items.wheat_seeds),dirt)[0].getItem()==Items.wheat);
   GardenClocheRecipe.removeRecipe(customSeed);
+  ItemStack wheatSeed=new ItemStack(Items.wheat_seeds),sandSoil=new ItemStack(Blocks.sand);
+  GardenClocheRecipe replacement=GardenClocheRecipe.createRecipe(wheatSeed,dirt,new ItemStack[]{new ItemStack(Items.carrot)},null,0);
+  GardenClocheRecipe.registerRecipe(replacement);
+  GardenClocheRecipe.BuiltinExclusion pair=GardenClocheRecipe.excludeBuiltin(wheatSeed,dirt), all=GardenClocheRecipe.excludeBuiltin(wheatSeed,null);
+  check(TileEntityGardenCloche.builtinHarvest(wheatSeed,dirt)==null && TileEntityGardenCloche.harvestFor(wheatSeed,dirt)[0].getItem()==Items.carrot);
+  check(GardenClocheRecipe.removeBuiltinExclusion(pair) && TileEntityGardenCloche.builtinHarvest(wheatSeed,dirt)==null);
+  check(GardenClocheRecipe.isBuiltinExcluded(wheatSeed,sandSoil) && GardenClocheRecipe.removeBuiltinExclusion(all));
+  check(TileEntityGardenCloche.builtinHarvest(wheatSeed,dirt)[0].getItem()==Items.wheat && !GardenClocheRecipe.removeBuiltinExclusion(all));
+  GardenClocheRecipe.removeRecipe(replacement);
   Item[] builtinSeeds={Items.wheat_seeds,Items.carrot,Items.potato,blusunrize.immersiveengineering.common.IEContent.itemSeeds,
    Items.pumpkin_seeds,Items.melon_seeds,Items.nether_wart,Items.reeds,
    Item.getItemFromBlock(Blocks.cactus),Item.getItemFromBlock(Blocks.red_mushroom),Item.getItemFromBlock(Blocks.brown_mushroom)};

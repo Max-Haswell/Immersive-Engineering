@@ -10,6 +10,32 @@ import net.minecraftforge.oredict.OreDictionary;
 public final class GardenClocheRecipe
 {
 	private static final List<GardenClocheRecipe> RECIPES = new ArrayList<GardenClocheRecipe>();
+	private static final List<BuiltinExclusion> BUILTIN_EXCLUSIONS = new ArrayList<BuiltinExclusion>();
+	/** Opaque identity token: removing one script's exclusion cannot undo another's. */
+	public static final class BuiltinExclusion
+	{
+		private final ItemStack seed, soil;
+		private BuiltinExclusion(ItemStack seed,ItemStack soil) { this.seed=seed.copy(); this.soil=soil==null?null:soil.copy(); }
+	}
+	private static boolean concrete(ItemStack stack)
+	{ return stack!=null && stack.getItem()!=null && stack.stackSize>0 && stack.getItemDamage()>=0 && stack.getItemDamage()!=OreDictionary.WILDCARD_VALUE; }
+	/** Disable built-in matching for an exact seed and optional exact soil; NBT is ignored as in built-ins. */
+	public static synchronized BuiltinExclusion excludeBuiltin(ItemStack seed,ItemStack soil)
+	{
+		if(!concrete(seed) || (soil!=null && !concrete(soil)) || BUILTIN_EXCLUSIONS.size()>=4096) return null;
+		BuiltinExclusion exclusion=new BuiltinExclusion(seed,soil); BUILTIN_EXCLUSIONS.add(exclusion); return exclusion;
+	}
+	public static synchronized boolean removeBuiltinExclusion(BuiltinExclusion exclusion)
+	{ return exclusion!=null && BUILTIN_EXCLUSIONS.remove(exclusion); }
+	public static synchronized boolean isBuiltinExcluded(ItemStack seed,ItemStack soil)
+	{
+		if(!concrete(seed) || !concrete(soil)) return false;
+		for(BuiltinExclusion exclusion:BUILTIN_EXCLUSIONS)
+			if(exclusion.seed.getItem()==seed.getItem() && exclusion.seed.getItemDamage()==seed.getItemDamage()
+					&& (exclusion.soil==null || (exclusion.soil.getItem()==soil.getItem() && exclusion.soil.getItemDamage()==soil.getItemDamage()))) return true;
+		return false;
+	}
+
 	private final ItemStack seed, soil;
 	private final String soilOre;
 	private final ItemStack[] outputs;
