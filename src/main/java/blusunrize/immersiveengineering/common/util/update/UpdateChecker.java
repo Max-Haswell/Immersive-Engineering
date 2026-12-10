@@ -55,7 +55,7 @@ public final class UpdateChecker
             if(newest!=null)
             {
                 availableVersion=newest;
-                IELogger.info(updateMessage(newest,current,Locale.getDefault()));
+                IELogger.warn(updateMessage(newest,current,Locale.getDefault()));
             }
             else IELogger.info("Immersive Engineering update check: no newer compatible release found.");
         }
