@@ -23,6 +23,14 @@ public class MixerActiveFluidOutputTest {
         check(MixerActiveFluidOutput.transfer(tank,r,80)==10 && tank.getFluidAmount()==80);
         check(tank.drain(new FluidStack("a",99,""),false).amount==20);
         check(tank.drain(new FluidStack("b",99,""),false).amount==60);
+        // Top-only output never offers or drains the lower layer, even if the top is rejected.
+        MultiFluidTank topTank=new MultiFluidTank(100);topTank.fill(new FluidStack("a",30,""),true);topTank.fill(new FluidStack("b",20,""),true);
+        final String[] last={null}; MixerActiveFluidOutput.Receiver topReceiver=new MixerActiveFluidOutput.Receiver(){
+            public int fill(FluidStack s,boolean execute){last[0]=s.isFluidEqual(new FluidStack("b",1,""))?"b":"a";return s.amount;}};
+        check(MixerActiveFluidOutput.transfer(topTank,topReceiver,80,false)==20 && "b".equals(last[0]) && topTank.getFluidAmount()==30);
+        topTank.fill(new FluidStack("b",20,""),true);
+        MixerActiveFluidOutput.Receiver rejectTop=new MixerActiveFluidOutput.Receiver(){public int fill(FluidStack s,boolean execute){check(s.isFluidEqual(new FluidStack("b",1,"")));return 0;}};
+        check(MixerActiveFluidOutput.transfer(topTank,rejectTop,80,false)==0 && topTank.getFluidAmount()==50);
         MultiFluidTank ordered=new MultiFluidTank(100);
         ordered.fill(new FluidStack("a",10,""),true); ordered.fill(new FluidStack("b",10,""),true);
         MixerActiveFluidOutput.Receiver rejectCommit=new MixerActiveFluidOutput.Receiver() {

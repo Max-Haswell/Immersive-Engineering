@@ -2,6 +2,7 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
 import blusunrize.immersiveengineering.common.IEContent;
+import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.ImmersiveEngineering;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MixerLayout;
 import blusunrize.immersiveengineering.common.util.Utils;
@@ -293,7 +294,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 			}
 			return;
 		}
-		if (controller() != this || switchingRedstone || checkingMode) return;
+		if (controller() != this || switchingRedstone || checkingMode || transferringFluid) return;
 		if (!hasIntactStructure() || energyExport || manualCharge.isActive() || potionTransfer.isActive()) { setVisualActive(false); return; }
 		int[] redstone = MixerLayout.offset(0, -1, 1, facing, mirrored);
 		int x = xCoord+redstone[0], y = yCoord+redstone[1], z = zCoord+redstone[2];
@@ -310,10 +311,11 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		setVisualActive(MixerVisualState.processing(result));
 		if (result == MixerProcess.Result.RESET || result == MixerProcess.Result.PROGRESSED || result == MixerProcess.Result.COMPLETED) markDirty();
 		if (result == MixerProcess.Result.COMPLETED) worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
-		if (outputAllFluids && redstoneAllowsWork(x,y,z)) pushFluids();
+		if ((outputAllFluids || (Config.getBoolean("mixer_idle_top_output") && result==MixerProcess.Result.IDLE))
+				&& redstoneAllowsWork(x,y,z)) pushFluids(outputAllFluids);
 	}
 
-	private void pushFluids()
+	private void pushFluids(final boolean all)
 	{
 		if (transferringFluid || potionTransfer.isActive() || !owner.hasOwner() || tank.getFluidAmount() <= 0) return;
 		int[] redstone=MixerLayout.offset(0,-1,1,facing,mirrored);
@@ -322,7 +324,10 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		int[] output = MixerLayout.offset(-1, -1, 0, facing, mirrored);
 		final int px = xCoord+output[0], py = yCoord+output[1], pz = zCoord+output[2];
 		final ForgeDirection outward = ForgeDirection.getOrientation(facing).getOpposite();
-		final int tx = px+outward.offsetX, ty = py+outward.offsetY, tz = pz+outward.offsetZ;
+		long targetX=(long)px+outward.offsetX,targetY=(long)py+outward.offsetY,targetZ=(long)pz+outward.offsetZ;
+		if(targetX<Integer.MIN_VALUE || targetX>Integer.MAX_VALUE || targetY<Integer.MIN_VALUE || targetY>Integer.MAX_VALUE
+				|| targetZ<Integer.MIN_VALUE || targetZ>Integer.MAX_VALUE) return;
+		final int tx=(int)targetX,ty=(int)targetY,tz=(int)targetZ;
 		if (!worldObj.blockExists(tx, ty, tz)) return;
 		final TileEntity target = worldObj.getTileEntity(tx, ty, tz);
 		if (!(target instanceof IFluidHandler) || target instanceof TileEntityMixer) return;
@@ -334,14 +339,19 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		{
 			MixerActiveFluidOutput.transfer(tank, new MixerActiveFluidOutput.Receiver() {
 				public int fill(FluidStack stack, boolean execute) {
-					if (!validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz)) return 0;
+					if (!validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz,all)) return 0;
 					if (!owner.canInteract(null,px,py,pz,outward.ordinal())
-							|| !validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz)) return 0;
+							|| !validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz,all)) return 0;
 					if (!owner.canInteract(null,tx,ty,tz,outward.getOpposite().ordinal())
-							|| !validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz)) return 0;
+							|| !validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz,all)) return 0;
 					return receiver.fill(outward.getOpposite(), stack, execute);
 				}
-			}, 80);
+			}, 80, all);
+		}
+		catch (RuntimeException receiverFailure)
+		{
+			// A receiver may have accepted fluid before throwing. Never refund an
+			// uncertain commit, but do not let a broken neighbor crash the world tick.
 		}
 		finally
 		{
@@ -349,17 +359,18 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 			if (!beforeTransfer.equals(tank.writeToNBT(new NBTTagCompound()))) syncTank();
 		}
 	}
-	private boolean validFluidOutput(net.minecraft.world.World world,TileEntity target,int cx,int cy,int cz,int expectedFacing,boolean expectedMirrored,int tx,int ty,int tz,int rx,int ry,int rz)
+	private boolean validFluidOutput(net.minecraft.world.World world,TileEntity target,int cx,int cy,int cz,int expectedFacing,boolean expectedMirrored,int tx,int ty,int tz,int rx,int ry,int rz,boolean all)
 	{
 		return worldObj==world && !world.isRemote && xCoord==cx && yCoord==cy && zCoord==cz
-				&& facing==expectedFacing && mirrored==expectedMirrored && owner.hasOwner() && outputAllFluids
+				&& facing==expectedFacing && mirrored==expectedMirrored && owner.hasOwner() && outputAllFluids==all
+				&& (all || Config.getBoolean("mixer_idle_top_output"))
 				&& hasIntactStructure() && world.blockExists(tx,ty,tz) && world.getTileEntity(tx,ty,tz)==target
 				&& redstoneAllowsWork(rx,ry,rz);
 	}
 	private void checkRedstoneSwitchLoadAllowed()
 	{
 		TileEntityMixer m=controller();
-		if(switchingRedstone || checkingMode || (m!=null && (m.switchingRedstone || m.checkingMode))) throw new IllegalStateException("Mixer is changing redstone mode");
+		if(switchingRedstone || checkingMode || transferringFluid || (m!=null && (m.switchingRedstone || m.checkingMode || m.transferringFluid))) throw new IllegalStateException("Mixer is changing redstone mode");
 	}
 	@Override public void readFromNBT(NBTTagCompound nbt)
 	{ checkRedstoneSwitchLoadAllowed(); super.readFromNBT(nbt); }

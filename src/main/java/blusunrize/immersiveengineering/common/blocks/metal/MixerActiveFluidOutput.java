@@ -9,10 +9,15 @@ public final class MixerActiveFluidOutput
 	public interface Receiver { int fill(FluidStack stack, boolean execute); }
 	private MixerActiveFluidOutput() {}
 	public static int transfer(MultiFluidTank tank, Receiver receiver, int limit)
+	{ return transfer(tank,receiver,limit,true); }
+	/** When all is false, offer only the current top layer, never fall back to lower layers. */
+	public static int transfer(MultiFluidTank tank, Receiver receiver, int limit, boolean all)
 	{
 		if (tank == null || receiver == null || limit <= 0) return 0;
+		java.util.List<FluidStack> layers=tank.getFluids();
+		if(!all && !layers.isEmpty()) layers=java.util.Collections.singletonList(layers.get(layers.size()-1));
 		int total = 0;
-		for (FluidStack layer : tank.getFluids())
+		for (FluidStack layer : layers)
 		{
 			int offer = Math.min(layer.amount, limit-total);
 			if (offer <= 0) break;

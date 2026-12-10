@@ -6,7 +6,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 public class MixerTileRedstoneTest {
  static class Target extends net.minecraft.tileentity.TileEntity implements net.minecraftforge.fluids.IFluidHandler {
-  int calls;public int fill(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.FluidStack f,boolean execute){calls++;return f.amount;}
+  int calls;boolean fail;public int fill(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.FluidStack f,boolean execute){calls++;if(fail && execute)throw new IllegalStateException();return f.amount;}
   public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.FluidStack f,boolean b){return null;}
   public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.common.util.ForgeDirection d,int n,boolean b){return null;}
   public boolean canFill(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.Fluid f){return true;}
@@ -79,6 +79,40 @@ public class MixerTileRedstoneTest {
   m.updateEntity();check(target.calls==2);blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=0;
   check(m.toggleOutputAllFluids(player));
 
+  // Normal top-only active output is opt-in and runs only after an idle/completed process.
+  blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=100;
+  blusunrize.immersiveengineering.common.blocks.metal.MixerProcess.forceIdle=true;
+  int beforeCalls=target.calls;m.updateEntity();check(target.calls==beforeCalls); // default off
+  blusunrize.immersiveengineering.common.Config.mixerIdleTop=true;
+  Protection.hook=new Runnable(){public void run(){blusunrize.immersiveengineering.common.Config.mixerIdleTop=false;}};
+  m.updateEntity();check(target.calls==beforeCalls);Protection.hook=null;
+  blusunrize.immersiveengineering.common.Config.mixerIdleTop=true;
+  final boolean[] nestedRead={false};final int progressBefore=m.getDisplayProgress();
+  Protection.hook=new Runnable(){public void run(){m.updateEntity();try{m.readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){nestedRead[0]=true;}}};
+  m.updateEntity();Protection.hook=null;
+  check(nestedRead[0] && m.getDisplayProgress()==progressBefore && target.calls==beforeCalls+2
+   && !blusunrize.immersiveengineering.common.blocks.metal.MixerActiveFluidOutput.allMode);
+  target.fail=true;m.updateEntity();target.fail=false;
+  check(m.canAccessContainer(player)); // An exceptional neighbor must not leave output locked.
+  blusunrize.immersiveengineering.common.blocks.metal.MixerProcess.forceIdle=false;
+  beforeCalls=target.calls;m.updateEntity();check(target.calls==beforeCalls);
+  blusunrize.immersiveengineering.common.Config.mixerIdleTop=false;
+  blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=0;
+
+  // A valid edge structure cannot send to a wrapped coordinate on the other side of the world.
+  World edgeOutputWorld=new World();TileEntityMixer[] edgeParts=new TileEntityMixer[27];int edgeZ=Integer.MAX_VALUE-1;
+  for(int h=-1;h<=1;h++)for(int l=-1;l<=1;l++)for(int b=-1;b<=1;b++){
+   if(MixerLayout.part(h,l,b)==MixerLayout.Part.EMPTY)continue;int i=(h+1)*9+(l+1)*3+b+1;
+   TileEntityMixer tile=new TileEntityMixer();tile.formed=true;tile.pos=i;tile.facing=2;tile.offset=MixerLayout.offset(h,l,b,2,false);
+   edgeOutputWorld.put(10+tile.offset[0],50+tile.offset[1],edgeZ+tile.offset[2],tile);edgeParts[i]=tile;
+  }
+  TileEntityMixer edgeOutput=edgeParts[13];EntityPlayer edgeOwner=new EntityPlayer();edgeOwner.worldObj=edgeOutputWorld;edgeOutput.setOwner(edgeOwner);
+  check(edgeOutput.hasIntactStructure() && edgeOutput.toggleOutputAllFluids(edgeOwner));
+  Target wrapped=new Target();int[] edgePort=MixerLayout.offset(-1,-1,0,2,false);
+  edgeOutputWorld.put(10+edgePort[0],50+edgePort[1],Integer.MIN_VALUE,wrapped);
+  blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=100;edgeOutput.updateEntity();
+  check(wrapped.calls==0);blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=0;
+
   // Export switching and RF input are server-only, structure-checked and reentrancy-safe.
   net.minecraftforge.common.util.ForgeDirection north=net.minecraftforge.common.util.ForgeDirection.NORTH;
   check(p[22].receiveEnergy(north,256,false)==256);
@@ -105,8 +139,8 @@ check(m.canModifyInventory(player));
   Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!m.toggleRedstoneInverted(player));Protection.hook=null;
   final boolean[] recursive={false},blocked={false};Protection.hook=new Runnable(){public void run(){recursive[0]|=m.toggleRedstoneInverted(player);try{m.readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){blocked[0]=true;}}};
   check(m.toggleRedstoneInverted(player));Protection.hook=null;check(!recursive[0] && blocked[0] && m.isRedstoneInverted());
-  m.updateEntity();check(m.getDisplayProgress()==40);w.powered=true;m.updateEntity();check(m.getDisplayProgress()==50);
-  NBTTagCompound saved=new NBTTagCompound();m.writeCustomNBT(saved,false);World loadWorld=new World();TileEntityMixer load=create(loadWorld)[13];load.readCustomNBT(saved,false);check(load.isRedstoneInverted());load.updateEntity();check(load.getDisplayProgress()==50);loadWorld.powered=true;load.updateEntity();check(load.getDisplayProgress()==60);
+  int progressAtSwitch=m.getDisplayProgress();m.updateEntity();check(m.getDisplayProgress()==progressAtSwitch);w.powered=true;m.updateEntity();check(m.getDisplayProgress()==progressAtSwitch+10);
+  NBTTagCompound saved=new NBTTagCompound();m.writeCustomNBT(saved,false);World loadWorld=new World();TileEntityMixer load=create(loadWorld)[13];load.readCustomNBT(saved,false);check(load.isRedstoneInverted());load.updateEntity();check(load.getDisplayProgress()==progressAtSwitch+10);loadWorld.powered=true;load.updateEntity();check(load.getDisplayProgress()==progressAtSwitch+20);
   NBTTagCompound packet=new NBTTagCompound();load.writeCustomNBT(packet,true);World clientWorld=new World();clientWorld.isRemote=true;TileEntityMixer client=create(clientWorld)[13];client.readCustomNBT(packet,true);check(client.isRedstoneInverted());
   saved.removeTag("mixerRedstoneInverted");load.readCustomNBT(saved,false);check(!load.isRedstoneInverted());
  }

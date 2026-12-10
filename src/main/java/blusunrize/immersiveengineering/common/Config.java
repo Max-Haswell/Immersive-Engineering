@@ -180,6 +180,7 @@ public class Config
 		setDouble("gun_turret_damage_wolfpack", config.get("machines", "Gun Turret Prototype: Wolfpack damage", 4D, "Damage from the Wolfpack main projectile (0-2048; clamped).").getDouble());
 		setDouble("gun_turret_damage_wolfpack_part", config.get("machines", "Gun Turret Prototype: Wolfpack fragment damage", 2D, "Damage per Wolfpack fragment (0-2048; clamped).").getDouble());
 		setDouble("gun_turret_damage_silver", config.get("machines", "Gun Turret Prototype: Silver damage", 4D, "Damage per projectile (0-2048; clamped; non-finite values use the default).").getDouble());
+		setBoolean("mixer_idle_top_output", config.get("machines", "Mixer: Auto output idle top layer", false, "Automatically send the top fluid layer to the adjacent tank when no recipe is running; requires an owner. Disabled by default for existing worlds.").getBoolean());
 		setInt("cloche_consumption", config.get("machines", "Garden Cloche: RF per tick", 8, "RF per growth tick (1-256; values outside this range are clamped).").getInt());
 		setInt("cloche_fluid", config.get("machines", "Garden Cloche: Fluid per dose", 250, "mB per nutrient dose (1-4000; values outside this range are clamped).").getInt());
 		setInt("cloche_duration", config.get("machines", "Garden Cloche: Dose duration", 6000, "Growth ticks per nutrient dose (1-32767; changes affect the next dose). Values outside this range are clamped.").getInt());
