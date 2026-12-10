@@ -13,6 +13,8 @@ public final class AutoWorkbenchIngredientPlan
 	public static int[] plan(Object[] inputs, ItemStack[] slots) { return plan(inputs,slots,null); }
 	/** Exclude slots known to produce containers when seeking a complete alternative allocation. */
 	static int[] plan(Object[] inputs, ItemStack[] slots, boolean[] excluded)
+	{ return plan(inputs,slots,excluded,false); }
+	static int[] plan(Object[] inputs, ItemStack[] slots, boolean[] excluded,boolean compact)
 	{
 		if (inputs == null || inputs.length == 0 || inputs.length > 64 || slots == null || slots.length > 64
 				|| (excluded!=null && excluded.length!=slots.length)) return null;
@@ -36,6 +38,7 @@ public final class AutoWorkbenchIngredientPlan
 					matches[i][j] = ApiUtils.stackMatchesObject(slots[j], input);
 				}
 		}
-		return MixerIngredientAllocation.allocate(required, available, matches);
+		return compact ? MixerIngredientAllocation.allocateCompact(required, available, matches)
+				: MixerIngredientAllocation.allocate(required, available, matches);
 	}
 }

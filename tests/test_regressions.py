@@ -312,7 +312,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerRemainderPlanTest'], check=True)
         recipe = (base / 'api/crafting/MixerRecipe.java').read_text()
-        self.assertIn('!hasContainer(slots[j])', recipe)
+        self.assertIn('!hasContainer(stack)', recipe)
         self.assertIn('ItemStack probe=stack.copy()', recipe)
 
     def test_mixer_client_particles(self):
@@ -909,7 +909,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'MixerIngredientAllocationTest'], check=True)
         recipe = (base / 'MixerRecipe.java').read_text()
         self.assertIn('fluid.containsFluid(input)', recipe)
-        self.assertIn('MixerIngredientAllocation.allocate(amounts, available, matches)', recipe)
+        self.assertIn('MixerIngredientAllocation.allocate(amounts,available,matches)', recipe)
         self.assertIn('return output.copy()', recipe)
 
     def test_shield_magnet_selection_and_guards(self):

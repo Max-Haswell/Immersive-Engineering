@@ -341,6 +341,20 @@ public class AutoWorkbenchTileTest {
                 pm.updateEntity();check(pm.getProgress()==0 && pm.getStoredEnergy()==23040 && pm.getStackInSlot(17)==null && pm.getVisualItem()==null);
             }
         }
+        // When container-free inputs are impossible, consume a smaller stack to free its slot.
+        {
+            World compactWorld=new World();TileEntityAutoWorkbench[] compactParts=create(compactWorld,2,false);
+            TileEntityAutoWorkbench compactMachine=compactParts[13];EntityPlayer compactPlayer=new EntityPlayer();compactPlayer.worldObj=compactWorld;
+            final Item empty=new Item();Item filled=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(empty);}};
+            BlueprintCraftingRecipe compactRecipe=new BlueprintCraftingRecipe();compactRecipe.inputs=new Object[]{new ItemStack(filled,2)};compactRecipe.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{compactRecipe};compactMachine.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));
+            compactMachine.setInventorySlotContents(1,new ItemStack(filled,3));compactMachine.setInventorySlotContents(2,new ItemStack(filled,2));
+            for(int i=3;i<=16;i++)compactMachine.setInventorySlotContents(i,new ItemStack(new Item(),64));
+            check(compactMachine.selectRecipe(compactPlayer,0));for(int i=0;i<90;i++)check(compactParts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+            for(int i=0;i<180;i++)compactMachine.updateEntity();
+            check(compactMachine.getStackInSlot(1).stackSize==3 && compactMachine.getStackInSlot(2).getItem()==empty
+                    && compactMachine.getStackInSlot(2).stackSize==2 && compactMachine.getStackInSlot(17).getItem()==product);
+        }
         // Full operation including Forge callbacks and the real controller commit.
         for(int scenario=0;scenario<4;scenario++) {
             final int mode=scenario; World rw=new World();final TileEntityAutoWorkbench[] rp=create(rw,2,false);

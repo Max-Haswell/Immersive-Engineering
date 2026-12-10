@@ -44,6 +44,11 @@ public class GunTurretPrototypeTest {
   check(!tile.toggleExport(player) && !tile.isExport());Protection.interactHook=null;
   Protection.interactHook=new Runnable(){public void run(){check(!tile.isUseableByPlayer(player));}};
   check(tile.isUseableByPlayer(player));Protection.interactHook=null;player.inventory.held=null;
+  final Object control=new Object();player.openContainer=control;
+  Protection.interactHook=new Runnable(){public void run(){player.openContainer=null;}};
+  check(!tile.toggleEnabled(player,control) && !tile.isEnabled());Protection.interactHook=null;
+  player.openContainer=control;check(tile.toggleEnabled(player,control) && tile.isEnabled());check(tile.toggleEnabled(player,control) && !tile.isEnabled());player.openContainer=null;
+
 
   Monster hostile=new Monster();hostile.worldObj=world;hostile.posX=5;hostile.posY=0;hostile.posZ=0;
   EntityLivingBase passive=new EntityLivingBase();passive.worldObj=world;passive.posX=1;passive.posZ=5;

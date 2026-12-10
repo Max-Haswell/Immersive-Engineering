@@ -45,9 +45,9 @@ public final class ContainerGunTurretPrototype extends Container
     @Override public boolean enchantItem(EntityPlayer player,int button)
     {
         if(player==null || player.openContainer!=this)return false;
-        switch(button){case 0:return tile.toggleEnabled(player);case 1:return tile.toggleExport(player);
-            case 2:return tile.toggleRange(player);case 3:return tile.toggleRedstoneInverted(player);
-            case 4:return tile.toggleWhitelist(player,this);case 7:return tile.toggleAutoOutput(player);default:break;}
+        switch(button){case 0:return tile.toggleEnabled(player,this);case 1:return tile.toggleExport(player,this);
+            case 2:return tile.toggleRange(player,this);case 3:return tile.toggleRedstoneInverted(player,this);
+            case 4:return tile.toggleWhitelist(player,this);case 7:return tile.toggleAutoOutput(player,this);default:break;}
         // Button values are bytes on the wire. Unicode uses four bounded nibbles per UTF-16 unit.
         if(!canChange(player)){input.setLength(0);pendingCount=0;return false;}
         if(button==20 || button==23){input.setLength(0);pendingCount=0;pendingNibble=0;unicodeInput=button==23;return true;}

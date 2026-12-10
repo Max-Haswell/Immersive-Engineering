@@ -15,5 +15,11 @@ public final class MixerIngredientAllocationTest {
         equal(null, MixerIngredientAllocation.allocate(new int[]{1}, new int[]{-1}, new boolean[][]{{true}}));
         equal(null, MixerIngredientAllocation.allocate(new int[]{1}, new int[]{1}, new boolean[][]{{}}));
         equal(null, MixerIngredientAllocation.allocate(new int[]{Integer.MAX_VALUE, 1}, new int[]{1}, new boolean[][]{{true}, {true}}));
+        equal(new int[]{0,2},MixerIngredientAllocation.allocateCompact(new int[]{2},new int[]{3,2},new boolean[][]{{true,true}}));
+        equal(new int[]{1,1},MixerIngredientAllocation.allocateCompact(new int[]{1,1},new int[]{3,1},new boolean[][]{{true,true},{true,false}}));
+        equal(new int[]{1,0},MixerIngredientAllocation.allocateCompact(new int[]{1},new int[]{1,1},new boolean[][]{{true,true}}));
+        equal(null,MixerIngredientAllocation.allocateCompact(new int[]{1},new int[]{-1},new boolean[][]{{true}}));
+        equal(null,MixerIngredientAllocation.allocateCompact(new int[]{1},new int[]{1},new boolean[][]{{}}));
+
     }
 }

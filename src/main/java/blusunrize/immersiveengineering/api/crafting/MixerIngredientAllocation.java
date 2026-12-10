@@ -7,6 +7,30 @@ public final class MixerIngredientAllocation
 {
 	private MixerIngredientAllocation() {}
 
+	/** Stable smaller-stack preference, preserving a complete allocation for overlapping inputs. */
+	public static int[] allocateCompact(int[] required,int[] available,boolean[][] matches)
+	{
+		if(required==null || available==null || matches==null || required.length>64 || available.length>64 || matches.length!=required.length) return null;
+		int n=available.length;int[] order=new int[n], sorted=new int[n];
+		for(int i=0;i<n;i++) { if(available[i]<0)return null;order[i]=i; }
+		for(int i=1;i<n;i++)
+		{
+			int slot=order[i], j=i-1, count=available[slot]==0?Integer.MAX_VALUE:available[slot];
+			while(j>=0 && (available[order[j]]==0?Integer.MAX_VALUE:available[order[j]])>count)
+			{ order[j+1]=order[j];j--; }
+			order[j+1]=slot;
+		}
+		boolean[][] ordered=new boolean[required.length][n];
+		for(int i=0;i<required.length;i++)
+		{
+			if(matches[i]==null || matches[i].length!=n)return null;
+			for(int j=0;j<n;j++)ordered[i][j]=matches[i][order[j]];
+		}
+		for(int j=0;j<n;j++)sorted[j]=available[order[j]];
+		int[] allocated=allocate(required,sorted,ordered);if(allocated==null)return null;
+		int[] result=new int[n];for(int j=0;j<n;j++)result[order[j]]=allocated[j];return result;
+	}
+
 	/** Returns the quantity used from each slot, or null when no allocation satisfies all inputs. */
 	public static int[] allocate(int[] required, int[] available, boolean[][] matches)
 	{

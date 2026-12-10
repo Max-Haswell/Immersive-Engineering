@@ -131,34 +131,41 @@ public final class MixerRecipe
 	public int[] planPreferred(FluidStack fluid, ItemStack[] slots)
 	{
 		int[] withoutContainers=plan(fluid,slots,false);
-		return withoutContainers!=null ? withoutContainers : plan(fluid,slots,true);
+		return withoutContainers!=null ? withoutContainers : plan(fluid,slots,true,true);
 	}
 	private static boolean hasContainer(ItemStack stack)
 	{
-		ItemStack probe=stack.copy();
+		ItemStack probe=stack.copy(); probe.stackSize=1;
 		return probe.getItem().hasContainerItem(probe);
 	}
 	/** Returns per-slot consumption without changing the input; container items are excluded to avoid losing their remainder. */
 	public int[] plan(FluidStack fluid, ItemStack[] slots)
 	{ return plan(fluid,slots,false); }
 	private int[] plan(FluidStack fluid, ItemStack[] slots, boolean includeContainers)
+	{ return plan(fluid,slots,includeContainers,false); }
+	/** When containers are unavoidable, prefer smaller stacks to make room for remainders. */
+	private int[] plan(FluidStack fluid, ItemStack[] slots, boolean includeContainers, boolean compact)
 	{
 		if (fluid == null || !fluid.containsFluid(input) || slots == null || slots.length > 64) return null;
 		int[] available = new int[slots.length];
 		boolean[][] matches = new boolean[ingredients.length][slots.length];
 		for (int j = 0; j < slots.length; j++)
-			if (slots[j] != null && slots[j].getItem() != null && slots[j].stackSize > 0
-					&& (includeContainers || !hasContainer(slots[j])))
+		{
+			ItemStack stack=slots[j];
+			if (stack != null && stack.getItem() != null && stack.stackSize > 0
+					&& (includeContainers || !hasContainer(stack)))
 			{
-				available[j] = slots[j].stackSize;
+				available[j] = stack.stackSize;
 				for (int i = 0; i < ingredients.length; i++)
 				{
 					Object ingredient = ingredients[i];
 					if (ingredient instanceof String) ingredient = OreDictionary.getOres((String)ingredient);
-					matches[i][j] = ApiUtils.stackMatchesObject(slots[j], ingredient);
+					matches[i][j] = ApiUtils.stackMatchesObject(stack, ingredient);
 				}
 			}
-		return MixerIngredientAllocation.allocate(amounts, available, matches);
+		}
+		return compact ? MixerIngredientAllocation.allocateCompact(amounts,available,matches)
+				: MixerIngredientAllocation.allocate(amounts,available,matches);
 	}
 	/** A snapshot for recipe viewers; mutable stacks are copied. */
 	public static synchronized List<MixerRecipe> getRecipes() { return new ArrayList<MixerRecipe>(RECIPES); }

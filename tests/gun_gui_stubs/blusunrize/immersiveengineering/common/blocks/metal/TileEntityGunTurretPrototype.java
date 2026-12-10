@@ -4,6 +4,11 @@ public class TileEntityGunTurretPrototype {
  public boolean allowed=true,enabled,export,range,inverted;public int energy;
  public boolean canAccessGui(EntityPlayer p){return allowed && p!=null;}
  public boolean isItemValidForSlot(int i,ItemStack s){return i==0 && s!=null && s.blueprint;}
+ public boolean toggleEnabled(EntityPlayer p,Object container){return p.openContainer==container && toggleEnabled(p);}
+ public boolean toggleExport(EntityPlayer p,Object container){return p.openContainer==container && toggleExport(p);}
+ public boolean toggleRange(EntityPlayer p,Object container){return p.openContainer==container && toggleRange(p);}
+ public boolean toggleRedstoneInverted(EntityPlayer p,Object container){return p.openContainer==container && toggleRedstoneInverted(p);}
+ public boolean toggleAutoOutput(EntityPlayer p,Object container){return p.openContainer==container && toggleAutoOutput(p);}
  public boolean toggleEnabled(EntityPlayer p){if(!canAccessGui(p))return false;enabled=!enabled;return true;}
  public boolean toggleExport(EntityPlayer p){if(!canAccessGui(p))return false;export=!export;return true;}
  public boolean toggleRange(EntityPlayer p){if(!canAccessGui(p))return false;range=!range;return true;}

@@ -108,10 +108,11 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     }
     public int getGuiFlags(){return (enabled?1:0)|(export?2:0)|(shortRange?4:0)|(redstoneInverted?8:0)|(whitelist?16:0)|(autoOutput?32:0);}
     public boolean isAutoOutput(){return autoOutput;}
-    public boolean toggleAutoOutput(EntityPlayer player)
+    public boolean toggleAutoOutput(EntityPlayer player) { return toggleAutoOutput(player,null); }
+    public boolean toggleAutoOutput(EntityPlayer player,Object container)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;autoOutput=!autoOutput;markDirty();return true;}
+        try{if(!canManage(player) || (container!=null && player.openContainer!=container))return false;autoOutput=!autoOutput;markDirty();return true;}
         catch(RuntimeException failure){return false;}finally{firing=false;}
     }
     public boolean isWhitelist(){return whitelist;}
@@ -175,17 +176,19 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public boolean isExport(){return export;}
     public boolean isShortRange(){return shortRange;}
     public boolean isRedstoneInverted(){return redstoneInverted;}
-    public boolean toggleRedstoneInverted(EntityPlayer player)
+    public boolean toggleRedstoneInverted(EntityPlayer player) { return toggleRedstoneInverted(player,null); }
+    public boolean toggleRedstoneInverted(EntityPlayer player,Object container)
     {
         if(firing || enabled)return false;firing=true;
-        try{if(!canManage(player) || enabled)return false;redstoneInverted=!redstoneInverted;projectileEpoch++;markDirty();return true;}
+        try{if(!canManage(player) || enabled || (container!=null && player.openContainer!=container))return false;redstoneInverted=!redstoneInverted;projectileEpoch++;markDirty();return true;}
         finally{firing=false;}
     }
     private boolean isPowered(){return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)!=redstoneInverted;}
-    public boolean toggleRange(EntityPlayer player)
+    public boolean toggleRange(EntityPlayer player) { return toggleRange(player,null); }
+    public boolean toggleRange(EntityPlayer player,Object container)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;shortRange=!shortRange;projectileEpoch++;cancelCharge();markDirty();return true;}
+        try{if(!canManage(player) || (container!=null && player.openContainer!=container))return false;shortRange=!shortRange;projectileEpoch++;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
     private int range()
@@ -220,16 +223,18 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         }
         catch(RuntimeException failure){return false;}
     }
-    public boolean toggleEnabled(EntityPlayer player)
+    public boolean toggleEnabled(EntityPlayer player) { return toggleEnabled(player,null); }
+    public boolean toggleEnabled(EntityPlayer player,Object container)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;enabled=!enabled;projectileEpoch++;cancelCharge();markDirty();return true;}
+        try{if(!canManage(player) || (container!=null && player.openContainer!=container))return false;enabled=!enabled;projectileEpoch++;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
-    public boolean toggleExport(EntityPlayer player)
+    public boolean toggleExport(EntityPlayer player) { return toggleExport(player,null); }
+    public boolean toggleExport(EntityPlayer player,Object container)
     {
         if(firing)return false;firing=true;
-        try{if(!canManage(player))return false;export=!export;projectileEpoch++;cancelCharge();markDirty();return true;}
+        try{if(!canManage(player) || (container!=null && player.openContainer!=container))return false;export=!export;projectileEpoch++;cancelCharge();markDirty();return true;}
         finally{firing=false;}
     }
     /** Manual ammunition exchange. All debits precede writes to the other inventory. */

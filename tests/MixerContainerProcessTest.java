@@ -27,6 +27,10 @@ public class MixerContainerProcessTest {
   t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(filled,3)};
   check(new MixerProcess().tick(t,e,inv,true)==Result.PAUSED);
   check(inv[0].stackSize==3 && e.value==10 && t.getFluid().isFluidEqual(fluid("in",1)));
+  // Smaller stack frees a slot for remainders where the old first-slot plan would stall.
+  t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(filled,3),new ItemStack(filled,2)};
+  check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
+  check(inv[0].getItem()==filled && inv[0].stackSize==3 && inv[1].getItem()==empty && inv[1].stackSize==2);
   // Prefer an ore alternative without a container, even when the earlier slot has one.
   MixerRecipe.removeRecipe(recipe);
   final Item ordinary=new Item();
@@ -36,6 +40,12 @@ public class MixerContainerProcessTest {
   t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(filled,2),new ItemStack(ordinary)};
   check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
   check(inv[0].getItem()==filled && inv[0].stackSize==2 && inv[1]==null);
+  // Container detection must query one consumed item, not the whole input stack.
+  Item countSensitive=new Item(){public boolean hasContainerItem(ItemStack s){return s.stackSize==1;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(empty);}};
+  net.minecraftforge.oredict.OreDictionary.getOres("alternative").add(new ItemStack(countSensitive));
+  t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(countSensitive,2),new ItemStack(ordinary,2)};
+  check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
+  check(inv[0].getItem()==countSensitive && inv[0].stackSize==2 && inv[1].getItem()==ordinary && inv[1].stackSize==1);
   // The Forge probe receives a copy and cannot mutate the real input stack.
   Item mutating=new Item(){public boolean hasContainerItem(ItemStack s){s.stackSize=99;return false;}};
   net.minecraftforge.oredict.OreDictionary.getOres("alternative").add(new ItemStack(mutating));
