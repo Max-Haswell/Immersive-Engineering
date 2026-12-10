@@ -1034,12 +1034,13 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/tesla_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/item').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/block').glob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
-        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java']
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java', ROOT / 'tests/TeslaCoilConfigTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilPrototypeTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilModesTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilCombatTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'TeslaCoilConfigTest'], check=True)
         render = (root / 'blusunrize/immersiveengineering/client/render/TileRenderTeslaPrototype.java').read_text()
         self.assertIn('GL11.GL_LINE_BIT', render)
         self.assertIn('renderArc((TileEntityTeslaCoil)tile)', render)

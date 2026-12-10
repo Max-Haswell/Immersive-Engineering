@@ -165,6 +165,9 @@ public class Config
 		setBoolean("pump_infiniteWater", config.get("machines", "Fluid Pump: Infinite Water", true, "Set this to false to disable the fluid pump being able to draw infinite water from sources").getBoolean());
 		setBoolean("pump_placeCobble", config.get("machines", "Fluid Pump: Cobble", true, "If this is set to true (default) the pump will replace fluids it picks up with cobblestone in order to reduce lag caused by flowing fluids.").getBoolean());
 		setInt("assembler_consumption", config.get("machines", "Assembler: Consumed", 80, "The RF the Assembler will consume to craft an item from a recipe").getInt());
+		setInt("tesla_prototype_field_rf", config.get("machines", "Tesla Coil Prototype: RF per field pulse", 0, "Passive RF per 32-tick pulse (0-48000; clamped). Low-power mode uses half; 0 preserves previous behavior.").getInt());
+		setInt("tesla_prototype_shock_rf", config.get("machines", "Tesla Coil Prototype: RF per shock", 512, "RF per hostile strike (1-48000; clamped). Low-power mode uses half, at least 1.").getInt());
+		setDouble("tesla_prototype_damage", config.get("machines", "Tesla Coil Prototype: Shock damage", 6D, "Damage per hostile strike (0-2048; clamped; non-finite values use 6). Zero disables strikes.").getDouble());
 		setInt("gun_turret_range_normal", config.get("machines", "Gun Turret Prototype: Normal range", 16, "Normal targeting radius in blocks (1-16; clamped).").getInt());
 		setInt("gun_turret_range_short", config.get("machines", "Gun Turret Prototype: Short range", 8, "Short targeting radius in blocks (1-16; at most the normal range).").getInt());
 		setInt("gun_turret_shot_rf", config.get("machines", "Gun Turret Prototype: RF per shot", 80, "Experimental gun turret RF per cartridge (1-16000; clamped).").getInt());

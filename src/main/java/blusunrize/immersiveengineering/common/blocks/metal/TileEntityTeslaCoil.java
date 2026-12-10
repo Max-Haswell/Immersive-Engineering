@@ -2,6 +2,7 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 
 import java.util.List;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
+import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.common.entities.EntityFluorescentTube;
 import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyHandler;
@@ -21,7 +22,14 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	public final EnergyStorage energyStorage=new EnergyStorage(48000,256,48000);
 	private final Protection.TileOwner owner=new Protection.TileOwner(this);
 	private boolean lowPower,redstoneInverted,emitting,charging,energyExport,hostileMode;
-	private static final int HOSTILE_COST=512;
+	private static int fieldCost(boolean low) { int cost=Math.max(0,Math.min(48000,Config.getInt("tesla_prototype_field_rf"))); return low?cost/2:cost; }
+	private static int hostileCost(boolean low) { int cost=Math.max(1,Math.min(48000,Config.getInt("tesla_prototype_shock_rf"))); return low?Math.max(1,cost/2):cost; }
+	private static float hostileDamage()
+	{
+		double damage=Config.getDouble("tesla_prototype_damage");
+		if(Double.isNaN(damage) || Double.isInfinite(damage)) damage=6;
+		return (float)Math.max(0,Math.min(2048,damage));
+	}
 	private int arcSequence, arcLifetime, arcX, arcY, arcZ;
 	private int clientArcSequence, clientArcTicks, clientArcX, clientArcY, clientArcZ;
 	public int getClientArcTicks() { return clientArcTicks; }
@@ -86,7 +94,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		try { if(!canManage(player)) return false; energyExport=!energyExport; markEnergyChanged(); return true; }
 		finally { charging=false; }
 	}
-	/** The prototype changes range and hostile strike cost; it has no idle consumption. */
+	/** The prototype changes range and halves the configured field and hostile strike costs. */
 	public boolean toggleLowPower(EntityPlayer player)
 	{
 		if(emitting || charging) return false;
@@ -185,8 +193,8 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	private void shockHostile(AxisAlignedBB box)
 	{
 		if (!hostileMode) return;
-		int cost=lowPower ? HOSTILE_COST/2 : HOSTILE_COST;
-		if (energyStorage.getEnergyStored()<cost) return;
+		int cost=hostileCost(lowPower); float damage=hostileDamage();
+		if (damage<=0 || energyStorage.getEnergyStored()<cost) return;
 		List<?> targets=worldObj.getEntitiesWithinAABB(EntityLivingBase.class,box);
 		int scanned=0;
 		for (Object object:targets)
@@ -196,9 +204,11 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 			EntityLivingBase target=(EntityLivingBase)object;
 			if (!canShock(target,cost)) continue;
 			// Recheck immediately before spending RF, then once more before applying damage.
-			if (!scanChunksLoaded(lowPower ? 5 : 9) || !canShock(target,cost) || energyStorage.extractEnergy(cost,false)!=cost) return;
+			if (!scanChunksLoaded(lowPower ? 5 : 9) || !canShock(target,cost) || hostileCost(lowPower)!=cost
+					|| hostileDamage()!=damage || energyStorage.extractEnergy(cost,false)!=cost) return;
 			markEnergyChanged();
-			if (scanChunksLoaded(lowPower ? 5 : 9) && canShock(target,0)) { recordArc(target); target.attackEntityFrom(new TeslaDamage(),6f); }
+			if (scanChunksLoaded(lowPower ? 5 : 9) && canShock(target,0) && hostileCost(lowPower)==cost && hostileDamage()==damage)
+			{ recordArc(target); target.attackEntityFrom(new TeslaDamage(),damage); }
 			return; // At most one attempted strike per pulse.
 		}
 	}
@@ -225,6 +235,10 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		boolean power=lowPower; net.minecraft.world.World world=worldObj;
 		if(!pulseStateValid(world,x,y,z,power,radius) || !owner.canInteract(null,x,y,z,1)
 				|| !pulseStateValid(world,x,y,z,power,radius)) return;
+		int upkeep=fieldCost(power);
+		if(energyStorage.getEnergyStored()<upkeep || fieldCost(power)!=upkeep) return;
+		if(upkeep>0) { if(energyStorage.extractEnergy(upkeep,false)!=upkeep) return; markEnergyChanged(); }
+		if(!pulseStateValid(world,x,y,z,power,radius) || fieldCost(power)!=upkeep) return;
 		AxisAlignedBB box=AxisAlignedBB.getBoundingBox(xCoord+.5-radius,yCoord+.5-radius,zCoord+.5-radius,
 				xCoord+.5+radius,yCoord+.5+radius,zCoord+.5+radius);
 		List<?> targets=world.getEntitiesWithinAABB(EntityFluorescentTube.class,box);
