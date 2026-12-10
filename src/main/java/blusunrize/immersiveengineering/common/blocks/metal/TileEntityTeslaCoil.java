@@ -167,7 +167,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	private boolean canShock(EntityLivingBase target,int cost)
 	{
 		if (worldObj==null || worldObj.isRemote || !hostileMode || energyExport || !owner.hasOwner()
-				|| !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.worldObj!=worldObj
+				|| !(target instanceof IMob) || target instanceof EntityPlayer || isTamed(target) || target.isDead || target.worldObj!=worldObj
 				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
 				|| !isPowered() || energyStorage.getEnergyStored()<cost) return false;
 		double radius=lowPower ? 3.0 : 6.0;
@@ -181,6 +181,8 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		if(!owner.canInteract(null,x,y,z,1) || !fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost)) return false;
 		return owner.canDamage(target) && fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost);
 	}
+	private static boolean isTamed(net.minecraft.entity.Entity target)
+	{ return target instanceof net.minecraft.entity.passive.EntityTameable && ((net.minecraft.entity.passive.EntityTameable)target).isTamed(); }
 	private boolean fieldTargetValid(net.minecraft.world.World world,net.minecraft.entity.Entity target,
 			int cx,int cy,int cz,double tx,double ty,double tz,boolean power,boolean hostile,int cost)
 	{
@@ -188,7 +190,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 				&& world.blockExists(cx,cy,cz) && world.getTileEntity(cx,cy,cz)==this
 				&& target.worldObj==world && !target.isDead && target.posX==tx && target.posY==ty && target.posZ==tz
 				&& world.blockExists(MathHelper.floor_double(tx),MathHelper.floor_double(ty),MathHelper.floor_double(tz))
-				&& owner.hasOwner() && (!hostile || hostileMode) && !energyExport && lowPower==power
+				&& owner.hasOwner() && (!hostile || (hostileMode && !isTamed(target))) && !energyExport && lowPower==power
 				&& isPowered() && energyStorage.getEnergyStored()>=cost;
 	}
 	private void shockHostile(AxisAlignedBB box)

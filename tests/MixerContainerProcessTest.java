@@ -68,6 +68,24 @@ public class MixerContainerProcessTest {
   t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(mutating)};
   check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED && inv[0]==null);
   MixerRecipe.removeRecipe(ore);
+  // A container callback can alter the ore dictionary without touching the input slots.
+  final java.util.ArrayList<ItemStack> volatileOre=net.minecraftforge.oredict.OreDictionary.getOres("volatile");
+  Item oreMutator=new Item(){public boolean hasContainerItem(ItemStack s){return true;}
+   public ItemStack getContainerItem(ItemStack s){volatileOre.clear();return new ItemStack(empty);}};
+  volatileOre.add(new ItemStack(oreMutator));
+  MixerRecipe volatileRecipe=MixerRecipe.addRecipe(fluid("out",1),fluid("in",1),new Object[]{"volatile"},2);
+  t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(oreMutator)};
+  check(new MixerProcess().tick(t,e,inv,true)==Result.RESET);
+  check(inv[0].getItem()==oreMutator && e.value==10 && t.getFluid().isFluidEqual(fluid("in",1)));
+  MixerRecipe.removeRecipe(volatileRecipe);
+  final java.util.ArrayList<ItemStack> energyOre=net.minecraftforge.oredict.OreDictionary.getOres("energyMutable");
+  final Item energyIngredient=new Item();energyOre.add(new ItemStack(energyIngredient));
+  MixerRecipe energyRecipe=MixerRecipe.addRecipe(fluid("out",1),fluid("in",1),new Object[]{"energyMutable"},2);
+  Energy hostileEnergy=new Energy(){public int extractEnergy(int n,boolean sim){int taken=super.extractEnergy(n,sim);if(!sim)energyOre.clear();return taken;}};
+  t=tank();inv=new ItemStack[]{new ItemStack(energyIngredient)};
+  check(new MixerProcess().tick(t,hostileEnergy,inv,true)==Result.RESET);
+  check(inv[0].getItem()==energyIngredient && hostileEnergy.value==8 && t.getFluid().isFluidEqual(fluid("in",1)));
+  MixerRecipe.removeRecipe(energyRecipe);
   // Callback changes a different live input: no output and no RF taken.
   final ItemStack[] live=new ItemStack[2]; final MixerProcess p=new MixerProcess();
   final MultiFluidTank[] refTank={tank()}; final Energy[] refEnergy={new Energy()}; final Result[] nested={null};

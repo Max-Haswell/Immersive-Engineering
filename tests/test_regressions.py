@@ -1563,10 +1563,11 @@ class RegressionChecks(unittest.TestCase):
         sources=[base / ('cofh/api/energy/'+name+'.java') for name in ('EnergyStorage','IEnergyStorage','IEnergyConnection','IEnergyReceiver')]
         sources += [base / ('blusunrize/immersiveengineering/api/crafting/'+name+'.java') for name in ('GardenClocheRecipe','GardenClocheFertilizer','GardenClocheFluidFertilizer')]
         sources += [METAL / (name+'.java') for name in ('TileEntityGardenCloche','GardenClocheIntegrity','GardenClocheLogic','GardenClocheCropSelection','GardenClocheSoil','GardenClocheVisualState','GardenClocheProgressKey','GardenClocheInventorySnapshot','GardenClochePorts','GardenClocheManualNutrient','MixerDynamicFluidContainer','ClocheOutputPlanner','AutoWorkbenchItemOutput','MixerRemainderResolver')]
-        sources += [base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheHarvestCraft.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheActuallyAdditions.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMagicalCrops.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheExtraUtilities.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMFR.java', ROOT / 'tests/GardenClocheMFRTest.java', ROOT / 'tests/GardenClocheTileTest.java', ROOT / 'tests/GardenClocheManualWaterTest.java']
+        sources += [base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheNatura.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheBiomesOPlenty.java', ROOT / 'tests/GardenClocheNaturaTileTest.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheHarvestCraft.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheActuallyAdditions.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMagicalCrops.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheExtraUtilities.java', base / 'blusunrize/immersiveengineering/common/util/compat/GardenClocheMFR.java', ROOT / 'tests/GardenClocheMFRTest.java', ROOT / 'tests/GardenClocheTileTest.java', ROOT / 'tests/GardenClocheManualWaterTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GardenClocheTileTest'],check=True)
+            subprocess.run(['java','-cp',output,'GardenClocheNaturaTileTest'],check=True)
             subprocess.run(['java','-cp',output,'GardenClocheManualWaterTest'],check=True)
             subprocess.run(['java','-cp',output,'GardenClocheMFRTest'],check=True)
 
@@ -1642,6 +1643,18 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'GardenClocheActuallyAdditionsTest'], check=True)
         self.assertIn('moduleClasses.put("ActuallyAdditions", ActuallyAdditionsHelper.class)', (base / 'common/util/compat/IECompatModule.java').read_text())
         self.assertIn('GardenClocheActuallyAdditions.register()', (base / 'common/util/compat/ActuallyAdditionsHelper.java').read_text())
+
+    def test_cloche_natura_biomes_crops(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java')) + list((ROOT / 'tests/cloche_harvest_stubs').rglob('*.java'))
+        sources = [base / 'api/crafting/GardenClocheRecipe.java', base / 'api/crafting/GardenClocheFluidFertilizer.java', base / 'client/nei/NEIGardenClocheHandler.java', base / 'common/util/compat/GardenClocheNatura.java', base / 'common/util/compat/GardenClocheBiomesOPlenty.java', ROOT / 'tests/GardenClocheNaturaBiomesTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'GardenClocheNaturaBiomesTest'], check=True)
+        modules = (base / 'common/util/compat/IECompatModule.java').read_text()
+        self.assertIn('moduleClasses.put("Natura", NaturaHelper.class)', modules)
+        self.assertIn('moduleClasses.put("BiomesOPlenty", BiomesOPlentyHelper.class)', modules)
+        self.assertIn('customRecipe.getRenderStage(growth)', (base / 'client/render/TileRenderGardenCloche.java').read_text())
 
     def test_cloche_extra_utilities_ender_lily(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'

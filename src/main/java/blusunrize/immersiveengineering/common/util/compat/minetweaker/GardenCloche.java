@@ -41,6 +41,34 @@ public final class GardenCloche
         if (block==null || block==Blocks.air) { IELogger.error("[GardenCloche] Missing render block"); return; }
         add(outputs,seed,soil,block,maxStage,speedPercent,resetPercent);
     }
+    /** Render metadata in an explicit arithmetic sequence, for example 4,5,6,7,8. */
+    @ZenMethod public static void addStagedGrowthRecipe(IItemStack[] outputs,IItemStack seed,IItemStack soil,IItemStack renderBlock,
+            int firstStage,int lastStage,int stageStep,int speedPercent,int resetPercent)
+    { addStaged(outputs,seed,soil,null,renderBlock,firstStage,lastStage,stageStep,speedPercent,resetPercent); }
+    /** Same renderer with a dynamically matched Ore Dictionary soil. */
+    @ZenMethod public static void addStagedOreSoilGrowthRecipe(IItemStack[] outputs,IItemStack seed,String soilOre,IItemStack renderBlock,
+            int firstStage,int lastStage,int stageStep,int speedPercent,int resetPercent)
+    { addStaged(outputs,seed,null,soilOre,renderBlock,firstStage,lastStage,stageStep,speedPercent,resetPercent); }
+    private static void addStaged(IItemStack[] outputs,IItemStack seed,IItemStack soil,String soilOre,IItemStack renderBlock,
+            int first,int last,int step,int speed,int reset)
+    {
+        if(outputs==null || outputs.length==0 || outputs.length>4 || seed==null || (soil==null && soilOre==null))
+        { IELogger.error("[GardenCloche] Invalid staged recipe arguments"); return; }
+        ItemStack s=MTHelper.toStack(seed),ground=soil==null?null:MTHelper.toStack(soil);
+        ItemStack render=renderBlock==null?null:MTHelper.toStack(renderBlock);
+        Block block=render==null || render.getItem()==null?null:Block.getBlockFromItem(render.getItem());
+        if(s==null || s.stackSize!=1 || (soil!=null && (ground==null || ground.stackSize!=1)) || block==null || block==Blocks.air)
+        { IELogger.error("[GardenCloche] Invalid staged recipe inputs"); return; }
+        ItemStack[] result=new ItemStack[outputs.length];
+        for(int i=0;i<outputs.length;i++) result[i]=outputs[i]==null?null:MTHelper.toStack(outputs[i]);
+        try
+        {
+            GardenClocheRecipe recipe=soilOre==null ? GardenClocheRecipe.createGrowthRecipe(s,ground,result,block,last,speed,reset)
+                    : GardenClocheRecipe.createOreSoilGrowthRecipe(s,soilOre,result,block,last,speed,reset);
+            MineTweakerAPI.apply(new Add(GardenClocheRecipe.withRenderStages(recipe,first,last,step)));
+        }
+        catch(IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid staged recipe: "+failure.getMessage()); }
+    }
     /** Stacked three-section crop; block metadata variants are not modelled. */
     @ZenMethod public static void addStackedGrowthRecipe(IItemStack[] outputs, IItemStack seed, IItemStack soil, IItemStack stemBlock, IItemStack topBlock, int speedPercent, int resetPercent)
     {

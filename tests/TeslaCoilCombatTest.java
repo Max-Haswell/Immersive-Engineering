@@ -16,6 +16,7 @@ public class TeslaCoilCombatTest {
   }
  }
  static class HostilePlayer extends EntityPlayer implements IMob {}
+ static class Pet extends net.minecraft.entity.passive.EntityTameable implements IMob {}
  static void check(boolean b){if(!b)throw new AssertionError();}
  static void addEnergy(TileEntityTeslaCoil c,int n){while(n>0){int got=c.receiveEnergy(ForgeDirection.UP,n,false);check(got>0);n-=got;}}
  public static void main(String[] args){
@@ -56,6 +57,13 @@ public class TeslaCoilCombatTest {
   check(!restored.isHostileMode() && restored.isLowPower());
   addEnergy(restored,256);restored.updateEntity();check(mob.attacks==2);
   restored.xCoord=Integer.MAX_VALUE;w.tile=restored;check(restored.toggleHostileMode(actor));restored.updateEntity();check(mob.attacks==2);
+  // A tamed creature must never be attacked, including if a protection callback tames it.
+  final World petWorld=new World();final TileEntityTeslaCoil petCoil=new TileEntityTeslaCoil();petCoil.worldObj=petWorld;petCoil.xCoord=16;petCoil.yCoord=64;petCoil.zCoord=16;petWorld.tile=petCoil;
+  EntityPlayer petOwner=new EntityPlayer();petOwner.worldObj=petWorld;petCoil.setOwner(petOwner);check(petCoil.toggleHostileMode(petOwner));
+  final Pet pet=new Pet();pet.worldObj=petWorld;pet.posX=17;pet.posY=64;pet.posZ=16;pet.tamed=true;petWorld.entities.add(pet);
+  addEnergy(petCoil,512);petCoil.updateEntity();check(pet.attacks==0 && petCoil.getEnergyStored(ForgeDirection.UP)==512);
+  pet.tamed=false;Protection.hook=new Runnable(){public void run(){pet.tamed=true;}};petCoil.updateEntity();Protection.hook=null;
+  check(pet.attacks==0 && petCoil.getEnergyStored(ForgeDirection.UP)==512);
   // After an initial window of non-hostile entities, the next scan reaches later mobs.
   World crowded=new World();TileEntityTeslaCoil fair=new TileEntityTeslaCoil();fair.worldObj=crowded;fair.xCoord=16;fair.yCoord=64;fair.zCoord=16;crowded.tile=fair;
   EntityPlayer fairOwner=new EntityPlayer();fairOwner.worldObj=crowded;fair.setOwner(fairOwner);check(fair.toggleHostileMode(fairOwner));

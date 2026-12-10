@@ -89,7 +89,7 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		boolean builtin = TileEntityGardenCloche.builtinHarvest(seed, soil) != null;
 		GardenClocheRecipe customRecipe = GardenClocheCropSelection.additional(seed, soil, builtin);
 		int stage = Math.min(7, Math.round(growth * 7));
-		if (customRecipe != null) { plant = customRecipe.getRenderBlock(); stage = Math.round(growth * customRecipe.getMaxStage()); }
+		if (customRecipe != null) { plant = customRecipe.getRenderBlock(); stage = customRecipe.getRenderStage(growth); }
 		else if (!builtin) return;
 		else if (item == Items.wheat_seeds) plant = Blocks.wheat;
 		else if (item == Items.carrot) plant = Blocks.carrots;

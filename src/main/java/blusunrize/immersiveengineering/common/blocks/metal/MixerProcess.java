@@ -164,6 +164,7 @@ public final class MixerProcess
 		if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		if (!canPay) return lostProgress ? Result.RESET : Result.PAUSED;
 		ItemStack[] completed=null;
+		int[] completionPlan=plan; boolean usedAlternate=false;
 		if (progress+1 == duration)
 		{
 			ItemStack[][] remainders=MixerRemainderResolver.resolve(inventory,plan);
@@ -181,15 +182,21 @@ public final class MixerProcess
 					ItemStack[][] alternateRemainders=MixerRemainderResolver.resolve(inventory,alternate);
 					if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 					if (alternateRemainders!=null) completed=MixerRemainderPlan.plan(inventory,alternate,alternateRemainders);
+					if (completed!=null) { completionPlan=alternate; usedAlternate=true; }
 					if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 				}
 			}
 			if (completed==null) return lostProgress ? Result.RESET : Result.PAUSED;
 		}
-		if (!context.valid(inventory) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+		// Recipe matching can depend on a mutable Ore Dictionary. Container and energy
+		// callbacks may change it without modifying the guarded inventory itself.
+		int[] verified=usedAlternate ? recipe.planWithRemainders(input,inventory) : recipe.planPreferred(input,inventory);
+		if (!Arrays.equals(completionPlan,verified) || !context.valid(inventory) || !MixerRecipe.isRegistered(recipe)
+				|| !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		// If actual extraction lies or invokes a callback, do not grant unpaid output.
 		if (cost > 0 && energy.extractEnergy(cost, false) != cost) { clear(); return Result.RESET; }
-		if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe)
+		verified=usedAlternate ? recipe.planWithRemainders(input,inventory) : recipe.planPreferred(input,inventory);
+		if (!Arrays.equals(completionPlan,verified) || !context.valid(inventory) || !MixerRecipe.isRegistered(recipe)
 				|| !guard.unchangedWithEnergy(tank,energy,inventory,initialEnergy-cost)) { clear(); return Result.RESET; }
 		progress++;
 		if (progress < duration) return Result.PROGRESSED;

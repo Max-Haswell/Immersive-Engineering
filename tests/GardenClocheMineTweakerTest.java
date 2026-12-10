@@ -221,5 +221,21 @@ public class GardenClocheMineTweakerTest {
 
 
 
+  // Staged metadata recipes are reversible and validate the full sequence.
+  Object stageSeed=new Object(),stageSoil=new Object(),stagedOreSeed=new Object();
+  int previous=MineTweakerAPI.actions.size();
+  GardenCloche.addStagedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(stageSeed,1),stack(stageSoil,1),stack(plant,1),4,8,1,150,25);
+  GardenClocheRecipe staged=GardenClocheRecipe.find(stack(stageSeed,1).stack,stack(stageSoil,1).stack);
+  check(staged!=null && staged.getRenderStage(0)==4 && staged.getRenderStage(1)==8 && staged.getGrowthPercent()==150);
+  IUndoableAction stagedAction=MineTweakerAPI.actions.get(previous);stagedAction.undo();check(GardenClocheRecipe.find(stack(stageSeed,1).stack,stack(stageSoil,1).stack)==null);stagedAction.apply();
+  GardenCloche.addStagedOreSoilGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(stagedOreSeed,1),"soilTest",stack(plant,1),1,13,4,100,0);
+  check(MineTweakerAPI.actions.size()==previous+2);
+  net.minecraftforge.oredict.OreDictionary.registerOre("soilTest",stack(stageSoil,1).stack);
+  GardenClocheRecipe stagedOre=GardenClocheRecipe.find(stack(stagedOreSeed,1).stack,stack(stageSoil,1).stack);
+  check(stagedOre!=null && stagedOre.getSoilOre().equals("soilTest") && stagedOre.getRenderStage(0)==1 && stagedOre.getRenderStage(1)==13);
+  IUndoableAction stagedOreAction=MineTweakerAPI.actions.get(previous+1);stagedOreAction.undo();
+  check(GardenClocheRecipe.find(stack(stagedOreSeed,1).stack,stack(stageSoil,1).stack)==null);stagedOreAction.apply();
+  GardenCloche.addStagedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(stageSeed,1),stack(stageSoil,1),stack(plant,1),4,9,2,100,0);
+  check(MineTweakerAPI.actions.size()==previous+2);
  }
 }
