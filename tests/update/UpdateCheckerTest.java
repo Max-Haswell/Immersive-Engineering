@@ -17,9 +17,10 @@ public final class UpdateCheckerTest {
   public InputStream getInputStream(){opened=true;return new FilterInputStream(data){public void close() throws IOException{closed=true;super.close();}};}
  }
  public static void main(String[] args)throws Exception {
-  String ru="[Immersive Engineering] Доступно новая версия v0.8.148 (у вас v0.8.147). Скачать: "+UpdateChecker.RELEASES_PAGE;
+  String ru="Доступна новая версия Immersive Engineering: v0.8.148 (у вас v0.8.147). Скачать: "+UpdateChecker.RELEASES_PAGE;
   String en="[Immersive Engineering] A new version is available v0.8.148 (installed v0.8.147). Download: "+UpdateChecker.RELEASES_PAGE;
   check(ru.equals(UpdateChecker.updateMessage("0.8.148","0.8.147",new java.util.Locale("ru","RU"))));
+  check(("Доступна новая версия Immersive Engineering: v0.8.154 (у вас v0.8.153). Скачать: "+UpdateChecker.RELEASES_PAGE).equals(UpdateChecker.updateMessage("0.8.154","0.8.153",new java.util.Locale("ru"))));
   check(en.equals(UpdateChecker.updateMessage("v0.8.148","v0.8.147",java.util.Locale.US)));
   check(en.equals(UpdateChecker.updateMessage("0.8.148","0.8.147",null)));
   check("v0.8.143".equals(UpdateChecker.displayVersion("0.8.143")));

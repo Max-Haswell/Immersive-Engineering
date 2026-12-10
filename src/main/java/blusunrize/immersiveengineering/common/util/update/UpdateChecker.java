@@ -33,7 +33,7 @@ public final class UpdateChecker
         boolean russian=locale!=null && ("ru".equalsIgnoreCase(locale.getLanguage())
                 || locale.getLanguage().toLowerCase(Locale.ROOT).startsWith("ru_"));
         String prefix="[Immersive Engineering] ";
-        if(russian) return prefix+"Доступно новая версия "+displayVersion(newest)+" (у вас "+displayVersion(current)+"). Скачать: "+RELEASES_PAGE;
+        if(russian) return "Доступна новая версия Immersive Engineering: "+displayVersion(newest)+" (у вас "+displayVersion(current)+"). Скачать: "+RELEASES_PAGE;
         return prefix+"A new version is available "+displayVersion(newest)+" (installed "+displayVersion(current)+"). Download: "+RELEASES_PAGE;
     }
     public static synchronized void start(boolean enabled,final String current)
