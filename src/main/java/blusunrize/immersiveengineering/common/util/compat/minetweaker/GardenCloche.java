@@ -232,6 +232,52 @@ public final class GardenCloche
         public String describeUndo(){return "Restoring matching Garden Cloche recipes";}
         public Object getOverrideKey(){return null;}
     }
+    /** Remove optional recipes for any soil by concrete seed, respecting wildcard registrations. */
+    @ZenMethod public static void removeBySeed(IItemStack seed) { removeSelected(seed,0); }
+    /** Remove optional recipes producing a concrete item, regardless of output count. */
+    @ZenMethod public static void removeByOutput(IItemStack output) { removeSelected(output,1); }
+    /** Remove optional recipes matching a concrete soil, including Ore Dictionary registrations. */
+    @ZenMethod public static void removeBySoil(IItemStack soil) { removeSelected(soil,2); }
+    /** Remove all optional recipes, retaining built-in cultures and exclusions. */
+    @ZenMethod public static void removeAllRecipes() { MineTweakerAPI.apply(new RemoveSelected(null,3)); }
+    private static void removeSelected(IItemStack selector,int mode)
+    {
+        ItemStack stack=selector==null?null:MTHelper.toStack(selector);
+        if(stack==null || stack.getItem()==null || stack.stackSize<=0 || stack.getItemDamage()<0
+                || stack.getItemDamage()==net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE)
+        { IELogger.error("[GardenCloche] Removal requires a concrete item"); return; }
+        MineTweakerAPI.apply(new RemoveSelected(stack.copy(),mode));
+    }
+    private static final class RemoveSelected implements IUndoableAction
+    {
+        private final ItemStack selector; private final int mode;
+        private final java.util.List<GardenClocheRecipe> removed=new java.util.ArrayList<GardenClocheRecipe>();
+        private final java.util.List<Integer> indices=new java.util.ArrayList<Integer>();
+        private boolean applied;
+        RemoveSelected(ItemStack selector,int mode){this.selector=selector;this.mode=mode;}
+        public void apply()
+        {
+            if(applied)return;
+            removed.clear();indices.clear();java.util.List<GardenClocheRecipe> snapshot=GardenClocheRecipe.getRecipes();
+            for(int i=0;i<snapshot.size();i++)
+            {
+                GardenClocheRecipe recipe=snapshot.get(i);
+                if((mode==3 || (mode==0?recipe.matchesSeed(selector):mode==1?recipe.produces(selector):recipe.matchesSoil(selector))) && GardenClocheRecipe.removeRecipe(recipe))
+                {removed.add(recipe);indices.add(i);}
+            }
+            applied=true;
+        }
+        public void undo()
+        {
+            if(!applied)return;
+            for(int i=0;i<removed.size();i++)GardenClocheRecipe.restoreRecipeAt(removed.get(i),indices.get(i));
+            removed.clear();indices.clear();applied=false;
+        }
+        public boolean canUndo(){return true;}
+        public String describe(){return "Removing selected Garden Cloche recipes";}
+        public String describeUndo(){return "Restoring selected Garden Cloche recipes";}
+        public Object getOverrideKey(){return null;}
+    }
     /** Exclude one exact built-in seed/soil pair; registered recipes remain available. */
     @ZenMethod public static void disableBuiltinRecipe(IItemStack seed,IItemStack soil)
     { excludeBuiltin(seed,soil,false); }

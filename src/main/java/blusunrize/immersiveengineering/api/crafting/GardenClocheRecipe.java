@@ -110,6 +110,18 @@ public final class GardenClocheRecipe
 	}
 	/** Tests a concrete input pair with the same semantics as the normal lookup. */
 	public boolean matchesInputs(ItemStack seed,ItemStack soil) { return matches(this.seed,seed) && matchesSoil(soil); }
+	/** Test a concrete seed independently of its soil, using the normal lookup rules. */
+	public boolean matchesSeed(ItemStack seed) { return matches(this.seed,seed); }
+	/** Test one produced item by identity, metadata and NBT, ignoring output count. */
+	public boolean produces(ItemStack stack)
+	{
+		if(stack==null || stack.getItem()==null || stack.stackSize<=0) return false;
+		for(ItemStack output:outputs)
+			if(output.getItem()==stack.getItem() && output.getItemDamage()==stack.getItemDamage()
+					&& ItemStack.areItemStackTagsEqual(output,stack)) return true;
+		return false;
+	}
+
 
 
 	/** Construct a stacked plant on copies without modifying the recipe registry. */

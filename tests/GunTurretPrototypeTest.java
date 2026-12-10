@@ -143,10 +143,13 @@ public class GunTurretPrototypeTest {
   Protection.denyDamage=true;cycle(ap);check(apTarget.attacks==0 && armorPiercing.stackSize==2);Protection.denyDamage=false;
   cycle(ap);check(apTarget.attacks==1 && apTarget.bypass && apTarget.damage==4 && armorPiercing.stackSize==1 && ap.getStackInSlot(1).stackSize==1 && ap.getGuiEnergy()==176);
   // Optional casing delivery targets only the inventory below, with owner checks and reentrancy lock.
-  World ow=new World();final TileEntityGunTurretPrototype outputGun=new TileEntityGunTurretPrototype();outputGun.worldObj=ow;outputGun.yCoord=10;ow.tile=outputGun;
+  final World ow=new World();final TileEntityGunTurretPrototype outputGun=new TileEntityGunTurretPrototype();outputGun.worldObj=ow;outputGun.yCoord=10;ow.tile=outputGun;
   CasingTarget sink=new CasingTarget();sink.worldObj=ow;sink.yCoord=9;ow.below=sink;final EntityPlayer op=new EntityPlayer();op.worldObj=ow;outputGun.setOwner(op);
   outputGun.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,20,0));outputGun.updateEntity();check(sink.stored==null);
   check(outputGun.toggleAutoOutput(op));Protection.deny=true;outputGun.updateEntity();check(sink.stored==null && outputGun.getStackInSlot(1).stackSize==20);Protection.deny=false;
+  final int[] safetyChecks={0};Protection.interactHook=new Runnable(){public void run(){safetyChecks[0]++;ow.loaded=false;}};
+  outputGun.updateEntity();Protection.interactHook=null;ow.loaded=true;
+  check(safetyChecks[0]==1 && sink.stored==null && outputGun.getStackInSlot(1).stackSize==20);
   sink.callback=new Runnable(){public void run(){check(!outputGun.toggleAutoOutput(op) && outputGun.decrStackSize(1,1)==null);}};
   outputGun.updateEntity();check(sink.side==1 && sink.stored.stackSize==16 && outputGun.getStackInSlot(1).stackSize==4);
   sink.callback=null;outputGun.updateEntity();check(sink.stored.stackSize==20 && outputGun.getStackInSlot(1)==null);

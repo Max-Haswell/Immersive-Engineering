@@ -446,7 +446,11 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                     return autoOutput && owner.hasOwner() && worldObj==world && xCoord==x && yCoord==y && zCoord==z
                             && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==TileEntityGunTurretPrototype.this
                             && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target
-                            && owner.canInteract(stack.copy(),x,y,z,0) && owner.canInteract(stack.copy(),x,y-1,z,1)
+                            && owner.canInteract(stack.copy(),x,y,z,0)
+                            && autoOutput && owner.hasOwner() && worldObj==world && xCoord==x && yCoord==y && zCoord==z
+                            && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==TileEntityGunTurretPrototype.this
+                            && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target
+                            && owner.canInteract(stack.copy(),x,y-1,z,1)
                             && worldObj==world && xCoord==x && yCoord==y && zCoord==z
                             && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==TileEntityGunTurretPrototype.this
                             && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target && autoOutput && owner.hasOwner();

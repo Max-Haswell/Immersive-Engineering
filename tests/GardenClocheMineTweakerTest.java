@@ -190,6 +190,29 @@ public class GardenClocheMineTweakerTest {
   GardenCloche.disableBuiltinSeed(null);GardenCloche.disableBuiltinRecipe(seed,null);
   GardenCloche.disableBuiltinSeed(new Stack(new ItemStack(seedItem,1,net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE,null)));
   check(MineTweakerAPI.actions.size()==32);
+  Object newSeed=new Object(),newSoil=new Object(),product=new Object();
+  GardenClocheRecipe firstSelected=GardenClocheRecipe.createRecipe(new ItemStack(newSeed,1,net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE,null),new ItemStack(newSoil,1,0,null),new ItemStack[]{new ItemStack(product,2,0,"a")},null,0);
+  GardenClocheRecipe otherSelected=GardenClocheRecipe.createRecipe(new ItemStack(new Object(),1,0,null),new ItemStack(newSoil,1,0,null),new ItemStack[]{new ItemStack(product,3,0,"b")},null,0);
+  GardenClocheRecipe.registerRecipe(firstSelected);GardenClocheRecipe.registerRecipe(otherSelected);
+  GardenCloche.removeBySeed(new Stack(new ItemStack(newSeed,1,5,null)));IUndoableAction bySeed=MineTweakerAPI.actions.get(32);
+  check(!GardenClocheRecipe.getRecipes().contains(firstSelected) && GardenClocheRecipe.getRecipes().contains(otherSelected));bySeed.undo();
+  check(GardenClocheRecipe.getRecipes().indexOf(firstSelected)<GardenClocheRecipe.getRecipes().indexOf(otherSelected));
+  GardenCloche.removeByOutput(new Stack(new ItemStack(product,1,0,"a")));IUndoableAction byOutput=MineTweakerAPI.actions.get(33);
+  check(!GardenClocheRecipe.getRecipes().contains(firstSelected) && GardenClocheRecipe.getRecipes().contains(otherSelected));
+  byOutput.undo();byOutput.apply();byOutput.undo();check(GardenClocheRecipe.getRecipes().contains(firstSelected));
+  GardenCloche.removeBySeed(null);GardenCloche.removeByOutput(new Stack(new ItemStack(product,1,net.minecraftforge.oredict.OreDictionary.WILDCARD_VALUE,null)));
+  check(MineTweakerAPI.actions.size()==34);
+  net.minecraftforge.oredict.OreDictionary.registerOre("soilSelected",new ItemStack(newSoil,1,0,null));
+  GardenClocheRecipe oreSelected=GardenClocheRecipe.createOreSoilGrowthRecipe(new ItemStack(new Object(),1,0,null),"soilSelected",new ItemStack[]{new ItemStack(product,1,0,null)},null,0,100,0);
+  GardenClocheRecipe.registerRecipe(oreSelected);
+  GardenCloche.removeBySoil(new Stack(new ItemStack(newSoil,1,0,null)));IUndoableAction bySoil=MineTweakerAPI.actions.get(34);
+  check(!GardenClocheRecipe.getRecipes().contains(firstSelected) && !GardenClocheRecipe.getRecipes().contains(otherSelected) && !GardenClocheRecipe.getRecipes().contains(oreSelected));bySoil.undo();
+  java.util.List<GardenClocheRecipe> beforeAll=GardenClocheRecipe.getRecipes();
+  GardenCloche.removeAllRecipes();IUndoableAction allRecipes=MineTweakerAPI.actions.get(35);
+  check(GardenClocheRecipe.getRecipes().isEmpty());allRecipes.undo();check(GardenClocheRecipe.getRecipes().equals(beforeAll));
+  allRecipes.apply();allRecipes.undo();check(GardenClocheRecipe.getRecipes().equals(beforeAll));
+  GardenClocheRecipe.removeRecipe(firstSelected);GardenClocheRecipe.removeRecipe(otherSelected);GardenClocheRecipe.removeRecipe(oreSelected);
+
 
 
 
