@@ -216,6 +216,20 @@ public final class AutoWorkbenchProcess
 			if (remainders==null) { reset(); return Result.RESET; }
 			finished=AutoWorkbenchRemainderPlan.plan(inputs,plan,remainders);
 			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+			// Try the original slot-order allocation if the compact preference has no
+			// room for its remainders. The live inventory remains guarded throughout.
+			if (finished==null && compact)
+			{
+				int[] alternate=AutoWorkbenchIngredientPlan.plan(ingredients,inputs);
+				if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+				if (alternate!=null && !Arrays.equals(alternate,plan))
+				{
+					ItemStack[][] alternativeRemainders=AutoWorkbenchRemainderResolver.resolve(inputs,alternate);
+					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+					if (alternativeRemainders!=null) finished=AutoWorkbenchRemainderPlan.plan(inputs,alternate,alternativeRemainders);
+					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+				}
+			}
 			if (finished==null) return lostProgress ? Result.RESET : Result.PAUSED;
 			finishedOutput=existing==null ? product.copy() : existing.copy();
 			if (existing!=null) finishedOutput.stackSize+=product.stackSize;

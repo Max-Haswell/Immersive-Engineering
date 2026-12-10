@@ -169,6 +169,21 @@ public final class MixerProcess
 			ItemStack[][] remainders=MixerRemainderResolver.resolve(inventory,plan);
 			if (remainders!=null) completed=MixerRemainderPlan.plan(inventory,plan,remainders);
 			if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+			// The smaller-stack heuristic can choose a remainder that does not fit even
+			// though the original slot order does. Try that one deterministic alternative
+			// only at completion, under the same full-inventory and machine guard.
+			if (completed==null && remainders!=null)
+			{
+				int[] alternate=recipe.planWithRemainders(input,inventory);
+				if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+				if (alternate!=null && !Arrays.equals(alternate,plan))
+				{
+					ItemStack[][] alternateRemainders=MixerRemainderResolver.resolve(inventory,alternate);
+					if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+					if (alternateRemainders!=null) completed=MixerRemainderPlan.plan(inventory,alternate,alternateRemainders);
+					if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+				}
+			}
 			if (completed==null) return lostProgress ? Result.RESET : Result.PAUSED;
 		}
 		if (!context.valid(inventory) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }

@@ -40,6 +40,22 @@ public class MixerContainerProcessTest {
   t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(filled,2),new ItemStack(ordinary)};
   check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
   check(inv[0].getItem()==filled && inv[0].stackSize==2 && inv[1]==null);
+  // Compact choice cannot fit its remainder, while the original order can merge it.
+  final Item reusableRemainder=new Item(),blockedRemainder=new Item();
+  Item large=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(reusableRemainder);}};
+  Item small=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(blockedRemainder);}};
+  net.minecraftforge.oredict.OreDictionary.getOres("alternative").add(new ItemStack(large));
+  net.minecraftforge.oredict.OreDictionary.getOres("alternative").add(new ItemStack(small));
+  t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(large,3),new ItemStack(small,2),new ItemStack(reusableRemainder,63)};
+  check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
+  check(inv[0].stackSize==2 && inv[1].stackSize==2 && inv[2].stackSize==64 && e.value==8);
+  // If the alternate remainder callback changes the live inventory, abort without payment.
+  final ItemStack[] fallbackLive=new ItemStack[3];
+  Item hostileFallback=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){fallbackLive[1].stackSize--;return new ItemStack(reusableRemainder);}};
+  net.minecraftforge.oredict.OreDictionary.getOres("alternative").add(new ItemStack(hostileFallback));
+  fallbackLive[0]=new ItemStack(hostileFallback,3);fallbackLive[1]=new ItemStack(small,2);fallbackLive[2]=new ItemStack(reusableRemainder,63);
+  t=tank();e=new Energy();check(new MixerProcess().tick(t,e,fallbackLive,true)==Result.RESET);
+  check(e.value==10 && t.getFluid().isFluidEqual(fluid("in",1)) && fallbackLive[0].stackSize==3 && fallbackLive[1].stackSize==1);
   // Container detection must query one consumed item, not the whole input stack.
   Item countSensitive=new Item(){public boolean hasContainerItem(ItemStack s){return s.stackSize==1;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(empty);}};
   net.minecraftforge.oredict.OreDictionary.getOres("alternative").add(new ItemStack(countSensitive));

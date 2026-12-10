@@ -35,6 +35,12 @@ public class TConstructHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		// TConstruct 1.7.10 does not itself promise a clay fluid; another mod may provide it.
+		net.minecraftforge.fluids.Fluid clay=net.minecraftforge.fluids.FluidRegistry.getFluid("clay");
+		if(clay!=null && IEContent.fluidConcrete!=null)
+			blusunrize.immersiveengineering.common.blocks.metal.MixerConcreteRecipe.registerClay(
+				new net.minecraftforge.fluids.FluidStack(clay,500),new net.minecraftforge.fluids.FluidStack(IEContent.fluidConcrete,500),
+				new ItemStack(net.minecraft.init.Blocks.gravel));
 	}
 
 }
