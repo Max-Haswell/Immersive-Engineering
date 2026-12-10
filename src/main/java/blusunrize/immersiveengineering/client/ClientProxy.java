@@ -206,7 +206,7 @@ public class ClientProxy extends CommonProxy
 	public static IENixieFontRender nixieFont;
 
 	public static final net.minecraft.client.settings.KeyBinding SHIELD_MAGNET_KEY =
-			new net.minecraft.client.settings.KeyBinding("key.ImmersiveEngineering.shieldMagnet", org.lwjgl.input.Keyboard.KEY_V, "key.categories.gameplay");
+			new net.minecraft.client.settings.KeyBinding("key.ImmersiveEngineering.shieldMagnet", org.lwjgl.input.Keyboard.KEY_NONE, "key.categories.gameplay");
 
 	@Override
 	public void init()

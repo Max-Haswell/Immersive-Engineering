@@ -34,6 +34,7 @@ public final class ItemEngineersShield extends ItemUpgradeableTool implements IE
 {
 	public static ItemEngineersShield instance;
 	private static final int USE_DURATION = 72000;
+	private final ShieldUseTracker<EntityPlayer, ItemStack> shieldUse = new ShieldUseTracker<EntityPlayer, ItemStack>();
 	private ItemEngineersShield()
 	{
 		super("engineersShield", 1, "SHIELD");
@@ -79,7 +80,7 @@ public final class ItemEngineersShield extends ItemUpgradeableTool implements IE
 	@Override public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean held)
 	{
 		if (world.isRemote || !stack.hasTagCompound()) return;
-		if (entity instanceof EntityPlayer && ((EntityPlayer)entity).getItemInUse() == stack) return;
+		if (entity instanceof EntityPlayer && held && ((EntityPlayer)entity).isUsingItem()) return;
 		NBTTagCompound nbt = stack.getTagCompound();
 		for (String name : new String[]{"shieldFlashCooldown", "shieldShockCooldown"})
 		{
@@ -148,8 +149,17 @@ public final class ItemEngineersShield extends ItemUpgradeableTool implements IE
 	@Override public EnumAction getItemUseAction(ItemStack stack) { return EnumAction.none; }
 	@Override public ItemStack onItemRightClick(ItemStack stack, World world, EntityPlayer player)
 	{
+		if (!world.isRemote) shieldUse.clear(player);
 		player.setItemInUse(stack, USE_DURATION);
 		return stack;
+	}
+	@Override public void onUsingTick(ItemStack stack, EntityPlayer player, int count)
+	{
+		if (!player.worldObj.isRemote) shieldUse.record(player, stack, player.worldObj, player.worldObj.getTotalWorldTime(), count);
+	}
+	@Override public void onPlayerStoppedUsing(ItemStack stack, World world, EntityPlayer player, int count)
+	{
+		if (!world.isRemote) shieldUse.clear(player);
 	}
 	@Override public boolean getIsRepairable(ItemStack shield, ItemStack material) { return Utils.compareToOreName(material, "ingotSteel"); }
 
@@ -161,8 +171,8 @@ public final class ItemEngineersShield extends ItemUpgradeableTool implements IE
 				|| event.source.isUnblockable() || !(event.ammount > 0) || Float.isNaN(event.ammount)) return;
 		EntityPlayer player = (EntityPlayer)event.entityLiving;
 		ItemStack held = player.getCurrentEquippedItem();
-		if (held == null || held.getItem() != this || player.getItemInUse() != held || player.getItemInUseCount() <= 0
-				|| USE_DURATION - player.getItemInUseCount() < 5) return;
+		if (held == null || held.getItem() != this || !player.isUsingItem()
+				|| !shieldUse.ready(player, held, player.worldObj, player.worldObj.getTotalWorldTime(), USE_DURATION, 5)) return;
 		Entity attacker = event.source.getSourceOfDamage();
 		if (attacker == null) return;
 		Vec3 look = player.getLookVec();

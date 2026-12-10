@@ -35,7 +35,7 @@ public final class ShieldMagnetHandler
 	private static void toggle(EntityPlayer player)
 	{
 		if (!player.isEntityAlive() || player.openContainer != player.inventoryContainer || player.inventory.getItemStack() != null
-				|| player.getItemInUseCount() > 0 || player.inventory.mainInventory.length < 36) return;
+				|| player.isUsingItem() || player.inventory.mainInventory.length < 36) return;
 		int selected = player.inventory.currentItem;
 		if (selected < 0 || selected >= 9) return;
 		ItemStack held = player.inventory.mainInventory[selected];
