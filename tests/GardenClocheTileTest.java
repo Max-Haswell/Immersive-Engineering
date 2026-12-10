@@ -80,7 +80,13 @@ public class GardenClocheTileTest {
   check(!rs.toggleRedstoneInverted(rsPlayer) && !rs.isRedstoneInverted());Protection.hook=null;Protection.deny=false;check(rs.canModifyInventory());
   final boolean[] guiNested={false};Protection.hook=new Runnable(){public void run(){guiNested[0]|=rs.canModifyInventoryForPlayer(rsPlayer);}};
         check(rs.canModifyInventoryForPlayer(rsPlayer));Protection.hook=null;check(!guiNested[0]);
-        Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rs.canModifyInventoryForPlayer(rsPlayer));Protection.hook=null;check(rs.canModifyInventoryForPlayer(rsPlayer));
+        Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rs.canModifyInventoryForPlayer(rsPlayer));Protection.hook=null;
+        final boolean[] accessNested={false};Protection.hook=new Runnable(){public void run(){accessNested[0]|=rs.canAccessContainer(rsPlayer);}};
+        check(rs.canAccessContainer(rsPlayer));Protection.hook=null;check(!accessNested[0]);
+        rsPlayer.inventory.items[0]=new net.minecraft.item.ItemStack(new net.minecraft.item.Item(),2);
+        Protection.hook=new Runnable(){public void run(){rsPlayer.getHeldItem().stackSize--;}};
+        check(!rs.canAccessContainer(rsPlayer));Protection.hook=null;rsPlayer.inventory.items[0]=null;
+check(rs.canModifyInventoryForPlayer(rsPlayer));
         Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rs.toggleRedstoneInverted(rsPlayer));Protection.hook=null;check(rs.canModifyInventory());
   final Object originalContainer=rsPlayer.openContainer;
   final int[] changeScreenCalls={0};Protection.hook=new Runnable(){public void run(){changeScreenCalls[0]++;rsPlayer.openContainer=null;}};

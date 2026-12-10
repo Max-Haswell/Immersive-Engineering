@@ -9,8 +9,8 @@ public class TileEntityAutoWorkbench {
  public boolean canAccessContainer(EntityPlayer p){return p!=null && allowed;}
  public boolean canModifyInventory(){return modify;} public boolean canModifyInventoryForPlayer(EntityPlayer p){return p!=null && allowed && modify;}
  public boolean isItemValidForSlot(int slot,ItemStack stack){return stack!=null && (slot!=0 || stack.blueprint);}
- public boolean cycleRecipe(EntityPlayer p,int dir){return true;}
- public boolean selectRecipe(EntityPlayer p,int index){return true;}
+ public boolean cycleRecipe(EntityPlayer p,int dir){return true;} public boolean cycleRecipe(EntityPlayer p,int dir,Object c){return p.openContainer==c && cycleRecipe(p,dir); }
+ public boolean selectRecipe(EntityPlayer p,int index){return true;} public boolean selectRecipe(EntityPlayer p,int index,Object c){return p.openContainer==c && selectRecipe(p,index); }
  public boolean chargeHeldItem(EntityPlayer p){return true;}
  public int getStoredEnergy(){return 0;} public int getProgress(){return 0;} public int getSelectedRecipe(){return -1;}
  public void setClientEnergy(int n){} public void setClientProgress(int n){} public void setClientRecipe(int n){}

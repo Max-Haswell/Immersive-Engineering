@@ -46,7 +46,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	private final GardenClocheVisualState visual = new GardenClocheVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private int facing = 2;
-	private boolean transferringOutput, updating, redstoneInverted, checkingGuiInventory, autoOutputDisabled;
+	private boolean transferringOutput, updating, redstoneInverted, checkingGuiInventory, checkingGuiAccess, autoOutputDisabled;
 	boolean dismantling;
 	public boolean isDummy() { return getBlockMetadata() == 1 || getBlockMetadata() == 2; }
 	public boolean isFullCloche() { return getBlockMetadata() == BlockGardenCloche.BASE; }
@@ -811,12 +811,26 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		finally { updating=false; }
 	}
 	/** Revalidate the player, structure and region while the container remains open. */
+	private boolean guiAccessStateValid(EntityPlayer player,net.minecraft.world.World world,int x,int y,int z,int face,int slot,ItemStack held,ItemStack snapshot)
+	{
+		return worldObj==world && !world.isRemote && xCoord==x && yCoord==y && zCoord==z && facing==face
+				&& player.worldObj==world && player.inventory.currentItem==slot && player.getHeldItem()==held
+				&& ItemStack.areItemStacksEqual(held,snapshot) && isUseableByPlayer(player) && hasIntactStructure();
+	}
 	public boolean canAccessContainer(EntityPlayer player)
 	{
 		if (!isUseableByPlayer(player)) return false;
 		if (worldObj.isRemote) return true;
-		return hasIntactStructure() && player.canPlayerEdit(xCoord,yCoord,zCoord,facing,player.getHeldItem())
-				&& !Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,facing);
+		if(checkingGuiAccess)return false;checkingGuiAccess=true;
+		try
+		{
+			net.minecraft.world.World world=worldObj;int x=xCoord,y=yCoord,z=zCoord,face=facing,slot=player.inventory.currentItem;
+			ItemStack held=player.getHeldItem(),snapshot=held==null?null:held.copy();
+			return guiAccessStateValid(player,world,x,y,z,face,slot,held,snapshot)
+					&& player.canPlayerEdit(x,y,z,face,held) && guiAccessStateValid(player,world,x,y,z,face,slot,held,snapshot)
+					&& !Protection.cantInteract(player,held,x,y,z,face) && guiAccessStateValid(player,world,x,y,z,face,slot,held,snapshot);
+		}
+		catch(RuntimeException failure){return false;}finally{checkingGuiAccess=false;}
 	}
 	/** Guard permission callbacks before exposing live inventory slots to a GUI. */
 	public boolean canModifyInventoryForPlayer(EntityPlayer player)

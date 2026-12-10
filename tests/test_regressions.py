@@ -603,7 +603,7 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         container = (root / 'common/gui/ContainerAutoWorkbench.java').read_text()
         gui = (root / 'client/gui/GuiAutoWorkbench.java').read_text()
-        for text in ('player.openContainer!=this', 'tile.cycleRecipe(player,-1)', 'tile.cycleRecipe(player,1)', 'tile.selectRecipe(player,-1)', 'new IESlot.Output'):
+        for text in ('player.openContainer!=this', 'tile.cycleRecipe(player,-1,this)', 'tile.cycleRecipe(player,1,this)', 'tile.selectRecipe(player,-1,this)', 'new IESlot.Output'):
             self.assertIn(text, container)
         self.assertIn('sendEnchantPacket(inventorySlots.windowId,button.id)', gui)
         self.assertIn('tile.setClientRecipe(value-1)', container)
@@ -1835,8 +1835,8 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'GardenClocheContainerTest'], check=True)
         tile = (METAL / 'TileEntityGardenCloche.java').read_text()
         self.assertIn('player.worldObj == worldObj && !isDummy()', tile)
-        self.assertIn('return hasIntactStructure() && player.canPlayerEdit', tile)
-        self.assertIn('!Protection.cantInteract(player,player.getHeldItem(),xCoord,yCoord,zCoord,facing)', tile)
+        self.assertIn('&& player.canPlayerEdit(x,y,z,face,held) && guiAccessStateValid', tile)
+        self.assertIn('!Protection.cantInteract(player,held,x,y,z,face) && guiAccessStateValid', tile)
         proxy = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/CommonProxy.java').read_text()
         self.assertIn('te instanceof TileEntityGardenCloche && ((TileEntityGardenCloche)te).canAccessContainer(player)', proxy)
         content = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text()

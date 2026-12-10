@@ -51,6 +51,8 @@ public class AutoWorkbenchTileTest {
     }
     public static void main(String[] args) {
         IEContent.itemBlueprint=new ItemEngineersBlueprint(); Item ingredient=new Item(), product=new Item();
+        World edgeWorld=new World();TileEntityAutoWorkbench edge=new TileEntityAutoWorkbench();edge.formed=true;edge.pos=13;edge.facing=2;edge.offset=new int[]{0,0,0};edgeWorld.put(Integer.MAX_VALUE,50,10,edge);check(!edge.hasIntactStructure());
+
         BlueprintCraftingRecipe recipe=new BlueprintCraftingRecipe(); recipe.inputs=new Object[]{new ItemStack(ingredient,2)};recipe.output=new ItemStack(product,3);
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
         { // Redstone mode is checked on the controller and redstone port, persisted and reentrancy-safe.
@@ -64,7 +66,13 @@ public class AutoWorkbenchTileTest {
         check(!rm.toggleRedstoneInverted(ru) && !rm.isRedstoneInverted());Protection.hook=null;Protection.deny=false;check(rm.canModifyInventory());
         final boolean[] guiNested={false};Protection.hook=new Runnable(){public void run(){guiNested[0]|=rm.canModifyInventoryForPlayer(ru);}};
         check(rm.canModifyInventoryForPlayer(ru));Protection.hook=null;check(!guiNested[0]);
-        Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rm.canModifyInventoryForPlayer(ru));Protection.hook=null;check(rm.canModifyInventoryForPlayer(ru));
+        Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rm.canModifyInventoryForPlayer(ru));Protection.hook=null;
+        final boolean[] accessNested={false};Protection.hook=new Runnable(){public void run(){accessNested[0]|=rm.canAccessContainer(ru);}};
+        check(rm.canAccessContainer(ru));Protection.hook=null;check(!accessNested[0]);
+        ru.inventory.items[0]=new net.minecraft.item.ItemStack(new net.minecraft.item.Item(),2);
+        Protection.hook=new Runnable(){public void run(){ru.getHeldItem().stackSize--;}};
+        check(!rm.canAccessContainer(ru));Protection.hook=null;ru.inventory.items[0]=null;
+check(rm.canModifyInventoryForPlayer(ru));
         Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!rm.toggleRedstoneInverted(ru));Protection.hook=null;check(rm.canModifyInventory());
         final boolean[] recursive={false};Protection.hook=new Runnable(){public void run(){recursive[0]|=rm.toggleRedstoneInverted(ru);}};
         check(rm.toggleRedstoneInverted(ru));Protection.hook=null;check(!recursive[0] && rm.isRedstoneInverted());
@@ -161,6 +169,16 @@ public class AutoWorkbenchTileTest {
             boolean result=cycle==0 ? m.selectRecipe(player,0) : m.cycleRecipe(player,1);
             Protection.hook=null;Protection.deny=false;
             check(result==(mode==0) && m.getSelectedRecipe()==(mode==0?0:-1) && m.canModifyInventory());
+        }
+        // Closing the GUI or changing the held item during permission checks cancels selection.
+        for(int scenario=0;scenario<3;scenario++) {
+            final int mode=scenario;World world=new World();final TileEntityAutoWorkbench machine=create(world,2,false)[13];
+            final EntityPlayer player=new EntityPlayer();player.worldObj=world;final Object gui=new Object();player.openContainer=gui;
+            player.inventory.items[0]=new ItemStack(new Item(),2);
+            BlueprintCraftingRecipe chosen=new BlueprintCraftingRecipe();chosen.inputs=new Object[]{new ItemStack(ingredient)};chosen.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{chosen};machine.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));
+            Protection.hook=new Runnable(){public void run(){if(mode==0)player.openContainer=null;else if(mode==1)player.inventory.currentItem=1;else player.getHeldItem().stackSize--;}};
+            check(!machine.selectRecipe(player,0,gui) && machine.getSelectedRecipe()==-1);Protection.hook=null;
         }
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
         // Multi-input process sends bounded, detached render copies and reconstructs after reload.
@@ -401,6 +419,11 @@ public class AutoWorkbenchTileTest {
             check(!m.isEmptyForDismantling());
             check(!m.selectRecipe(player,1) && m.selectRecipe(player,0));
             check(parts[9].canInsertItem(1,new ItemStack(ingredient),0) && !parts[9].canInsertItem(0,new ItemStack(ingredient),0));
+            check(!m.isItemValidForSlot(1,new ItemStack((Item)null)) && !m.isItemValidForSlot(1,new ItemStack(ingredient,0)));
+
+            for(int side:new int[]{-1,6,100})check(parts[9].getAccessibleSlotsFromSide(side).length==0 && !parts[9].canInsertItem(1,new ItemStack(ingredient),side) && !parts[14].canExtractItem(17,null,side));
+            w.isRemote=true;check(!parts[9].canInsertItem(1,new ItemStack(ingredient),0) && !parts[14].canExtractItem(17,null,0));w.isRemote=false;
+
             for(int side=0;side<6;side++) {
                 int[] slots=parts[9].getAccessibleSlotsFromSide(side); check(slots.length==16 && slots[0]==1 && slots[15]==16);
                 check(parts[9].canExtractItem(1,m.getStackInSlot(1),side) && parts[9].canExtractItem(16,null,side));
@@ -410,7 +433,7 @@ public class AutoWorkbenchTileTest {
             }
             int[] missingPort=TileEntityAutoWorkbench.partOffset(0,facing,mirror);
             w.unloaded.add(World.key(10+missingPort[0],50+missingPort[1],10+missingPort[2]));
-            check(!parts[9].canExtractItem(1,m.getStackInSlot(1),0) && !parts[14].canExtractItem(17,null,0));
+            check(!parts[9].canExtractItem(1,m.getStackInSlot(1),0) && !parts[14].canExtractItem(17,null,0) && !parts[9].canInsertItem(1,new ItemStack(ingredient),0));
             w.unloaded.clear();
             check(parts[9].receiveEnergy(ForgeDirection.NORTH,1000,true)==256 && m.getStoredEnergy()==0);
             for(int i=0;i<90;i++) check(parts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);

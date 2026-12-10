@@ -24,8 +24,17 @@ public class MixerTileRedstoneTest {
  }
  public static void main(String[] args){
   final World w=new World();final TileEntityMixer[] p=create(w);final TileEntityMixer m=p[13];final EntityPlayer player=new EntityPlayer();player.worldObj=w;
+  // An unrelated or malformed part must not borrow a valid controller's inventory.
+  TileEntityMixer fake=new TileEntityMixer();fake.formed=true;fake.pos=16;fake.facing=2;fake.offset=new int[]{0,1,1};w.put(10,51,11,fake);
+  check(fake.getSizeInventory()==0 && !fake.canInsertItem(0,new net.minecraft.item.ItemStack(new net.minecraft.item.Item()),0));w.remove(10,51,11);
+  fake.offset=new int[]{Integer.MIN_VALUE,0,0};w.put(10,51,11,fake);check(fake.getSizeInventory()==0);w.remove(10,51,11);
+  World edge=new World();TileEntityMixer edgeMaster=new TileEntityMixer();edgeMaster.formed=true;edgeMaster.pos=13;edgeMaster.facing=2;edgeMaster.offset=new int[]{0,0,0};edge.put(Integer.MAX_VALUE,50,10,edgeMaster);
+  check(!edgeMaster.hasIntactStructure());
+  m.offset=new int[]{0,0,1};check(p[16].getSizeInventory()==0);m.offset=new int[]{0,0,0};
   final net.minecraft.item.ItemStack input=new net.minecraft.item.ItemStack(new net.minecraft.item.Item(),4);
   m.setInventorySlotContents(0,input);
+  check(!m.isItemValidForSlot(0,new net.minecraft.item.ItemStack((net.minecraft.item.Item)null)) && !m.isItemValidForSlot(0,new net.minecraft.item.ItemStack(new net.minecraft.item.Item(),0)));
+
   blusunrize.immersiveengineering.common.blocks.metal.MixerProcess.hook=new Runnable(){public void run(){
    net.minecraft.item.ItemStack exposed=m.getStackInSlot(0);check(exposed!=null && exposed!=input);exposed.stackSize=1;
    check(m.decrStackSize(0,1)==null && m.getStackInSlotOnClosing(0)==null);
@@ -37,12 +46,15 @@ public class MixerTileRedstoneTest {
   check(m.getStackInSlot(0)==input && input.stackSize==4 && m.getDisplayProgress()==10);
   // Input-port extraction is permitted only for a valid, intact server machine.
   check(p[16].canExtractItem(0,input,0) && p[16].canExtractItem(0,input,5));
+  check(p[16].canInsertItem(0,input,0) && p[16].canInsertItem(0,input,5));
+  for(int side:new int[]{-1,6,99})check(p[16].getAccessibleSlotsFromSide(side).length==0 && !p[16].canInsertItem(0,input,side));
+
   check(!m.canExtractItem(0,input,0) && !p[16].canExtractItem(-1,input,0));
   check(!p[16].canExtractItem(8,input,0) && !p[16].canExtractItem(0,input,6));
   check(!p[16].canExtractItem(1,input,0) && !p[16].canExtractItem(0,null,0));
   int[] portOffset=MixerLayout.offset(0,-1,1,2,false);String unloaded=World.key(10+portOffset[0],50+portOffset[1],10+portOffset[2]);
-  w.unloaded.add(unloaded);check(!p[16].canExtractItem(0,input,0));w.unloaded.remove(unloaded);
-  w.isRemote=true;check(!p[16].canExtractItem(0,input,0));w.isRemote=false;
+  w.unloaded.add(unloaded);check(!p[16].canExtractItem(0,input,0) && !p[16].canInsertItem(0,input,0));w.unloaded.remove(unloaded);
+  w.isRemote=true;check(!p[16].canExtractItem(0,input,0) && !p[16].canInsertItem(0,input,0));w.isRemote=false;
   check(p[16].decrStackSize(0,1).stackSize==1 && m.getStackInSlot(0).stackSize==3);
   m.setInventorySlotContents(0,input);input.stackSize=4;
 
@@ -80,7 +92,13 @@ public class MixerTileRedstoneTest {
   check(m.canModifyInventory(player));final boolean[] guiRecursive={false};
   Protection.hook=new Runnable(){public void run(){guiRecursive[0]|=m.canModifyInventory(player);m.setInventorySlotContents(0,null);check(m.decrStackSize(0,1)==null);check(m.getStackInSlot(0)!=input);}};
   check(m.canModifyInventory(player));Protection.hook=null;check(!guiRecursive[0] && m.getStackInSlot(0)==input && input.stackSize==4);
-  Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!m.canModifyInventory(player));Protection.hook=null;check(m.canModifyInventory(player));
+  Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};check(!m.canModifyInventory(player));Protection.hook=null;
+        final boolean[] accessNested={false};Protection.hook=new Runnable(){public void run(){accessNested[0]|=m.canAccessContainer(player);}};
+        check(m.canAccessContainer(player));Protection.hook=null;check(!accessNested[0]);
+        player.inventory.items[0]=new net.minecraft.item.ItemStack(new net.minecraft.item.Item(),2);
+        Protection.hook=new Runnable(){public void run(){player.getHeldItem().stackSize--;}};
+        check(!m.canAccessContainer(player));Protection.hook=null;player.inventory.items[0]=null;
+check(m.canModifyInventory(player));
   int[] d=MixerLayout.offset(0,-1,1,2,false);Protection.deniedPosition=World.key(10+d[0],50+d[1],10+d[2]);check(!m.toggleRedstoneInverted(player));Protection.deniedPosition=null;
   final int[] revoke={0};Protection.hook=new Runnable(){public void run(){if(++revoke[0]==3)Protection.deny=true;}};
   check(!m.toggleRedstoneInverted(player) && !m.isRedstoneInverted());Protection.hook=null;Protection.deny=false;

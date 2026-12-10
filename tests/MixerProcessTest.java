@@ -56,6 +56,10 @@ public class MixerProcessTest {
         MixerRecipe fitting = MixerRecipe.addRecipe(f("small", 2), f("other", 4), new Object[]{}, 1);
         check(MixerRecipe.findRecipeThatFits(f("other", 4), items, 8, 8) == fitting);
         check(MixerRecipe.findRecipeThatFits(f("other", 4), items, 9, 8) == null);
+        check(MixerRecipe.findRecipeThatFits(f("other", 4), items, 3, 8) == null);
+        check(MixerRecipe.findRecipeWithRemaindersThatFits(f("other", 4), items, 3, 8) == null);
+        check(MixerRecipe.findRecipeThatFits(null, items, 8, 8) == null);
+
         check(process.tick(tank, energy, items, true) == Result.PROGRESSED);
         check(process.tick(tank, energy, items, true) == Result.COMPLETED);
         check(tank.getFluidAmount() == 6 && tank.getFluid().isFluidEqual(f("small", 1)));

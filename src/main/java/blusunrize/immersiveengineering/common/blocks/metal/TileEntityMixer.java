@@ -34,7 +34,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private final MixerProcess process = new MixerProcess();
 	private final MixerVisualState visual = new MixerVisualState();
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
-	private boolean transferringFluid, redstoneInverted, switchingRedstone, checkingGuiInventory, checkingMode;
+	private boolean transferringFluid, redstoneInverted, switchingRedstone, checkingGuiInventory, checkingGuiAccess, checkingMode;
 	private final MixerManualPotionTransfer potionTransfer = new MixerManualPotionTransfer();
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	public void setOwner(EntityPlayer player) { if(player==null || switchingRedstone || checkingMode) return; owner.setRealPlayer(player); markDirty(); }
@@ -212,15 +212,18 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	/** Returns this for the master and null for an unloaded, missing or unformed master. */
 	private TileEntityMixer controller()
 	{
-		if (!formed || offset == null || offset.length != 3 || worldObj == null) return null;
-		if (pos == MASTER && offset[0] == 0 && offset[1] == 0 && offset[2] == 0) return this;
-		if (Math.abs(offset[0]) > 1 || Math.abs(offset[1]) > 1 || Math.abs(offset[2]) > 1) return null;
-		int x = xCoord-offset[0], y = yCoord-offset[1], z = zCoord-offset[2];
+		if (!formed || offset == null || offset.length != 3 || worldObj == null || pos<0 || pos>=27 || facing<2 || facing>5) return null;
+		int h=pos/9-1,l=pos%9/3-1,w=pos%3-1;
+		if(MixerLayout.part(h,l,w)==MixerLayout.Part.EMPTY || !java.util.Arrays.equals(offset,MixerLayout.offset(h,l,w,facing,mirrored))) return null;
+		long xx=(long)xCoord-offset[0], yy=(long)yCoord-offset[1], zz=(long)zCoord-offset[2];
+		if(xx<Integer.MIN_VALUE || xx>Integer.MAX_VALUE || yy<Integer.MIN_VALUE || yy>Integer.MAX_VALUE || zz<Integer.MIN_VALUE || zz>Integer.MAX_VALUE) return null;
+		int x=(int)xx,y=(int)yy,z=(int)zz;
 		if (!worldObj.blockExists(x, y, z)) return null;
 		TileEntity tile = worldObj.getTileEntity(x, y, z);
 		if (!(tile instanceof TileEntityMixer)) return null;
 		TileEntityMixer master = (TileEntityMixer)tile;
-		return master.formed && master.pos == MASTER && master.facing == facing && master.mirrored == mirrored ? master : null;
+		return master.formed && master.pos == MASTER && master.facing == facing && master.mirrored == mirrored
+				&& java.util.Arrays.equals(master.offset,new int[]{0,0,0}) ? master : null;
 	}
 	@Override public TileEntityMixer master() { TileEntityMixer result = controller(); return result == this ? null : result; }
 	@Override public float[] getBlockBounds() { return new float[]{0, 0, 0, 1, 1, 1}; }
@@ -253,7 +256,9 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 			int position = (h+1)*9+(l+1)*3+w+1;
 			if (MixerLayout.part(h,l,w) == MixerLayout.Part.EMPTY) continue;
 			int[] shift = MixerLayout.offset(h,l,w,facing,mirrored);
-			int x = xCoord+shift[0], y = yCoord+shift[1], z = zCoord+shift[2];
+			long xx=(long)xCoord+shift[0],yy=(long)yCoord+shift[1],zz=(long)zCoord+shift[2];
+			if(xx<Integer.MIN_VALUE || xx>Integer.MAX_VALUE || yy<Integer.MIN_VALUE || yy>Integer.MAX_VALUE || zz<Integer.MIN_VALUE || zz>Integer.MAX_VALUE) return false;
+			int x=(int)xx,y=(int)yy,z=(int)zz;
 			if (!worldObj.blockExists(x,y,z) || worldObj.getBlock(x,y,z) != getBlockType()
 					|| worldObj.getBlockMetadata(x,y,z) != getBlockMetadata()) return false;
 			TileEntity current = worldObj.getTileEntity(x,y,z);
@@ -442,13 +447,27 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 				&& player.getDistanceSq(master.xCoord+.5, master.yCoord+.5, master.zCoord+.5) <= 64;
 	}
 	/** Recheck access while the GUI is open, including changes to the region or structure. */
+	private boolean guiAccessStateValid(EntityPlayer player,TileEntityMixer m,net.minecraft.world.World world,int x,int y,int z,int face,boolean mirror,int slot,ItemStack held,ItemStack snapshot)
+	{
+		return m.worldObj==world && !world.isRemote && m.xCoord==x && m.yCoord==y && m.zCoord==z && m.facing==face && m.mirrored==mirror
+				&& player.worldObj==world && player.inventory.currentItem==slot && player.getHeldItem()==held
+				&& ItemStack.areItemStacksEqual(held,snapshot) && controller()==m && isUseableByPlayer(player) && m.hasIntactStructure();
+	}
 	public boolean canAccessContainer(EntityPlayer player)
 	{
-		TileEntityMixer m = controller();
-		if (m == null || !isUseableByPlayer(player)) return false;
-		if (m.worldObj.isRemote) return true;
-		return m.hasIntactStructure() && player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
-				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing);
+		TileEntityMixer m=controller();
+		if(m==null || !isUseableByPlayer(player))return false;
+		if(m.worldObj.isRemote)return true;
+		if(m.checkingGuiAccess)return false;m.checkingGuiAccess=true;
+		try
+		{
+			net.minecraft.world.World world=m.worldObj;int x=m.xCoord,y=m.yCoord,z=m.zCoord,face=m.facing,slot=player.inventory.currentItem;boolean mirror=m.mirrored;
+			ItemStack held=player.getHeldItem(),snapshot=held==null?null:held.copy();
+			return guiAccessStateValid(player,m,world,x,y,z,face,mirror,slot,held,snapshot)
+					&& player.canPlayerEdit(x,y,z,face,held) && guiAccessStateValid(player,m,world,x,y,z,face,mirror,slot,held,snapshot)
+					&& !Protection.cantInteract(player,held,x,y,z,face) && guiAccessStateValid(player,m,world,x,y,z,face,mirror,slot,held,snapshot);
+		}
+		catch(RuntimeException failure){return false;}finally{m.checkingGuiAccess=false;}
 	}
 	/** Fail closed on reentrant permission checks or active machine operations. */
 	public boolean canModifyInventory(EntityPlayer player)
@@ -468,9 +487,14 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	}
 	@Override public void openInventory() {}
 	@Override public void closeInventory() {}
-	@Override public boolean isItemValidForSlot(int slot, ItemStack stack) { TileEntityMixer m=controller(); return m != null && !m.inventoryBusy() && slot >= 0 && slot < 8 && stack != null; }
-	@Override public int[] getAccessibleSlotsFromSide(int side) { TileEntityMixer m=controller(); return pos == ITEM_PORT && m != null && !m.inventoryBusy() ? SLOTS.clone() : NONE.clone(); }
-	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return pos == ITEM_PORT && isItemValidForSlot(slot, stack); }
+	@Override public boolean isItemValidForSlot(int slot, ItemStack stack) { TileEntityMixer m=controller(); return m != null && !m.inventoryBusy() && slot >= 0 && slot < 8 && stack != null && stack.getItem()!=null && stack.stackSize>0; }
+	@Override public int[] getAccessibleSlotsFromSide(int side) { TileEntityMixer m=controller(); return side>=0 && side<6 && pos == ITEM_PORT && m != null && !m.inventoryBusy() ? SLOTS.clone() : NONE.clone(); }
+	@Override public boolean canInsertItem(int slot, ItemStack stack, int side)
+	{
+		TileEntityMixer m=controller();
+		return side>=0 && side<6 && pos==ITEM_PORT && m!=null && m.worldObj!=null && !m.worldObj.isRemote
+				&& stack!=null && stack.getItem()!=null && stack.stackSize>0 && isItemValidForSlot(slot,stack) && m.hasIntactStructure();
+	}
 	/** External automation can extract any input, including container remainders. */
 	@Override public boolean canExtractItem(int slot, ItemStack stack, int side)
 	{

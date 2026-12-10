@@ -111,7 +111,7 @@ public final class MixerRecipe
 	/** Finds the first matching recipe whose result fits the shared tank after input is consumed. */
 	public static synchronized MixerRecipe findRecipeThatFits(FluidStack fluid, ItemStack[] slots, int totalFluid, int capacity)
 	{
-		if (totalFluid < 0 || capacity < 0 || totalFluid > capacity) return null;
+		if (fluid==null || fluid.getFluid()==null || fluid.amount<=0 || totalFluid < fluid.amount || capacity < 0 || totalFluid > capacity) return null;
 		for (MixerRecipe recipe : RECIPES)
 			if ((long)totalFluid - recipe.input.amount + recipe.output.amount <= capacity && recipe.plan(fluid, slots) != null)
 				return recipe;
@@ -120,7 +120,7 @@ public final class MixerRecipe
 	/** Internal processing lookup permitting containers; completion must return all remainders safely. */
 	public static synchronized MixerRecipe findRecipeWithRemaindersThatFits(FluidStack fluid, ItemStack[] slots, int totalFluid, int capacity)
 	{
-		if (totalFluid < 0 || capacity < 0 || totalFluid > capacity) return null;
+		if (fluid==null || fluid.getFluid()==null || fluid.amount<=0 || totalFluid < fluid.amount || capacity < 0 || totalFluid > capacity) return null;
 		for (MixerRecipe recipe : RECIPES)
 			if ((long)totalFluid-recipe.input.amount+recipe.output.amount<=capacity && recipe.planPreferred(fluid,slots)!=null) return recipe;
 		return null;

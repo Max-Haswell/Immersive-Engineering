@@ -33,9 +33,9 @@ public final class ContainerAutoWorkbench extends Container
 		if(button==5) return tile.toggleEnergyExport(player);
 		if(button==6) return tile.toggleAutoOutput(player);
 		if(!canInteractWith(player)) return false;
-		if(button==0) return tile.cycleRecipe(player,-1);
-		if(button==1) return tile.cycleRecipe(player,1);
-		if(button==2) return tile.selectRecipe(player,-1);
+		if(button==0) return tile.cycleRecipe(player,-1,this);
+		if(button==1) return tile.cycleRecipe(player,1,this);
+		if(button==2) return tile.selectRecipe(player,-1,this);
 		return button==3 && tile.chargeHeldItem(player);
 	}
 	private boolean canChangeInventory(EntityPlayer player)

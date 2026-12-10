@@ -34,7 +34,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private ItemStack visualItem;
 	private ItemStack[] visualExtra=new ItemStack[0];
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
-	private boolean transferringOutput, updating, selectingRecipe, redstoneInverted, checkingGuiInventory, energyExport, autoOutputDisabled;
+	private boolean transferringOutput, updating, selectingRecipe, redstoneInverted, checkingGuiInventory, checkingGuiAccess, energyExport, autoOutputDisabled;
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	/** Called only after formation has captured and checked all components. */
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
@@ -53,7 +53,9 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	{
 		if (!formed || worldObj == null || facing < 2 || facing > 5 || pos < 0 || pos >= 18
 				|| offset == null || !Arrays.equals(offset, partOffset(pos, facing, mirrored))) return null;
-		int x=xCoord-offset[0], y=yCoord-offset[1], z=zCoord-offset[2];
+		long xx=(long)xCoord-offset[0],yy=(long)yCoord-offset[1],zz=(long)zCoord-offset[2];
+		if(xx<Integer.MIN_VALUE || xx>Integer.MAX_VALUE || yy<Integer.MIN_VALUE || yy>Integer.MAX_VALUE || zz<Integer.MIN_VALUE || zz>Integer.MAX_VALUE) return null;
+		int x=(int)xx,y=(int)yy,z=(int)zz;
 		if (!worldObj.blockExists(x,y,z)) return null;
 		TileEntity te = worldObj.getTileEntity(x,y,z);
 		if (!(te instanceof TileEntityAutoWorkbench)) return null;
@@ -74,7 +76,10 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		if (controller() != this) return false;
 		for (int i=0; i<18; i++)
 		{
-			int[] d=partOffset(i,facing,mirrored); int x=xCoord+d[0], y=yCoord+d[1], z=zCoord+d[2];
+			int[] d=partOffset(i,facing,mirrored);
+			long xx=(long)xCoord+d[0],yy=(long)yCoord+d[1],zz=(long)zCoord+d[2];
+			if(xx<Integer.MIN_VALUE || xx>Integer.MAX_VALUE || yy<Integer.MIN_VALUE || yy>Integer.MAX_VALUE || zz<Integer.MIN_VALUE || zz>Integer.MAX_VALUE) return false;
+			int x=(int)xx,y=(int)yy,z=(int)zz;
 			if (!worldObj.blockExists(x,y,z) || worldObj.getBlock(x,y,z)!=getBlockType()
 					|| worldObj.getBlockMetadata(x,y,z)!=getBlockMetadata()) return false;
 			TileEntity te=worldObj.getTileEntity(x,y,z);
@@ -225,8 +230,10 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	public boolean cycleRecipe(EntityPlayer player, int direction)
 	{
-		return (direction==1 || direction==-1) && changeRecipe(player,0,direction);
+		return (direction==1 || direction==-1) && changeRecipe(player,0,direction,null);
 	}
+	public boolean cycleRecipe(EntityPlayer player,int direction,Object container)
+	{ return container!=null && player!=null && player.openContainer==container && (direction==1 || direction==-1) && changeRecipe(player,0,direction,container); }
 	/** Manual recovery into the selected hotbar item; never modifies neighbouring machines. */
 	private boolean canChargeHeldItem(EntityPlayer player)
 	{
@@ -360,23 +367,37 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		String[] names=((ItemEngineersBlueprint)blueprint.getItem()).getSubNames(); int meta=blueprint.getItemDamage();
 		return names==null || meta<0 || meta>=names.length || names[meta]==null || names[meta].isEmpty() ? null : names[meta];
 	}
-	private boolean selectionAllowed(EntityPlayer player, TileEntityAutoWorkbench m)
+	private boolean selectionStateValid(EntityPlayer player,TileEntityAutoWorkbench m,net.minecraft.world.World world,
+			int x,int y,int z,int facing,boolean mirrored,int slot,ItemStack held,ItemStack snapshot,Object container)
 	{
-		return controller()==m && !m.worldObj.isRemote && player!=null && isUseableByPlayer(player) && m.hasIntactStructure()
-				&& player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
-				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing)
-				&& controller()==m && isUseableByPlayer(player) && m.hasIntactStructure()
-				&& player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem());
+		return player!=null && player.worldObj==world && m.worldObj==world && !world.isRemote
+				&& m.xCoord==x && m.yCoord==y && m.zCoord==z && m.facing==facing && m.mirrored==mirrored
+				&& (container==null || player.openContainer==container) && player.inventory.currentItem==slot
+				&& player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot)
+				&& controller()==m && isUseableByPlayer(player) && m.hasIntactStructure();
+	}
+	private boolean selectionAllowed(EntityPlayer player,TileEntityAutoWorkbench m,net.minecraft.world.World world,
+			int x,int y,int z,int facing,boolean mirrored,int slot,ItemStack held,ItemStack snapshot,Object container)
+	{
+		return selectionStateValid(player,m,world,x,y,z,facing,mirrored,slot,held,snapshot,container)
+				&& player.canPlayerEdit(x,y,z,facing,held)
+				&& selectionStateValid(player,m,world,x,y,z,facing,mirrored,slot,held,snapshot,container)
+				&& !Protection.cantInteract(player,held,x,y,z,facing)
+				&& selectionStateValid(player,m,world,x,y,z,facing,mirrored,slot,held,snapshot,container)
+				&& player.canPlayerEdit(x,y,z,facing,held)
+				&& selectionStateValid(player,m,world,x,y,z,facing,mirrored,slot,held,snapshot,container);
 	}
 	/** Select or cycle while locking the controller before invoking permission or recipe callbacks. */
-	private boolean changeRecipe(EntityPlayer player, int requested, int direction)
+	private boolean changeRecipe(EntityPlayer player, int requested, int direction,Object container)
 	{
 		TileEntityAutoWorkbench m=controller();
-		if (m==null || !canModifyInventory() || requested < -1) return false;
+		if (m==null || player==null || !canModifyInventory() || requested < -1 || (container!=null && player.openContainer!=container)) return false;
+		final net.minecraft.world.World world=m.worldObj;final int x=m.xCoord,y=m.yCoord,z=m.zCoord,facing=m.facing,slot=player.inventory.currentItem;
+		final boolean mirrored=m.mirrored;final ItemStack held=player.getHeldItem(),snapshot=held==null?null:held.copy();
 		m.selectingRecipe=true;
 		try
 		{
-			if (!selectionAllowed(player,m)) return false;
+			if (!selectionAllowed(player,m,world,x,y,z,facing,mirrored,slot,held,snapshot,container)) return false;
 			int previous=m.selectedRecipe, next=requested;
 			ItemStack blueprint=m.inventory[0], blueprintSnapshot=blueprint==null ? null : blueprint.copy();
 			String name=null; BlueprintCraftingRecipe selected=null; ItemStack outputSnapshot=null;
@@ -393,7 +414,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 				if (next<0 || next>=count || available[next]==null || available[next].output==null) return false;
 				selected=available[next]; outputSnapshot=selected.output.copy();
 			}
-			if (!selectionAllowed(player,m) || m.selectedRecipe!=previous
+			if (!selectionAllowed(player,m,world,x,y,z,facing,mirrored,slot,held,snapshot,container) || m.selectedRecipe!=previous
 					|| !ItemStack.areItemStacksEqual(blueprintSnapshot,m.inventory[0])) return false;
 			if (selected!=null)
 			{
@@ -401,7 +422,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 				BlueprintCraftingRecipe[] now=BlueprintCraftingRecipe.findRecipes(name);
 				if (!name.equals(current) || now==null || next>=now.length || now[next]!=selected
 						|| !ItemStack.areItemStacksEqual(outputSnapshot,selected.output)
-						|| !selectionAllowed(player,m) || !ItemStack.areItemStacksEqual(blueprintSnapshot,m.inventory[0])) return false;
+						|| !selectionAllowed(player,m,world,x,y,z,facing,mirrored,slot,held,snapshot,container) || !ItemStack.areItemStacksEqual(blueprintSnapshot,m.inventory[0])) return false;
 				current=category(m.inventory[0]); now=BlueprintCraftingRecipe.findRecipes(name);
 				if (!name.equals(current) || now==null || next>=now.length || now[next]!=selected
 						|| !ItemStack.areItemStacksEqual(outputSnapshot,selected.output)
@@ -414,7 +435,9 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		finally { m.selectingRecipe=false; }
 	}
 	/** GUI selection must be made by a nearby player with interaction rights, not an arbitrary packet. */
-	public boolean selectRecipe(EntityPlayer player, int index) { return changeRecipe(player,index,0); }
+	public boolean selectRecipe(EntityPlayer player, int index) { return changeRecipe(player,index,0,null); }
+	public boolean selectRecipe(EntityPlayer player,int index,Object container)
+	{ return container!=null && player!=null && player.openContainer==container && changeRecipe(player,index,0,container); }
 	private void checkNbtLoadAllowed()
 	{
 		TileEntityAutoWorkbench m=controller();
@@ -532,13 +555,27 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 				&& player.getDistanceSq(m.xCoord+.5,m.yCoord+.5,m.zCoord+.5)<=64;
 	}
 	/** Containers must re-check protection while open, including after a region changes. */
+	private boolean guiAccessStateValid(EntityPlayer player,TileEntityAutoWorkbench m,net.minecraft.world.World world,int x,int y,int z,int face,boolean mirror,int slot,ItemStack held,ItemStack snapshot)
+	{
+		return m.worldObj==world && !world.isRemote && m.xCoord==x && m.yCoord==y && m.zCoord==z && m.facing==face && m.mirrored==mirror
+				&& player.worldObj==world && player.inventory.currentItem==slot && player.getHeldItem()==held
+				&& ItemStack.areItemStacksEqual(held,snapshot) && controller()==m && isUseableByPlayer(player) && m.hasIntactStructure();
+	}
 	public boolean canAccessContainer(EntityPlayer player)
 	{
 		TileEntityAutoWorkbench m=controller();
-		if (m==null || !isUseableByPlayer(player)) return false;
-		if (m.worldObj.isRemote) return true;
-		return m.hasIntactStructure() && player.canPlayerEdit(m.xCoord,m.yCoord,m.zCoord,m.facing,player.getHeldItem())
-				&& !Protection.cantInteract(player,player.getHeldItem(),m.xCoord,m.yCoord,m.zCoord,m.facing);
+		if(m==null || !isUseableByPlayer(player))return false;
+		if(m.worldObj.isRemote)return true;
+		if(m.checkingGuiAccess)return false;m.checkingGuiAccess=true;
+		try
+		{
+			net.minecraft.world.World world=m.worldObj;int x=m.xCoord,y=m.yCoord,z=m.zCoord,face=m.facing,slot=player.inventory.currentItem;boolean mirror=m.mirrored;
+			ItemStack held=player.getHeldItem(),snapshot=held==null?null:held.copy();
+			return guiAccessStateValid(player,m,world,x,y,z,face,mirror,slot,held,snapshot)
+					&& player.canPlayerEdit(x,y,z,face,held) && guiAccessStateValid(player,m,world,x,y,z,face,mirror,slot,held,snapshot)
+					&& !Protection.cantInteract(player,held,x,y,z,face) && guiAccessStateValid(player,m,world,x,y,z,face,mirror,slot,held,snapshot);
+		}
+		catch(RuntimeException failure){return false;}finally{m.checkingGuiAccess=false;}
 	}
 	/** Guard permission callbacks before exposing live inventory slots to a GUI. */
 	public boolean canModifyInventoryForPlayer(EntityPlayer player)
@@ -559,19 +596,24 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	@Override public boolean isItemValidForSlot(int slot, ItemStack stack)
 	{
 		TileEntityAutoWorkbench m=controller();
-		return m!=null && canModifyInventory() && stack!=null && stack.stackSize>0 && (slot==0 ? stack.getItem()==IEContent.itemBlueprint : slot>=1 && slot<=16);
+		return m!=null && canModifyInventory() && stack!=null && stack.getItem()!=null && stack.stackSize>0 && (slot==0 ? stack.getItem()==IEContent.itemBlueprint : slot>=1 && slot<=16);
 	}
 	@Override public int[] getAccessibleSlotsFromSide(int side)
 	{
-		if(controller()==null) return NONE.clone();
+		if(side<0 || side>=6 || controller()==null) return NONE.clone();
 		return pos==INPUT_PORT ? INPUTS.clone() : pos==OUTPUT_PORT ? OUTPUT.clone() : NONE.clone();
 	}
-	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return pos==INPUT_PORT && slot>=1 && slot<=16 && isItemValidForSlot(slot,stack); }
+	@Override public boolean canInsertItem(int slot, ItemStack stack, int side)
+	{
+		TileEntityAutoWorkbench m=controller();
+		return side>=0 && side<6 && pos==INPUT_PORT && slot>=1 && slot<=16 && m!=null && m.worldObj!=null && !m.worldObj.isRemote
+				&& stack!=null && stack.getItem()!=null && isItemValidForSlot(slot,stack) && m.hasIntactStructure();
+	}
 	/** Input port permits external extraction of any input, not only container remainders. */
 	@Override public boolean canExtractItem(int slot, ItemStack stack, int side)
 	{
 		TileEntityAutoWorkbench m=controller();
-		return m!=null && canModifyInventory()
+		return side>=0 && side<6 && m!=null && m.worldObj!=null && !m.worldObj.isRemote && canModifyInventory()
 				&& m.hasIntactStructure() && ((pos==INPUT_PORT && slot>=1 && slot<=16) || (pos==OUTPUT_PORT && slot==17));
 	}
 	@Override public boolean canConnectEnergy(ForgeDirection side) { return side!=null && side!=ForgeDirection.UNKNOWN && pos==ENERGY_PORT && controller()!=null; }
