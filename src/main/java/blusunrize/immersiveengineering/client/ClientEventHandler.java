@@ -213,16 +213,25 @@ public class ClientEventHandler
 	@SubscribeEvent
 	public void onPlayerTick(TickEvent.PlayerTickEvent event)
 	{
-		if(event.side.isClient() && event.phase==TickEvent.Phase.START && event.player==ClientUtils.mc().thePlayer)
+		if(event.side.isClient() && event.phase==TickEvent.Phase.START && event.player!=null
+				&& event.player==ClientUtils.mc().thePlayer && ClientUtils.mc().theWorld!=null
+				&& event.player.worldObj==ClientUtils.mc().theWorld)
 		{
+			blusunrize.immersiveengineering.common.util.update.UpdateChecker.start(Config.getBoolean("checkForUpdates"), ImmersiveEngineering.VERSION);
 			String update = blusunrize.immersiveengineering.common.util.update.UpdateChecker.availableVersion();
 			if(!updateNotified && event.player!=null && update!=null)
 			{
+				net.minecraft.util.ChatComponentText prefix = new net.minecraft.util.ChatComponentText("[Immersive Engineering]");
+				prefix.getChatStyle().setColor(EnumChatFormatting.GOLD);
+				net.minecraft.util.ChatComponentText latest = new net.minecraft.util.ChatComponentText(blusunrize.immersiveengineering.common.util.update.UpdateChecker.displayVersion(update));
+				latest.getChatStyle().setColor(EnumChatFormatting.WHITE);
+				net.minecraft.util.ChatComponentText installed = new net.minecraft.util.ChatComponentText(blusunrize.immersiveengineering.common.util.update.UpdateChecker.displayVersion(ImmersiveEngineering.VERSION));
+				installed.getChatStyle().setColor(EnumChatFormatting.WHITE);
 				net.minecraft.util.ChatComponentText link = new net.minecraft.util.ChatComponentText(blusunrize.immersiveengineering.common.util.update.UpdateChecker.RELEASES_PAGE);
-				link.getChatStyle().setChatClickEvent(new net.minecraft.event.ClickEvent(net.minecraft.event.ClickEvent.Action.OPEN_URL, blusunrize.immersiveengineering.common.util.update.UpdateChecker.RELEASES_PAGE));
-				event.player.addChatMessage(new net.minecraft.util.ChatComponentTranslation("ie.chat.info.updateAvailable",
-						blusunrize.immersiveengineering.common.util.update.UpdateChecker.displayVersion(update),
-						blusunrize.immersiveengineering.common.util.update.UpdateChecker.displayVersion(ImmersiveEngineering.VERSION), link));
+				link.getChatStyle().setColor(EnumChatFormatting.AQUA).setUnderlined(true).setChatClickEvent(new net.minecraft.event.ClickEvent(net.minecraft.event.ClickEvent.Action.OPEN_URL, blusunrize.immersiveengineering.common.util.update.UpdateChecker.RELEASES_PAGE));
+				net.minecraft.util.ChatComponentTranslation message = new net.minecraft.util.ChatComponentTranslation("ie.chat.info.updateAvailable", prefix, latest, installed, link);
+				message.getChatStyle().setColor(EnumChatFormatting.YELLOW);
+				event.player.addChatMessage(message);
 				updateNotified=true;
 			}
 			boolean pressed = ClientProxy.SHIELD_MAGNET_KEY.isPressed();

@@ -7,6 +7,7 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
 import blusunrize.immersiveengineering.common.util.IELogger;
@@ -25,6 +26,15 @@ public final class UpdateChecker
     {
         ReleaseVersion parsed=ReleaseVersion.parse(version);
         return parsed==null ? version : "v"+parsed.toString();
+    }
+    /** The server does not have the client's language resources; use its JVM locale. */
+    public static String updateMessage(String newest,String current,Locale locale)
+    {
+        boolean russian=locale!=null && ("ru".equalsIgnoreCase(locale.getLanguage())
+                || locale.getLanguage().toLowerCase(Locale.ROOT).startsWith("ru_"));
+        String prefix="[Immersive Engineering] ";
+        if(russian) return prefix+"Доступно новая версия "+displayVersion(newest)+" (у вас "+displayVersion(current)+"). Скачать: "+RELEASES_PAGE;
+        return prefix+"A new version is available "+displayVersion(newest)+" (installed "+displayVersion(current)+"). Download: "+RELEASES_PAGE;
     }
     public static synchronized void start(boolean enabled,final String current)
     {
@@ -45,7 +55,7 @@ public final class UpdateChecker
             if(newest!=null)
             {
                 availableVersion=newest;
-                IELogger.info("Immersive Engineering update available: "+newest+" (installed "+current+"). "+RELEASES_PAGE);
+                IELogger.info(updateMessage(newest,current,Locale.getDefault()));
             }
             else IELogger.info("Immersive Engineering update check: no newer compatible release found.");
         }

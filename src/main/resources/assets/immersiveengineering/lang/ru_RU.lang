@@ -1149,4 +1149,4 @@ desc.ImmersiveEngineering.autoWorkbench.energyExportOff=Выдача RF выкл
 
 desc.ImmersiveEngineering.clocheOutputOn=Автоматическая выгрузка урожая включена
 desc.ImmersiveEngineering.clocheOutputOff=Автоматическая выгрузка урожая выключена
-ie.chat.info.updateAvailable=[Immersive Engineering] Доступно обновление Immersive Engineering: %s (у вас %s). Скачать: %s
+ie.chat.info.updateAvailable=%s Доступно новая версия %s (у вас %s). Скачать: %s

@@ -78,7 +78,6 @@ public class ImmersiveEngineering
 	{
 		IELogger.debug = VERSION.startsWith("${");
 		Config.init(event);
-		UpdateChecker.start(Config.getBoolean("checkForUpdates"), VERSION);
 		IEContent.preInit();
 
 		WireType.cableLossRatio=Config.getDoubleArray("cableLossRatio");
@@ -175,6 +174,9 @@ public class ImmersiveEngineering
 		}
 		if(Config.getBoolean("arcfurnace_recycle"))
 			ArcRecyclingThreadHandler.doRecipeProfiling();
+		// Physical side is important: an integrated server shares the client's checker.
+		if(FMLCommonHandler.instance().getSide()==Side.SERVER)
+			UpdateChecker.start(Config.getBoolean("checkForUpdates"), VERSION);
 	}
 
 	public static CreativeTabs creativeTab = new CreativeTabs(MODID)

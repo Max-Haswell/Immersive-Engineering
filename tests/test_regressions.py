@@ -168,20 +168,34 @@ class RegressionChecks(unittest.TestCase):
         mod=(root / 'ImmersiveEngineering.java').read_text()
         client=(root / 'client/ClientEventHandler.java').read_text()
         self.assertIn('"Check for Updates", true', config)
-        self.assertIn('UpdateChecker.start(Config.getBoolean("checkForUpdates"), VERSION)', mod)
+        preinit=mod.split('public void preInit(',1)[1].split('public void init(',1)[0]
+        started=mod.split('public void serverStarted(',1)[1].split('public static CreativeTabs',1)[0]
+        self.assertNotIn('UpdateChecker.start', preinit)
+        self.assertIn('FMLCommonHandler.instance().getSide()==Side.SERVER', started)
+        self.assertIn('UpdateChecker.start(Config.getBoolean("checkForUpdates"), VERSION)', started)
+        player_tick=client.split('public void onPlayerTick(',1)[1].split('boolean pressed =',1)[0]
+        self.assertIn('event.player!=null', player_tick)
+        self.assertIn('event.player==ClientUtils.mc().thePlayer', player_tick)
+        self.assertIn('event.player.worldObj==ClientUtils.mc().theWorld', player_tick)
+        self.assertIn('UpdateChecker.start(Config.getBoolean("checkForUpdates"), ImmersiveEngineering.VERSION)', player_tick)
         self.assertIn('event.player.addChatMessage', client)
         self.assertIn('updateNotified=true', client)
         self.assertIn('UpdateChecker.displayVersion(update)', client)
         self.assertIn('UpdateChecker.displayVersion(ImmersiveEngineering.VERSION)', client)
         self.assertIn('ClickEvent.Action.OPEN_URL', client)
+        for color in ('GOLD','YELLOW','WHITE','AQUA'):
+            self.assertIn('EnumChatFormatting.'+color, player_tick)
+        self.assertIn('setUnderlined(true)', player_tick)
         for language in ('ru_RU', 'en_US'):
             lines=(ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + language + '.lang')).read_text().splitlines()
             templates=[line.split('=',1)[1] for line in lines if line.startswith('ie.chat.info.updateAvailable=')]
             self.assertEqual(len(templates), 1)
-            message=templates[0] % ('v0.8.146', 'v0.8.143', 'https://github.com/Max-Haswell/Immersive-Engineering/releases')
+            message=templates[0] % ('[Immersive Engineering]', 'v0.8.146', 'v0.8.143', 'https://github.com/Max-Haswell/Immersive-Engineering/releases')
             self.assertTrue(message.startswith('[Immersive Engineering]'))
             self.assertIn('v0.8.146', message)
             self.assertIn('v0.8.143', message)
+            if language=='ru_RU':
+                self.assertEqual(message, '[Immersive Engineering] Доступно новая версия v0.8.146 (у вас v0.8.143). Скачать: https://github.com/Max-Haswell/Immersive-Engineering/releases')
             self.assertIn('https://github.com/Max-Haswell/Immersive-Engineering/releases', message)
         manual=(root / 'client/IEManualInstance.java').read_text()
         proxy=(root / 'client/ClientProxy.java').read_text()
