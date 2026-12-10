@@ -35,6 +35,9 @@ public class GunTurretBlockTest {
   check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.toggles==1);
   w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.toggles==1);w.isRemote=false;
   p.held=new ItemStack(blusunrize.immersiveengineering.common.IEContent.itemBullet,1,3);check(b.onBlockActivated(w,10,20,30,p,1,0,0,0));p.held=new ItemStack(blusunrize.immersiveengineering.common.IEContent.itemBullet,1,4);check(b.onBlockActivated(w,10,20,30,p,1,0,0,0));p.held=new ItemStack(blusunrize.immersiveengineering.common.IEContent.itemBullet,1,7);check(b.onBlockActivated(w,10,20,30,p,1,0,0,0));p.held=new ItemStack(blusunrize.immersiveengineering.common.IEContent.itemBullet,1,9);check(b.onBlockActivated(w,10,20,30,p,1,0,0,0));p.held=new ItemStack(net.minecraft.init.Items.redstone);
+  for(int meta:new int[]{2,3,4,6,7,8,9}){int before=t.exchanges;p.held=new ItemStack(blusunrize.immersiveengineering.common.IEContent.itemBullet,1,meta);check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.exchanges==before+1);}
+  int exchanges=t.exchanges;p.held=new ItemStack(blusunrize.immersiveengineering.common.IEContent.itemBullet,1,5);check(!b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.exchanges==exchanges);
+  p.held=new ItemStack(net.minecraft.init.Items.redstone);
   p.sneaking=false;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.inversions==1);
   w.isRemote=true;check(b.onBlockActivated(w,10,20,30,p,1,0,0,0) && t.inversions==1);w.isRemote=false;
 

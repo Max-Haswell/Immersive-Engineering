@@ -31,7 +31,7 @@ public class TeslaCoilCombatTest {
   Protection.deny=true;c.updateEntity();check(mob.attacks==0);Protection.deny=false;
   w.powered=false;c.updateEntity();check(mob.attacks==0);w.powered=true;
   w.loaded=false;c.updateEntity();check(mob.attacks==0);w.loaded=true;
-  mob.posX=26;c.updateEntity();check(mob.attacks==0);mob.posX=17;
+  mob.posX=26;c.updateEntity();check(mob.attacks==0);mob.posX=22.6;c.updateEntity();check(mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);mob.posX=17;
   Protection.hook=new Runnable(){public void run(){mob.posX=30;}};c.updateEntity();Protection.hook=null;check(mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);mob.posX=17;
   final int[] checks={0};Protection.interactHook=new Runnable(){public void run(){if(++checks[0]==2)w.loaded=false;}};
   c.updateEntity();check(checks[0]==2 && mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);
@@ -48,6 +48,7 @@ public class TeslaCoilCombatTest {
   clientCoil.readCustomNBT(invalid,true);check(clientCoil.getClientArcSequence()!=99 && clientCoil.getClientArcTicks()==5);
   for(int i=0;i<5;i++)clientCoil.updateEntity();check(clientCoil.getClientArcTicks()==0);
   addEnergy(c,256);check(c.toggleLowPower(actor));
+  mob.posX=20;c.updateEntity();check(mob.attacks==1 && c.getEnergyStored(ForgeDirection.UP)==256);
   mob.posX=23;c.updateEntity();check(mob.attacks==1 && c.getEnergyStored(ForgeDirection.UP)==256);
   mob.posX=17;c.updateEntity();check(mob.attacks==2 && c.getEnergyStored(ForgeDirection.UP)==0);
   NBTTagCompound saved=new NBTTagCompound();c.writeCustomNBT(saved,false);
@@ -55,5 +56,17 @@ public class TeslaCoilCombatTest {
   check(!restored.isHostileMode() && restored.isLowPower());
   addEnergy(restored,256);restored.updateEntity();check(mob.attacks==2);
   restored.xCoord=Integer.MAX_VALUE;w.tile=restored;check(restored.toggleHostileMode(actor));restored.updateEntity();check(mob.attacks==2);
+  // After an initial window of non-hostile entities, the next scan reaches later mobs.
+  World crowded=new World();TileEntityTeslaCoil fair=new TileEntityTeslaCoil();fair.worldObj=crowded;fair.xCoord=16;fair.yCoord=64;fair.zCoord=16;crowded.tile=fair;
+  EntityPlayer fairOwner=new EntityPlayer();fairOwner.worldObj=crowded;fair.setOwner(fairOwner);check(fair.toggleHostileMode(fairOwner));
+  for(int i=0;i<64;i++){EntityLivingBase neutral=new EntityLivingBase();neutral.worldObj=crowded;neutral.posX=17;neutral.posY=64;neutral.posZ=16;crowded.entities.add(neutral);}
+  Mob late=new Mob();late.coil=fair;late.actor=fairOwner;late.worldObj=crowded;late.posX=17;late.posY=64;late.posZ=16;crowded.entities.add(late);
+  addEnergy(fair,512);fair.updateEntity();check(late.attacks==0);fair.updateEntity();check(late.attacks==1);
+  // The damaging inner field is smaller than the tube field, including its boundary.
+  World bounded=new World();TileEntityTeslaCoil other=new TileEntityTeslaCoil();other.worldObj=bounded;other.xCoord=16;other.yCoord=64;other.zCoord=16;bounded.tile=other;
+  EntityPlayer user=new EntityPlayer();user.worldObj=bounded;other.setOwner(user);check(other.toggleHostileMode(user));
+  Mob edge=new Mob();edge.coil=other;edge.actor=user;edge.worldObj=bounded;edge.posX=22.5;edge.posY=64.5;edge.posZ=16.5;bounded.entities.add(edge);
+  addEnergy(other,512);other.updateEntity();check(edge.attacks==1 && other.getEnergyStored(ForgeDirection.UP)==0);
+  check(other.toggleLowPower(user));edge.posX=19.5;addEnergy(other,256);other.updateEntity();check(edge.attacks==2 && other.getEnergyStored(ForgeDirection.UP)==0);
  }
 }

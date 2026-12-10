@@ -74,6 +74,26 @@ public class AutoWorkbenchTileTest {
         rloadWorld.powered=true;rload.updateEntity();check(rload.getProgress()==3);
         NBTTagCompound rdesc=new NBTTagCompound();rload.writeCustomNBT(rdesc,true);World rcw=new World();rcw.isRemote=true;TileEntityAutoWorkbench rc=create(rcw,2,false)[13];rc.readCustomNBT(rdesc,true);check(rc.isRedstoneInverted());
         rsave.removeTag("workbenchRedstoneInverted");rload.readCustomNBT(rsave,false);check(!rload.isRedstoneInverted()); }
+        { // Output mode checks GUI/port permissions, survives reload, and does not stop crafting.
+        final World ow=new World();final TileEntityAutoWorkbench[] parts=create(ow,2,false);final TileEntityAutoWorkbench machine=parts[13];final EntityPlayer user=new EntityPlayer();user.worldObj=ow;user.openContainer=new Object();machine.setOwner(user);
+        int[] out=TileEntityAutoWorkbench.partOffset(14,2,false);int px=10+out[0],py=50+out[1],pz=10+out[2];Target target=new Target();ow.put(px+out[0],py,pz+out[2],target);
+        machine.setInventorySlotContents(17,new ItemStack(product,3));check(machine.isAutoOutputEnabled());
+        Protection.deniedPosition=World.key(px,py,pz);check(!machine.toggleAutoOutput(user));Protection.deniedPosition=null;
+        final Object screen=user.openContainer;Protection.hook=new Runnable(){public void run(){user.openContainer=null;}};
+        check(!machine.toggleAutoOutput(user) && machine.isAutoOutputEnabled());Protection.hook=null;user.openContainer=screen;
+        final int[] calls={0};Protection.hook=new Runnable(){public void run(){if(++calls[0]==2)Protection.deny=true;}};
+        check(!machine.toggleAutoOutput(user) && machine.isAutoOutputEnabled());Protection.hook=null;Protection.deny=false;
+        user.inventory.items[0]=new ItemStack(ingredient,1);Protection.hook=new Runnable(){public void run(){user.inventory.items[0]=new ItemStack(product,1);}};
+        check(!machine.toggleAutoOutput(user) && machine.isAutoOutputEnabled());Protection.hook=null;user.inventory.items[0]=null;
+        final boolean[] nested={false};Protection.hook=new Runnable(){public void run(){nested[0]|=machine.toggleAutoOutput(user);}};
+        check(machine.toggleAutoOutput(user) && !nested[0] && !machine.isAutoOutputEnabled());Protection.hook=null;
+        machine.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));machine.setInventorySlotContents(1,new ItemStack(ingredient,2));
+        check(machine.selectRecipe(user,0) && parts[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+        machine.updateEntity();check(target.value==null && machine.getStackInSlot(17).stackSize==3 && machine.getProgress()==1);
+        NBTTagCompound saved=new NBTTagCompound();machine.writeCustomNBT(saved,false);World loadWorld=new World();TileEntityAutoWorkbench loaded=create(loadWorld,2,false)[13];loaded.readCustomNBT(saved,false);check(!loaded.isAutoOutputEnabled());
+        saved.removeTag("workbenchAutoOutputDisabled");loaded.readCustomNBT(saved,false);check(loaded.isAutoOutputEnabled());
+        check(machine.toggleAutoOutput(user));machine.updateEntity();check(target.value!=null && target.value.stackSize==3 && machine.getStackInSlot(17)==null);
+        }
         { // RF export requires permissions, pauses work and resets after load.
         final World ew=new World();final TileEntityAutoWorkbench[] ep=create(ew,2,false);final TileEntityAutoWorkbench em=ep[13];final EntityPlayer eu=new EntityPlayer();eu.worldObj=ew;
         em.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));em.setInventorySlotContents(1,new ItemStack(ingredient,2));

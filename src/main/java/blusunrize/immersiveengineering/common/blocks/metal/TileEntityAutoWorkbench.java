@@ -34,7 +34,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private ItemStack visualItem;
 	private ItemStack[] visualExtra=new ItemStack[0];
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
-	private boolean transferringOutput, updating, selectingRecipe, redstoneInverted, checkingGuiInventory, energyExport;
+	private boolean transferringOutput, updating, selectingRecipe, redstoneInverted, checkingGuiInventory, energyExport, autoOutputDisabled;
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	/** Called only after formation has captured and checked all components. */
 	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
@@ -153,7 +153,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	/** Push one bounded stack towards the outside of the output port; never spawn leftovers. */
 	private void pushOutput()
 	{
-		if(transferringOutput || process.isTicking() || !owner.hasOwner() || inventory[17]==null) return;
+		if(transferringOutput || autoOutputDisabled || process.isTicking() || !owner.hasOwner() || inventory[17]==null) return;
 		int[] port=partOffset(OUTPUT_PORT,facing,mirrored);
 		final int px=xCoord+port[0], py=yCoord+port[1], pz=zCoord+port[2];
 		int direction=port[0]>0 ? 5 : port[0]<0 ? 4 : port[2]>0 ? 3 : 2;
@@ -273,6 +273,45 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 					|| m.worldObj!=world || m.xCoord!=mx || m.yCoord!=my || m.zCoord!=mz
 					|| m.facing!=facing || m.mirrored!=mirrored || m.energyExport!=previous) return false;
 			m.energyExport=!previous; m.markDirty(); return true;
+		}
+		catch(RuntimeException failure) { return false; }
+		finally { m.selectingRecipe=false; }
+	}
+
+	/** Old saves enable output by default; stopping it does not stop crafting or manual extraction. */
+	public boolean isAutoOutputEnabled() { TileEntityAutoWorkbench m=controller(); return m!=null && !m.autoOutputDisabled; }
+	public void setClientAutoOutputEnabled(boolean value)
+	{ TileEntityAutoWorkbench m=controller(); if(m!=null && m.worldObj.isRemote && m.canModifyInventory()) m.autoOutputDisabled=!value; }
+	private boolean outputControlValid(TileEntityAutoWorkbench m,EntityPlayer player,net.minecraft.world.World world,
+			Object container,ItemStack held,ItemStack snapshot,int slot,int x,int y,int z,int direction,boolean mirror,boolean previous)
+	{
+		return m.worldObj==world && !world.isRemote && player.worldObj==world && player.openContainer==container
+				&& player.inventory.currentItem==slot && player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot)
+				&& m.xCoord==x && m.yCoord==y && m.zCoord==z && m.facing==direction && m.mirrored==mirror
+				&& m.autoOutputDisabled==previous && controller()==m && isUseableByPlayer(player) && m.hasIntactStructure();
+	}
+	/** Require the open GUI and interaction rights at the controller and output port. */
+	public boolean toggleAutoOutput(EntityPlayer player)
+	{
+		final TileEntityAutoWorkbench m=controller();
+		if(m==null || m.worldObj==null || m.worldObj.isRemote || player==null || player.openContainer==null || player.inventory.currentItem<0 || player.inventory.currentItem>=9 || !canModifyInventory()) return false;
+		final net.minecraft.world.World world=m.worldObj; final int x=m.xCoord,y=m.yCoord,z=m.zCoord, direction=m.facing,slot=player.inventory.currentItem;
+		final boolean mirror=m.mirrored, previous=m.autoOutputDisabled; final Object container=player.openContainer;
+		final ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
+		int[] port=partOffset(OUTPUT_PORT,direction,mirror); int px=x+port[0],py=y+port[1],pz=z+port[2];
+		m.selectingRecipe=true;
+		try
+		{
+			if(!outputControlValid(m,player,world,container,held,snapshot,slot,x,y,z,direction,mirror,previous)
+					|| !player.canPlayerEdit(x,y,z,direction,held)
+					|| !outputControlValid(m,player,world,container,held,snapshot,slot,x,y,z,direction,mirror,previous)
+					|| !player.canPlayerEdit(px,py,pz,direction,held)
+					|| !outputControlValid(m,player,world,container,held,snapshot,slot,x,y,z,direction,mirror,previous)
+					|| Protection.cantInteract(player,held,x,y,z,direction)
+					|| !outputControlValid(m,player,world,container,held,snapshot,slot,x,y,z,direction,mirror,previous)
+					|| Protection.cantInteract(player,held,px,py,pz,direction)
+					|| !outputControlValid(m,player,world,container,held,snapshot,slot,x,y,z,direction,mirror,previous)) return false;
+			m.autoOutputDisabled=!previous; m.markDirty(); return true;
 		}
 		catch(RuntimeException failure) { return false; }
 		finally { m.selectingRecipe=false; }
@@ -418,6 +457,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		}
 		else { visual.receive(false,0); visualItem=null; visualExtra=new ItemStack[0]; }
 		redstoneInverted=nbt.getBoolean("workbenchRedstoneInverted");
+		autoOutputDisabled=nbt.getBoolean("workbenchAutoOutputDisabled");
 		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
 		if (selectedRecipe < -1 || selectedRecipe >= 32766) selectedRecipe=-1;
 		energy.readFromNBT(nbt); energy.setEnergyStored(energy.getEnergyStored());
@@ -431,7 +471,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt, boolean descPacket)
 	{
-		super.writeCustomNBT(nbt,descPacket); nbt.setBoolean("workbenchRedstoneInverted",redstoneInverted); nbt.setInteger("facing",facing); nbt.setInteger("selectedRecipe",selectedRecipe);
+		super.writeCustomNBT(nbt,descPacket); nbt.setBoolean("workbenchRedstoneInverted",redstoneInverted); nbt.setBoolean("workbenchAutoOutputDisabled",autoOutputDisabled); nbt.setInteger("facing",facing); nbt.setInteger("selectedRecipe",selectedRecipe);
 		if (descPacket)
 		{
 			nbt.setBoolean("workbenchVisualActive",visual.isActive()); nbt.setInteger("workbenchVisualProgress",visual.getProgress());

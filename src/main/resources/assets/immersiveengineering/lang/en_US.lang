@@ -1150,3 +1150,5 @@ desc.ImmersiveEngineering.autoWorkbench.energyExportOff=RF export disabled; clic
 desc.ImmersiveEngineering.clocheOutputOn=Automatic harvest output enabled
 desc.ImmersiveEngineering.clocheOutputOff=Automatic harvest output disabled
 ie.chat.info.updateAvailable=%s A new version is available %s (installed %s). Download: %s
+desc.ImmersiveEngineering.autoWorkbench.outputOn=Automatic output enabled
+desc.ImmersiveEngineering.autoWorkbench.outputOff=Automatic output disabled

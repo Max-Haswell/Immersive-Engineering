@@ -2,7 +2,8 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 import net.minecraft.item.ItemStack;
 import net.minecraft.entity.player.EntityPlayer;
 public class TileEntityAutoWorkbench {
- public boolean allowed=true,modify=true,inverted,export;
+ public boolean allowed=true,modify=true,inverted,export,output=true;
+ public boolean isAutoOutputEnabled(){return output;} public void setClientAutoOutputEnabled(boolean b){output=b;} public boolean toggleAutoOutput(EntityPlayer p){if(!allowed || !modify || p==null)return false;output=!output;return true;}
  public boolean isEnergyExport(){return export;} public void setClientEnergyExport(boolean v){export=v;} public boolean toggleEnergyExport(EntityPlayer p){if(!allowed || !modify || p==null)return false;export=!export;return true;}
  public boolean isRedstoneInverted(){return inverted;} public void setClientRedstoneInverted(boolean v){inverted=v;} public boolean toggleRedstoneInverted(EntityPlayer p){if(!allowed || !modify || p==null)return false;inverted=!inverted;return true;}
  public boolean canAccessContainer(EntityPlayer p){return p!=null && allowed;}

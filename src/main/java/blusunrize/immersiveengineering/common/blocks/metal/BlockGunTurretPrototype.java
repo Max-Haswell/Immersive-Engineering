@@ -1,7 +1,6 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
 import blusunrize.immersiveengineering.ImmersiveEngineering;
-import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.util.Utils;
 import blusunrize.immersiveengineering.common.util.Lib;
 import com.gamerforea.immersiveengineering.Protection;
@@ -83,7 +82,7 @@ public final class BlockGunTurretPrototype extends BlockContainer
             return true;
         }
         boolean redstone=held!=null && held.getItem()==Items.redstone;
-        boolean ammo=held!=null && held.getItem()==IEContent.itemBullet && (held.getItemDamage()==2 || held.getItemDamage()==3 || held.getItemDamage()==4 || held.getItemDamage()==7 || held.getItemDamage()==8 || held.getItemDamage()==9);
+        boolean ammo=TileEntityGunTurretPrototype.isSupportedAmmo(held);
         boolean rf=held!=null && held.getItem() instanceof cofh.api.energy.IEnergyContainerItem;
         if(!hammer && !redstone && !ammo && !rf && held!=null)return false;
         TileEntity tile=world.getTileEntity(x,y,z);if(!(tile instanceof TileEntityGunTurretPrototype))return false;

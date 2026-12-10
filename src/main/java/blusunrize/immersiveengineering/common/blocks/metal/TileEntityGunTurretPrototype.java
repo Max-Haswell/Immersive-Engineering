@@ -40,7 +40,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public static final int MAX_TARGET_NAMES=16, MAX_TARGET_NAME_LENGTH=32;
     private EntityLivingBase chargingTarget;
     private ItemStack chargingAmmo,chargingCasings;
-    private int chargeTicks,cooldownTicks,aimX,aimY,aimZ,chargingCost,chargingRange;
+    private int chargeTicks,cooldownTicks,aimX,aimY,aimZ,chargingCost,chargingRange,scanCursor;
     private static int shotCost(){return Math.max(1,Math.min(16000,Config.getInt("gun_turret_shot_rf")));}
     private static int idleCost(){return Math.max(0,Math.min(256,Config.getInt("gun_turret_idle_rf")));}
     private static float projectileDamage(int ammunition,boolean fragment)
@@ -479,10 +479,14 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                         xCoord+.5+r,yCoord+.5+r,zCoord+.5+r);
                 List<?> candidates=worldObj.getEntitiesWithinAABB(EntityLivingBase.class,box);
                 if(candidates==null)return;
-                EntityLivingBase best=null;double bestDistance=Double.POSITIVE_INFINITY;int scanned=0;
-                for(Object candidate:candidates)
+                EntityLivingBase best=null;double bestDistance=Double.POSITIVE_INFINITY;
+                int count=candidates.size(), scanned=Math.min(count,64);
+                int start=count==0 ? 0 : scanCursor%count;
+                // Rotate the bounded window so a stable list cannot starve later entities forever.
+                scanCursor=count==0 ? 0 : (int)(((long)start+scanned)%count);
+                for(int i=0;i<scanned;i++)
                 {
-                    if(++scanned>64)break;
+                    Object candidate=candidates.get((int)(((long)start+i)%count));
                     if(!(candidate instanceof EntityLivingBase))continue;
                     EntityLivingBase living=(EntityLivingBase)candidate;
                     if(!validTarget(living))continue;
@@ -544,7 +548,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();targetIds.clear();
             int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
             for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name)){targetNames.add(name);targetIds.add(name.length()>1 && name.charAt(0)=='@' && nbt.getBoolean("gunTargetId"+i));}}
-            enabled=false;export=false;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;chargingCost=0;chargingRange=0;cooldownTicks=0;aimActive=false;clientAimActive=false;}
+            enabled=false;export=false;scanCursor=0;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;chargingCost=0;chargingRange=0;cooldownTicks=0;aimActive=false;clientAimActive=false;}
         else if(worldObj!=null && worldObj.isRemote)
         {
             int ax=nbt.getInteger("gunAimX"),ay=nbt.getInteger("gunAimY"),az=nbt.getInteger("gunAimZ");
@@ -590,8 +594,10 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public boolean isUseableByPlayer(EntityPlayer player){return canManage(player);}
     @Override public void openInventory(){}
     @Override public void closeInventory(){}
-    @Override public boolean isItemValidForSlot(int slot,ItemStack stack){return slot==0 && stack!=null && stack.stackSize>0 && stack.getItem()==IEContent.itemBullet && (stack.getItemDamage()==2 || stack.getItemDamage()==3 || stack.getItemDamage()==4 || stack.getItemDamage()==6 || stack.getItemDamage()==7 || stack.getItemDamage()==8 || stack.getItemDamage()==9) && !stack.hasTagCompound();}
-    @Override public int[] getAccessibleSlotsFromSide(int side){return firing?NONE.clone():side==0?OUTPUT.clone():INPUT.clone();}
+    /** One shared policy for manual loading, GUI and automation. */
+    public static boolean isSupportedAmmo(ItemStack stack){return stack!=null && stack.stackSize>0 && stack.getItem()!=null && stack.getItem()==IEContent.itemBullet && (stack.getItemDamage()==2 || stack.getItemDamage()==3 || stack.getItemDamage()==4 || stack.getItemDamage()==6 || stack.getItemDamage()==7 || stack.getItemDamage()==8 || stack.getItemDamage()==9) && !stack.hasTagCompound();}
+    @Override public boolean isItemValidForSlot(int slot,ItemStack stack){return slot==0 && isSupportedAmmo(stack);}
+    @Override public int[] getAccessibleSlotsFromSide(int side){return firing || side<0 || side>5?NONE.clone():side==0?OUTPUT.clone():INPUT.clone();}
     @Override public boolean canInsertItem(int slot,ItemStack stack,int side){return !firing && side>0 && side<6 && isItemValidForSlot(slot,stack);}
     @Override public boolean canExtractItem(int slot,ItemStack stack,int side){return !firing && side==0 && (slot==1 || (slot==0 && !enabled));}
     @Override public boolean canConnectEnergy(ForgeDirection side){return side!=null && side!=ForgeDirection.UNKNOWN;}

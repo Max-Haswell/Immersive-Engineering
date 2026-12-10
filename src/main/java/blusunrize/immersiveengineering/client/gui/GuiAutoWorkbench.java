@@ -17,7 +17,7 @@ import org.lwjgl.opengl.GL11;
 public final class GuiAutoWorkbench extends GuiContainer
 {
 	private final TileEntityAutoWorkbench tile;
-	private GuiButton redstoneMode, energyMode;
+	private GuiButton redstoneMode, energyMode, outputMode;
 	public GuiAutoWorkbench(InventoryPlayer inventory, TileEntityAutoWorkbench tile)
 	{
 		super(new ContainerAutoWorkbench(inventory,tile)); this.tile=tile; ySize=184;
@@ -30,11 +30,12 @@ public final class GuiAutoWorkbench extends GuiContainer
 		buttonList.add(new GuiButton(2,guiLeft+123,guiTop+8,20,18,"X"));
 		buttonList.add(new GuiButton(3,guiLeft+124,guiTop+48,26,18,"+RF"));
 		energyMode=new GuiButton(5,guiLeft+96,guiTop+48,26,18,"RF-"); buttonList.add(energyMode);
+		outputMode=new GuiButton(6,guiLeft+151,guiTop+48,22,18,"O+"); buttonList.add(outputMode);
 		redstoneMode=new GuiButton(4,guiLeft+124,guiTop+69,24,18,"RS"); buttonList.add(redstoneMode);
 	}
 	@Override protected void actionPerformed(GuiButton button)
 	{
-		if(button.id>=0 && button.id<=5) mc.playerController.sendEnchantPacket(inventorySlots.windowId,button.id);
+		if(button.id>=0 && button.id<=6) mc.playerController.sendEnchantPacket(inventorySlots.windowId,button.id);
 	}
 	@Override protected void drawGuiContainerBackgroundLayer(float partial,int mx,int my)
 	{
@@ -50,6 +51,7 @@ public final class GuiAutoWorkbench extends GuiContainer
 	}
 	@Override public void drawScreen(int x,int y,float partial)
 	{
+		if(outputMode!=null) outputMode.displayString=tile.isAutoOutputEnabled() ? "O+" : "O-";
 		if(energyMode!=null) energyMode.displayString=tile.isEnergyExport() ? "RF+" : "RF-";
 		if(redstoneMode!=null) redstoneMode.displayString=tile.isRedstoneInverted() ? "RS+" : "RS-";
 		super.drawScreen(x,y,partial); ArrayList<String> tooltip=new ArrayList<String>();
@@ -58,6 +60,8 @@ public final class GuiAutoWorkbench extends GuiContainer
 		if(x>=guiLeft+80 && x<guiLeft+87 && y>=guiTop+36 && y<guiTop+82) tooltip.add(tile.getStoredEnergy()+" / 32000 RF");
 		if(x>=guiLeft+96 && x<guiLeft+122 && y>=guiTop+48 && y<guiTop+66)
 			tooltip.add(StatCollector.translateToLocal(tile.isEnergyExport() ? "desc.ImmersiveEngineering.autoWorkbench.energyExportOn" : "desc.ImmersiveEngineering.autoWorkbench.energyExportOff"));
+		if(x>=guiLeft+151 && x<guiLeft+173 && y>=guiTop+48 && y<guiTop+66)
+			tooltip.add(StatCollector.translateToLocal(tile.isAutoOutputEnabled() ? "desc.ImmersiveEngineering.autoWorkbench.outputOn" : "desc.ImmersiveEngineering.autoWorkbench.outputOff"));
 		if(x>=guiLeft+124 && x<guiLeft+150 && y>=guiTop+48 && y<guiTop+66)
 			tooltip.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.autoWorkbench.charge"));
 		if(x>=guiLeft+101 && x<guiLeft+165 && y>=guiTop+8 && y<guiTop+26)

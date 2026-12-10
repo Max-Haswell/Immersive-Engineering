@@ -47,6 +47,12 @@ public class GunTurretCycleTest {
   Setup noAmmo=new Setup();noAmmo.first();noAmmo.gun.setInventorySlotContents(0,null);noAmmo.tick();check(noAmmo.target.attacks==0 && noAmmo.gun.getGuiEnergy()==256 && noAmmo.gun.getGuiCharge()==0);
   Setup full=new Setup();full.first();full.gun.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,64,0));full.tick();full.unchanged();
   Setup replacement=new Setup();replacement.first();replacement.w.tile=new TileEntityGunTurretPrototype();replacement.tick();replacement.unchanged();
+  // Bounded scan rotates past an initial page of non-hostile entities.
+  Setup crowded=new Setup();crowded.w.entities.clear();
+  for(int i=0;i<64;i++){EntityLivingBase neutral=new EntityLivingBase();neutral.worldObj=crowded.w;neutral.posX=0;neutral.posZ=10;crowded.w.entities.add(neutral);}
+  crowded.w.entities.add(crowded.target);crowded.tick();check(crowded.gun.getGuiCharge()==0);
+  crowded.w.time=20;crowded.tick();check(crowded.gun.getGuiCharge()==1);
+  for(int i=0;i<4;i++)crowded.tick();crowded.w.tickShots();check(crowded.target.attacks==1);
   Setup saved=new Setup();saved.first();NBTTagCompound save=new NBTTagCompound();saved.gun.writeCustomNBT(save,false);TileEntityGunTurretPrototype restored=new TileEntityGunTurretPrototype();restored.worldObj=saved.w;saved.w.tile=restored;restored.readCustomNBT(save,false);check(!restored.isEnabled() && restored.getGuiCharge()==0 && restored.getGuiCooldown()==0);NBTTagCompound restoredDesc=new NBTTagCompound();restored.writeCustomNBT(restoredDesc,true);check(!restoredDesc.getBoolean("gunAimActive"));
  }
 }

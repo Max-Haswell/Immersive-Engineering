@@ -39,6 +39,10 @@ public class GunTurretPrototypeTest {
   EntityLivingBase passive=new EntityLivingBase();passive.worldObj=world;passive.posX=1;passive.posZ=5;
   HostilePlayer victim=new HostilePlayer();victim.worldObj=world;victim.posX=2;victim.posZ=5;
   world.entities.add(passive);world.entities.add(victim);world.entities.add(hostile);
+  for(int meta:new int[]{2,3,4,6,7,8,9})check(TileEntityGunTurretPrototype.isSupportedAmmo(new ItemStack(IEContent.itemBullet,1,meta)));
+  for(int meta:new int[]{0,1,5,10,11})check(!TileEntityGunTurretPrototype.isSupportedAmmo(new ItemStack(IEContent.itemBullet,1,meta)));
+  ItemStack tagged=new ItemStack(IEContent.itemBullet,1,6);tagged.energy=1;check(!TileEntityGunTurretPrototype.isSupportedAmmo(tagged));
+  for(int side:new int[]{-1,6,100})check(tile.getAccessibleSlotsFromSide(side).length==0 && !tile.canInsertItem(0,new ItemStack(IEContent.itemBullet,1,6),side));
   ItemStack bullets=new ItemStack(IEContent.itemBullet,3,2);
   check(tile.isItemValidForSlot(0,bullets) && !tile.isItemValidForSlot(1,bullets));
   tile.setInventorySlotContents(0,bullets);check(tile.receiveEnergy(ForgeDirection.UP,256,false)==256);
@@ -98,6 +102,8 @@ public class GunTurretPrototypeTest {
   check(restored.canExtractItem(0,restored.getStackInSlot(0),0));
   check(restored.toggleExport(player));check(restored.extractEnergy(ForgeDirection.DOWN,500,false)==96 && !restored.isEmptyForRemoval());
   restored.decrStackSize(0,64);restored.decrStackSize(1,64);check(restored.isEmptyForRemoval());
+  player.inventory.held=new ItemStack(IEContent.itemBullet,2,6);check(restored.exchangeAmmo(player) && restored.getStackInSlot(0).getItemDamage()==6);
+  player.inventory.held=null;check(restored.exchangeAmmo(player) && player.getHeldItem().getItemDamage()==6 && restored.getStackInSlot(0)==null);
   player.inventory.held=new ItemStack(IEContent.itemBullet,12,2);
   check(restored.exchangeAmmo(player) && player.getHeldItem()==null && restored.getStackInSlot(0).stackSize==12);
   player.inventory.held=new ItemStack(IEContent.itemBullet,3,3);check(!restored.exchangeAmmo(player) && player.getHeldItem().stackSize==3 && restored.getStackInSlot(0).stackSize==12 && restored.getStackInSlot(0).getItemDamage()==2);

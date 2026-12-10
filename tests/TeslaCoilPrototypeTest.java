@@ -14,6 +14,10 @@ public class TeslaCoilPrototypeTest {
  }
  static void check(boolean b){if(!b)throw new AssertionError();}
  public static void main(String[] args){
+  // A full scan window must not permanently starve later tubes.
+  World largeWorld=new World();TileEntityTeslaCoil large=new TileEntityTeslaCoil();large.worldObj=largeWorld;large.xCoord=16;large.yCoord=64;large.zCoord=16;largeWorld.tile=large;large.setOwner(new EntityPlayer());large.receiveEnergy(ForgeDirection.UP,256,false);
+  EntityFluorescentTube last=null;for(int i=0;i<65;i++){last=new EntityFluorescentTube();last.worldObj=largeWorld;last.posX=17;last.posY=64;last.posZ=16;largeWorld.entities.add(last);}
+  large.updateEntity();check(last.pulses==0);large.updateEntity();check(last.pulses==1);
   final World w=new World(); final TileEntityTeslaCoil c=new TileEntityTeslaCoil();c.worldObj=w;c.xCoord=16;c.yCoord=64;c.zCoord=16;w.tile=c;
   final EntityFluorescentTube t=new EntityFluorescentTube();t.worldObj=w;t.posX=17;t.posY=64;t.posZ=16;w.entities.add(t);
   check(c.receiveEnergy(ForgeDirection.UP,300,true)==256 && c.getEnergyStored(ForgeDirection.UP)==0);

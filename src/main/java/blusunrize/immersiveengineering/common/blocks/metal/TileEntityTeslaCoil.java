@@ -31,6 +31,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		return (float)Math.max(0,Math.min(2048,damage));
 	}
 	private int arcSequence, arcLifetime, arcX, arcY, arcZ;
+	private int hostileScanCursor,tubeScanCursor;
 	private int clientArcSequence, clientArcTicks, clientArcX, clientArcY, clientArcZ;
 	public int getClientArcTicks() { return clientArcTicks; }
 	public int getClientArcSequence() { return clientArcSequence; }
@@ -169,7 +170,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 				|| !(target instanceof IMob) || target instanceof EntityPlayer || target.isDead || target.worldObj!=worldObj
 				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
 				|| !isPowered() || energyStorage.getEnergyStored()<cost) return false;
-		double radius=lowPower ? 4.5 : 9.0;
+		double radius=lowPower ? 3.0 : 6.0;
 		if (!(Math.abs(target.posX-(xCoord+.5))<=radius && Math.abs(target.posY-(yCoord+.5))<=radius
 				&& Math.abs(target.posZ-(zCoord+.5))<=radius)) return false;
 		net.minecraft.world.World world=worldObj; int cx=xCoord,cy=yCoord,cz=zCoord; boolean power=lowPower;
@@ -196,10 +197,12 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		int cost=hostileCost(lowPower); float damage=hostileDamage();
 		if (damage<=0 || energyStorage.getEnergyStored()<cost) return;
 		List<?> targets=worldObj.getEntitiesWithinAABB(EntityLivingBase.class,box);
-		int scanned=0;
-		for (Object object:targets)
+		if(targets==null) return;
+		int count=targets.size(), scanned=Math.min(count,64), start=count==0 ? 0 : hostileScanCursor%count;
+		hostileScanCursor=count==0 ? 0 : (int)(((long)start+scanned)%count);
+		for (int i=0;i<scanned;i++)
 		{
-			if (++scanned>64) break;
+			Object object=targets.get((int)(((long)start+i)%count));
 			if (!(object instanceof EntityLivingBase)) continue;
 			EntityLivingBase target=(EntityLivingBase)object;
 			if (!canShock(target,cost)) continue;
@@ -243,11 +246,17 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 				xCoord+.5+radius,yCoord+.5+radius,zCoord+.5+radius);
 		List<?> targets=world.getEntitiesWithinAABB(EntityFluorescentTube.class,box);
 			if(!pulseStateValid(world,x,y,z,power,radius)) return;
-			shockHostile(box);
-			int scanned=0;
-			for(Object target:targets)
+			double shockRadius=power ? 3.0 : 6.0;
+			AxisAlignedBB shockBox=AxisAlignedBB.getBoundingBox(x+.5-shockRadius,y+.5-shockRadius,z+.5-shockRadius,
+					x+.5+shockRadius,y+.5+shockRadius,z+.5+shockRadius);
+			shockHostile(shockBox);
+			if(targets==null) return;
+			int count=targets.size(), scanned=Math.min(count,64), start=count==0 ? 0 : tubeScanCursor%count;
+			tubeScanCursor=count==0 ? 0 : (int)(((long)start+scanned)%count);
+			for(int i=0;i<scanned;i++)
 			{
-				if(++scanned>64 || !pulseStateValid(world,x,y,z,power,radius)) break;
+				if(!pulseStateValid(world,x,y,z,power,radius)) break;
+				Object target=targets.get((int)(((long)start+i)%count));
 				if(target instanceof EntityFluorescentTube && canActivate((EntityFluorescentTube)target,lowPower))
 					((EntityFluorescentTube)target).onHit(this,lowPower);
 			}
@@ -276,7 +285,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	{
 		if(emitting || charging) throw new IllegalStateException("Tesla coil is busy");
 		energyStorage.readFromNBT(nbt); energyStorage.setEnergyStored(energyStorage.getEnergyStored()); lowPower=nbt.getBoolean("lowPower"); redstoneInverted=nbt.getBoolean("redstoneInverted");
-		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; hostileMode=false; arcLifetime=0; clientArcTicks=0; }
+		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; hostileMode=false; hostileScanCursor=0; tubeScanCursor=0; arcLifetime=0; clientArcTicks=0; }
 		else if (worldObj!=null && worldObj.isRemote && nbt.hasKey("teslaArcSequence"))
 		{
 			int sequence=nbt.getInteger("teslaArcSequence"), x=nbt.getInteger("teslaArcX"), y=nbt.getInteger("teslaArcY"), z=nbt.getInteger("teslaArcZ");

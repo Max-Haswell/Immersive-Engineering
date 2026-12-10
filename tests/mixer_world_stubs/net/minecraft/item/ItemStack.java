@@ -3,6 +3,7 @@ import net.minecraft.block.Block;
 public class ItemStack {
     private final Item item; private final int damage;
     public int stackSize=1;
+    public boolean hasTagCompound() { return false; }
     public static boolean areItemStacksEqual(ItemStack a,ItemStack b) { return a==null ? b==null : b!=null && a.item==b.item && a.damage==b.damage && a.stackSize==b.stackSize; }
     public boolean isItemEqual(ItemStack other) { return other!=null && item.block==other.item.block && damage==other.damage; }
     public ItemStack copy() { ItemStack out=new ItemStack(item,stackSize,damage);return out; }
