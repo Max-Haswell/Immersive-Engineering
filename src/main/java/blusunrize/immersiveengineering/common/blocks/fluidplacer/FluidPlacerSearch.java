@@ -27,6 +27,7 @@ public final class FluidPlacerSearch
     private final Set<Pos> visited=new HashSet<Pos>();
     private final TreeMap<Integer,Queue<Pos>> layers=new TreeMap<Integer,Queue<Pos>>();
     private Pos pending;
+    private boolean inspecting;
 
     /** Sides use Forge order; UP is never traversed, even if enabled. */
     public FluidPlacerSearch(Pos origin,int height,int radius,int maxVisited,boolean[] sides)
@@ -54,26 +55,32 @@ public final class FluidPlacerSearch
     /** Returns one candidate, after inspecting at most budget cells; call finish before asking again. */
     public Pos next(Probe probe,int budget)
     {
-        if (probe==null || budget<=0 || pending!=null) return null;
-        while (budget-->0 && !layers.isEmpty())
+        if (probe==null || budget<=0 || pending!=null || inspecting) return null;
+        inspecting=true;
+        try
         {
-            Map.Entry<Integer,Queue<Pos>> layer=layers.firstEntry();
-            Pos pos=layer.getValue().remove();
-            if (layer.getValue().isEmpty()) layers.pollFirstEntry();
-            Cell cell=probe.inspect(pos);
-            if (cell==Cell.SAME_FLUID) expand(pos);
-            else if (cell==Cell.SPACE) { pending=pos; return pos; }
+            while (budget-->0 && !layers.isEmpty())
+            {
+                Map.Entry<Integer,Queue<Pos>> layer=layers.firstEntry();
+                Pos pos=layer.getValue().remove();
+                if (layer.getValue().isEmpty()) layers.pollFirstEntry();
+                Cell cell=probe.inspect(pos);
+                if (cell==Cell.SAME_FLUID) expand(pos);
+                else if (cell==Cell.SPACE) { pending=pos; return pos; }
+            }
+            return null;
         }
-        return null;
+        finally { inspecting=false; }
     }
+
     /** Expand only after a successful placement; caller must revalidate permissions and world state. */
     public void finish(boolean placed)
     {
-        if (pending==null) throw new IllegalStateException("No pending placement");
+        if (inspecting || pending==null) throw new IllegalStateException("No pending placement");
         Pos pos=pending; pending=null;
         if (placed) expand(pos);
     }
     public int visitedCount() { return visited.size(); }
     public boolean hasPending() { return pending!=null; }
-    public boolean isExhausted() { return pending==null && layers.isEmpty(); }
+    public boolean isExhausted() { return !inspecting && pending==null && layers.isEmpty(); }
 }

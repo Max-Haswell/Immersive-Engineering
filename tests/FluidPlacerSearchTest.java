@@ -29,6 +29,17 @@ public class FluidPlacerSearchTest {
         check(s.visitedCount()==4); check(s.next(space,1).y==0); s.finish(true); check(s.visitedCount()==4);
         s=new FluidPlacerSearch(p(Integer.MAX_VALUE,0,0),1,2,10,sides(false,false,false,false,false,true));
         check(s.isExhausted());
+        final FluidPlacerSearch guarded=new FluidPlacerSearch(p(0,5,0),10,4,100,sides(false,false,true,true,false,false));
+        FluidPlacerSearch.Probe recursive=new FluidPlacerSearch.Probe() { public Cell inspect(Pos pos) {
+            check(guarded.next(this,100)==null && !guarded.isExhausted());
+            try { guarded.finish(true); throw new AssertionError(); } catch(IllegalStateException expected) {}
+            return Cell.SPACE;
+        }};
+        check(guarded.next(recursive,1).equals(p(0,5,-1)) && guarded.hasPending());
+        guarded.finish(false); check(guarded.next(space,1).equals(p(0,5,1))); guarded.finish(false);
+        final FluidPlacerSearch throwsProbe=new FluidPlacerSearch(p(0,5,0),10,4,100,sides(false,false,true,true,false,false));
+        try { throwsProbe.next(new FluidPlacerSearch.Probe(){ public Cell inspect(Pos pos) { throw new RuntimeException(); } },1); throw new AssertionError(); } catch(RuntimeException expected) {}
+        check(throwsProbe.next(space,1).equals(p(0,5,1))); throwsProbe.finish(false);
         try { s.finish(true); throw new AssertionError(); } catch(IllegalStateException expected) {}
         try { new FluidPlacerSearch(p(0,0,0),1,65,10,new boolean[6]); throw new AssertionError(); } catch(IllegalArgumentException expected) {}
     }

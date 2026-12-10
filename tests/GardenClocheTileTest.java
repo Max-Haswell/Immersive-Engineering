@@ -37,6 +37,32 @@ public class GardenClocheTileTest {
   public void openInventory(){}public void closeInventory(){}public boolean isItemValidForSlot(int i,ItemStack s){return true;}
  }
  public static void main(String[] args){
+  // Built-in crops match their real metadata; custom subtypes retain their own recipe priority.
+  ItemStack taggedSeed=new ItemStack(Items.wheat_seeds,1,1), dirt=new ItemStack(Blocks.dirt);
+  World subtypeWorld=new World();TileEntityGardenCloche subtype=create(subtypeWorld)[0];
+  for(int side:new int[]{-1,6,100}){
+   check(subtype.getAccessibleSlotsFromSide(side).length==0);
+   check(!subtype.canInsertItem(1,new ItemStack(Items.wheat_seeds),side));
+   check(!subtype.canExtractItem(3,new ItemStack(Items.wheat),side));
+  }
+  for(int side=1;side<=5;side++)check(subtype.canInsertItem(1,new ItemStack(Items.wheat_seeds),side));
+  check(!subtype.canInsertItem(1,new ItemStack(Items.wheat_seeds),0));
+  check(TileEntityGardenCloche.builtinHarvest(new ItemStack(Items.wheat_seeds),dirt)!=null);
+  check(TileEntityGardenCloche.builtinHarvest(taggedSeed,dirt)==null && !subtype.isItemValidForSlot(1,taggedSeed));
+  GardenClocheRecipe customSeed=GardenClocheRecipe.createRecipe(taggedSeed,dirt,new ItemStack[]{new ItemStack(Items.carrot)},null,0);
+  GardenClocheRecipe.registerRecipe(customSeed);
+  check(subtype.isItemValidForSlot(1,taggedSeed) && TileEntityGardenCloche.harvestFor(taggedSeed,dirt)[0].getItem()==Items.carrot);
+  check(TileEntityGardenCloche.harvestFor(new ItemStack(Items.wheat_seeds),dirt)[0].getItem()==Items.wheat);
+  GardenClocheRecipe.removeRecipe(customSeed);
+  Item[] builtinSeeds={Items.wheat_seeds,Items.carrot,Items.potato,blusunrize.immersiveengineering.common.IEContent.itemSeeds,
+   Items.pumpkin_seeds,Items.melon_seeds,Items.nether_wart,Items.reeds,
+   Item.getItemFromBlock(Blocks.cactus),Item.getItemFromBlock(Blocks.red_mushroom),Item.getItemFromBlock(Blocks.brown_mushroom)};
+  ItemStack[] soils={dirt,dirt,dirt,dirt,dirt,dirt,new ItemStack(Blocks.soul_sand),new ItemStack(Blocks.sand),
+   new ItemStack(Blocks.sand),new ItemStack(Blocks.mycelium),new ItemStack(Blocks.mycelium)};
+  for(int i=0;i<builtinSeeds.length;i++){
+   check(TileEntityGardenCloche.builtinHarvest(new ItemStack(builtinSeeds[i],1,0),soils[i])!=null);
+   check(TileEntityGardenCloche.builtinHarvest(new ItemStack(builtinSeeds[i],1,1),soils[i])==null);
+  }
   // Redstone polarity is permission checked, saved and applied to actual progress.
   World rsWorld=new World();final TileEntityGardenCloche rs=create(rsWorld)[0];prepare(rs);final EntityPlayer rsPlayer=new EntityPlayer();rsPlayer.worldObj=rsWorld;rsPlayer.openContainer=new Object();
   check(!rs.isRedstoneInverted());rs.updateEntity();check(rs.getProgress()==8);

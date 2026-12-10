@@ -173,7 +173,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	public static ItemStack[] builtinHarvest(ItemStack seed, ItemStack soil)
 	{
-		if (soil == null || soil.stackSize <= 0 || seed == null || seed.stackSize <= 0) return null;
+		if (soil == null || soil.stackSize <= 0 || seed == null || seed.stackSize <= 0 || seed.getItemDamage()!=0) return null;
 		Item item = seed.getItem();
 		if (GardenClocheSoil.dirt(soil))
 		{
@@ -843,14 +843,15 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	{
 		if (!canModifyInventory() || isDummy() || stack == null || stack.stackSize <= 0 || stack.getItem() == null) return false;
 		if (slot == 0) return GardenClocheSoil.builtin(stack) || GardenClocheRecipe.isSoil(stack);
-		if (slot == 1) return stack.getItem() == Items.wheat_seeds || stack.getItem() == Items.carrot || stack.getItem() == Items.potato || stack.getItem() == IEContent.itemSeeds
+		if (slot == 1) return GardenClocheRecipe.isSeed(stack) || (stack.getItemDamage()==0 && (stack.getItem() == Items.wheat_seeds || stack.getItem() == Items.carrot || stack.getItem() == Items.potato || stack.getItem() == IEContent.itemSeeds
 				|| stack.getItem() == Items.pumpkin_seeds || stack.getItem() == Items.melon_seeds || stack.getItem() == Items.nether_wart || stack.getItem() == Items.reeds
-				|| isSeed(stack, Blocks.cactus) || isSeed(stack, Blocks.red_mushroom) || isSeed(stack, Blocks.brown_mushroom) || GardenClocheRecipe.isSeed(stack);
+				|| isSeed(stack, Blocks.cactus) || isSeed(stack, Blocks.red_mushroom) || isSeed(stack, Blocks.brown_mushroom)));
 		if (slot == 2) return fertilizerMultiplier(stack) > 0;
 		return false;
 	}
 	@Override public int[] getAccessibleSlotsFromSide(int side)
 	{
+		if (side<0 || side>5) return new int[0];
 		if (isDummy())
 		{
 			TileEntityGardenCloche base=outputMaster();
@@ -858,7 +859,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		}
 		return !canModifyInventory() ? new int[0] : side == 0 ? OUTPUT.clone() : INPUT.clone();
 	}
-	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return side != 0 && isItemValidForSlot(slot, stack); }
+	@Override public boolean canInsertItem(int slot, ItemStack stack, int side) { return side > 0 && side <= 5 && isItemValidForSlot(slot, stack); }
 	@Override public boolean canExtractItem(int slot, ItemStack stack, int side)
 	{
 		if (slot<3 || slot>=7) return false;
