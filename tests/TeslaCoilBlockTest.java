@@ -44,6 +44,8 @@ public class TeslaCoilBlockTest {
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;c.empty=true;
   Protection.hook=new Runnable(){public void run(){w.unloaded.add(World.key(10,20,30));}};
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;w.unloaded.clear();
+  final int[] checks={0};Protection.hook=new Runnable(){public void run(){checks[0]++;p.inventory.currentItem++;}};
+  check(!b.removedByPlayer(w,p,10,20,30,true) && checks[0]==1);Protection.hook=null;p.inventory.currentItem=0;
   check(b.removedByPlayer(w,p,10,20,30,true) && w.getTileEntity(10,20,30)==null);
  }
 }

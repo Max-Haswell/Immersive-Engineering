@@ -6,6 +6,8 @@ public class EntityPlayer {
     public double distance;
     public float rotationYaw;
     public double getDistanceSq(double x,double y,double z) { return distance; }
+    public static class Inventory { public int currentItem; }
+    public final Inventory inventory=new Inventory();
     public ItemStack held; public boolean sneaking; public int guiOpens;
     public ItemStack getHeldItem() { return held; }
     public boolean isSneaking() { return sneaking; }

@@ -29,6 +29,14 @@ public final class BlockGunTurretPrototype extends BlockContainer
     public boolean isSideSolid(net.minecraft.world.IBlockAccess world,int x,int y,int z,net.minecraftforge.common.util.ForgeDirection side)
     {return side!=null && side!=net.minecraftforge.common.util.ForgeDirection.UNKNOWN;}
     @Override public int getMobilityFlag(){return 2;}
+    private boolean removalStateValid(World world,EntityPlayer player,int x,int y,int z,int metadata,
+            TileEntity tile,ItemStack held,ItemStack snapshot,int slot)
+    {
+        return player.worldObj==world && player.getDistanceSq(x+.5,y+.5,z+.5)<=64
+                && player.inventory.currentItem==slot && player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot)
+                && world.blockExists(x,y,z) && world.getBlock(x,y,z)==this && world.getBlockMetadata(x,y,z)==metadata
+                && world.getTileEntity(x,y,z)==tile && ((TileEntityGunTurretPrototype)tile).isEmptyForRemoval();
+    }
     @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
     {
         if(world.isRemote) return super.removedByPlayer(world,player,x,y,z,harvest);
@@ -36,17 +44,14 @@ public final class BlockGunTurretPrototype extends BlockContainer
                 || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)) return false;
         TileEntity tile=world.getTileEntity(x,y,z);
         if(!(tile instanceof TileEntityGunTurretPrototype) || !((TileEntityGunTurretPrototype)tile).isEmptyForRemoval()) return false;
-        int metadata=world.getBlockMetadata(x,y,z);
-        net.minecraft.item.ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
+        int metadata=world.getBlockMetadata(x,y,z), slot=player.inventory.currentItem;
+        ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
         try
         {
-            if(!player.canPlayerEdit(x,y,z,1,held) || Protection.cantBreak(player,x,y,z)
-                    || Protection.cantInteract(player,held,x,y,z,1) || !player.canPlayerEdit(x,y,z,1,held)) return false;
-            // Protection callbacks may replace the machine, fill it, unload the chunk or move the player.
-            if(player.worldObj!=world || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)
-                    || player.getHeldItem()!=held || !net.minecraft.item.ItemStack.areItemStacksEqual(held,snapshot)
-                    || !world.blockExists(x,y,z) || world.getBlock(x,y,z)!=this || world.getBlockMetadata(x,y,z)!=metadata
-                    || world.getTileEntity(x,y,z)!=tile || !((TileEntityGunTurretPrototype)tile).isEmptyForRemoval()) return false;
+            if(!player.canPlayerEdit(x,y,z,1,held) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot))return false;
+            if(Protection.cantBreak(player,x,y,z) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot))return false;
+            if(Protection.cantInteract(player,held,x,y,z,1) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot))return false;
+            if(!player.canPlayerEdit(x,y,z,1,held) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot))return false;
         }
         catch(RuntimeException failure) { return false; }
         return super.removedByPlayer(world,player,x,y,z,harvest);

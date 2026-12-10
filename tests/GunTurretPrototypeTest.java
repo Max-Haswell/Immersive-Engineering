@@ -35,6 +35,16 @@ public class GunTurretPrototypeTest {
   check(tile.canAccessGui(player));Protection.deny=true;check(!tile.canAccessGui(player));Protection.deny=false;
   final boolean[] guiNested={false};Protection.interactHook=new Runnable(){public void run(){guiNested[0]|=tile.canAccessGui(player);check(!tile.toggleEnabled(player));}};
   check(tile.canAccessGui(player));Protection.interactHook=null;check(!guiNested[0]);
+  player.inventory.held=new ItemStack(IEContent.itemBullet,1,2);
+  Protection.interactHook=new Runnable(){public void run(){player.inventory.held.stackSize++;}};
+  check(!tile.toggleEnabled(player) && !tile.isEnabled());Protection.interactHook=null;
+  Protection.interactHook=new Runnable(){public void run(){player.inventory.currentItem++;}};
+  check(!tile.toggleRange(player) && !tile.isShortRange());Protection.interactHook=null;player.inventory.currentItem=0;
+  Protection.interactHook=new Runnable(){public void run(){throw new RuntimeException("denied");}};
+  check(!tile.toggleExport(player) && !tile.isExport());Protection.interactHook=null;
+  Protection.interactHook=new Runnable(){public void run(){check(!tile.isUseableByPlayer(player));}};
+  check(tile.isUseableByPlayer(player));Protection.interactHook=null;player.inventory.held=null;
+
   Monster hostile=new Monster();hostile.worldObj=world;hostile.posX=5;hostile.posY=0;hostile.posZ=0;
   EntityLivingBase passive=new EntityLivingBase();passive.worldObj=world;passive.posX=1;passive.posZ=5;
   HostilePlayer victim=new HostilePlayer();victim.worldObj=world;victim.posX=2;victim.posZ=5;

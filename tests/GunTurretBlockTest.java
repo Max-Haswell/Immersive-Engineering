@@ -27,6 +27,8 @@ public class GunTurretBlockTest {
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;p.distance=0;
   Protection.hook=new Runnable(){public void run(){w.unloaded.add(World.key(10,20,30));}};
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;w.unloaded.clear();
+  final int[] visits={0};Protection.hook=new Runnable(){public void run(){visits[0]++;p.inventory.currentItem++;}};
+  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && visits[0]==1);Protection.hook=null;p.inventory.currentItem=0;
   check(item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));
   TileEntityGunTurretPrototype t=(TileEntityGunTurretPrototype)w.getTileEntity(10,20,30);check(t.owner);
   t.empty=false;check(!b.removedByPlayer(w,p,10,20,30,true));b.onBlockExploded(w,10,20,30,new Explosion());check(w.getTileEntity(10,20,30)==t);
@@ -50,6 +52,8 @@ public class GunTurretBlockTest {
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;t.empty=true;
   Protection.hook=new Runnable(){public void run(){w.unloaded.add(World.key(10,20,30));}};
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;w.unloaded.clear();
+  final int[] checks={0};Protection.hook=new Runnable(){public void run(){checks[0]++;p.inventory.currentItem++;}};
+  check(!b.removedByPlayer(w,p,10,20,30,true) && checks[0]==1);Protection.hook=null;p.inventory.currentItem=0;
   check(b.removedByPlayer(w,p,10,20,30,true));
  }
 }

@@ -75,6 +75,20 @@ public final class MixerRecipe
 			if (RECIPES.get(i).output.isFluidEqual(output)) removed.add(0, new RemovedRecipe(RECIPES.remove(i), i));
 		return removed;
 	}
+	/** Select registered recipes by exact fluid type and NBT; amounts are intentionally ignored. */
+	public static synchronized List<RemovedRecipe> removeByFluids(FluidStack input,FluidStack output)
+	{
+		if ((input==null && output==null) || (input!=null && input.getFluid()==null) || (output!=null && output.getFluid()==null))
+			throw new IllegalArgumentException("Missing mixer fluid selector");
+		List<RemovedRecipe> removed=new ArrayList<RemovedRecipe>();
+		for(int i=RECIPES.size()-1;i>=0;i--)
+		{
+			MixerRecipe recipe=RECIPES.get(i);
+			if((input==null || recipe.input.isFluidEqual(input)) && (output==null || recipe.output.isFluidEqual(output)))
+				removed.add(0,new RemovedRecipe(RECIPES.remove(i),i));
+		}
+		return removed;
+	}
 	/** Remove all recipes while preserving their original priority for undo. */
 	public static synchronized List<RemovedRecipe> removeAll()
 	{

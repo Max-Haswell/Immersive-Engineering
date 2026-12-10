@@ -67,6 +67,28 @@ public final class Mixer
         FluidStack fluid=MTHelper.toFluidStack(output);
         if(fluid!=null && fluid.getFluid()!=null) MineTweakerAPI.apply(new Remove(fluid.copy()));
     }
+    /** Select recipes by input fluid or by the combination of input and output. */
+    @ZenMethod public static void removeByInput(ILiquidStack input) { removeFluids(input,null,false); }
+    @ZenMethod public static void removeByInputAndOutput(ILiquidStack input,ILiquidStack output) { removeFluids(input,output,true); }
+    private static void removeFluids(ILiquidStack input,ILiquidStack output,boolean requireOutput)
+    {
+        if(input==null || (requireOutput && output==null)) { IELogger.error("[Mixer] Missing fluid selector"); return; }
+        FluidStack in=MTHelper.toFluidStack(input),out=output==null?null:MTHelper.toFluidStack(output);
+        if(in==null || in.getFluid()==null || in.amount<=0 || (requireOutput && (out==null || out.getFluid()==null || out.amount<=0)))
+        { IELogger.error("[Mixer] Invalid fluid selector"); return; }
+        MineTweakerAPI.apply(new RemoveFluids(in.copy(),out==null?null:out.copy()));
+    }
+    private static final class RemoveFluids implements IUndoableAction
+    {
+        private final FluidStack input,output; private List<MixerRecipe.RemovedRecipe> removed;
+        RemoveFluids(FluidStack input,FluidStack output){this.input=input;this.output=output;}
+        public void apply(){if(removed==null)removed=MixerRecipe.removeByFluids(input,output);}
+        public void undo(){if(removed!=null){MixerRecipe.restoreRemoved(removed);removed=null;}}
+        public boolean canUndo(){return true;}
+        public String describe(){return "Removing Mixer recipes by input and output fluids";}
+        public String describeUndo(){return "Restoring Mixer recipes removed by fluids";}
+        public Object getOverrideKey(){return null;}
+    }
     /** Removes built-in and scripted recipes; MineTweaker restores them on reload. */
     @ZenMethod public static void removeAll() { MineTweakerAPI.apply(new RemoveAll()); }
     private static final class RemoveAll implements IUndoableAction

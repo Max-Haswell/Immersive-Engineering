@@ -58,6 +58,20 @@ public class MixerMineTweakerTest {
   remove.apply(); all.apply(); all.undo(); remove.undo();
   check(MixerRecipe.getRecipes().size()==4 && MixerRecipe.getRecipes().get(0)==r0 && MixerRecipe.getRecipes().get(1)==r1 && MixerRecipe.getRecipes().get(2)==r2 && MixerRecipe.getRecipes().get(3)==r3);
   all.apply(); all.undo(); check(MixerRecipe.getRecipes().size()==4);
+  int before=MineTweakerAPI.actions.size();
+  Mixer.removeByInputAndOutput(new Liquid("water"),new Liquid("concrete"));
+  IUndoableAction pair=MineTweakerAPI.actions.get(before);check(MixerRecipe.getRecipes().size()==2 && MixerRecipe.getRecipes().get(0)==r1);
+  pair.undo();check(MixerRecipe.getRecipes().get(0)==r0 && MixerRecipe.getRecipes().get(2)==r2);
+  Mixer.removeByInput(new Liquid("water"));IUndoableAction input=MineTweakerAPI.actions.get(before+1);
+  check(MixerRecipe.getRecipes().isEmpty());input.undo();check(MixerRecipe.getRecipes().size()==4 && MixerRecipe.getRecipes().get(3)==r3);
+  Mixer.removeByInput(null);Mixer.removeByInputAndOutput(new Liquid("water"),null);check(MineTweakerAPI.actions.size()==before+2);
+  MixerRecipe tagged=MixerRecipe.addRecipe(new FluidStack("concrete",500,""),new FluidStack("water",500,"special"),new Object[]{new ItemStack(a)},100);
+  Liquid selector=new Liquid("water");selector.f.amount=1;
+  Mixer.removeByInput(selector);IUndoableAction untagged=MineTweakerAPI.actions.get(before+2);
+  check(MixerRecipe.getRecipes().size()==1 && MixerRecipe.getRecipes().get(0)==tagged);
+  untagged.undo();check(MixerRecipe.getRecipes().size()==5 && MixerRecipe.getRecipes().get(4)==tagged);
+  MixerRecipe.removeRecipe(tagged);
+
   MultiFluidTank tank=new MultiFluidTank(8000);tank.fill(water,true);ItemStack[] slots={new ItemStack(a)};MixerProcess process=new MixerProcess();
   check(process.tick(tank,new Energy(),slots,true)==MixerProcess.Result.PROGRESSED);
   MixerRecipe.removeRecipe(r0);MixerRecipe.removeRecipe(r1);

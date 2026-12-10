@@ -30,6 +30,8 @@ public class TeslaCoilPlacementTest {
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;p.distance=0;
   Protection.hook=new Runnable(){public void run(){w.unloaded.add(World.key(10,20,30));}};
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;w.unloaded.clear();
+  final int[] visits={0};Protection.hook=new Runnable(){public void run(){visits[0]++;p.inventory.currentItem++;}};
+  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && visits[0]==1);Protection.hook=null;p.inventory.currentItem=0;
   check(item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && ((TileEntityTeslaCoil)w.getTileEntity(10,20,30)).owner);
   w.isRemote=true;check(item.placeBlockAt(stack,p,w,11,20,30,1,0,0,0,0) && !((TileEntityTeslaCoil)w.getTileEntity(11,20,30)).owner);
  }

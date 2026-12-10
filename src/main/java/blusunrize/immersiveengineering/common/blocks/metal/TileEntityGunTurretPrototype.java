@@ -198,14 +198,27 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public int getGuiRange(){return worldObj!=null && worldObj.isRemote?clientGuiRange:range();}
     public void setClientGuiRange(int value){if(worldObj!=null && worldObj.isRemote)clientGuiRange=Math.max(1,Math.min(16,value));}
     public boolean isEmptyForRemoval(){return !firing && energy.getEnergyStored()==0 && inventory[0]==null && inventory[1]==null;}
+    private boolean managementStateValid(net.minecraft.world.World world,EntityPlayer player,int x,int y,int z,
+            ItemStack held,ItemStack snapshot,int slot)
+    {
+        return worldObj==world && !world.isRemote && player.worldObj==world && xCoord==x && yCoord==y && zCoord==z
+                && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==this
+                && player.getDistanceSq(x+.5,y+.5,z+.5)<=64 && player.inventory.currentItem==slot
+                && player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot);
+    }
     private boolean canManage(EntityPlayer player)
     {
         if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj)return false;
-        net.minecraft.world.World world=worldObj;int x=xCoord,y=yCoord,z=zCoord;
-        if(!world.blockExists(x,y,z) || world.getTileEntity(x,y,z)!=this || player.getDistanceSq(x+.5,y+.5,z+.5)>64
-                || !player.canPlayerEdit(x,y,z,1,player.getHeldItem()) || Protection.cantInteract(player,player.getHeldItem(),x,y,z,1))return false;
-        return worldObj==world && player.worldObj==world && xCoord==x && yCoord==y && zCoord==z
-                && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==this && player.getDistanceSq(x+.5,y+.5,z+.5)<=64;
+        net.minecraft.world.World world=worldObj;int x=xCoord,y=yCoord,z=zCoord,slot=player.inventory.currentItem;
+        ItemStack held=player.getHeldItem(),snapshot=held==null?null:held.copy();
+        try
+        {
+            if(!managementStateValid(world,player,x,y,z,held,snapshot,slot))return false;
+            if(!player.canPlayerEdit(x,y,z,1,held) || !managementStateValid(world,player,x,y,z,held,snapshot,slot))return false;
+            if(Protection.cantInteract(player,held,x,y,z,1) || !managementStateValid(world,player,x,y,z,held,snapshot,slot))return false;
+            return player.canPlayerEdit(x,y,z,1,held) && managementStateValid(world,player,x,y,z,held,snapshot,slot);
+        }
+        catch(RuntimeException failure){return false;}
     }
     public boolean toggleEnabled(EntityPlayer player)
     {
@@ -591,7 +604,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public String getInventoryName(){return "container.ImmersiveEngineering.gunTurretPrototype";}
     @Override public boolean hasCustomInventoryName(){return false;}
     @Override public int getInventoryStackLimit(){return 64;}
-    @Override public boolean isUseableByPlayer(EntityPlayer player){return canManage(player);}
+    @Override public boolean isUseableByPlayer(EntityPlayer player){return canAccessGui(player);}
     @Override public void openInventory(){}
     @Override public void closeInventory(){}
     /** One shared policy for manual loading, GUI and automation. */
