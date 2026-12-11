@@ -6,7 +6,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 public class MixerTileRedstoneTest {
  static class Target extends net.minecraft.tileentity.TileEntity implements net.minecraftforge.fluids.IFluidHandler {
-  int calls;boolean fail;public int fill(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.FluidStack f,boolean execute){calls++;if(fail && execute)throw new IllegalStateException();return f.amount;}
+  int calls;boolean fail;Runnable simulationHook;public int fill(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.FluidStack f,boolean execute){calls++;if(!execute && simulationHook!=null)simulationHook.run();if(fail && execute)throw new IllegalStateException();return f.amount;}
   public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.FluidStack f,boolean b){return null;}
   public net.minecraftforge.fluids.FluidStack drain(net.minecraftforge.common.util.ForgeDirection d,int n,boolean b){return null;}
   public boolean canFill(net.minecraftforge.common.util.ForgeDirection d,net.minecraftforge.fluids.Fluid f){return true;}
@@ -77,7 +77,9 @@ public class MixerTileRedstoneTest {
   m.updateEntity();check(outputChecks[0]==1 && target.calls==0);Protection.hook=null;w.unloaded.clear();outputChecks[0]=0;
   Protection.hook=new Runnable(){public void run(){if(++outputChecks[0]==2)w.put(tx,ty,tz,new Target());}};
   m.updateEntity();check(outputChecks[0]==2 && target.calls==0);Protection.hook=null;w.put(tx,ty,tz,target);
-  m.updateEntity();check(target.calls==2);blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=0;
+  target.simulationHook=new Runnable(){public void run(){w.put(tx,ty,tz,new Target());}};
+  m.updateEntity();check(target.calls==1);target.simulationHook=null;w.put(tx,ty,tz,target);
+  m.updateEntity();check(target.calls==3);blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=0;
   check(m.toggleOutputAllFluids(player));
 
   // Normal top-only active output is opt-in and runs only after an idle/completed process.

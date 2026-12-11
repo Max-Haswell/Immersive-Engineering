@@ -31,6 +31,28 @@ public class MixerActiveFluidOutputTest {
         topTank.fill(new FluidStack("b",20,""),true);
         MixerActiveFluidOutput.Receiver rejectTop=new MixerActiveFluidOutput.Receiver(){public int fill(FluidStack s,boolean execute){check(s.isFluidEqual(new FluidStack("b",1,"")));return 0;}};
         check(MixerActiveFluidOutput.transfer(topTank,rejectTop,80,false)==0 && topTank.getFluidAmount()==50);
+        // A simulation can replace the receiver, revoke access or mutate a layer.
+        final MultiFluidTank guardedTank=new MultiFluidTank(100);guardedTank.fill(new FluidStack("a",30,""),true);
+        final boolean[] valid={true};final int[] commits={0};
+        MixerActiveFluidOutput.GuardedReceiver revoke=new MixerActiveFluidOutput.GuardedReceiver(){
+            public boolean valid(){return valid[0];}
+            public int fill(FluidStack f,boolean execute){if(!execute)valid[0]=false;else commits[0]++;return f.amount;}
+        };
+        check(MixerActiveFluidOutput.transfer(guardedTank,revoke,20)==0 && commits[0]==0 && guardedTank.getFluidAmount()==30);
+        MixerActiveFluidOutput.GuardedReceiver mutate=new MixerActiveFluidOutput.GuardedReceiver(){
+            public boolean valid(){return true;}
+            public int fill(FluidStack f,boolean execute){if(!execute)guardedTank.fill(new FluidStack("b",5,""),true);else commits[0]++;return f.amount;}
+        };
+        check(MixerActiveFluidOutput.transfer(guardedTank,mutate,20)==0 && commits[0]==0 && guardedTank.getFluidAmount()==35);
+        final MultiFluidTank guardMutation=new MultiFluidTank(100);guardMutation.fill(new FluidStack("a",20,""),true);
+        MixerActiveFluidOutput.GuardedReceiver mutateGuard=new MixerActiveFluidOutput.GuardedReceiver(){
+            public boolean valid(){guardMutation.drain(new FluidStack("a",1,""),true);return true;}
+            public int fill(FluidStack f,boolean execute){if(execute)commits[0]++;return f.amount;}
+        };
+        check(MixerActiveFluidOutput.transfer(guardMutation,mutateGuard,20)==0 && guardMutation.getFluidAmount()==19 && commits[0]==0);
+        final MultiFluidTank mutationOnCommit=new MultiFluidTank(100);mutationOnCommit.fill(new FluidStack("a",30,""),true);
+        MixerActiveFluidOutput.Receiver callback=new MixerActiveFluidOutput.Receiver(){public int fill(FluidStack f,boolean execute){if(execute){mutationOnCommit.fill(new FluidStack("b",5,""),true);return 0;}return f.amount;}};
+        check(MixerActiveFluidOutput.transfer(mutationOnCommit,callback,20)==0 && mutationOnCommit.getFluidAmount()==15);
         MultiFluidTank ordered=new MultiFluidTank(100);
         ordered.fill(new FluidStack("a",10,""),true); ordered.fill(new FluidStack("b",10,""),true);
         MixerActiveFluidOutput.Receiver rejectCommit=new MixerActiveFluidOutput.Receiver() {

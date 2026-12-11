@@ -36,6 +36,18 @@ public class GardenClocheRestoredCompatTest {
   Object berry=new Object();Block sweet=new Block();item("etfuturum","sweet_berries",berry);block("etfuturum","sweet_berry_bush",sweet);
   check(GardenClocheEtFuturum.register());r=GardenClocheRecipe.find(new ItemStack(berry),new ItemStack(Blocks.dirt));
   check(r!=null && r.getRenderBlock()==sweet && r.getMaxStage()==3 && r.getResetPercent()==33 && r.getOutputs()[0].stackSize==2);
+  check(GardenClocheEtFuturum.registerExtras()==0);
+  Object glow=new Object(),weeping=new Object(),twisting=new Object(),efBamboo=new Object();
+  Block cave=new Block(),weep=new Block(),twist=new Block(),efStalk=new Block();
+  item("etfuturum","glow_berries_item",glow);block("etfuturum","cave_vine",cave);
+  item("etfuturum","weeping_vines",weeping);block("etfuturum","weeping_vines",weep);
+  item("etfuturum","twisting_vines",twisting);block("etfuturum","twisting_vines",twist);
+  item("etfuturum","bamboo",efBamboo);block("etfuturum","bamboo",efStalk);
+  check(GardenClocheEtFuturum.registerExtras()==4);
+  r=GardenClocheRecipe.find(new ItemStack(glow),new ItemStack(Blocks.stone));
+  check(r!=null && r.getRenderBlock()==cave && r.getRenderStage(0)==0 && r.getRenderStage(1)==1 && r.getOutputs()[0].stackSize==1);
+  for(Object vine:new Object[]{weeping,twisting}) {r=GardenClocheRecipe.find(new ItemStack(vine),new ItemStack(Blocks.netherrack));check(r!=null && r.getResetPercent()==66 && r.getOutputs()[0].getItem()==vine);}
+  r=GardenClocheRecipe.find(new ItemStack(efBamboo),new ItemStack(Blocks.dirt));check(r!=null && r.getRenderBlock()==efStalk && r.getOutputs()[0].stackSize==2);
   Object first=new Object(),second=new Object(),oreberries=new Object();Block bush1=new Block(),bush2=new Block();
   item("TConstruct","ore.berries.one",first);item("TConstruct","ore.berries.two",second);item("TConstruct","oreBerries",oreberries);
   block("TConstruct","ore.berries.one",bush1);check(GardenClocheTConstruct.register()==4);

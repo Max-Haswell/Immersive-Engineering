@@ -7,6 +7,15 @@ import net.minecraftforge.fluids.FluidStack;
 public final class MixerActiveFluidOutput
 {
 	public interface Receiver { int fill(FluidStack stack, boolean execute); }
+	/** Called after simulated acceptance and immediately before draining the source. */
+	public interface GuardedReceiver extends Receiver { boolean valid(); }
+	private static boolean sameLayers(java.util.List<FluidStack> before,java.util.List<FluidStack> after)
+	{
+		if(before.size()!=after.size()) return false;
+		for(int i=0;i<before.size();i++)
+			if(before.get(i).amount!=after.get(i).amount || !before.get(i).isFluidEqual(after.get(i))) return false;
+		return true;
+	}
 	private MixerActiveFluidOutput() {}
 	public static int transfer(MultiFluidTank tank, Receiver receiver, int limit)
 	{ return transfer(tank,receiver,limit,true); }
@@ -22,8 +31,12 @@ public final class MixerActiveFluidOutput
 			int offer = Math.min(layer.amount, limit-total);
 			if (offer <= 0) break;
 			FluidStack request = layer.copy(); request.amount = offer;
+			java.util.List<FluidStack> beforeSimulation=tank.getFluids();
 			int simulated = Math.max(0, Math.min(offer, receiver.fill(request.copy(), false)));
+			if (!sameLayers(beforeSimulation,tank.getFluids())) break;
 			if (simulated <= 0) continue;
+			if (receiver instanceof GuardedReceiver && !((GuardedReceiver)receiver).valid()) break;
+			if (!sameLayers(beforeSimulation,tank.getFluids())) break;
 			request.amount = simulated;
 			int index = 0;
 			for (FluidStack current : tank.getFluids()) { if (current.isFluidEqual(request)) break; index++; }
@@ -32,15 +45,19 @@ public final class MixerActiveFluidOutput
 			// An exceptional receiver may already have inserted the fluid. Do not refund
 			// an uncertain transfer, which could duplicate contents across machines.
 			int accepted = removed.amount;
+			java.util.List<FluidStack> afterDrain=tank.getFluids();
+			boolean unchanged;
 			try { accepted = Math.max(0, Math.min(removed.amount, receiver.fill(removed.copy(), true))); }
 			finally
 			{
-				if (accepted < removed.amount)
+				unchanged=sameLayers(afterDrain,tank.getFluids());
+				if (unchanged && accepted < removed.amount)
 				{
 					FluidStack remainder = removed.copy(); remainder.amount -= accepted; tank.restoreAt(remainder, index);
 				}
 			}
 			total += accepted;
+			if(!unchanged) break;
 		}
 		return total;
 	}

@@ -9,6 +9,29 @@ import net.minecraft.item.ItemStack;
 /** Sweet berries are optional in Et Futurum Requiem's configuration. */
 public final class GardenClocheEtFuturum {
     private GardenClocheEtFuturum() {}
+    /** Additional independent, optional EFR crops; do not place blocks in the world. */
+    public static int registerExtras() {
+        int count=0;
+        if(single("glow_berries_item","cave_vine",new ItemStack(Blocks.stone),1,1,0)) count++;
+        if(single("weeping_vines","weeping_vines",new ItemStack(Blocks.netherrack),1,0,66)) count++;
+        if(single("twisting_vines","twisting_vines",new ItemStack(Blocks.netherrack),1,0,66)) count++;
+        ItemStack seed=GameRegistry.findItemStack("etfuturum","bamboo",1);
+        ItemStack product=GameRegistry.findItemStack("etfuturum","bamboo",2);
+        Block plant=GameRegistry.findBlock("etfuturum","bamboo");
+        if(valid(seed,1) && valid(product,2) && plant!=null && plant!=Blocks.air
+                && GardenClocheRecipe.registerRecipe(GardenClocheRecipe.createStackedGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},plant,plant,100,66))) count++;
+        return count;
+    }
+    private static boolean valid(ItemStack stack,int count) {
+        return stack!=null && stack.getItem()!=null && stack.stackSize==count && stack.getMaxStackSize()>=count;
+    }
+    private static boolean single(String item,String block,ItemStack soil,int outputCount,int maxStage,int reset) {
+        ItemStack seed=GameRegistry.findItemStack("etfuturum",item,1);
+        ItemStack output=GameRegistry.findItemStack("etfuturum",item,outputCount);
+        Block plant=GameRegistry.findBlock("etfuturum",block);
+        if(!valid(seed,1) || !valid(output,outputCount) || plant==null || plant==Blocks.air) return false;
+        return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{output},plant,maxStage,100,reset));
+    }
     public static boolean register() {
         ItemStack seed=GameRegistry.findItemStack("etfuturum","sweet_berries",1);
         ItemStack output=GameRegistry.findItemStack("etfuturum","sweet_berries",2);

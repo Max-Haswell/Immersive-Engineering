@@ -337,7 +337,14 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 		transferringFluid = true;
 		try
 		{
-			MixerActiveFluidOutput.transfer(tank, new MixerActiveFluidOutput.Receiver() {
+			MixerActiveFluidOutput.transfer(tank, new MixerActiveFluidOutput.GuardedReceiver() {
+				public boolean valid() {
+					if (!validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz,all)) return false;
+					if (!owner.canInteract(null,px,py,pz,outward.ordinal())
+							|| !validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz,all)) return false;
+					return owner.canInteract(null,tx,ty,tz,outward.getOpposite().ordinal())
+							&& validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz,all);
+				}
 				public int fill(FluidStack stack, boolean execute) {
 					if (!validFluidOutput(outputWorld,target,cx,cy,cz,initialFacing,initialMirrored,tx,ty,tz,rx,ry,rz,all)) return 0;
 					if (!owner.canInteract(null,px,py,pz,outward.ordinal())

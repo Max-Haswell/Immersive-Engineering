@@ -1672,6 +1672,7 @@ class RegressionChecks(unittest.TestCase):
             self.assertIn('GardenClocheGrowthcraft.'+name.lower()+'()', (base/('common/util/compat/Growthcraft'+name+'Helper.java')).read_text())
         self.assertIn('GardenClocheTConstruct.register()', (base/'common/util/compat/TConstructHelper.java').read_text())
         self.assertIn('GardenClocheEtFuturum.register()', (base/'common/util/compat/EtFuturumHelper.java').read_text())
+        self.assertIn('GardenClocheEtFuturum.registerExtras()', (base/'common/util/compat/EtFuturumHelper.java').read_text())
 
     def test_cloche_natura_biomes_crops(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
