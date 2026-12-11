@@ -1466,6 +1466,21 @@ class RegressionChecks(unittest.TestCase):
             for test in ('FeedthroughWorldCheckTest', 'FluidPlacementTransactionTest'):
                 subprocess.run(['java', '-cp', output, test], check=True)
 
+    def test_blueprint_minetweaker_port(self):
+        root=ROOT / 'src/main/java'
+        mt=ROOT / 'tests/mixer_mt_stubs'
+        mc=ROOT / 'tests/mixer_stubs'
+        stubs=list((ROOT / 'tests/blueprint_mt_stubs').rglob('*.java'))
+        stubs += [mc / ('net/minecraft/item/'+name+'.java') for name in ('Item','ItemStack')]
+        stubs += [mc / ('net/minecraft/nbt/'+name+'.java') for name in ('NBTTagCompound','NBTTagList')]
+        stubs += [mc/'net/minecraft/block/Block.java',mc/'net/minecraftforge/oredict/OreDictionary.java']
+        stubs += list(mt.rglob('*.java')) + list((mc/'net/minecraftforge/fluids').rglob('*.java'))
+        sources=[root/'blusunrize/immersiveengineering/api/crafting/BlueprintCraftingRecipe.java',root/'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java',METAL/'AutoWorkbenchIngredientPlan.java',root/'blusunrize/immersiveengineering/common/util/compat/minetweaker/Blueprint.java',ROOT/'tests/BlueprintMineTweakerTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'BlueprintMineTweakerTest'],check=True)
+        self.assertIn('MineTweakerAPI.registerClass(Blueprint.class)',(root/'blusunrize/immersiveengineering/common/util/compat/minetweaker/MTHelper.java').read_text())
+
     def test_garden_cloche_integrity(self):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(METAL / 'GardenClocheIntegrity.java'), str(ROOT / 'tests/GardenClocheIntegrityTest.java')], check=True)

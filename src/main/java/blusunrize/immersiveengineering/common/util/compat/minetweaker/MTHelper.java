@@ -50,6 +50,7 @@ public class MTHelper extends IECompatModule
 		MineTweakerAPI.registerClass(MetalPress.class);
 		MineTweakerAPI.registerClass(Mixer.class);
 		MineTweakerAPI.registerClass(GardenCloche.class);
+		MineTweakerAPI.registerClass(Blueprint.class);
 		try{
 			MineTweakerImplementationAPI.onPostReload(new ExcavatorEventHandler());
 		}catch(Exception e)
