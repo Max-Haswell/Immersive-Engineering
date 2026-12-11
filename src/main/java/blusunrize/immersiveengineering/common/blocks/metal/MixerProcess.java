@@ -147,6 +147,37 @@ public final class MixerProcess
 		}
 		if (!context.valid(inventory) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		if (selected == null) { boolean changed = hasPaidProgress(); clear(); return changed ? Result.RESET : Result.IDLE; }
+		// Decide the fallback before paying, never substitute unreserved input on completion.
+		// Container-free allocations keep priority. Each callback is followed by the
+		// same inventory, tank, energy, ownership and recipe checks as completion.
+		int[] noContainer=selected.plan(selectedInput,inventory);
+		int[] original=selected.planWithRemainders(selectedInput,inventory);
+		if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+		if(noContainer==null && original!=null && !Arrays.equals(original,selectedPlan))
+		{
+			boolean chooseOriginal=selected==recipe && progress>0 && Arrays.equals(plan,original);
+			if(pending!=null && Arrays.equals(pending.getIntArray("plan"),original))
+				chooseOriginal=matchesPending(selected,selectedInput,original,snapshotItems(inventory,original));
+			if(progress==0 && pending==null)
+			{
+				ItemStack[][] preferredRemainders=MixerRemainderResolver.resolve(inventory,selectedPlan);
+				if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+				ItemStack[] preferredResult=preferredRemainders==null ? null : MixerRemainderPlan.plan(inventory,selectedPlan,preferredRemainders);
+				if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+				if(preferredResult==null)
+				{
+					ItemStack[][] fallbackRemainders=MixerRemainderResolver.resolve(inventory,original);
+					if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+					ItemStack[] fallbackResult=fallbackRemainders==null ? null : MixerRemainderPlan.plan(inventory,original,fallbackRemainders);
+					if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+					chooseOriginal=fallbackResult!=null;
+				}
+			}
+			if(chooseOriginal) selectedPlan=original;
+		}
+		if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+		boolean usedAlternate=!Arrays.equals(selectedPlan,selected.planPreferred(selectedInput,inventory));
+		if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		ItemStack[] selectedItems=snapshotItems(inventory,selectedPlan);
 		if (selectedItems==null || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		boolean lostProgress = false;
@@ -164,28 +195,12 @@ public final class MixerProcess
 		if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		if (!canPay) return lostProgress ? Result.RESET : Result.PAUSED;
 		ItemStack[] completed=null;
-		int[] completionPlan=plan; boolean usedAlternate=false;
+		int[] completionPlan=plan;
 		if (progress+1 == duration)
 		{
 			ItemStack[][] remainders=MixerRemainderResolver.resolve(inventory,plan);
 			if (remainders!=null) completed=MixerRemainderPlan.plan(inventory,plan,remainders);
 			if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
-			// The smaller-stack heuristic can choose a remainder that does not fit even
-			// though the original slot order does. Try that one deterministic alternative
-			// only at completion, under the same full-inventory and machine guard.
-			if (completed==null && remainders!=null)
-			{
-				int[] alternate=recipe.planWithRemainders(input,inventory);
-				if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
-				if (alternate!=null && !Arrays.equals(alternate,plan))
-				{
-					ItemStack[][] alternateRemainders=MixerRemainderResolver.resolve(inventory,alternate);
-					if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
-					if (alternateRemainders!=null) completed=MixerRemainderPlan.plan(inventory,alternate,alternateRemainders);
-					if (completed!=null) { completionPlan=alternate; usedAlternate=true; }
-					if (!context.valid(inventory) || !MixerRecipe.isRegistered(recipe) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
-				}
-			}
 			if (completed==null) return lostProgress ? Result.RESET : Result.PAUSED;
 		}
 		// Recipe matching can depend on a mutable Ore Dictionary. Container and energy

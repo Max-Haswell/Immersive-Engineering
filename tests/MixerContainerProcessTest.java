@@ -49,6 +49,24 @@ public class MixerContainerProcessTest {
   t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(large,3),new ItemStack(small,2),new ItemStack(reusableRemainder,63)};
   check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
   check(inv[0].stackSize==2 && inv[1].stackSize==2 && inv[2].stackSize==64 && e.value==8);
+  // Multi-tick fallback is reserved before payment and survives a reload.
+  final boolean[] changed={false};
+  Item longLarge=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(changed[0]?blockedRemainder:reusableRemainder);}};
+  Item longSmall=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(changed[0]?reusableRemainder:blockedRemainder);}};
+  net.minecraftforge.oredict.OreDictionary.getOres("longFallback").add(new ItemStack(longLarge));net.minecraftforge.oredict.OreDictionary.getOres("longFallback").add(new ItemStack(longSmall));
+  MixerRecipe longRecipe=MixerRecipe.addRecipe(fluid("longOut",4),fluid("longIn",1),new Object[]{"longFallback"},8);
+  MultiFluidTank longTank=new MultiFluidTank(10);longTank.fill(fluid("longIn",1),true);Energy longEnergy=new Energy();
+  ItemStack[] longItems={new ItemStack(longLarge,3),new ItemStack(longSmall,2),new ItemStack(reusableRemainder,63)};
+  MixerProcess longProcess=new MixerProcess();check(longProcess.tick(longTank,longEnergy,longItems,true)==Result.PROGRESSED && longEnergy.value==8);
+  int[] reserved=longProcess.writeToNBT().getIntArray("plan");check(reserved[0]==1 && reserved[1]==0);
+  MixerProcess reloaded=new MixerProcess();reloaded.readFromNBT(longProcess.writeToNBT());
+  check(reloaded.tick(longTank,longEnergy,longItems,true)==Result.PROGRESSED && reloaded.getProgress()==2);
+  check(reloaded.tick(longTank,longEnergy,longItems,true)==Result.PROGRESSED && reloaded.getProgress()==3);
+  changed[0]=true;check(reloaded.tick(longTank,longEnergy,longItems,true)==Result.PAUSED);
+  check(reloaded.getProgress()==3 && longEnergy.value==4 && longItems[0].stackSize==3 && longItems[1].stackSize==2 && longTank.getFluid().isFluidEqual(fluid("longIn",1)));
+  changed[0]=false;check(reloaded.tick(longTank,longEnergy,longItems,true)==Result.COMPLETED);
+  check(longItems[0].stackSize==2 && longItems[1].stackSize==2 && longItems[2].stackSize==64 && longEnergy.value==2);
+  MixerRecipe.removeRecipe(longRecipe);
   // If the alternate remainder callback changes the live inventory, abort without payment.
   final ItemStack[] fallbackLive=new ItemStack[3];
   Item hostileFallback=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){fallbackLive[1].stackSize--;return new ItemStack(reusableRemainder);}};

@@ -178,6 +178,33 @@ public final class AutoWorkbenchProcess
 			if (alternative!=null) { plan=alternative; excluded=container; hasContainer=false; }
 			else { compact=true; plan=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,null,true); }
 		}
+		// Choose a viable fallback before paying for progress. Once paid, the stored
+		// plan and its input snapshots remain authoritative across ticks and reloads.
+		if (compact && context!=null && plan!=null)
+		{
+			int[] original=AutoWorkbenchIngredientPlan.plan(ingredients,inputs);
+			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+			if(original!=null && !Arrays.equals(original,plan))
+			{
+				boolean chooseOriginal=progress>0 && fingerprint!=null && Arrays.equals(original,fingerprint.getIntArray("plan"));
+				if(progress==0)
+				{
+					ItemStack[][] compactRemainders=AutoWorkbenchRemainderResolver.resolve(inputs,plan);
+					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+					ItemStack[] compactResult=compactRemainders==null ? null : AutoWorkbenchRemainderPlan.plan(inputs,plan,compactRemainders);
+					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+					if(compactResult==null)
+					{
+						ItemStack[][] originalRemainders=AutoWorkbenchRemainderResolver.resolve(inputs,original);
+						if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+						ItemStack[] originalResult=originalRemainders==null ? null : AutoWorkbenchRemainderPlan.plan(inputs,original,originalRemainders);
+						if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+						chooseOriginal=originalResult!=null;
+					}
+				}
+				if(chooseOriginal) { plan=original; compact=false; }
+			}
+		}
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 		if (hasContainer && context==null) return reset() ? Result.RESET : Result.IDLE;
 		ItemStack existing = output[0];
@@ -216,20 +243,6 @@ public final class AutoWorkbenchProcess
 			if (remainders==null) { reset(); return Result.RESET; }
 			finished=AutoWorkbenchRemainderPlan.plan(inputs,plan,remainders);
 			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
-			// Try the original slot-order allocation if the compact preference has no
-			// room for its remainders. The live inventory remains guarded throughout.
-			if (finished==null && compact)
-			{
-				int[] alternate=AutoWorkbenchIngredientPlan.plan(ingredients,inputs);
-				if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
-				if (alternate!=null && !Arrays.equals(alternate,plan))
-				{
-					ItemStack[][] alternativeRemainders=AutoWorkbenchRemainderResolver.resolve(inputs,alternate);
-					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
-					if (alternativeRemainders!=null) finished=AutoWorkbenchRemainderPlan.plan(inputs,alternate,alternativeRemainders);
-					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
-				}
-			}
 			if (finished==null) return lostProgress ? Result.RESET : Result.PAUSED;
 			finishedOutput=existing==null ? product.copy() : existing.copy();
 			if (existing!=null) finishedOutput.stackSize+=product.stackSize;

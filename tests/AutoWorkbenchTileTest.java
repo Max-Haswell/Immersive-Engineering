@@ -375,7 +375,7 @@ check(rm.canModifyInventoryForPlayer(ru));
                 pm.updateEntity();check(pm.getProgress()==0 && pm.getStoredEnergy()==23040 && pm.getStackInSlot(17)==null && pm.getVisualItem()==null);
             }
         }
-        // If compact allocation cannot fit its container, retry the original slot order.
+        // Choose the viable original allocation before charging, and keep it after reload.
         {
             World altWorld=new World();TileEntityAutoWorkbench[] parts2=create(altWorld,2,false);TileEntityAutoWorkbench machine=parts2[13];
             EntityPlayer player2=new EntityPlayer();player2.worldObj=altWorld;
@@ -388,8 +388,28 @@ check(rm.canModifyInventoryForPlayer(ru));
             machine.setInventorySlotContents(1,new ItemStack(large,3));machine.setInventorySlotContents(2,new ItemStack(small,2));machine.setInventorySlotContents(3,new ItemStack(goodRemainder,63));
             for(int i=4;i<=16;i++)machine.setInventorySlotContents(i,new ItemStack(new Item(),64));
             check(machine.selectRecipe(player2,0));for(int i=0;i<90;i++)check(parts2[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
-            for(int i=0;i<180;i++)machine.updateEntity();
-            check(machine.getStackInSlot(1).stackSize==2 && machine.getStackInSlot(2).stackSize==2 && machine.getStackInSlot(3).stackSize==64 && machine.getStackInSlot(17).getItem()==product);
+            machine.updateEntity();check(machine.getProgress()==1 && machine.getVisualItem().getItem()==large);
+            NBTTagCompound savedAlt=new NBTTagCompound();machine.writeCustomNBT(savedAlt,false);
+            World reloadedWorld=new World();TileEntityAutoWorkbench[] reloadedParts=create(reloadedWorld,2,false);
+            TileEntityAutoWorkbench reloaded=reloadedParts[13];reloaded.readCustomNBT(savedAlt,false);
+            check(reloaded.getProgress()==1);for(int i=1;i<180;i++)reloaded.updateEntity();
+            check(reloaded.getStackInSlot(1).stackSize==2 && reloaded.getStackInSlot(2).stackSize==2 && reloaded.getStackInSlot(3).stackSize==64 && reloaded.getStackInSlot(17).getItem()==product);
+        }
+        // If the selected remainder changes later, never consume an untracked alternative.
+        {
+            World world=new World();TileEntityAutoWorkbench[] parts2=create(world,2,false);TileEntityAutoWorkbench machine=parts2[13];
+            EntityPlayer player2=new EntityPlayer();player2.worldObj=world;final Item fits=new Item(),blocked=new Item();final boolean[] changed={false};
+            Item large=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(changed[0]?blocked:fits);}};
+            Item small=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(changed[0]?fits:blocked);}};
+            java.util.ArrayList<ItemStack> choices=new java.util.ArrayList<ItemStack>();choices.add(new ItemStack(large));choices.add(new ItemStack(small));
+            BlueprintCraftingRecipe chosen=new BlueprintCraftingRecipe();chosen.inputs=new Object[]{choices};chosen.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{chosen};machine.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));
+            machine.setInventorySlotContents(1,new ItemStack(large,3));machine.setInventorySlotContents(2,new ItemStack(small,2));machine.setInventorySlotContents(3,new ItemStack(fits,63));
+            for(int i=4;i<=16;i++)machine.setInventorySlotContents(i,new ItemStack(new Item(),64));
+            check(machine.selectRecipe(player2,0));for(int i=0;i<90;i++)parts2[9].receiveEnergy(ForgeDirection.NORTH,256,false);
+            for(int i=0;i<179;i++)machine.updateEntity();check(machine.getProgress()==179 && machine.getVisualItem().getItem()==large);
+            changed[0]=true;machine.updateEntity();
+            check(machine.getProgress()==179 && machine.getStoredEnergy()==128 && machine.getStackInSlot(1).stackSize==3 && machine.getStackInSlot(2).stackSize==2 && machine.getStackInSlot(17)==null);
         }
         // When container-free inputs are impossible, consume a smaller stack to free its slot.
         {
