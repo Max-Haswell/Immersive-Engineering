@@ -36,6 +36,7 @@ public class MixerTileRedstoneTest {
   check(!m.isItemValidForSlot(0,new net.minecraft.item.ItemStack((net.minecraft.item.Item)null)) && !m.isItemValidForSlot(0,new net.minecraft.item.ItemStack(new net.minecraft.item.Item(),0)));
 
   blusunrize.immersiveengineering.common.blocks.metal.MixerProcess.hook=new Runnable(){public void run(){
+   int assignments=Protection.ownerAssignments;m.setOwner(player);check(Protection.ownerAssignments==assignments);
    net.minecraft.item.ItemStack exposed=m.getStackInSlot(0);check(exposed!=null && exposed!=input);exposed.stackSize=1;
    check(m.decrStackSize(0,1)==null && m.getStackInSlotOnClosing(0)==null);
    m.setInventorySlotContents(0,null);check(!m.isItemValidForSlot(0,input));
@@ -68,7 +69,7 @@ public class MixerTileRedstoneTest {
   check(m.toggleOutputAllFluids(player) && !m.isOutputAllFluids());
 
   // Active output rechecks both source and receiver after each permission callback.
-  m.setOwner(player);check(m.toggleOutputAllFluids(player));
+  m.setOwner(player);int ownerAssignments=Protection.ownerAssignments;m.setOwner(new EntityPlayer());check(Protection.ownerAssignments==ownerAssignments);check(m.toggleOutputAllFluids(player));
   blusunrize.immersiveengineering.common.util.inventory.MultiFluidTank.mockAmount=100;
   int[] offset=MixerLayout.offset(-1,-1,0,2,false);final int tx=10+offset[0],ty=50+offset[1],tz=10+offset[2]+1;
   final Target target=new Target();w.put(tx,ty,tz,target);final int[] outputChecks={0};

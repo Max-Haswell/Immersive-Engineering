@@ -53,6 +53,22 @@ public class AutoWorkbenchTileTest {
         IEContent.itemBlueprint=new ItemEngineersBlueprint(); Item ingredient=new Item(), product=new Item();
         World edgeWorld=new World();TileEntityAutoWorkbench edge=new TileEntityAutoWorkbench();edge.formed=true;edge.pos=13;edge.facing=2;edge.offset=new int[]{0,0,0};edgeWorld.put(Integer.MAX_VALUE,50,10,edge);check(!edge.hasIntactStructure());
 
+        // Formation assigns ownership before the structure is marked formed.
+        TileEntityAutoWorkbench unformed=new TileEntityAutoWorkbench();int before=Protection.ownerAssignments;
+        unformed.setOwner(new EntityPlayer());check(Protection.ownerAssignments==before+1);
+        unformed.setOwner(new EntityPlayer());check(Protection.ownerAssignments==before+1);
+        // An edge structure must not reach an inventory at the wrapped world coordinate.
+        World boundary=new World();TileEntityAutoWorkbench[] edgeParts=new TileEntityAutoWorkbench[18];
+        int[] edgePort=TileEntityAutoWorkbench.partOffset(TileEntityAutoWorkbench.OUTPUT_PORT,2,false);
+        int cx=edgePort[0]>0?Integer.MAX_VALUE-1:edgePort[0]<0?Integer.MIN_VALUE+1:10;
+        int cz=edgePort[2]>0?Integer.MAX_VALUE-1:edgePort[2]<0?Integer.MIN_VALUE+1:10;
+        for(int i=0;i<18;i++){TileEntityAutoWorkbench t=new TileEntityAutoWorkbench();t.formed=true;t.pos=i;t.facing=2;
+          t.offset=TileEntityAutoWorkbench.partOffset(i,2,false);boundary.put(cx+t.offset[0],50+t.offset[1],cz+t.offset[2],t);edgeParts[i]=t;}
+        TileEntityAutoWorkbench edgeMaster=edgeParts[13];check(edgeMaster.hasIntactStructure());edgeMaster.setOwner(new EntityPlayer());
+        Target wrapTarget=new Target();boundary.put(cx+2*edgePort[0],50+edgePort[1],cz+2*edgePort[2],wrapTarget);
+        edgeMaster.setInventorySlotContents(17,new ItemStack(product,5));edgeMaster.updateEntity();
+        check(wrapTarget.value==null && edgeMaster.getStackInSlot(17).stackSize==5);
+
         BlueprintCraftingRecipe recipe=new BlueprintCraftingRecipe(); recipe.inputs=new Object[]{new ItemStack(ingredient,2)};recipe.output=new ItemStack(product,3);
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
         { // Redstone mode is checked on the controller and redstone port, persisted and reentrancy-safe.
@@ -83,7 +99,7 @@ check(rm.canModifyInventoryForPlayer(ru));
         NBTTagCompound rdesc=new NBTTagCompound();rload.writeCustomNBT(rdesc,true);World rcw=new World();rcw.isRemote=true;TileEntityAutoWorkbench rc=create(rcw,2,false)[13];rc.readCustomNBT(rdesc,true);check(rc.isRedstoneInverted());
         rsave.removeTag("workbenchRedstoneInverted");rload.readCustomNBT(rsave,false);check(!rload.isRedstoneInverted()); }
         { // Output mode checks GUI/port permissions, survives reload, and does not stop crafting.
-        final World ow=new World();final TileEntityAutoWorkbench[] parts=create(ow,2,false);final TileEntityAutoWorkbench machine=parts[13];final EntityPlayer user=new EntityPlayer();user.worldObj=ow;user.openContainer=new Object();machine.setOwner(user);
+        final World ow=new World();final TileEntityAutoWorkbench[] parts=create(ow,2,false);final TileEntityAutoWorkbench machine=parts[13];final EntityPlayer user=new EntityPlayer();user.worldObj=ow;user.openContainer=new Object();machine.setOwner(user);int ownerAssignments=Protection.ownerAssignments;machine.setOwner(new EntityPlayer());check(Protection.ownerAssignments==ownerAssignments);
         int[] out=TileEntityAutoWorkbench.partOffset(14,2,false);int px=10+out[0],py=50+out[1],pz=10+out[2];Target target=new Target();ow.put(px+out[0],py,pz+out[2],target);
         machine.setInventorySlotContents(17,new ItemStack(product,3));check(machine.isAutoOutputEnabled());
         Protection.deniedPosition=World.key(px,py,pz);check(!machine.toggleAutoOutput(user));Protection.deniedPosition=null;
@@ -125,7 +141,7 @@ check(rm.canModifyInventoryForPlayer(ru));
         final boolean[] active={false}, failLookup={false};final int[] lookupCalls={0};
         IEContent.itemBlueprint=new ItemEngineersBlueprint(){public String[] getSubNames(){
             if(active[0]) {
-                lookupCalls[0]++;lm.updateEntity();
+                lookupCalls[0]++;int assignments=Protection.ownerAssignments;lm.setOwner(lu);check(Protection.ownerAssignments==assignments);lm.updateEntity();
                 check(!lm.canModifyInventory() && !lm.selectRecipe(lu,-1) && !lm.cycleRecipe(lu,1) && !lm.chargeHeldItem(lu));
                 check(lp[9].receiveEnergy(ForgeDirection.NORTH,1,false)==0 && !lm.isEmptyForDismantling());
                 boolean blocked=false;try{lp[9].readFromNBT(new NBTTagCompound());}catch(IllegalStateException expected){blocked=true;}check(blocked);

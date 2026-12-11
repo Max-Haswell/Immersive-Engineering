@@ -62,7 +62,7 @@ public class GunTurretPrototypeTest {
   check(tile.isItemValidForSlot(0,bullets) && !tile.isItemValidForSlot(1,bullets));
   tile.setInventorySlotContents(0,bullets);check(tile.receiveEnergy(ForgeDirection.UP,256,false)==256);
   check(tile.toggleEnabled(player));cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3); // no owner
-  tile.setOwner(player);world.blocked=true;cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3);
+  tile.setOwner(player);int ownerAssignments=Protection.ownerAssignments;tile.setOwner(new EntityPlayer());check(Protection.ownerAssignments==ownerAssignments);world.blocked=true;cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3);
   world.blocked=false;Protection.denyDamage=true;cycle(tile);check(hostile.attacks==0 && bullets.stackSize==3);
   Protection.denyDamage=false;world.loaded=false;cycle(tile);check(hostile.attacks==0);world.loaded=true;
   world.powered=false;cycle(tile);check(hostile.attacks==0);world.powered=true;

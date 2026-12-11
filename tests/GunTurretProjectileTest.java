@@ -70,7 +70,11 @@ public class GunTurretProjectileTest {
   Case removed=new Case(2);s=removed.fire();removed.world.tile=null;removed.finish(s);check(removed.target.attacks==0);
   Case disabled=new Case(2);s=disabled.fire();check(disabled.turret.toggleEnabled(disabled.owner));disabled.finish(s);check(disabled.target.attacks==0);
   Case toggled=new Case(2);s=toggled.fire();check(toggled.turret.toggleEnabled(toggled.owner));check(toggled.turret.toggleEnabled(toggled.owner));toggled.finish(s);check(toggled.target.attacks==0);
-  Case changedOwner=new Case(2);s=changedOwner.fire();EntityPlayer replacement=new EntityPlayer();replacement.worldObj=changedOwner.world;changedOwner.turret.setOwner(replacement);changedOwner.finish(s);check(changedOwner.target.attacks==0);
+  Case changedOwner=new Case(2);s=changedOwner.fire();EntityPlayer replacement=new EntityPlayer();replacement.worldObj=changedOwner.world;changedOwner.turret.setOwner(replacement);changedOwner.finish(s);check(changedOwner.target.attacks==1); // Existing ownership cannot be replaced.
+  Case reloadedOwner=new Case(2);s=reloadedOwner.fire();NBTTagCompound ownershipState=new NBTTagCompound();reloadedOwner.turret.writeCustomNBT(ownershipState,false);
+  TileEntityGunTurretPrototype otherOwner=new TileEntityGunTurretPrototype();otherOwner.setOwner(replacement);NBTTagCompound otherState=new NBTTagCompound();otherOwner.writeCustomNBT(otherState,false);
+  ownershipState.setTag("gunTurretOwner",otherState.getCompoundTag("gunTurretOwner"));reloadedOwner.turret.readCustomNBT(ownershipState,false);
+  check(reloadedOwner.turret.toggleEnabled(reloadedOwner.owner));reloadedOwner.finish(s);check(reloadedOwner.target.attacks==0);
   Case range=new Case(2);s=range.fire();check(range.turret.toggleRange(range.owner));check(range.turret.toggleRange(range.owner));range.finish(s);check(range.target.attacks==0);
   Case tileReload=new Case(2);s=tileReload.fire();NBTTagCompound state=new NBTTagCompound();tileReload.turret.writeCustomNBT(state,false);tileReload.turret.readCustomNBT(state,false);check(tileReload.turret.toggleEnabled(tileReload.owner));tileReload.finish(s);check(tileReload.target.attacks==0);
   Case powerMode=new Case(2);s=powerMode.fire();check(powerMode.turret.toggleExport(powerMode.owner));check(powerMode.turret.toggleExport(powerMode.owner));powerMode.finish(s);check(powerMode.target.attacks==0);

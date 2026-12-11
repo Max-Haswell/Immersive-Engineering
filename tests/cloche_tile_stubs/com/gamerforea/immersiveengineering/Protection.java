@@ -2,9 +2,10 @@ package com.gamerforea.immersiveengineering;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 public class Protection {
+ public static int ownerAssignments;
  public static final class TileOwner {
   private boolean owned; public TileOwner(net.minecraft.tileentity.TileEntity t) {}
-  public void setRealPlayer(EntityPlayer p){ if(p!=null)owned=true; }
+  public void setRealPlayer(EntityPlayer p){ if(p!=null){owned=true;ownerAssignments++;} }
   public boolean hasOwner(){ return owned; }
   public boolean canInteract(ItemStack s,int x,int y,int z,int side){ return owned && !cantInteract(null,s,x,y,z,side); }
   public void readFromNBT(net.minecraft.nbt.NBTTagCompound n){owned=n.getBoolean("owned");}

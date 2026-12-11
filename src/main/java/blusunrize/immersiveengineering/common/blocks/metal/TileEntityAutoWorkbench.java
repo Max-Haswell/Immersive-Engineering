@@ -37,7 +37,8 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private boolean transferringOutput, updating, selectingRecipe, redstoneInverted, checkingGuiInventory, checkingGuiAccess, energyExport, autoOutputDisabled;
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
 	/** Called only after formation has captured and checked all components. */
-	public void setOwner(EntityPlayer player) { owner.setRealPlayer(player); markDirty(); }
+	public void setOwner(EntityPlayer player) { if(player==null || owner.hasOwner() || updating || selectingRecipe || transferringOutput || process.isTicking()
+			|| manualCharge.isActive() || checkingGuiInventory || checkingGuiAccess) return; owner.setRealPlayer(player); markDirty(); }
 	public boolean hasOwner() { TileEntityAutoWorkbench m=controller(); return m!=null && m.owner.hasOwner(); }
 	private NBTTagCompound originalTileData;
 	/** Saved component state is copied on input and output to prevent aliasing. */
@@ -163,7 +164,10 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 		final int px=xCoord+port[0], py=yCoord+port[1], pz=zCoord+port[2];
 		int direction=port[0]>0 ? 5 : port[0]<0 ? 4 : port[2]>0 ? 3 : 2;
 		final ForgeDirection outward=ForgeDirection.getOrientation(direction);
-		final int tx=px+outward.offsetX, ty=py+outward.offsetY, tz=pz+outward.offsetZ;
+		long targetX=(long)px+outward.offsetX,targetY=(long)py+outward.offsetY,targetZ=(long)pz+outward.offsetZ;
+		if(targetX<Integer.MIN_VALUE || targetX>Integer.MAX_VALUE || targetY<Integer.MIN_VALUE || targetY>Integer.MAX_VALUE
+				|| targetZ<Integer.MIN_VALUE || targetZ>Integer.MAX_VALUE) return;
+		final int tx=(int)targetX,ty=(int)targetY,tz=(int)targetZ;
 		if(!worldObj.blockExists(tx,ty,tz)) return;
 		final TileEntity target=worldObj.getTileEntity(tx,ty,tz);
 		if(!(target instanceof IInventory) || target instanceof TileEntityAutoWorkbench) return;

@@ -6,6 +6,8 @@ public class FeedthroughPreflightTest {
     }
     public static void main(String[] args) {
         String[] none={}, a={"remoteA"}, b={"remoteB"};
+        Object broken=new Object(){@Override public boolean equals(Object other){throw new IllegalStateException();}};
+        check(!ok(2,3,broken,broken,true,false,true,none,none));
         for(int i=0;i<6;i++) check(ok(i,FeedthroughPreflight.opposite(i),"lv","lv",true,false,true,a,b));
         check(ok(2,3,"lv","lv",true,false,true,none,none));
         check(!ok(-1,0,"lv","lv",true,false,true,a,b));

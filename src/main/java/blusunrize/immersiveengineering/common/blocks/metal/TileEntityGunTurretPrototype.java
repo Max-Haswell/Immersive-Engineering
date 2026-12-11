@@ -83,7 +83,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private void cancelCharge(){chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargingCost=0;chargingRange=0;chargeTicks=0;updateAim(null);}
     private boolean chargeInventoryUnchanged()
     {return ItemStack.areItemStacksEqual(chargingAmmo,inventory[0]) && ItemStack.areItemStacksEqual(chargingCasings,inventory[1]);}
-    public void setOwner(EntityPlayer player){if(firing || player==null)return;projectileEpoch++;owner.setRealPlayer(player);cancelCharge();markDirty();}
+    public void setOwner(EntityPlayer player){if(firing || player==null || owner.hasOwner())return;projectileEpoch++;owner.setRealPlayer(player);cancelCharge();markDirty();}
     /** Access for the prototype GUI. Never trust client-side authorization on the server. */
     public boolean canAccessGui(EntityPlayer player)
     {

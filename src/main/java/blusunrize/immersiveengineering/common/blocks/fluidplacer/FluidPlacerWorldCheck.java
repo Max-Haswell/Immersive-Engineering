@@ -12,6 +12,12 @@ public final class FluidPlacerWorldCheck
     public static boolean canTarget(World world,TileEntity machine,Protection.TileOwner owner,
             FluidPlacerSearch.Pos target,int radius)
     {
+        try { return canTargetChecked(world,machine,owner,target,radius); }
+        catch (RuntimeException failure) { return false; }
+    }
+    private static boolean canTargetChecked(World world,TileEntity machine,Protection.TileOwner owner,
+            FluidPlacerSearch.Pos target,int radius)
+    {
         if(world==null || world.isRemote || machine==null || machine.getWorldObj()!=world || owner==null || !owner.hasOwner()
                 || target==null || radius<1 || radius>64 || target.y<0 || target.y>=world.getActualHeight()
                 || machine.yCoord<0 || machine.yCoord>=world.getActualHeight())return false;

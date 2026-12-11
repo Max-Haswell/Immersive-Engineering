@@ -48,6 +48,11 @@ public final class FeedthroughWorldCheck
     }
     public static boolean canForm(World world,int x,int y,int z,int side,EntityPlayer player)
     {
+        try { return canFormChecked(world,x,y,z,side,player); }
+        catch (RuntimeException failure) { return false; }
+    }
+    private static boolean canFormChecked(World world,int x,int y,int z,int side,EntityPlayer player)
+    {
         if (world==null || world.isRemote || player==null || player.worldObj!=world || side<0 || side>=6
                 || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)) return false;
         ForgeDirection direction=ForgeDirection.getOrientation(side);

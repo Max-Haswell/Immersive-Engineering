@@ -32,6 +32,8 @@ public final class AutoWorkbenchItemOutput
 		if(sided!=null) slots=sided.getAccessibleSlotsFromSide(side);
 		else { slots=new int[size]; for(int i=0;i<size;i++) slots[i]=i; }
 		if(slots==null || slots.length>4096) return 0;
+		// A sided inventory may retain and mutate its returned array in later callbacks.
+		slots=slots.clone();
 		for(int pass=0;pass<2;pass++) for(int slot:slots)
 		{
 			if(slot<0 || slot>=size) continue;

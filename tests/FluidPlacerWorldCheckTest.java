@@ -21,6 +21,8 @@ public class FluidPlacerWorldCheckTest {
   world.loaded=false;check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));world.loaded=true;
   world.air=false;check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));world.air=true;
   Protection.deny=true;check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));Protection.deny=false;
+  Protection.interactHook=new Runnable(){public void run(){throw new IllegalStateException("failed protection");}};
+  check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));Protection.interactHook=null;check(FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8));
   final int[] calls={0};
   Protection.interactHook=new Runnable(){public void run(){calls[0]++;world.loaded=false;}};
   check(!FluidPlacerWorldCheck.canTarget(world,tile,owner,p,8) && calls[0]==1);Protection.interactHook=null;world.loaded=true;

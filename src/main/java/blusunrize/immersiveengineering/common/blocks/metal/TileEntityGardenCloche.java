@@ -120,7 +120,7 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 	}
 	public int getFacing() { return facing; }
 	public boolean hasOwner() { return owner.hasOwner(); }
-	public void setOwner(EntityPlayer player) { if (!canModifyInventory()) return; owner.setRealPlayer(player); markDirty(); }
+	public void setOwner(EntityPlayer player) { if (player==null || owner.hasOwner() || checkingGuiInventory || checkingGuiAccess || dismantling || !canModifyInventory()) return; owner.setRealPlayer(player); markDirty(); }
 	public void setFacing(int side) { if (canModifyInventory() && side >= 2 && side <= 5) { facing = side; markDirty(); } }
 	public int getProgress() { return progress; }
 	/** Client-side interpolation is visual only and never writes paid progress. */
@@ -224,7 +224,9 @@ public final class TileEntityGardenCloche extends TileEntityIEBase implements IS
 		if (transferringOutput || autoOutputDisabled || !isFullCloche() || !owner.hasOwner() || worldObj.getTotalWorldTime() % 8 != 0) return;
 		final ForgeDirection back = ForgeDirection.getOrientation(facing).getOpposite();
 		final int px=xCoord, py=yCoord+1, pz=zCoord;
-		final int x=px+back.offsetX, y=py, z=pz+back.offsetZ;
+		long targetX=(long)px+back.offsetX,targetZ=(long)pz+back.offsetZ;
+		if(targetX<Integer.MIN_VALUE || targetX>Integer.MAX_VALUE || targetZ<Integer.MIN_VALUE || targetZ>Integer.MAX_VALUE) return;
+		final int x=(int)targetX, y=py, z=(int)targetZ;
 		if (!worldObj.blockExists(x, y, z)) return;
 		final TileEntity target = worldObj.getTileEntity(x, y, z);
 		if (!(target instanceof IInventory) || target == this) return;

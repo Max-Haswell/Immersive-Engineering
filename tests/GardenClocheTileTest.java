@@ -37,6 +37,12 @@ public class GardenClocheTileTest {
   public void openInventory(){}public void closeInventory(){}public boolean isItemValidForSlot(int i,ItemStack s){return true;}
  }
  public static void main(String[] args){
+  // The rear output must never wrap to the opposite edge of integer coordinates.
+  World boundary=new World();TileEntityGardenCloche[] edge={new TileEntityGardenCloche(),new TileEntityGardenCloche(),new TileEntityGardenCloche()};
+  for(int i=0;i<3;i++)boundary.put(0,10+i,Integer.MAX_VALUE,i==0?3:i,edge[i]);
+  edge[0].setOwner(new EntityPlayer());edge[0].setFacing(2);edge[0].setInventorySlotContents(3,new ItemStack(Items.wheat,4));boundary.time=8;
+  Target wrapped=new Target();boundary.put(0,11,Integer.MIN_VALUE,0,wrapped);edge[0].updateEntity();
+  check(wrapped.stacks[0]==null && edge[0].getStackInSlot(3).stackSize==4);
   // Built-in crops match their real metadata; custom subtypes retain their own recipe priority.
   ItemStack taggedSeed=new ItemStack(Items.wheat_seeds,1,1), dirt=new ItemStack(Blocks.dirt);
   World subtypeWorld=new World();TileEntityGardenCloche subtype=create(subtypeWorld)[0];
@@ -391,7 +397,7 @@ check(rs.canModifyInventoryForPlayer(rsPlayer));
   w2.unloaded.add(World.key(0,12,0));check(p2[1].getSizeInventory()==0 && p2[1].decrStackSize(3,1)==null);w2.unloaded.clear();
   // Revalidate the receiver after each permission callback, before invoking the next one.
   final World safeWorld=new World();final TileEntityGardenCloche safe=create(safeWorld)[0];prepare(safe);
-  safe.setOwner(new EntityPlayer());safe.setFacing(2);safe.setInventorySlotContents(3,new ItemStack(Items.wheat,20));safeWorld.time=8;
+  safe.setOwner(new EntityPlayer());int ownerAssignments=Protection.ownerAssignments;safe.setOwner(new EntityPlayer());check(Protection.ownerAssignments==ownerAssignments);safe.setFacing(2);safe.setInventorySlotContents(3,new ItemStack(Items.wheat,20));safeWorld.time=8;
   final Target safeTarget=new Target();safeWorld.put(0,11,1,0,safeTarget);final int[] safetyCalls={0};
   Protection.hook=new Runnable(){public void run(){safetyCalls[0]++;safeWorld.unloaded.add(World.key(0,11,1));}};
   safe.updateEntity();check(safetyCalls[0]==1 && safeTarget.stacks[0]==null && safe.getStackInSlot(3).stackSize==20);

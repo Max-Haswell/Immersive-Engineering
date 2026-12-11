@@ -38,7 +38,7 @@ public final class TileEntityMixer extends TileEntityMultiblockPart implements I
 	private boolean transferringFluid, redstoneInverted, switchingRedstone, checkingGuiInventory, checkingGuiAccess, checkingMode;
 	private final MixerManualPotionTransfer potionTransfer = new MixerManualPotionTransfer();
 	private final GuardedManualCharge manualCharge = new GuardedManualCharge();
-	public void setOwner(EntityPlayer player) { if(player==null || switchingRedstone || checkingMode) return; owner.setRealPlayer(player); markDirty(); }
+	public void setOwner(EntityPlayer player) { if(player==null || owner.hasOwner() || checkingGuiAccess || inventoryBusy()) return; owner.setRealPlayer(player); markDirty(); }
 	private int clientProgress;
 	// Recovery is deliberately not persisted: reloading must never enable RF output unexpectedly.
 	private boolean energyExport;

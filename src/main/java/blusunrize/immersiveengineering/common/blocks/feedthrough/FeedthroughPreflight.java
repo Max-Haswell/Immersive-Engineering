@@ -12,6 +12,14 @@ public final class FeedthroughPreflight
             boolean middleFullCube,boolean middleHasTile,boolean middleSupportedRender,
             T firstPosition,T secondPosition,T[] firstConnections,T[] secondConnections)
     {
+        try { return acceptsChecked(facing,otherFacing,firstType,secondType,middleFullCube,middleHasTile,middleSupportedRender,
+                firstPosition,secondPosition,firstConnections,secondConnections); }
+        catch (RuntimeException failure) { return false; }
+    }
+    private static <T> boolean acceptsChecked(int facing,int otherFacing,Object firstType,Object secondType,
+            boolean middleFullCube,boolean middleHasTile,boolean middleSupportedRender,
+            T firstPosition,T secondPosition,T[] firstConnections,T[] secondConnections)
+    {
         if (opposite(facing)<0 || otherFacing!=opposite(facing) || firstType==null || !firstType.equals(secondType)
                 || !middleFullCube || middleHasTile || !middleSupportedRender
                 || firstPosition==null || secondPosition==null || firstPosition.equals(secondPosition)

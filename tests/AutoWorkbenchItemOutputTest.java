@@ -40,6 +40,13 @@ public class AutoWorkbenchItemOutputTest {
   source=new Source();target=new Target();target.source=source;
   final Target replaced=target; source.onReserve=new Runnable(){public void run(){replaced.slots[0]=stack(7,"b");}};
   check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==12 && target.slots[0].stackSize==7 && target.slots[0].tag.equals("b"));
+  source=new Source();
+  final int[] exposedSlots={0,0};
+  target=new Target(){
+   public int[] getAccessibleSlotsFromSide(int side){return exposedSlots;}
+   public boolean isItemValidForSlot(int slot,ItemStack value){exposedSlots[1]=1;return slot==1;}
+  };target.source=source;
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==20 && target.slots[1]==null);
   source=new Source();target=new Target();target.source=source;target.fail=true;
   try {AutoWorkbenchItemOutput.transfer(source,target,2,8);throw new AssertionError();} catch(RuntimeException expected){}
   check(source.stack.stackSize==12 && target.slots[0].stackSize==8);

@@ -11,7 +11,7 @@ public class TeslaCoilModesTest {
  public static void main(String[] args){
   final World w=new World(); final TileEntityTeslaCoil coil=new TileEntityTeslaCoil();
   coil.worldObj=w;coil.xCoord=16;coil.yCoord=64;coil.zCoord=16;w.tile=coil;
-  final EntityPlayer actor=new EntityPlayer();actor.worldObj=w;coil.setOwner(actor);coil.receiveEnergy(ForgeDirection.UP,30,false);
+  final EntityPlayer actor=new EntityPlayer();actor.worldObj=w;coil.setOwner(actor);int ownerAssignments=Protection.ownerAssignments;coil.setOwner(new EntityPlayer());check(Protection.ownerAssignments==ownerAssignments);coil.receiveEnergy(ForgeDirection.UP,30,false);
   final EntityFluorescentTube near=new EntityFluorescentTube();near.worldObj=w;near.posX=17;near.posY=64;near.posZ=16;w.entities.add(near);
   final EntityFluorescentTube far=new EntityFluorescentTube();far.worldObj=w;far.posX=23;far.posY=64;far.posZ=16;w.entities.add(far);
   final boolean[] guarded={false};

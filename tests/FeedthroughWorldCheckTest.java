@@ -43,6 +43,8 @@ public class FeedthroughWorldCheckTest {
         f.world.metas.put(f.last,2); check(!f.check()); f.world.metas.clear();
         f.world.tiles.put(f.last,new TileEntityConnectorMV()); check(!f.check()); f.world.tiles.put(f.last,f.b);
         check(f.check());
+        Protection.hook=new Runnable(){public void run(){throw new IllegalStateException("failed protection");}};
+        check(!f.check());Protection.hook=null;check(f.check());
         final Fixture changing=f;
         Protection.hook=new Runnable(){public void run(){changing.world.unloaded.add(changing.mid);}};
         check(!f.check());Protection.hook=null;f.world.unloaded.clear();
