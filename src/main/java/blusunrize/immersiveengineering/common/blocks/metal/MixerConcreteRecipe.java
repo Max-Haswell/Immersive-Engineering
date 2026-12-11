@@ -16,7 +16,10 @@ public final class MixerConcreteRecipe
         FluidStack input=water.copy(), output=concrete.copy();
         input.amount=500; output.amount=500;
         ItemStack clayOne=clay.copy(), gravelOne=gravel.copy(); clayOne.stackSize=1; gravelOne.stackSize=1;
-        return MixerRecipe.addRecipe(output,input,new Object[]{"sand","sand",clayOne,gravelOne},3200);
+        MixerRecipe vanilla=MixerRecipe.addRecipe(output,input,new Object[]{"sand","sand",clayOne,gravelOne},3200);
+        // Keep the exact vanilla fallback even if no mod registers it under gravel.
+        MixerRecipe.addRecipe(output,input,new Object[]{"sand","sand",clayOne,"gravel"},3200);
+        return vanilla;
     }
     /** Optional clay-fluid variant of the 1.12.2 TConstruct integration. */
     public static MixerRecipe registerClay(FluidStack clay, FluidStack concrete, ItemStack gravel)
@@ -26,6 +29,8 @@ public final class MixerConcreteRecipe
             return null;
         FluidStack input=clay.copy(), output=concrete.copy(); input.amount=500; output.amount=500;
         ItemStack gravelOne=gravel.copy(); gravelOne.stackSize=1;
-        return MixerRecipe.addRecipe(output,input,new Object[]{"sand","sand",gravelOne},3200);
+        MixerRecipe vanilla=MixerRecipe.addRecipe(output,input,new Object[]{"sand","sand",gravelOne},3200);
+        MixerRecipe.addRecipe(output,input,new Object[]{"sand","sand","gravel"},3200);
+        return vanilla;
     }
 }

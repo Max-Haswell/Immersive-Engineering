@@ -10,6 +10,26 @@ import net.minecraft.item.ItemStack;
 public final class GardenClocheBiomesOPlenty
 {
     private GardenClocheBiomesOPlenty() {}
+    /** Six BOP mushroom subtypes on soil accepted by the 1.7.10 block. */
+    public static int registerMushrooms()
+    {
+        int count=0;
+        for(int meta=0;meta<6;meta++)
+        {
+            if(mushroom(meta,new ItemStack(Blocks.mycelium))) count++;
+            if(mushroom(meta,new ItemStack(Blocks.dirt))) count++;
+            if(mushroom(meta,new ItemStack(Blocks.dirt,1,1))) count++;
+            if(mushroom(meta,new ItemStack(Blocks.dirt,1,2))) count++;
+            if(mushroom(meta,new ItemStack(Blocks.grass))) count++;
+        }
+        if(mushroom(0,new ItemStack(Blocks.netherrack))) count++;
+        if(mushroom(3,new ItemStack(Blocks.netherrack))) count++;
+        if(mushroom(3,new ItemStack(Blocks.stone))) count++;
+        if(mushroom(5,new ItemStack(Blocks.end_stone))) count++;
+        return count;
+    }
+    private static boolean mushroom(int meta,ItemStack soil)
+    { return GardenClocheMushroomCompat.register("BiomesOPlenty","mushrooms",meta,soil); }
     public static boolean register()
     {
         ItemStack seed=GameRegistry.findItemStack("BiomesOPlenty","turnipSeeds",1);

@@ -40,7 +40,19 @@ public final class NEIMixerHandler extends TemplateRecipeHandler
         }
         @Override public PositionedStack getResult(){return null;}
     }
-    private void add(MixerRecipe recipe){arecipes.add(new CachedMixer(recipe));}
+    private void add(MixerRecipe recipe)
+    {
+        // An empty ore ingredient has no valid displayed stack; hiding it avoids
+        // presenting a recipe that appears to omit an essential ingredient.
+        for(Object ingredient:recipe.getIngredients()) if(ingredient instanceof String)
+        {
+            boolean available=false;
+            for(ItemStack option:OreDictionary.getOres((String)ingredient))
+                if(option!=null && option.getItem()!=null && option.stackSize>0) { available=true; break; }
+            if(!available) return;
+        }
+        arecipes.add(new CachedMixer(recipe));
+    }
     private static FluidStack fluid(String id,Object... values)
     {
         if(values==null || values.length==0) return null;

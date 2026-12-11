@@ -50,6 +50,11 @@ public class MixerNEITest {
   handler.arecipes.clear();handler.loadUsageRecipes(held);check(handler.arecipes.size()==2);
   tank.fail=true;handler.arecipes.clear();handler.loadUsageRecipes(held);check(handler.arecipes.size()==1 && held.energy==0);
   handler.arecipes.clear();handler.loadCraftingRecipes(held);check(handler.arecipes.isEmpty());
+  // An empty ore ingredient is hidden, then appears after registration without rebuilding the recipe.
+  MixerRecipe.addRecipe(fluid("special"),fluid("water"),new Object[]{"lateGravel"},100);
+  handler.arecipes.clear();handler.loadCraftingRecipes("liquid",fluid("special"));check(handler.arecipes.isEmpty());
+  OreDictionary.getOres("lateGravel").add(new ItemStack(clay));
+  handler.arecipes.clear();handler.loadCraftingRecipes("liquid",fluid("special"));check(handler.arecipes.size()==1);
 
  }
 }

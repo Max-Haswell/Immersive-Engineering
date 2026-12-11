@@ -25,7 +25,10 @@ public class GardenClocheNaturaTileTest {
   GameRegistry.items.put("Natura:BerryBush",bush);GameRegistry.items.put("Natura:berry",berry);
   GameRegistry.items.put("BiomesOPlenty:turnipSeeds",turnipSeed);GameRegistry.items.put("BiomesOPlenty:food",food);
   GameRegistry.blocks.put("BiomesOPlenty:turnip",new Block());
-  check(GardenClocheNatura.register()==6 && GardenClocheBiomesOPlenty.register());
+  Item naturaMushroom=new Item(), bopMushroom=new Item();
+  GameRegistry.items.put("Natura:Glowshroom",naturaMushroom);GameRegistry.blocks.put("Natura:Glowshroom",new Block());
+  GameRegistry.items.put("BiomesOPlenty:mushrooms",bopMushroom);GameRegistry.blocks.put("BiomesOPlenty:mushrooms",new Block());
+  check(GardenClocheNatura.register()==12 && GardenClocheBiomesOPlenty.register() && GardenClocheBiomesOPlenty.registerMushrooms()==34);
   TileEntityGardenCloche cotton=machine(); cotton.setInventorySlotContents(0,new ItemStack(Blocks.dirt));cotton.setInventorySlotContents(1,new ItemStack(seed,1,1));
   check(cotton.isItemValidForSlot(1,new ItemStack(seed,1,1)));
   for(int i=0;i<320;i++)cotton.updateEntity();
@@ -35,6 +38,15 @@ public class GardenClocheNaturaTileTest {
   for(int i=0;i<320;i++)berryMachine.updateEntity();
   check(berryMachine.getStackInSlot(3)!=null && berryMachine.getStackInSlot(3).getItem()==berry && berryMachine.getStackInSlot(3).getItemDamage()==3);
   check(berryMachine.getProgress()==1689 && berryMachine.getStackInSlot(1).getItem()==bush);
+  TileEntityGardenCloche mushroom=machine();mushroom.setInventorySlotContents(0,new ItemStack(Blocks.dirt,1,2));mushroom.setInventorySlotContents(1,new ItemStack(naturaMushroom,1,2));
+  check(mushroom.isItemValidForSlot(1,new ItemStack(naturaMushroom,1,2)));
+  for(int i=0;i<320;i++)mushroom.updateEntity();
+  check(mushroom.getStackInSlot(3)!=null && mushroom.getStackInSlot(3).getItem()==naturaMushroom && mushroom.getStackInSlot(3).getItemDamage()==2 && mushroom.getStackInSlot(3).stackSize==2);
+  check(mushroom.getStackInSlot(1).getItemDamage()==2 && mushroom.getStackInSlot(1).stackSize==1);
+  TileEntityGardenCloche shadow=machine();shadow.setInventorySlotContents(0,new ItemStack(Blocks.end_stone));shadow.setInventorySlotContents(1,new ItemStack(bopMushroom,1,5));
+  for(int i=0;i<320;i++)shadow.updateEntity();
+  check(shadow.getStackInSlot(3)!=null && shadow.getStackInSlot(3).getItem()==bopMushroom && shadow.getStackInSlot(3).getItemDamage()==5 && shadow.getStackInSlot(3).stackSize==2);
+  check(shadow.getStackInSlot(1).getItemDamage()==5 && shadow.getStackInSlot(1).stackSize==1);
   TileEntityGardenCloche turnip=machine();turnip.setInventorySlotContents(0,new ItemStack(Blocks.dirt));turnip.setInventorySlotContents(1,new ItemStack(turnipSeed));
   for(int i=0;i<320;i++)turnip.updateEntity();
   check(turnip.getStackInSlot(3)!=null && turnip.getStackInSlot(3).getItem()==food && turnip.getStackInSlot(3).getItemDamage()==11);

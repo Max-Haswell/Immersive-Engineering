@@ -38,6 +38,38 @@ public class GardenClocheNaturaBiomesTest {
    check(a.getRenderStage(Float.NaN)==i && a.getRenderStage(Float.POSITIVE_INFINITY)==i+12);
    check(GardenClocheRecipe.find(new ItemStack(netherBushItem,1,i),dirt)==null);
   }
+  // Independently missing block or item must not register incomplete mushroom recipes.
+  check(GardenClocheBiomesOPlenty.registerMushrooms()==0);
+  Object naturashroom=new Object(),bopShroom=new Object();Block naturaPlant=new Block(),bopPlant=new Block();
+  item("BiomesOPlenty","mushrooms",bopShroom);check(GardenClocheBiomesOPlenty.registerMushrooms()==0);
+  GameRegistry.items.remove("BiomesOPlenty:mushrooms");block("BiomesOPlenty","mushrooms",bopPlant);check(GardenClocheBiomesOPlenty.registerMushrooms()==0);
+  GameRegistry.blocks.remove("BiomesOPlenty:mushrooms");
+  item("Natura","Glowshroom",naturashroom);block("Natura","Glowshroom",naturaPlant);
+  item("BiomesOPlenty","mushrooms",bopShroom);block("BiomesOPlenty","mushrooms",bopPlant);
+  // Natura registration is tested on a fresh subset by removing the other entries from the fake registry.
+  GameRegistry.blocks.remove("Natura:N Crops");GameRegistry.blocks.remove("Natura:BerryBush");GameRegistry.blocks.remove("Natura:NetherBerryBush");
+  check(GardenClocheNatura.register()==6 && GardenClocheBiomesOPlenty.registerMushrooms()==34);
+  ItemStack[] bopSoils={new ItemStack(Blocks.mycelium),new ItemStack(Blocks.dirt),new ItemStack(Blocks.dirt,1,1),new ItemStack(Blocks.dirt,1,2),new ItemStack(Blocks.grass)};
+  for(int meta=0;meta<3;meta++) for(ItemStack soil:new ItemStack[]{new ItemStack(Blocks.mycelium),new ItemStack(Blocks.dirt,1,2)}){
+   GardenClocheRecipe r=GardenClocheRecipe.find(new ItemStack(naturashroom,1,meta),soil);
+   check(r!=null && r.getOutputs()[0].getItem()==naturashroom && r.getOutputs()[0].getItemDamage()==meta && r.getOutputs()[0].stackSize==2);
+   check(r.getRenderBlock()==naturaPlant && r.getRenderStage(0)==meta && r.getRenderStage(.5f)==meta && r.getRenderStage(1)==meta);
+  }
+  check(GardenClocheRecipe.find(new ItemStack(naturashroom,1,3),new ItemStack(Blocks.mycelium))==null);
+  check(GardenClocheRecipe.find(new ItemStack(naturashroom,1,1),dirt)==null);
+  for(int meta=0;meta<6;meta++)for(ItemStack soil:bopSoils){
+   GardenClocheRecipe r=GardenClocheRecipe.find(new ItemStack(bopShroom,1,meta),soil);
+   check(r!=null && r.getOutputs()[0].getItem()==bopShroom && r.getOutputs()[0].getItemDamage()==meta && r.getOutputs()[0].stackSize==2);
+   check(r.getRenderBlock()==bopPlant && r.getRenderStage(0)==meta && r.getRenderStage(1)==meta);
+  }
+  check(GardenClocheRecipe.find(new ItemStack(bopShroom,1,6),dirt)==null);
+  check(GardenClocheRecipe.find(new ItemStack(bopShroom,1,0),nether)!=null && GardenClocheRecipe.find(new ItemStack(bopShroom,1,3),nether)!=null);
+  check(GardenClocheRecipe.find(new ItemStack(bopShroom,1,1),nether)==null);
+  check(GardenClocheRecipe.find(new ItemStack(bopShroom,1,3),new ItemStack(Blocks.stone))!=null);
+  check(GardenClocheRecipe.find(new ItemStack(bopShroom,1,5),new ItemStack(Blocks.end_stone))!=null);
+  check(GardenClocheRecipe.find(new ItemStack(bopShroom,1,4),new ItemStack(Blocks.end_stone))==null);
+  NEIGardenClocheHandler mushroomNei=new NEIGardenClocheHandler();mushroomNei.loadCraftingRecipes(new ItemStack(bopShroom,1,5));check(mushroomNei.arecipes.size()==6);
+  mushroomNei.arecipes.clear();mushroomNei.loadUsageRecipes(new ItemStack(naturashroom,1,2));check(mushroomNei.arecipes.size()==2);
   GardenClocheRecipe copy=GardenClocheRecipe.withFertilizerEffect(GardenClocheRecipe.withGrowthDivisor(cotton,5),false);
   check(copy.getRenderStage(.5f)==6 && copy.getGrowthDivisor()==5 && !copy.isFertilizerEffective());
   boolean rejected=false;try{GardenClocheRecipe.withRenderStages(cotton,4,9,2);}catch(IllegalArgumentException ok){rejected=true;}check(rejected);

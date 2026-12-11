@@ -43,6 +43,21 @@ public class MixerConcreteRecipeTest {
   check(clayTank.getFluid().isFluidEqual(f("concrete",500)) && clayItems[0]==null && clayItems[1]==null);
   check(MixerConcreteRecipe.registerClay(null,concrete,gravelInput)==null);
   check(MixerConcreteRecipe.registerClay(concrete,concrete,gravelInput)==null);
+  // Alternative gravel registrations may arrive later; vanilla remains a fallback.
+  Item modGravel=new Item();ItemStack[] oreWaterItems={new ItemStack(sand,2),new ItemStack(clay),new ItemStack(modGravel)};
+  ItemStack[] oreClayItems={new ItemStack(sand,2),new ItemStack(modGravel)};
+  check(MixerRecipe.findRecipe(f("water",500),oreWaterItems)==null && MixerRecipe.findRecipe(f("clay",500),oreClayItems)==null);
+  OreDictionary.getOres("gravel").add(new ItemStack(modGravel));
+  check(MixerRecipe.findRecipe(f("water",500),oreWaterItems)!=null && MixerRecipe.findRecipe(f("clay",500),oreClayItems)!=null);
+  check(MixerRecipe.findRecipe(f("water",500),new ItemStack[]{new ItemStack(sand,2),new ItemStack(clay),new ItemStack(gravel)})==recipe);
+  MultiFluidTank oreTank=new MultiFluidTank(8000);oreTank.fill(f("water",500),true);Energy oreEnergy=new Energy();MixerProcess oreProcess=new MixerProcess();
+  for(int tick=0;tick<499;tick++)check(oreProcess.tick(oreTank,oreEnergy,oreWaterItems,true)==MixerProcess.Result.PROGRESSED);
+  check(oreProcess.tick(oreTank,oreEnergy,oreWaterItems,true)==MixerProcess.Result.COMPLETED && oreEnergy.amount==0 && oreTank.getFluid().isFluidEqual(f("concrete",500)));
+  check(oreWaterItems[0]==null && oreWaterItems[1]==null && oreWaterItems[2]==null);
+  MultiFluidTank oreClayTank=new MultiFluidTank(8000);oreClayTank.fill(f("clay",500),true);Energy oreClayEnergy=new Energy();MixerProcess oreClayProcess=new MixerProcess();
+  for(int tick=0;tick<499;tick++)check(oreClayProcess.tick(oreClayTank,oreClayEnergy,oreClayItems,true)==MixerProcess.Result.PROGRESSED);
+  check(oreClayProcess.tick(oreClayTank,oreClayEnergy,oreClayItems,true)==MixerProcess.Result.COMPLETED && oreClayEnergy.amount==0 && oreClayTank.getFluid().isFluidEqual(f("concrete",500)));
+  check(oreClayItems[0]==null && oreClayItems[1]==null);
   ItemStack[] shortSand={new ItemStack(sand),new ItemStack(clay),new ItemStack(gravel)};
   check(recipe.plan(f("water",500),shortSand)==null && recipe.plan(f("water",499),items)==null);
  }

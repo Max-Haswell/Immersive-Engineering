@@ -5,5 +5,5 @@ public class BiomesOPlentyHelper extends IECompatModule
 {
     @Override public void preInit() {}
     @Override public void init() {}
-    @Override public void postInit() { GardenClocheBiomesOPlenty.register(); }
+    @Override public void postInit() { GardenClocheBiomesOPlenty.register(); GardenClocheBiomesOPlenty.registerMushrooms(); }
 }

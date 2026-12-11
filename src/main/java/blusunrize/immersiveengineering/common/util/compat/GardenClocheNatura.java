@@ -28,6 +28,11 @@ public final class GardenClocheNatura
         }
         count+=berries("BerryBush","berry",new ItemStack(Blocks.dirt));
         count+=berries("NetherBerryBush","berry.nether",new ItemStack(Blocks.netherrack));
+        for(int meta=0;meta<3;meta++)
+        {
+            if(GardenClocheMushroomCompat.register(MOD,"Glowshroom",meta,new ItemStack(Blocks.mycelium))) count++;
+            if(GardenClocheMushroomCompat.register(MOD,"Glowshroom",meta,new ItemStack(Blocks.dirt,1,2))) count++;
+        }
         return count;
     }
     private static boolean crop(Block plant,int seedMeta,int productMeta,int first,int last)
