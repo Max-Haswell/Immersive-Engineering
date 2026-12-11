@@ -1906,6 +1906,15 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'GardenClocheMineTweakerTest'], check=True)
         self.assertIn('MineTweakerAPI.registerClass(GardenCloche.class)', (base / 'common/util/compat/minetweaker/MTHelper.java').read_text())
 
+    def test_cloche_new_visual_geometry(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering/client/render'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output,str(base/'GardenClocheRenderGeometry.java'),str(ROOT/'tests/GardenClocheRenderGeometryTest.java')],check=True)
+            subprocess.run(['java','-cp',output,'GardenClocheRenderGeometryTest'],check=True)
+        renderer=(base/'TileRenderGardenCloche.java').read_text()
+        for style in ('BUSH','HANGING','THIN_STACK'):
+            self.assertIn('RenderStyle.'+style,renderer)
+
     def test_cloche_recipe_extension(self):
         stubs = ROOT / 'tests/cloche_recipe_stubs/net'
         with tempfile.TemporaryDirectory() as output:

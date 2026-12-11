@@ -49,9 +49,24 @@ public final class GardenCloche
     @ZenMethod public static void addStagedOreSoilGrowthRecipe(IItemStack[] outputs,IItemStack seed,String soilOre,IItemStack renderBlock,
             int firstStage,int lastStage,int stageStep,int speedPercent,int resetPercent)
     { addStaged(outputs,seed,null,soilOre,renderBlock,firstStage,lastStage,stageStep,speedPercent,resetPercent); }
+    /** Styles: cross, bush, hanging. Does not alter processing or existing registrations. */
+    @ZenMethod public static void addStyledStagedGrowthRecipe(IItemStack[] outputs,IItemStack seed,IItemStack soil,IItemStack renderBlock,
+            int first,int last,int step,int speed,int reset,String style)
+    { addStaged(outputs,seed,soil,null,renderBlock,first,last,step,speed,reset,style); }
+    @ZenMethod public static void addStyledStagedOreSoilGrowthRecipe(IItemStack[] outputs,IItemStack seed,String soilOre,IItemStack renderBlock,
+            int first,int last,int step,int speed,int reset,String style)
+    { addStaged(outputs,seed,null,soilOre,renderBlock,first,last,step,speed,reset,style); }
     private static void addStaged(IItemStack[] outputs,IItemStack seed,IItemStack soil,String soilOre,IItemStack renderBlock,
             int first,int last,int step,int speed,int reset)
+    { addStaged(outputs,seed,soil,soilOre,renderBlock,first,last,step,speed,reset,"cross"); }
+    private static void addStaged(IItemStack[] outputs,IItemStack seed,IItemStack soil,String soilOre,IItemStack renderBlock,
+            int first,int last,int step,int speed,int reset,String style)
     {
+        GardenClocheRecipe.RenderStyle visual;
+        if("cross".equals(style)) visual=GardenClocheRecipe.RenderStyle.CROSS;
+        else if("bush".equals(style)) visual=GardenClocheRecipe.RenderStyle.BUSH;
+        else if("hanging".equals(style)) visual=GardenClocheRecipe.RenderStyle.HANGING;
+        else { IELogger.error("[GardenCloche] Unknown crop visual style"); return; }
         if(outputs==null || outputs.length==0 || outputs.length>4 || seed==null || (soil==null && soilOre==null))
         { IELogger.error("[GardenCloche] Invalid staged recipe arguments"); return; }
         ItemStack s=MTHelper.toStack(seed),ground=soil==null?null:MTHelper.toStack(soil);
@@ -65,7 +80,7 @@ public final class GardenCloche
         {
             GardenClocheRecipe recipe=soilOre==null ? GardenClocheRecipe.createGrowthRecipe(s,ground,result,block,last,speed,reset)
                     : GardenClocheRecipe.createOreSoilGrowthRecipe(s,soilOre,result,block,last,speed,reset);
-            MineTweakerAPI.apply(new Add(GardenClocheRecipe.withRenderStages(recipe,first,last,step)));
+            MineTweakerAPI.apply(new Add(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.withRenderStages(recipe,first,last,step),visual)));
         }
         catch(IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid staged recipe: "+failure.getMessage()); }
     }
@@ -79,11 +94,22 @@ public final class GardenCloche
         { IELogger.error("[GardenCloche] Missing stacked render blocks"); return; }
         addStacked(outputs,seed,soil,stem,top,speedPercent,resetPercent);
     }
+    /** A narrower stacked visual, useful for bamboo-like stems. */
+    @ZenMethod public static void addThinStackedGrowthRecipe(IItemStack[] outputs,IItemStack seed,IItemStack soil,IItemStack stemBlock,IItemStack topBlock,int speedPercent,int resetPercent)
+    {
+        ItemStack stemStack=stemBlock==null?null:MTHelper.toStack(stemBlock), topStack=topBlock==null?null:MTHelper.toStack(topBlock);
+        Block stem=stemStack==null || stemStack.getItem()==null?null:Block.getBlockFromItem(stemStack.getItem());
+        Block top=topStack==null || topStack.getItem()==null?null:Block.getBlockFromItem(topStack.getItem());
+        if(stem==null || top==null || stem==Blocks.air || top==Blocks.air) { IELogger.error("[GardenCloche] Missing stacked render blocks"); return; }
+        addStacked(outputs,seed,soil,stem,top,speedPercent,resetPercent,1,true,GardenClocheRecipe.RenderStyle.THIN_STACK);
+    }
     private static void addStacked(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block stem, Block top, int speedPercent, int resetPercent)
     { addStacked(outputs,seed,soil,stem,top,speedPercent,resetPercent,1); }
     private static void addStacked(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block stem, Block top, int speedPercent, int resetPercent,int divisor)
     { addStacked(outputs,seed,soil,stem,top,speedPercent,resetPercent,divisor,true); }
     private static void addStacked(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block stem, Block top, int speedPercent, int resetPercent,int divisor,boolean fertilizerEffective)
+    { addStacked(outputs,seed,soil,stem,top,speedPercent,resetPercent,divisor,fertilizerEffective,GardenClocheRecipe.RenderStyle.STACKED); }
+    private static void addStacked(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block stem, Block top, int speedPercent, int resetPercent,int divisor,boolean fertilizerEffective,GardenClocheRecipe.RenderStyle visual)
     {
         if (outputs==null || outputs.length==0 || outputs.length>4 || seed==null || soil==null)
         { IELogger.error("[GardenCloche] Invalid recipe arguments"); return; }
@@ -92,7 +118,7 @@ public final class GardenCloche
         { IELogger.error("[GardenCloche] Seed and soil must have size one"); return; }
         ItemStack[] result=new ItemStack[outputs.length];
         for(int i=0;i<outputs.length;i++) result[i]=outputs[i]==null ? null : MTHelper.toStack(outputs[i]);
-        try { MineTweakerAPI.apply(new Add(GardenClocheRecipe.withFertilizerEffect(GardenClocheRecipe.withGrowthDivisor(GardenClocheRecipe.createStackedGrowthRecipe(s,ground,result,stem,top,speedPercent,resetPercent),divisor),fertilizerEffective))); }
+        try { MineTweakerAPI.apply(new Add(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.withFertilizerEffect(GardenClocheRecipe.withGrowthDivisor(GardenClocheRecipe.createStackedGrowthRecipe(s,ground,result,stem,top,speedPercent,resetPercent),divisor),fertilizerEffective),visual))); }
         catch (IllegalArgumentException failure) { IELogger.error("[GardenCloche] Invalid stacked recipe: "+failure.getMessage()); }
     }
     private static void add(IItemStack[] outputs, IItemStack seed, IItemStack soil, Block block, int stage)

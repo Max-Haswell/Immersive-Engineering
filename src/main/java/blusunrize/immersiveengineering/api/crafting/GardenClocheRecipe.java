@@ -9,6 +9,8 @@ import net.minecraftforge.oredict.OreDictionary;
 /** Basic extension point for 1.7.10 cloche crops. Register on both client and server during mod initialization. */
 public final class GardenClocheRecipe
 {
+	/** Visual approximations only; they do not change crop processing. */
+	public enum RenderStyle { CROSS, STACKED, BUSH, HANGING, THIN_STACK }
 	private static final List<GardenClocheRecipe> RECIPES = new ArrayList<GardenClocheRecipe>();
 	private static final List<BuiltinExclusion> BUILTIN_EXCLUSIONS = new ArrayList<BuiltinExclusion>();
 	/** Opaque identity token: removing one script's exclusion cannot undo another's. */
@@ -40,12 +42,14 @@ public final class GardenClocheRecipe
 	private final String soilOre;
 	private final ItemStack[] outputs;
 	private final Block renderBlock, renderTop;
+	private final RenderStyle renderStyle;
 	private final int minStage, maxStage, stageStep, growthPercent, resetPercent, growthDivisor;
 	private final boolean fertilizerEffective;
 	private GardenClocheRecipe(ItemStack seed, ItemStack soil, String soilOre, ItemStack[] outputs, Block renderBlock, int maxStage, Block renderTop, int growthPercent, int resetPercent)
-	{ this(seed,soil,soilOre,outputs,renderBlock,maxStage,renderTop,growthPercent,resetPercent,1,true,0,1); }
-	private GardenClocheRecipe(ItemStack seed, ItemStack soil, String soilOre, ItemStack[] outputs, Block renderBlock, int maxStage, Block renderTop, int growthPercent, int resetPercent, int growthDivisor, boolean fertilizerEffective, int minStage, int stageStep)
+	{ this(seed,soil,soilOre,outputs,renderBlock,maxStage,renderTop,growthPercent,resetPercent,1,true,0,1,renderTop==null?RenderStyle.CROSS:RenderStyle.STACKED); }
+	private GardenClocheRecipe(ItemStack seed, ItemStack soil, String soilOre, ItemStack[] outputs, Block renderBlock, int maxStage, Block renderTop, int growthPercent, int resetPercent, int growthDivisor, boolean fertilizerEffective, int minStage, int stageStep, RenderStyle renderStyle)
 	{
+		this.renderStyle=renderStyle;
 		this.renderTop = renderTop;
 		this.seed = seed.copy(); this.soil = soil==null ? null : soil.copy(); this.soilOre=soilOre;
 		this.outputs = copyOutputs(outputs);
@@ -88,13 +92,13 @@ public final class GardenClocheRecipe
 	public static GardenClocheRecipe withGrowthDivisor(GardenClocheRecipe recipe,int divisor)
 	{
 		if(recipe==null || divisor<1 || divisor>1000) throw new IllegalArgumentException("Invalid cloche growth divisor");
-		return new GardenClocheRecipe(recipe.seed,recipe.soil,recipe.soilOre,recipe.outputs,recipe.renderBlock,recipe.maxStage,recipe.renderTop,recipe.growthPercent,recipe.resetPercent,divisor,recipe.fertilizerEffective,recipe.minStage,recipe.stageStep);
+		return new GardenClocheRecipe(recipe.seed,recipe.soil,recipe.soilOre,recipe.outputs,recipe.renderBlock,recipe.maxStage,recipe.renderTop,recipe.growthPercent,recipe.resetPercent,divisor,recipe.fertilizerEffective,recipe.minStage,recipe.stageStep,recipe.renderStyle);
 	}
 	/** Copy a recipe with or without fertilizer speed effects; resources are still consumed. */
 	public static GardenClocheRecipe withFertilizerEffect(GardenClocheRecipe recipe,boolean effective)
 	{
 		if(recipe==null) throw new IllegalArgumentException("Missing cloche recipe");
-		return new GardenClocheRecipe(recipe.seed,recipe.soil,recipe.soilOre,recipe.outputs,recipe.renderBlock,recipe.maxStage,recipe.renderTop,recipe.growthPercent,recipe.resetPercent,recipe.growthDivisor,effective,recipe.minStage,recipe.stageStep);
+		return new GardenClocheRecipe(recipe.seed,recipe.soil,recipe.soilOre,recipe.outputs,recipe.renderBlock,recipe.maxStage,recipe.renderTop,recipe.growthPercent,recipe.resetPercent,recipe.growthDivisor,effective,recipe.minStage,recipe.stageStep,recipe.renderStyle);
 	}
 	/** Copy a cross-plane recipe with an explicit, bounded metadata sequence for rendering. */
 	public static GardenClocheRecipe withRenderStages(GardenClocheRecipe recipe,int first,int last,int step)
@@ -103,8 +107,18 @@ public final class GardenClocheRecipe
 				|| first>last || step<1 || step>15 || (last-first)%step!=0)
 			throw new IllegalArgumentException("Invalid cloche render stages");
 		return new GardenClocheRecipe(recipe.seed,recipe.soil,recipe.soilOre,recipe.outputs,recipe.renderBlock,last,null,
-				recipe.growthPercent,recipe.resetPercent,recipe.growthDivisor,recipe.fertilizerEffective,first,step);
+				recipe.growthPercent,recipe.resetPercent,recipe.growthDivisor,recipe.fertilizerEffective,first,step,recipe.renderStyle);
 	}
+	/** Return a defensive copy with a supported rendering style; simulation remains unchanged. */
+	public static GardenClocheRecipe withRenderStyle(GardenClocheRecipe recipe,RenderStyle style)
+	{
+		if(recipe==null || style==null || recipe.renderBlock==null
+				|| ((style==RenderStyle.STACKED || style==RenderStyle.THIN_STACK) != (recipe.renderTop!=null)))
+			throw new IllegalArgumentException("Invalid cloche render style");
+		return new GardenClocheRecipe(recipe.seed,recipe.soil,recipe.soilOre,recipe.outputs,recipe.renderBlock,recipe.maxStage,recipe.renderTop,
+				recipe.growthPercent,recipe.resetPercent,recipe.growthDivisor,recipe.fertilizerEffective,recipe.minStage,recipe.stageStep,style);
+	}
+	public RenderStyle getRenderStyle() { return renderStyle; }
 	public static synchronized boolean registerRecipe(GardenClocheRecipe recipe)
 	{
 		if (recipe == null || RECIPES.contains(recipe)) return false;

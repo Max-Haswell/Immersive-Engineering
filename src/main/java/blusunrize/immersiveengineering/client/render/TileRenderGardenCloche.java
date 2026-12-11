@@ -114,17 +114,29 @@ public final class TileRenderGardenCloche extends TileEntitySpecialRenderer
 		IIcon icon = plant.getIcon(0, cocoa ? Math.min(2, stage)*4 : stage);
 		boolean cactus = builtin && item == Item.getItemFromBlock(Blocks.cactus);
 		boolean stacked = cactus || (builtin && item == Items.reeds);
+		GardenClocheRecipe.RenderStyle style=customRecipe==null ? GardenClocheRecipe.RenderStyle.CROSS : customRecipe.getRenderStyle();
 		if (customRecipe != null && customRecipe.getRenderTop() != null)
 		{
 			// A compact three-section approximation for chorus and registered stacked plants.
 			double section=.46, bottom=1.065+(growth-1)*section;
 			IIcon flower = customRecipe.getRenderTop().getIcon(2, 0);
+			double[] span=style==GardenClocheRecipe.RenderStyle.THIN_STACK ? GardenClocheRenderGeometry.thinSpan() : new double[]{.30,.70};
 			for (int i=0; i<3; i++)
 			{
 				double low=Math.max(1.065,bottom+i*section), high=bottom+(i+1)*section;
 				if (high>low) drawBox(tess, i==2 ? flower : icon, i==2 ? flower : icon,
-						.30,low,.30,.70,high,.70);
+						span[0],low,span[0],span[1],high,span[1]);
 			}
+		}
+		else if (style==GardenClocheRecipe.RenderStyle.BUSH && icon!=null)
+		{
+			double[] box=GardenClocheRenderGeometry.bush(growth);
+			drawBox(tess,icon,icon,box[0],box[1],box[2],box[3],box[4],box[5]);
+		}
+		else if (style==GardenClocheRecipe.RenderStyle.HANGING && icon!=null)
+		{
+			double[] hanging=GardenClocheRenderGeometry.hanging(growth);
+			drawCross(tess,icon,hanging[0],hanging[1]);
 		}
 		else if (stacked)
 		{

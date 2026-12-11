@@ -22,7 +22,7 @@ public final class GardenClocheTConstruct {
                 ItemStack input=seed.copy(); input.setItemDamage(type);
                 ItemStack output=berries.copy(); output.setItemDamage(group*4+type);
                 GardenClocheRecipe r=GardenClocheRecipe.createGrowthRecipe(input,new ItemStack(Blocks.dirt),new ItemStack[]{output},bush,type+12,100,66);
-                r=GardenClocheRecipe.withRenderStages(r,type,type+12,4);
+                r=GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.withRenderStages(r,type,type+12,4),GardenClocheRecipe.RenderStyle.BUSH);
                 r=GardenClocheRecipe.withGrowthDivisor(r,2);
                 r=GardenClocheRecipe.withFertilizerEffect(r,false);
                 if(GardenClocheRecipe.registerRecipe(r)) count++;

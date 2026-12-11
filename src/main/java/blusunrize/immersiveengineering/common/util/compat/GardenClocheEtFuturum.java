@@ -19,7 +19,7 @@ public final class GardenClocheEtFuturum {
         ItemStack product=GameRegistry.findItemStack("etfuturum","bamboo",2);
         Block plant=GameRegistry.findBlock("etfuturum","bamboo");
         if(valid(seed,1) && valid(product,2) && plant!=null && plant!=Blocks.air
-                && GardenClocheRecipe.registerRecipe(GardenClocheRecipe.createStackedGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},plant,plant,100,66))) count++;
+                && GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.createStackedGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},plant,plant,100,66),GardenClocheRecipe.RenderStyle.THIN_STACK))) count++;
         return count;
     }
     private static boolean valid(ItemStack stack,int count) {
@@ -30,13 +30,15 @@ public final class GardenClocheEtFuturum {
         ItemStack output=GameRegistry.findItemStack("etfuturum",item,outputCount);
         Block plant=GameRegistry.findBlock("etfuturum",block);
         if(!valid(seed,1) || !valid(output,outputCount) || plant==null || plant==Blocks.air) return false;
-        return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{output},plant,maxStage,100,reset));
+        GardenClocheRecipe recipe=GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{output},plant,maxStage,100,reset);
+        if(!"twisting_vines".equals(item)) recipe=GardenClocheRecipe.withRenderStyle(recipe,GardenClocheRecipe.RenderStyle.HANGING);
+        return GardenClocheRecipe.registerRecipe(recipe);
     }
     public static boolean register() {
         ItemStack seed=GameRegistry.findItemStack("etfuturum","sweet_berries",1);
         ItemStack output=GameRegistry.findItemStack("etfuturum","sweet_berries",2);
         Block bush=GameRegistry.findBlock("etfuturum","sweet_berry_bush");
         if(seed==null || seed.getItem()==null || seed.stackSize!=1 || output==null || output.getItem()==null || output.stackSize!=2 || output.getMaxStackSize()<2 || bush==null || bush==Blocks.air) return false;
-        return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.createGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{output},bush,3,100,33));
+        return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.createGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{output},bush,3,100,33),GardenClocheRecipe.RenderStyle.BUSH));
     }
 }

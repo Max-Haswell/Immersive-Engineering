@@ -19,7 +19,7 @@ public final class GardenClocheGrowthcraft {
         ItemStack product=GameRegistry.findItemStack(mod,"grc.bamboo",2);
         Block stalk=GameRegistry.findBlock(mod,"grc.bambooStalk");
         if(seed==null || seed.getItem()==null || seed.stackSize!=1 || product==null || product.getItem()==null || product.stackSize!=2 || product.getMaxStackSize()<2 || stalk==null || stalk==Blocks.air) return false;
-        return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.createStackedGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},stalk,stalk,100,66));
+        return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.createStackedGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},stalk,stalk,100,66),GardenClocheRecipe.RenderStyle.THIN_STACK));
     }
     public static int apples() {
         String mod="Growthcraft|Apples"; int count=0;

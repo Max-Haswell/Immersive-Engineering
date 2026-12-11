@@ -32,6 +32,13 @@ public final class GardenClocheRecipeTest {
         check(!GardenClocheRecipe.withGrowthDivisor(inert,5).isFertilizerEffective());
         check(GardenClocheRecipe.withFertilizerEffect(inert,true).isFertilizerEffective());
 
+        check(growth.getRenderStyle()==GardenClocheRecipe.RenderStyle.CROSS);
+        GardenClocheRecipe bush=GardenClocheRecipe.withRenderStyle(growth,GardenClocheRecipe.RenderStyle.BUSH);
+        check(bush.getRenderStyle()==GardenClocheRecipe.RenderStyle.BUSH && growth.getRenderStyle()==GardenClocheRecipe.RenderStyle.CROSS);
+        bush=GardenClocheRecipe.withRenderStages(GardenClocheRecipe.withGrowthDivisor(GardenClocheRecipe.withFertilizerEffect(bush,false),3),1,7,2);
+        check(bush.getRenderStyle()==GardenClocheRecipe.RenderStyle.BUSH && bush.getRenderStage(0)==1 && bush.getRenderStage(1)==7 && bush.getGrowthDivisor()==3 && !bush.isFertilizerEffective());
+        try { GardenClocheRecipe.withRenderStyle(growth,GardenClocheRecipe.RenderStyle.THIN_STACK);throw new AssertionError(); } catch(IllegalArgumentException expected){}
+        try { GardenClocheRecipe.withRenderStyle(growth,null);throw new AssertionError(); } catch(IllegalArgumentException expected){}
         check(slow.getSeed()!=seed && slow.getRenderBlock()==plant);
         try { GardenClocheRecipe.withGrowthDivisor(growth,0);throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.withGrowthDivisor(growth,1001);throw new AssertionError(); } catch(IllegalArgumentException expected){}
@@ -56,6 +63,9 @@ public final class GardenClocheRecipeTest {
         check(ore.getSoilExamples().size()==2);ore.getSoilExamples().get(0).stackSize=0;check(ore.getSoilExamples().get(0).stackSize==1);
         GardenClocheRecipe stackedOre=GardenClocheRecipe.createOreSoilStackedGrowthRecipe(new ItemStack(oreSeed,1,0,null),"testSoil",new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,new Block(),100,0);
         check(stackedOre.matchesSoil(a) && stackedOre.getRenderTop()!=null);
+        check(stackedOre.getRenderStyle()==GardenClocheRecipe.RenderStyle.STACKED);
+        check(GardenClocheRecipe.withGrowthDivisor(GardenClocheRecipe.withRenderStyle(stackedOre,GardenClocheRecipe.RenderStyle.THIN_STACK),2).getRenderStyle()==GardenClocheRecipe.RenderStyle.THIN_STACK);
+        try { GardenClocheRecipe.withRenderStyle(stackedOre,GardenClocheRecipe.RenderStyle.BUSH);throw new AssertionError(); } catch(IllegalArgumentException expected){}
         try { GardenClocheRecipe.createOreSoilGrowthRecipe(seed," ",new ItemStack[]{new ItemStack(fruitType,1,0,null)},plant,7,100,0);throw new AssertionError(); } catch(IllegalArgumentException expected){}
         GardenClocheRecipe.removeRecipe(ore);check(GardenClocheRecipe.find(new ItemStack(oreSeed,1,0,null),a)==null);
         try { GardenClocheRecipe.register(seed,soil,new ItemStack[]{new ItemStack(fruitType,0,0,null)},plant,7); throw new AssertionError(); }

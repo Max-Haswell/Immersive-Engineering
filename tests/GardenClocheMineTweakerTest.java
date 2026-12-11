@@ -237,5 +237,22 @@ public class GardenClocheMineTweakerTest {
   check(GardenClocheRecipe.find(stack(stagedOreSeed,1).stack,stack(stageSoil,1).stack)==null);stagedOreAction.apply();
   GardenCloche.addStagedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(stageSeed,1),stack(stageSoil,1),stack(plant,1),4,9,2,100,0);
   check(MineTweakerAPI.actions.size()==previous+2);
+  Object bushSeed=new Object(),hangingSeed=new Object();
+  GardenCloche.addStyledStagedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(bushSeed,1),stack(stageSoil,1),stack(plant,1),0,3,1,100,33,"bush");
+  GardenClocheRecipe bush=GardenClocheRecipe.find(stack(bushSeed,1).stack,stack(stageSoil,1).stack);
+  check(bush!=null && bush.getRenderStyle()==GardenClocheRecipe.RenderStyle.BUSH);
+  IUndoableAction bushAction=MineTweakerAPI.actions.get(previous+2);bushAction.undo();check(GardenClocheRecipe.find(stack(bushSeed,1).stack,stack(stageSoil,1).stack)==null);bushAction.apply();
+  GardenCloche.addStyledStagedOreSoilGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(hangingSeed,1),"soilTest",stack(plant,1),0,1,1,100,0,"hanging");
+  GardenClocheRecipe hanging=GardenClocheRecipe.find(stack(hangingSeed,1).stack,stack(stageSoil,1).stack);
+  check(hanging!=null && hanging.getRenderStyle()==GardenClocheRecipe.RenderStyle.HANGING);
+  MineTweakerAPI.actions.get(previous+3).undo();check(GardenClocheRecipe.find(stack(hangingSeed,1).stack,stack(stageSoil,1).stack)==null);
+  GardenCloche.addStyledStagedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(bushSeed,1),stack(stageSoil,1),stack(plant,1),0,3,1,100,0,"stacked");
+  GardenCloche.addStyledStagedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(bushSeed,1),stack(stageSoil,1),stack(plant,1),0,3,1,100,0,null);
+  check(MineTweakerAPI.actions.size()==previous+4);
+  Object thinSeed=new Object();
+  GardenCloche.addThinStackedGrowthRecipe(new IItemStack[]{stack(fruit,1)},stack(thinSeed,1),stack(stageSoil,1),stack(stem,1),stack(top,1),100,20);
+  GardenClocheRecipe thin=GardenClocheRecipe.find(stack(thinSeed,1).stack,stack(stageSoil,1).stack);
+  check(thin!=null && thin.getRenderStyle()==GardenClocheRecipe.RenderStyle.THIN_STACK && thin.getRenderTop()==top);
+  IUndoableAction thinAction=MineTweakerAPI.actions.get(previous+4);thinAction.undo();check(GardenClocheRecipe.find(stack(thinSeed,1).stack,stack(stageSoil,1).stack)==null);thinAction.apply();
  }
 }

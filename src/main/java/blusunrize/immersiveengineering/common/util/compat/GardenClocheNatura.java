@@ -53,7 +53,7 @@ public final class GardenClocheNatura
             if(seed==null || berry==null) continue;
             // Natura resets mature bushes from metadata 12+type to 8+type.
             GardenClocheRecipe recipe=GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{berry},bush,meta+12,100,66);
-            if(GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStages(recipe,meta,meta+12,4))) registered++;
+            if(GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.withRenderStages(recipe,meta,meta+12,4),GardenClocheRecipe.RenderStyle.BUSH))) registered++;
         }
         return registered;
     }
