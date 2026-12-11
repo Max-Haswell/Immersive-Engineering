@@ -60,6 +60,7 @@ public class EtFuturumHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		GardenClocheEtFuturum.register();
 		Block chorusFlower = GameRegistry.findBlock("etfuturum", "chorus_flower");
 		Block chorusStem = GameRegistry.findBlock("etfuturum", "chorus_plant");
 		ItemStack chorusFruit = GameRegistry.findItemStack("etfuturum", "chorus_fruit", 1);

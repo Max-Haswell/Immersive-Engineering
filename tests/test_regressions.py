@@ -1659,6 +1659,20 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('moduleClasses.put("ActuallyAdditions", ActuallyAdditionsHelper.class)', (base / 'common/util/compat/IECompatModule.java').read_text())
         self.assertIn('GardenClocheActuallyAdditions.register()', (base / 'common/util/compat/ActuallyAdditionsHelper.java').read_text())
 
+    def test_cloche_restored_optional_crops(self):
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java')) + list((ROOT / 'tests/cloche_harvest_stubs').rglob('*.java'))
+        sources = [base/'api/crafting/GardenClocheRecipe.java'] + [base/('common/util/compat/GardenCloche'+name+'.java') for name in ('Growthcraft','EtFuturum','TConstruct')] + [ROOT/'tests/GardenClocheRestoredCompatTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'GardenClocheRestoredCompatTest'],check=True)
+        modules=(base/'common/util/compat/IECompatModule.java').read_text()
+        for name in ('Rice','Hops','Grapes','Bamboo','Apples'):
+            self.assertIn('moduleClasses.put("Growthcraft|'+name+'", Growthcraft'+name+'Helper.class)',modules)
+            self.assertIn('GardenClocheGrowthcraft.'+name.lower()+'()', (base/('common/util/compat/Growthcraft'+name+'Helper.java')).read_text())
+        self.assertIn('GardenClocheTConstruct.register()', (base/'common/util/compat/TConstructHelper.java').read_text())
+        self.assertIn('GardenClocheEtFuturum.register()', (base/'common/util/compat/EtFuturumHelper.java').read_text())
+
     def test_cloche_natura_biomes_crops(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/cloche_nei_stubs').rglob('*.java')) + list((ROOT / 'tests/cloche_harvest_stubs').rglob('*.java'))

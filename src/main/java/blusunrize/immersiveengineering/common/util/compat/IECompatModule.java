@@ -42,6 +42,11 @@ public abstract class IECompatModule
 		moduleClasses.put("ActuallyAdditions", ActuallyAdditionsHelper.class);
 		moduleClasses.put("magicalcrops", MagicalCropsHelper.class);
 		moduleClasses.put("Natura", NaturaHelper.class);
+		moduleClasses.put("Growthcraft|Rice", GrowthcraftRiceHelper.class);
+		moduleClasses.put("Growthcraft|Hops", GrowthcraftHopsHelper.class);
+		moduleClasses.put("Growthcraft|Grapes", GrowthcraftGrapesHelper.class);
+		moduleClasses.put("Growthcraft|Bamboo", GrowthcraftBambooHelper.class);
+		moduleClasses.put("Growthcraft|Apples", GrowthcraftApplesHelper.class);
 		moduleClasses.put("BiomesOPlenty", BiomesOPlentyHelper.class);
 		moduleClasses.put("CarpentersBlocks", CarpentersHelper.class);
 		moduleClasses.put("Forestry", ForestryHelper.class);

@@ -1,0 +1,51 @@
+import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
+import blusunrize.immersiveengineering.common.util.compat.GardenClocheGrowthcraft;
+import blusunrize.immersiveengineering.common.util.compat.GardenClocheEtFuturum;
+import blusunrize.immersiveengineering.common.util.compat.GardenClocheTConstruct;
+import cpw.mods.fml.common.registry.GameRegistry;
+import net.minecraft.block.Block;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+
+public class GardenClocheRestoredCompatTest {
+ static void check(boolean v){if(!v)throw new AssertionError();}
+ static void item(String mod,String name,Object value){GameRegistry.items.put(mod+":"+name,value);}
+ static void block(String mod,String name,Block value){GameRegistry.blocks.put(mod+":"+name,value);}
+ public static void main(String[] args){
+  check(!GardenClocheGrowthcraft.rice() && !GardenClocheGrowthcraft.hops() && !GardenClocheGrowthcraft.grapes());
+  check(!GardenClocheEtFuturum.register() && GardenClocheTConstruct.register()==0);
+  Object rice=new Object();Block ricePlant=new Block();item("Growthcraft|Rice","grc.rice",rice);block("Growthcraft|Rice","grc.riceBlock",ricePlant);
+  check(GardenClocheGrowthcraft.rice() && !GardenClocheGrowthcraft.hops());
+  GardenClocheRecipe r=GardenClocheRecipe.find(new ItemStack(rice),new ItemStack(Items.water_bucket));
+  check(r!=null && r.getRenderBlock()==ricePlant && r.getMaxStage()==7 && r.getOutputs()[0].getItem()==rice && r.getOutputs()[0].stackSize==2);
+  check(GardenClocheRecipe.find(new ItemStack(rice),new ItemStack(Blocks.dirt))==null);
+  Object hops=new Object(),hopsSeed=new Object(),grapes=new Object(),grapeSeed=new Object();Block hopVine=new Block(),grapeVine=new Block();
+  item("Growthcraft|Hops","grc.hops",hops);item("Growthcraft|Hops","grc.hopSeeds",hopsSeed);block("Growthcraft|Hops","grc.hopVine",hopVine);
+  item("Growthcraft|Grapes","grc.grapes",grapes);item("Growthcraft|Grapes","grc.grapeSeeds",grapeSeed);block("Growthcraft|Grapes","grc.grapeVine0",grapeVine);
+  check(GardenClocheGrowthcraft.hops() && GardenClocheGrowthcraft.grapes());
+  r=GardenClocheRecipe.find(new ItemStack(hopsSeed),new ItemStack(Blocks.dirt));check(r!=null && r.getOutputs()[0].getItem()==hops && r.getResetPercent()==66 && r.getMaxStage()==3);
+  r=GardenClocheRecipe.find(new ItemStack(grapeSeed),new ItemStack(Blocks.dirt));check(r!=null && r.getOutputs()[0].getItem()==grapes && r.getRenderBlock()==grapeVine && r.getResetPercent()==66);
+  check(!GardenClocheGrowthcraft.bamboo() && GardenClocheGrowthcraft.apples()==0);
+  Object shoot=new Object(),bamboo=new Object(),appleSeed=new Object(),saplingItem=new Object();Block stalk=new Block(),sapling=new Block();
+  item("Growthcraft|Bamboo","grc.bambooShootFood",shoot);item("Growthcraft|Bamboo","grc.bamboo",bamboo);block("Growthcraft|Bamboo","grc.bambooStalk",stalk);
+  item("Growthcraft|Apples","grc.appleSeeds",appleSeed);item("Growthcraft|Apples","grc.appleSapling",saplingItem);block("Growthcraft|Apples","grc.appleSapling",sapling);
+  check(GardenClocheGrowthcraft.bamboo() && GardenClocheGrowthcraft.apples()==2);
+  r=GardenClocheRecipe.find(new ItemStack(shoot),new ItemStack(Blocks.dirt));check(r!=null && r.getRenderBlock()==stalk && r.getOutputs()[0].getItem()==bamboo && r.getResetPercent()==66);
+  for(Object item:new Object[]{appleSeed,saplingItem}) {r=GardenClocheRecipe.find(new ItemStack(item),new ItemStack(Blocks.dirt));check(r!=null && r.getOutputs()[0].getItem()==Items.apple && r.getOutputs()[0].stackSize==2);}
+  Object berry=new Object();Block sweet=new Block();item("etfuturum","sweet_berries",berry);block("etfuturum","sweet_berry_bush",sweet);
+  check(GardenClocheEtFuturum.register());r=GardenClocheRecipe.find(new ItemStack(berry),new ItemStack(Blocks.dirt));
+  check(r!=null && r.getRenderBlock()==sweet && r.getMaxStage()==3 && r.getResetPercent()==33 && r.getOutputs()[0].stackSize==2);
+  Object first=new Object(),second=new Object(),oreberries=new Object();Block bush1=new Block(),bush2=new Block();
+  item("TConstruct","ore.berries.one",first);item("TConstruct","ore.berries.two",second);item("TConstruct","oreBerries",oreberries);
+  block("TConstruct","ore.berries.one",bush1);check(GardenClocheTConstruct.register()==4);
+  block("TConstruct","ore.berries.two",bush2);GameRegistry.items.remove("TConstruct:ore.berries.one");check(GardenClocheTConstruct.register()==2);
+  for(int i=0;i<6;i++){
+   Object seed=i<4?first:second;int type=i%4;
+   r=GardenClocheRecipe.find(new ItemStack(seed,1,type),new ItemStack(Blocks.dirt));
+   check(r!=null && r.getOutputs()[0].getItem()==oreberries && r.getOutputs()[0].getItemDamage()==i && r.getOutputs()[0].stackSize==2);
+   check(r.getRenderStage(0)==type && r.getRenderStage(1)==type+12 && r.getGrowthDivisor()==2 && !r.isFertilizerEffective() && r.getResetPercent()==66);
+  }
+  check(GardenClocheRecipe.find(new ItemStack(second,1,2),new ItemStack(Blocks.dirt))==null);
+ }
+}

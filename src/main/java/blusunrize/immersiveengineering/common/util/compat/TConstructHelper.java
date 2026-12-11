@@ -35,6 +35,7 @@ public class TConstructHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		GardenClocheTConstruct.register();
 		// TConstruct 1.7.10 does not itself promise a clay fluid; another mod may provide it.
 		net.minecraftforge.fluids.Fluid clay=net.minecraftforge.fluids.FluidRegistry.getFluid("clay");
 		if(clay!=null && IEContent.fluidConcrete!=null)
