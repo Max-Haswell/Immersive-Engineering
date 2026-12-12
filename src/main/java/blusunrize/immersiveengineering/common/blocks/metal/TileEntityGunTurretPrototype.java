@@ -7,6 +7,7 @@ import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.common.entities.EntityTurretShot;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.blocks.turret.TurretTargetRules;
+import blusunrize.immersiveengineering.common.blocks.turret.TurretVisualAim;
 import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyHandler;
@@ -60,7 +61,19 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private int traceSequence,traceLifetime,traceX,traceY,traceZ;
     private int clientTraceSequence,clientTraceTicks,clientTraceX,clientTraceY,clientTraceZ;
     public int getClientTraceTicks(){return clientTraceTicks;}
-    public boolean hasClientAim(){return clientAimActive || clientTraceSequence!=0;}
+    private float visualYaw,previousVisualYaw,visualPitch,previousVisualPitch;
+    public boolean hasClientAim(){return clientAimActive || clientTraceTicks>0;}
+    public float getVisualYaw(float partial){return TurretVisualAim.interpolate(previousVisualYaw,visualYaw,partial);}
+    public float getVisualPitch(float partial){return TurretVisualAim.interpolate(previousVisualPitch,visualPitch,partial);}
+    private void updateClientAim()
+    {
+        previousVisualYaw=visualYaw;previousVisualPitch=visualPitch;
+        boolean tracking=hasClientAim();
+        float yaw=tracking?TurretVisualAim.yaw(getClientAimX(),getClientAimZ()):0;
+        float pitch=tracking?TurretVisualAim.pitch(getClientAimX(),getClientAimY(),getClientAimZ()):0;
+        visualYaw=TurretVisualAim.step(visualYaw,yaw,tracking);
+        visualPitch=TurretVisualAim.step(visualPitch,pitch,tracking);
+    }
     public boolean isClientTracking(){return clientAimActive;}
     public double getClientAimX(){return (clientAimActive?clientAimX:clientTraceX)/256.0;}
     public double getClientAimY(){return (clientAimActive?clientAimY:clientTraceY)/256.0;}
@@ -475,7 +488,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public void updateEntity()
     {
         if(worldObj==null)return;
-        if(worldObj.isRemote){if(clientTraceTicks>0)clientTraceTicks--;return;}
+        if(worldObj.isRemote){updateClientAim();if(clientTraceTicks>0)clientTraceTicks--;return;}
         if(firing)return;
         if(traceLifetime>0)traceLifetime--;
         if(autoOutput && worldObj.getTotalWorldTime()%20==((xCoord^zCoord)&15))pushCasings();
@@ -570,7 +583,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();targetIds.clear();
             int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
             for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name)){targetNames.add(name);targetIds.add(name.length()>1 && name.charAt(0)=='@' && nbt.getBoolean("gunTargetId"+i));}}
-            enabled=false;export=false;scanCursor=0;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;chargingCost=0;chargingRange=0;cooldownTicks=0;aimActive=false;clientAimActive=false;}
+            enabled=false;export=false;scanCursor=0;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;chargingCost=0;chargingRange=0;cooldownTicks=0;aimActive=false;clientAimActive=false;visualYaw=previousVisualYaw=visualPitch=previousVisualPitch=0;}
         else if(worldObj!=null && worldObj.isRemote)
         {
             int ax=nbt.getInteger("gunAimX"),ay=nbt.getInteger("gunAimY"),az=nbt.getInteger("gunAimZ");

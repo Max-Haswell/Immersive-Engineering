@@ -102,7 +102,9 @@ public class GunTurretPrototypeTest {
   visual.updateEntity();check(visual.getClientTraceTicks()==4);visual.readCustomNBT(trace,true);check(visual.getClientTraceTicks()==4);
   NBTTagCompound invalidTrace=new NBTTagCompound();invalidTrace.setInteger("gunTraceSequence",100);invalidTrace.setInteger("gunTraceX",4097);
   visual.readCustomNBT(invalidTrace,true);check(visual.getClientTraceTicks()==4);
-  for(int i=0;i<4;i++)visual.updateEntity();check(visual.getClientTraceTicks()==0 && visual.hasClientAim());
+  for(int i=0;i<4;i++)visual.updateEntity();check(visual.getClientTraceTicks()==0 && !visual.hasClientAim());
+  float beforeReturn=Math.abs(visual.getVisualYaw(1));check(beforeReturn>1);
+  for(int i=0;i<40;i++)visual.updateEntity();check(Math.abs(visual.getVisualYaw(1))<.1);
   final int[] calls={0};
   Protection.hook=new Runnable(){public void run(){if(++calls[0]==8)Protection.denyDamage=true;}};
   cycle(tile);Protection.hook=null;Protection.denyDamage=false;

@@ -15,6 +15,12 @@ public final class TurretVisualAimTest {
     public static void main(String[] args) {
         check(0,-1);check(1,0);check(0,1);check(-1,0);check(5,-3);check(-7,2);
         checkPitch(0,0,-1);checkPitch(1,1,0);checkPitch(0,-1,1);checkPitch(0,1,0);checkPitch(0,-1,0);
+        if(Math.abs(TurretVisualAim.step(179,-179,true)+180)>1e-5) throw new AssertionError("yaw wrap");
+        if(Math.abs(Math.abs(TurretVisualAim.interpolate(179,-179,.5f))-180)>1e-5) throw new AssertionError("interpolation wrap");
+        if(TurretVisualAim.interpolate(20,40,-1)!=20 || TurretVisualAim.interpolate(20,40,2)!=40) throw new AssertionError("partial clamp");
+        if(TurretVisualAim.step(Float.NaN,Float.POSITIVE_INFINITY,true)!=0) throw new AssertionError("invalid angle");
+        float idle=90;for(int i=0;i<50;i++)idle=TurretVisualAim.step(idle,0,false);
+        if(idle!=0)throw new AssertionError("idle return");
         if(TurretVisualAim.pitch(Double.NaN,1,1)!=0 || TurretVisualAim.pitch(1,Double.POSITIVE_INFINITY,0)!=0) throw new AssertionError("invalid pitch");
         if(TurretVisualAim.yaw(0,0)!=0 || TurretVisualAim.yaw(Double.NaN,1)!=0 || TurretVisualAim.yaw(1,Double.POSITIVE_INFINITY)!=0)
             throw new AssertionError("invalid coordinates");

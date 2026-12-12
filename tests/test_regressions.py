@@ -1381,8 +1381,8 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('renderTrace((TileEntityGunTurretPrototype)tile)', render)
         self.assertIn('MODEL.renderOnly("base")', render)
         self.assertIn('MODEL.renderOnly("gun", "action")', render)
-        self.assertIn('TurretVisualAim.yaw(', render)
-        self.assertIn('TurretVisualAim.pitch(', render)
+        self.assertIn('turret.getVisualYaw(partial)', render)
+        self.assertIn('turret.getVisualPitch(partial)', render)
         sounds = ROOT / 'src/main/resources/assets/immersiveengineering'
         import json
         self.assertEqual(json.loads((sounds / 'sounds.json').read_text())['revolverFire']['sounds'], ['revolver_fire'])
@@ -1444,7 +1444,7 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
-        sources += [METAL / 'MixerChargeItem.java', METAL / 'AutoWorkbenchItemOutput.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',
+        sources += [METAL / 'MixerChargeItem.java', METAL / 'AutoWorkbenchItemOutput.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java',
                     METAL / 'TileEntityGunTurretPrototype.java', root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java', ROOT / 'tests/GunTurretPrototypeTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
@@ -1454,7 +1454,7 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
-        sources += [METAL / 'MixerChargeItem.java', METAL / 'AutoWorkbenchItemOutput.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', METAL / 'TileEntityGunTurretPrototype.java', root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java', ROOT / 'tests/GunTurretCycleTest.java']
+        sources += [METAL / 'MixerChargeItem.java', METAL / 'AutoWorkbenchItemOutput.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java', METAL / 'TileEntityGunTurretPrototype.java', root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java', ROOT / 'tests/GunTurretCycleTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GunTurretCycleTest'],check=True)
@@ -1463,7 +1463,7 @@ class RegressionChecks(unittest.TestCase):
         root=ROOT / 'src/main/java'
         stubs=list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources=[root / ('cofh/api/energy/'+n) for n in ('IEnergyStorage.java','EnergyStorage.java','IEnergyConnection.java','IEnergyReceiver.java','IEnergyProvider.java','IEnergyHandler.java','IEnergyContainerItem.java')]
-        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretProjectileTest.java']
+        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretProjectileTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GunTurretProjectileTest'],check=True)
@@ -1474,7 +1474,7 @@ class RegressionChecks(unittest.TestCase):
         root=ROOT / 'src/main/java'
         stubs=list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources=[root / ('cofh/api/energy/'+n) for n in ('IEnergyStorage.java','EnergyStorage.java','IEnergyConnection.java','IEnergyReceiver.java','IEnergyProvider.java','IEnergyHandler.java','IEnergyContainerItem.java')]
-        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretBuckshotTest.java']
+        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretBuckshotTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GunTurretBuckshotTest'],check=True)
@@ -1483,7 +1483,7 @@ class RegressionChecks(unittest.TestCase):
         root=ROOT / 'src/main/java'
         stubs=list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources=[root / ('cofh/api/energy/'+n) for n in ('IEnergyStorage.java','EnergyStorage.java','IEnergyConnection.java','IEnergyReceiver.java','IEnergyProvider.java','IEnergyHandler.java','IEnergyContainerItem.java')]
-        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretHomingTest.java']
+        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretHomingTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GunTurretHomingTest'],check=True)
@@ -1492,7 +1492,7 @@ class RegressionChecks(unittest.TestCase):
         root=ROOT / 'src/main/java'
         stubs=list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources=[root / ('cofh/api/energy/'+n) for n in ('IEnergyStorage.java','EnergyStorage.java','IEnergyConnection.java','IEnergyReceiver.java','IEnergyProvider.java','IEnergyHandler.java','IEnergyContainerItem.java')]
-        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretEnergyTest.java']
+        sources += [METAL / 'MixerChargeItem.java',METAL / 'AutoWorkbenchItemOutput.java',root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretEnergyTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GunTurretEnergyTest'],check=True)
@@ -1503,7 +1503,7 @@ class RegressionChecks(unittest.TestCase):
         sources=[root / ('cofh/api/energy/'+n) for n in ('IEnergyStorage.java','EnergyStorage.java','IEnergyConnection.java','IEnergyReceiver.java','IEnergyProvider.java','IEnergyHandler.java','IEnergyContainerItem.java')]
         sources += [METAL / 'MixerChargeItem',METAL / 'AutoWorkbenchItemOutput']
         sources=[str(p)+'.java' if p.name in ('MixerChargeItem','AutoWorkbenchItemOutput') else p for p in sources]
-        sources += [root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretWolfpackTest.java']
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java',METAL / 'TileEntityGunTurretPrototype.java',root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java',ROOT / 'tests/GunTurretWolfpackTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'GunTurretWolfpackTest'],check=True)
