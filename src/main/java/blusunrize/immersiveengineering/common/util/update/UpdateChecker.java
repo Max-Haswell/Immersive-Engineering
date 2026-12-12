@@ -27,14 +27,44 @@ public final class UpdateChecker
         ReleaseVersion parsed=ReleaseVersion.parse(version);
         return parsed==null ? version : "v"+parsed.toString();
     }
+    private static boolean isRussian(Locale locale)
+    { return locale!=null && "ru".equalsIgnoreCase(locale.getLanguage()); }
     /** The server does not have the client's language resources; use its JVM locale. */
     public static String updateMessage(String newest,String current,Locale locale)
     {
-        boolean russian=locale!=null && ("ru".equalsIgnoreCase(locale.getLanguage())
-                || locale.getLanguage().toLowerCase(Locale.ROOT).startsWith("ru_"));
+        boolean russian=isRussian(locale);
         String prefix="[Immersive Engineering] ";
         if(russian) return "Доступна новая версия Immersive Engineering: "+displayVersion(newest)+" (у вас "+displayVersion(current)+"). Скачать: "+RELEASES_PAGE;
         return prefix+"A new version is available "+displayVersion(newest)+" (installed "+displayVersion(current)+"). Download: "+RELEASES_PAGE;
+    }
+    /** Distinguish equal, newer-than-published and absent compatible releases. */
+    public static String statusMessage(String current,String latest,Locale locale)
+    {
+        boolean ru=isRussian(locale);
+        ReleaseVersion installed=ReleaseVersion.parse(current), published=ReleaseVersion.parse(latest);
+        if(installed==null || published==null || !installed.sameLine(published))
+            return ru ? "[Immersive Engineering] Проверка обновлений: совместимые релизы не найдены среди последних 20."
+                    : "[Immersive Engineering] Update check: no compatible releases found among the latest 20.";
+        int comparison=installed.compareTo(published);
+        if(comparison==0)
+            return ru ? "[Immersive Engineering] Проверка обновлений: установлена актуальная версия "+displayVersion(current)+" (последний релиз "+displayVersion(latest)+")."
+                    : "[Immersive Engineering] Update check: installed version "+displayVersion(current)+" is up to date (latest release "+displayVersion(latest)+").";
+        if(comparison>0)
+            return ru ? "[Immersive Engineering] Проверка обновлений: установленная версия "+displayVersion(current)+" новее последнего найденного совместимого релиза "+displayVersion(latest)+"."
+                    : "[Immersive Engineering] Update check: installed version "+displayVersion(current)+" is newer than the latest compatible release "+displayVersion(latest)+".";
+        return updateMessage(latest,current,locale);
+    }
+    public static String unavailableMessage(Locale locale)
+    {
+        return isRussian(locale) ? "[Immersive Engineering] Проверка обновлений недоступна; повторная попытка при следующем запуске."
+                : "[Immersive Engineering] Update check unavailable; will retry at next start.";
+    }
+    static void report(String current,String latest,Locale locale)
+    {
+        ReleaseVersion installed=ReleaseVersion.parse(current), published=ReleaseVersion.parse(latest);
+        if(installed!=null && published!=null && installed.sameLine(published) && published.compareTo(installed)>0)
+        { availableVersion=published.toString(); IELogger.warn(updateMessage(latest,current,locale)); }
+        else IELogger.info(statusMessage(current,latest,locale));
     }
     public static synchronized void start(boolean enabled,final String current)
     {
@@ -51,15 +81,10 @@ public final class UpdateChecker
         try
         {
             connection=(HttpURLConnection)new URL(API).openConnection();
-            String newest=fetch(connection,current);
-            if(newest!=null)
-            {
-                availableVersion=newest;
-                IELogger.warn(updateMessage(newest,current,Locale.getDefault()));
-            }
-            else IELogger.info("Immersive Engineering update check: no newer compatible release found.");
+            String latest=fetch(connection,current);
+            report(current,latest,Locale.getDefault());
         }
-        catch(Exception ex) { IELogger.info("Immersive Engineering update check unavailable; will retry at next start."); }
+        catch(Exception ex) { IELogger.info(unavailableMessage(Locale.getDefault())); }
         finally { if(connection!=null) connection.disconnect(); }
     }
     static String fetch(HttpURLConnection connection,String current) throws IOException
@@ -72,12 +97,12 @@ public final class UpdateChecker
         if(connection.getResponseCode()!=200) throw new IOException("GitHub HTTP "+connection.getResponseCode());
         try(InputStream in=new LimitedInputStream(connection.getInputStream(),2*1024*1024);
             JsonReader reader=new JsonReader(new InputStreamReader(in,StandardCharsets.UTF_8)))
-        { return findNewest(reader,current); }
+        { return findLatest(reader,current); }
     }
-    /** Search the 20 most recently published releases, ignoring drafts and prereleases. */
-    static String findNewest(JsonReader reader,String current) throws IOException
+    /** Find the highest actually published compatible release in the bounded response. */
+    static String findLatest(JsonReader reader,String current) throws IOException
     {
-        ReleaseVersion installed=ReleaseVersion.parse(current), newest=installed;
+        ReleaseVersion installed=ReleaseVersion.parse(current), newest=null;
         if(installed==null) return null;
         reader.beginArray();
         int count=0;
@@ -97,11 +122,11 @@ public final class UpdateChecker
             reader.endObject();
             ReleaseVersion candidate=ReleaseVersion.parse(tag);
             if(Boolean.FALSE.equals(draft) && Boolean.FALSE.equals(prerelease) && candidate!=null
-                    && candidate.sameLine(installed) && candidate.compareTo(newest)>0) newest=candidate;
+                    && candidate.sameLine(installed) && (newest==null || candidate.compareTo(newest)>0)) newest=candidate;
         }
         reader.endArray();
         if(reader.peek()!=JsonToken.END_DOCUMENT) throw new IOException("Trailing data");
-        return newest.compareTo(installed)>0 ? newest.toString() : null;
+        return newest==null ? null : newest.toString();
     }
     static final class LimitedInputStream extends FilterInputStream
     {

@@ -2,6 +2,7 @@ package blusunrize.immersiveengineering.common.util.update;
 import com.google.gson.stream.*;
 import java.io.*;
 import java.net.*;
+import blusunrize.immersiveengineering.common.util.IELogger;
 
 public final class UpdateCheckerTest {
  static void check(boolean value){if(!value)throw new AssertionError();}
@@ -26,6 +27,21 @@ public final class UpdateCheckerTest {
   check("v0.8.143".equals(UpdateChecker.displayVersion("0.8.143")));
   check("v0.8.143".equals(UpdateChecker.displayVersion("v0.8.143")));
   check("${version}".equals(UpdateChecker.displayVersion("${version}")));
+  java.util.Locale russian=new java.util.Locale("ru","RU"),english=java.util.Locale.US;
+  String actual="[Immersive Engineering] Проверка обновлений: установлена актуальная версия v0.8.173 (последний релиз v0.8.173).";
+  check(actual.equals(UpdateChecker.statusMessage("0.8.173","v0.8.173",russian)));
+  if("ru".equals(System.getProperty("user.language")))
+   check(actual.equals(UpdateChecker.statusMessage("0.8.173","0.8.173",java.util.Locale.getDefault())));
+  check("[Immersive Engineering] Update check: installed version v0.8.173 is up to date (latest release v0.8.173).".equals(UpdateChecker.statusMessage("v0.8.173","0.8.173",english)));
+  check(UpdateChecker.statusMessage("0.8.174","0.8.173",russian).contains("новее последнего найденного совместимого релиза v0.8.173"));
+  check(UpdateChecker.statusMessage("0.8.173",null,russian).contains("совместимые релизы не найдены"));
+  check(!UpdateChecker.statusMessage("0.8.173",null,russian).contains("актуальная версия"));
+  check(UpdateChecker.statusMessage("0.8.173","0.12.999",russian).contains("совместимые релизы не найдены"));
+  check(UpdateChecker.unavailableMessage(russian).contains("Проверка обновлений недоступна"));
+  UpdateChecker.report("0.8.173","0.8.173",russian);check("INFO".equals(IELogger.level) && actual.equals(IELogger.message) && UpdateChecker.availableVersion()==null);
+  UpdateChecker.report("0.8.173",null,russian);check("INFO".equals(IELogger.level) && IELogger.message.toString().contains("не найдены"));
+  UpdateChecker.report("0.8.173","0.8.174",russian);check("WARN".equals(IELogger.level) && "0.8.174".equals(UpdateChecker.availableVersion()));
+
   check(ReleaseVersion.parse("v0.8.143").compareTo(ReleaseVersion.parse("0.8.99"))>0);
   check(ReleaseVersion.parse("0.8.0009").compareTo(ReleaseVersion.parse("0.8.9"))==0);
   check(ReleaseVersion.parse("0.8.9999999999999999999").compareTo(ReleaseVersion.parse("0.8.10"))>0);
@@ -34,17 +50,27 @@ public final class UpdateCheckerTest {
   JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);
   release("v0.8.145",false,false);release("v0.12.999",false,false);release("v0.8.999",true,false);
   release("v0.8.800",false,true);release("v0.8.150",false,false);release("v0.8.151-rc1",false,false);release("v0.8.149",false,false);
-  t(JsonToken.END_ARRAY,null);check("0.8.150".equals(UpdateChecker.findNewest(reader(),"0.8.142")));
-  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);release("v0.8.142",false,false);t(JsonToken.END_ARRAY,null);check(UpdateChecker.findNewest(reader(),"0.8.142")==null);
-  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);t(JsonToken.BEGIN_OBJECT,null);field("tag_name",JsonToken.STRING,"v0.8.999");field("draft",JsonToken.BOOLEAN,false);t(JsonToken.END_OBJECT,null);t(JsonToken.END_ARRAY,null);check(UpdateChecker.findNewest(reader(),"0.8.142")==null);
-  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);for(int i=0;i<21;i++)release("v0.8.999",false,false);t(JsonToken.END_ARRAY,null);try{UpdateChecker.findNewest(reader(),"0.8.142");throw new AssertionError();}catch(IOException expected){}
+  t(JsonToken.END_ARRAY,null);check("0.8.150".equals(UpdateChecker.findLatest(reader(),"0.8.142")));
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);release("v0.8.142",false,false);t(JsonToken.END_ARRAY,null);check("0.8.142".equals(UpdateChecker.findLatest(reader(),"0.8.142")));
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);release("v0.8.9",false,false);release("v0.8.11",false,false);release("v0.8.10",false,false);t(JsonToken.END_ARRAY,null);
+  check("0.8.11".equals(UpdateChecker.findLatest(reader(),"0.8.173")));
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);release("v0.12.999",false,false);release("v0.8.999",true,false);release("v0.8.888",false,true);t(JsonToken.END_ARRAY,null);
+  check(UpdateChecker.findLatest(reader(),"0.8.173")==null);
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);t(JsonToken.BEGIN_OBJECT,null);field("tag_name",JsonToken.STRING,"v0.8.999");field("draft",JsonToken.BOOLEAN,false);t(JsonToken.END_OBJECT,null);t(JsonToken.END_ARRAY,null);check(UpdateChecker.findLatest(reader(),"0.8.142")==null);
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);for(int i=0;i<21;i++)release("v0.8.999",false,false);t(JsonToken.END_ARRAY,null);try{UpdateChecker.findLatest(reader(),"0.8.142");throw new AssertionError();}catch(IOException expected){}
   JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);release("v0.8.143",false,false);t(JsonToken.END_ARRAY,null);
   Fake f=new Fake();check("0.8.143".equals(UpdateChecker.fetch(f,"0.8.142")) && f.opened && f.closed);
   check(f.getConnectTimeout()==5000 && f.getReadTimeout()==5000 && !f.getInstanceFollowRedirects());
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);release("v0.8.173",false,false);t(JsonToken.END_ARRAY,null);
+  Fake equal=new Fake();check("0.8.173".equals(UpdateChecker.fetch(equal,"0.8.173")) && equal.closed);
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);release("v0.8.172",false,false);t(JsonToken.END_ARRAY,null);
+  Fake older=new Fake();check("0.8.172".equals(UpdateChecker.fetch(older,"0.8.173")));
+  JsonReader.reset();t(JsonToken.BEGIN_ARRAY,null);t(JsonToken.END_ARRAY,null);
+  Fake empty=new Fake();check(UpdateChecker.fetch(empty,"0.8.173")==null && empty.closed);
   Fake bad=new Fake();bad.status=403;try{UpdateChecker.fetch(bad,"0.8.142");throw new AssertionError();}catch(IOException expected){}check(!bad.opened);
   InputStream limited=new UpdateChecker.LimitedInputStream(new ByteArrayInputStream(new byte[]{1,2,3}),2);
   check(limited.read()==1 && limited.read()==2);try{limited.read();throw new AssertionError();}catch(IOException expected){}
   InputStream exact=new UpdateChecker.LimitedInputStream(new ByteArrayInputStream(new byte[]{1,2}),2);byte[] buf=new byte[4];check(exact.read(buf)==2 && exact.read(buf)==-1);
-  UpdateChecker.start(false,"0.8.142");check(UpdateChecker.availableVersion()==null);
+  UpdateChecker.start(false,"0.8.142");check("0.8.174".equals(UpdateChecker.availableVersion()));
  }
 }
