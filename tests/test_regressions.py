@@ -12,6 +12,14 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_energy_storage_boundaries(self):
+        energy=ROOT / 'src/main/java/cofh/api/energy'
+        sources=[ROOT / 'tests/energy_storage_stubs/net/minecraft/nbt/NBTTagCompound.java',
+                 energy / 'IEnergyStorage.java', energy / 'EnergyStorage.java', ROOT / 'tests/EnergyStorageBoundaryTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,sources)),check=True)
+            subprocess.run(['java','-cp',output,'EnergyStorageBoundaryTest'],check=True)
+
     def test_stone_forms_and_protected_slab_lifecycle(self):
         for name in ('test_stone_forms.py', 'test_slab_interaction.py', 'test_slab_removal.py'):
             subprocess.run([os.environ.get('PYTHON', 'python3'), str(ROOT / 'tests' / name)], check=True)
