@@ -1024,6 +1024,18 @@ class RegressionChecks(unittest.TestCase):
         models = ROOT / 'src/main/resources/assets/immersiveengineering/models/tesla_coil'
         result = module.convert((models / 'teslacoil_upstream.obj').read_text())
         self.assertEqual(result, (models / 'teslacoil_prototype.obj').read_text())
+        original = (models / 'teslacoil_upstream.obj').read_text()
+        full = module.convert(original, full_size=True)
+        self.assertEqual(full, (models / 'teslacoil_fullsize.obj').read_text())
+        def records(text, kind): return [line for line in text.splitlines() if line.startswith(kind+' ')]
+        source_vertices=[list(map(float,line.split()[1:])) for line in records(original,'v')]
+        full_vertices=[list(map(float,line.split()[1:])) for line in records(full,'v')]
+        self.assertEqual(len(source_vertices),len(full_vertices))
+        for (x,y,z), (fx,fy,fz) in zip(source_vertices,full_vertices):
+            self.assertAlmostEqual(fx,x,places=6);self.assertAlmostEqual(fy,1-z,places=6);self.assertAlmostEqual(fz,y,places=6)
+        self.assertEqual(records(original,'vt'),records(full,'vt'))
+        self.assertEqual(records(original,'f'),records(full,'f'))
+        self.assertAlmostEqual(max(v[1] for v in full_vertices),1.875)
         vertices = [list(map(float, line.split()[1:])) for line in result.splitlines() if line.startswith('v ')]
         self.assertEqual(len(vertices), 112)
         for v in vertices:
@@ -1307,6 +1319,16 @@ class RegressionChecks(unittest.TestCase):
         self.assertEqual(hashlib.sha256((models / 'gun_turret_upstream.obj').read_bytes()).hexdigest(), '9803d25ccf3ef6bed0d35b7ef53a17731b61352b0fead6b03553f676aab7c147')
         result = module.convert((models / 'gun_turret_upstream.obj').read_text())
         self.assertEqual(result, (models / 'gun_turret_prototype.obj').read_text())
+        original = (models / 'gun_turret_upstream.obj').read_text()
+        full = module.convert(original, full_size=True)
+        self.assertEqual(full, (models / 'gun_turret_fullsize.obj').read_text())
+        def records(text, kind): return [line for line in text.splitlines() if line.startswith(kind+' ')]
+        original_vertices=[list(map(float,line.split()[1:])) for line in records(original,'v')]
+        full_vertices=[list(map(float,line.split()[1:])) for line in records(full,'v')]
+        self.assertEqual(original_vertices,full_vertices)
+        self.assertEqual(records(original,'vt'),records(full,'vt'))
+        self.assertEqual(sorted(records(original,'f')),sorted(records(full,'f')))
+        self.assertAlmostEqual(max(v[1] for v in full_vertices),1.9375)
         vertices = [list(map(float, line.split()[1:])) for line in result.splitlines() if line.startswith('v ')]
         self.assertEqual(len(vertices), 256)
         self.assertTrue(all(0 <= axis <= 1 for vertex in vertices for axis in vertex))
@@ -1322,6 +1344,7 @@ class RegressionChecks(unittest.TestCase):
                 elif line.startswith('f '): result[current].append(line)
             return result
         self.assertEqual(groups(original), groups(result))
+        self.assertEqual(groups(original), groups(full))
         texture = ROOT / 'src/main/resources/assets/immersiveengineering/textures/blocks/metal_device1_gun_turret.png'
         self.assertEqual(hashlib.sha256(texture.read_bytes()).hexdigest(), '3a1b6ef7dfb57425be709af0f0d907148d26a0461af95940a7487b233636f6a5')
         proxy = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/ClientProxy.java').read_text()

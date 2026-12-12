@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Fit BluSunrize's upstream gun turret inventory geometry into the one-block prototype."""
+"""Convert BluSunrize's geometry for the legacy prototype or future full-size turret."""
 from pathlib import Path
 
 DIRECTORY = Path(__file__).resolve().parents[1] / 'src/main/resources/assets/immersiveengineering/models/gun_turret'
 
 
-def convert(text):
+def convert(text, full_size=False):
     vertices, texture, faces = [], [], {}
     group = None
     for line in text.splitlines():
@@ -16,7 +16,7 @@ def convert(text):
             if len(parts) != 4:
                 raise ValueError('Unexpected vertex')
             x, y, z = map(float, parts[1:])
-            vertices.append('v %.6f %.6f %.6f' % (.27+x*.48, y*.48, .44+z*.48))
+            vertices.append('v %.6f %.6f %.6f' % ((x,y,z) if full_size else (.27+x*.48, y*.48, .44+z*.48)))
         elif parts[0] == 'vt':
             texture.append(line)
         elif parts[0] == 'o':
@@ -32,11 +32,14 @@ def convert(text):
             faces[group].append(line)
     if not vertices or not texture or set(faces) != {'base', 'gun', 'action'} or any(not f for f in faces.values()):
         raise ValueError('Missing geometry')
-    result = ['# Geometry by BluSunrize, scaled for the 1.7.10 prototype.'] + vertices + texture
+    comment = '# Geometry by BluSunrize, original scale for a future two-block turret.' if full_size else '# Geometry by BluSunrize, scaled for the 1.7.10 prototype.'
+    result = [comment] + vertices + texture
     for name in ('base', 'gun', 'action'):
         result += ['o ' + name] + faces[name]
     return '\n'.join(result) + '\n'
 
 
 if __name__ == '__main__':
-    (DIRECTORY / 'gun_turret_prototype.obj').write_text(convert((DIRECTORY / 'gun_turret_upstream.obj').read_text()), encoding='utf-8')
+    source = (DIRECTORY / 'gun_turret_upstream.obj').read_text()
+    (DIRECTORY / 'gun_turret_prototype.obj').write_text(convert(source), encoding='utf-8')
+    (DIRECTORY / 'gun_turret_fullsize.obj').write_text(convert(source, full_size=True), encoding='utf-8')
