@@ -34,5 +34,18 @@ public class IC2EnergyTransferTest {
         check(IC2EnergyTransfer.chargedRF(100,4,-1)==100);
         check(IC2EnergyTransfer.chargedRF(100,4,26)==100);
         check(IC2EnergyTransfer.chargedRF(Integer.MAX_VALUE,1,Integer.MAX_VALUE)==Integer.MAX_VALUE);
+        check(IC2EnergyTransfer.receivableRF(100,0,4,.25)==1);
+        check(IC2EnergyTransfer.receivableRF(100,0,4,Math.nextDown(.25))==0);
+        check(IC2EnergyTransfer.receivableRF(100,99,4,99)==1);
+        check(IC2EnergyTransfer.receivableRF(100,0,4,-1)==0);
+        check(IC2EnergyTransfer.receivableRF(100,0,4,Double.NaN)==0);
+        check(IC2EnergyTransfer.receivableRF(100,0,4,Double.POSITIVE_INFINITY)==0);
+        check(IC2EnergyTransfer.receivableRF(100,-1,4,1)==0);
+        check(IC2EnergyTransfer.receivableRF(100,101,4,1)==0);
+        check(IC2EnergyTransfer.receivableRF(100,0,0,1)==0);
+        check(IC2EnergyTransfer.receivableRF(Integer.MAX_VALUE,0,4,Double.MAX_VALUE)==Integer.MAX_VALUE);
+        close(IC2EnergyTransfer.demandEU(100,60,4),10);
+        close(IC2EnergyTransfer.demandEU(100,-1,4),0);
+        close(IC2EnergyTransfer.demandEU(100,0,0),0);
     }
 }

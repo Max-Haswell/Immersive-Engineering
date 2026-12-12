@@ -30,6 +30,24 @@ public final class IC2EnergyTransfer
         return offered-left;
     }
 
+    /** RF that can be stored from an EU offer, rounded down without exceeding that offer. */
+    public static int receivableRF(int capacity, int stored, int rfPerEU, double amountEU)
+    {
+        if(capacity<=0 || stored<0 || stored>=capacity || rfPerEU<=0 || !finite(amountEU) || amountEU<=0) return 0;
+        int room=capacity-stored;
+        int result=(int)Math.min((double)room,Math.floor(amountEU*rfPerEU));
+        // Floating point multiplication can round up to an integer at a boundary.
+        while(result>0 && result/(double)rfPerEU>amountEU) result--;
+        return result;
+    }
+
+    /** Maximum useful EU offer for a valid, non-full RF buffer. */
+    public static double demandEU(int capacity, int stored, int rfPerEU)
+    {
+        if(capacity<=0 || stored<0 || stored>=capacity || rfPerEU<=0) return 0;
+        return (capacity-stored)/(double)rfPerEU;
+    }
+
     /** Round paid RF up, never down, so fractional accepted EU cannot create free energy. */
     public static int chargedRF(int offeredRF, int rfPerEU, double acceptedEU)
     {

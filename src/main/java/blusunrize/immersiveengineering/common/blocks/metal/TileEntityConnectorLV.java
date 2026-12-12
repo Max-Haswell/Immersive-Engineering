@@ -380,7 +380,7 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 	@Optional.Method(modid = "IC2")
 	public double getDemandedEnergy()
 	{
-		return ModCompatability.convertRFtoEU(this.getMaxInput() - this.energyStored, this.getIC2Tier());
+		return blusunrize.immersiveengineering.common.util.compat.IC2EnergyTransfer.demandEU(this.getMaxInput(), this.energyStored, Config.getInt("euConversion"));
 	}
 
 	@Override
@@ -399,10 +399,12 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 	@Optional.Method(modid = "IC2")
 	public double injectEnergy(ForgeDirection directionFrom, double amount, double voltage)
 	{
-		int rf = ModCompatability.convertEUtoRF(amount);
-		int r = Math.min(this.getMaxInput() - this.energyStored, rf);
-		this.energyStored += r;
-		double eu = ModCompatability.convertRFtoEU(r, this.getIC2Tier());
-		return amount - eu;
+		if (!Lib.IC2 || worldObj==null || worldObj.isRemote || directionFrom==null || !this.canConnectEnergy(directionFrom)) return amount;
+		int ratio=Config.getInt("euConversion");
+		int received=blusunrize.immersiveengineering.common.util.compat.IC2EnergyTransfer.receivableRF(this.getMaxInput(), this.energyStored, ratio, amount);
+		if (received<=0) return amount;
+		this.energyStored+=received;
+		this.markDirty();
+		return Math.max(0, amount-received/(double)ratio);
 	}
 }

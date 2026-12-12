@@ -22,6 +22,8 @@ class RegressionChecks(unittest.TestCase):
         connector=(root/'common/blocks/metal/TileEntityConnectorLV.java').read_text()
         self.assertIn('IC2EnergyTransfer.chargedRF(toAccept, ratio, acceptedEU)',connector)
         self.assertIn('if (ratio <= 0) return 0;',connector)
+        self.assertIn('IC2EnergyTransfer.receivableRF(this.getMaxInput(), this.energyStored, ratio, amount)',connector)
+        self.assertIn('this.markDirty();',connector.split('public double injectEnergy(',1)[1])
 
     def test_energy_storage_boundaries(self):
         energy=ROOT / 'src/main/java/cofh/api/energy'
