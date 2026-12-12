@@ -129,8 +129,10 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 			ret = ((IEnergyReceiver) capacitor).receiveEnergy(fd.getOpposite(), toAccept, simulate);
 		else if (Lib.IC2 && IC2Helper.isAcceptingEnergySink(capacitor, this, fd.getOpposite()))
 		{
-			double left = IC2Helper.injectEnergy(capacitor, fd.getOpposite(), ModCompatability.convertRFtoEU(toAccept, this.getIC2Tier()), this.canTakeHV() ? 256 * 256 : this.canTakeMV() ? 128 * 128 : 32 * 32, simulate);
-			ret = toAccept - ModCompatability.convertEUtoRF(left);
+			int ratio = Config.getInt("euConversion");
+			if (ratio <= 0) return 0;
+			double acceptedEU = IC2Helper.acceptedEnergy(capacitor, fd.getOpposite(), toAccept/(double)ratio, this.canTakeHV() ? 256 * 256 : this.canTakeMV() ? 128 * 128 : 32 * 32, simulate);
+			ret = blusunrize.immersiveengineering.common.util.compat.IC2EnergyTransfer.chargedRF(toAccept, ratio, acceptedEU);
 		}
 		else if (Lib.GREG && GregTechHelper.gregtech_isValidEnergyOutput(capacitor))
 		{

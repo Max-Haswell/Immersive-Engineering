@@ -34,13 +34,13 @@ public class IC2Helper extends IECompatModule
 		return sink instanceof IEnergySink && ((IEnergySink)sink).acceptsEnergyFrom(tile, fd);
 	}
 
-	public static double injectEnergy(TileEntity sink, ForgeDirection fd, double amount, double voltage, boolean simulate)
+	public static double acceptedEnergy(final TileEntity sink, final ForgeDirection fd, double amount, double voltage, boolean simulate)
 	{
-		double demanded = Math.max(0, ((IEnergySink)sink).getDemandedEnergy());
-		double accepted = Math.min(demanded, amount);
-		if(!simulate)
-			((IEnergySink)sink).injectEnergy(fd, amount, voltage);
-		return amount-accepted;
+		if (!(sink instanceof IEnergySink)) return 0;
+		return IC2EnergyTransfer.accepted(new IC2EnergyTransfer.Sink() {
+			public double demand() { return ((IEnergySink)sink).getDemandedEnergy(); }
+			public double inject(double offered, double packetVoltage) { return ((IEnergySink)sink).injectEnergy(fd, offered, packetVoltage); }
+		}, amount, voltage, simulate);
 	}
 	
 	public static boolean isElectricItem(ItemStack stack)

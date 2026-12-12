@@ -12,6 +12,17 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_ic2_energy_transfer_accounting(self):
+        root=ROOT / 'src/main/java/blusunrize/immersiveengineering'
+        helper=root / 'common/util/compat/IC2EnergyTransfer.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output,str(helper),str(ROOT/'tests/IC2EnergyTransferTest.java')],check=True)
+            subprocess.run(['java','-cp',output,'IC2EnergyTransferTest'],check=True)
+        self.assertIn('IC2EnergyTransfer.accepted', (root/'common/util/compat/IC2Helper.java').read_text())
+        connector=(root/'common/blocks/metal/TileEntityConnectorLV.java').read_text()
+        self.assertIn('IC2EnergyTransfer.chargedRF(toAccept, ratio, acceptedEU)',connector)
+        self.assertIn('if (ratio <= 0) return 0;',connector)
+
     def test_energy_storage_boundaries(self):
         energy=ROOT / 'src/main/java/cofh/api/energy'
         sources=[ROOT / 'tests/energy_storage_stubs/net/minecraft/nbt/NBTTagCompound.java',
