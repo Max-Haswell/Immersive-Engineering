@@ -76,23 +76,18 @@ public final class GuiGunTurretPrototype extends GuiContainer
     @Override public void updateScreen(){super.updateScreen();if(targetName!=null)targetName.updateCursorCounter();}
     @Override protected void drawGuiContainerBackgroundLayer(float partial,int mx,int my)
     {
-        GL11.glColor4f(1,1,1,1);ClientUtils.bindTexture("minecraft:textures/gui/container/generic_54.png");
-        drawTexturedModalRect(guiLeft,guiTop,0,0,176,129);
-        drawTexturedModalRect(guiLeft,guiTop+129,0,126,176,95);
-        // Cover unused chest slots; only the machine wells and player inventory are interactive.
-        drawRect(guiLeft+7,guiTop+25,guiLeft+169,guiTop+128,0xffc6c6c6);
-        drawTexturedModalRect(guiLeft+43,guiTop+34,7,17,18,18);
-        drawTexturedModalRect(guiLeft+79,guiTop+34,7,17,18,18);
+        GL11.glColor4f(1,1,1,1);ClientUtils.bindTexture("immersiveengineering:textures/gui/turret_prototype.png");
+        drawTexturedModalRect(guiLeft,guiTop,0,0,176,222);
         ClientUtils.drawGradientRect(guiLeft+8,guiTop+53,guiLeft+108,guiTop+57,0xff555555,0xff555555);
         if(tile.getGuiCharge()>0)ClientUtils.drawGradientRect(guiLeft+8,guiTop+53,guiLeft+8+20*tile.getGuiCharge(),guiTop+57,0xffedbf2d,0xffb67b16);
         else if(tile.getGuiCooldown()>0)ClientUtils.drawGradientRect(guiLeft+8,guiTop+53,guiLeft+8+20*tile.getGuiCooldown(),guiTop+57,0xff7777aa,0xff444477);
     }
     @Override protected void drawGuiContainerForegroundLayer(int x,int y)
     {
-        fontRendererObj.drawString(tile.getGuiEnergy()+" / 16000 RF",98,39,0x404040);
-        fontRendererObj.drawString(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.targets"),8,62,0x404040);
+        fontRendererObj.drawString(tile.getGuiEnergy()+" / 16000 RF",98,39,0xffffff);
+        fontRendererObj.drawString(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.targets"),8,62,0xffffff);
         ContainerGunTurretPrototype c=(ContainerGunTurretPrototype)inventorySlots;
-        for(int i=0;i<8;i++){String name=c.getDisplayTargetName(page*8+i);if(!name.isEmpty())fontRendererObj.drawString(fontRendererObj.trimStringToWidth(name,77),8+(i%2)*80,98+(i/2)*8,0x404040);}
+        for(int i=0;i<8;i++){String name=c.getDisplayTargetName(page*8+i);if(!name.isEmpty())fontRendererObj.drawString(fontRendererObj.trimStringToWidth(name,77),8+(i%2)*80,98+(i/2)*8,0xffffff);}
     }
     @Override public void drawScreen(int x,int y,float partial)
     {
@@ -108,7 +103,17 @@ public final class GuiGunTurretPrototype extends GuiContainer
                 else if(key.equals("redstone"))tip.add(label(tile.isRedstoneInverted()?"redstoneStateOff":"redstoneStateOn"));}}
         if(y>=guiTop+57 && y<guiTop+75 && x>=guiLeft+88 && x<guiLeft+118)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.page"));
         if(y>=guiTop+78 && y<guiTop+96 && x>=guiLeft+8 && x<guiLeft+167)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.nameHelp"));
-        if(y>=guiTop+98 && y<guiTop+130 && x>=guiLeft+8 && x<guiLeft+168)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.select"));
+        if(y>=guiTop+98 && y<guiTop+130 && x>=guiLeft+8 && x<guiLeft+168)
+        {
+            int index=page*8+(y-guiTop-98)/8*2+(x-guiLeft-8)/80;
+            String name=((ContainerGunTurretPrototype)inventorySlots).getDisplayTargetName(index);
+            if(!name.isEmpty()){tip.add(name);tip.add(label("select"));}
+        }
+        if(y>=guiTop+35 && y<guiTop+51)
+        {
+            if(x>=guiLeft+44 && x<guiLeft+60 && tile.getStackInSlot(0)==null)tip.add(label("ammoSlot"));
+            if(x>=guiLeft+80 && x<guiLeft+96 && tile.getStackInSlot(1)==null)tip.add(label("casingSlot"));
+        }
         if(y>=guiTop+57 && y<guiTop+75 && x>=guiLeft+122 && x<guiLeft+167){tip.add(label("filter"));tip.add(label(tile.isWhitelist()?"filterStateAllow":"filterStateDeny"));}
         if(y>=guiTop+31 && y<guiTop+49 && x>=guiLeft+8 && x<guiLeft+38){tip.add(label("output"));tip.add(label(tile.isAutoOutput()?"outputStateOn":"outputStateOff"));}
         if(y>=guiTop+53 && y<guiTop+57 && x>=guiLeft+8 && x<guiLeft+108)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.charge"));

@@ -1418,7 +1418,7 @@ class RegressionChecks(unittest.TestCase):
             lines=(ROOT / ('src/main/resources/assets/immersiveengineering/lang/'+lang+'.lang')).read_text().splitlines()
             keys=('title','power','energy','range','redstone','targets','filter','output','charge','page','select','nameHelp',
                   'powerOn','powerOff','filterAllow','filterDeny','powerStateOn','powerStateOff','energyStateOut','energyStateIn',
-                  'redstoneStateOn','redstoneStateOff','filterStateAllow','filterStateDeny','outputStateOn','outputStateOff')
+                  'redstoneStateOn','redstoneStateOff','filterStateAllow','filterStateDeny','outputStateOn','outputStateOff','ammoSlot','casingSlot')
             for key in keys:
                 entries=[line for line in lines if line.startswith('gui.ImmersiveEngineering.gunTurretPrototype.'+key+'=')]
                 self.assertEqual(len(entries),1,(lang,key))
@@ -1426,6 +1426,17 @@ class RegressionChecks(unittest.TestCase):
         gui=(root / 'client/gui/GuiGunTurretPrototype.java').read_text()
         self.assertIn('Keyboard.enableRepeatEvents(true)',gui)
         self.assertIn('Keyboard.enableRepeatEvents(false)',gui)
+        self.assertIn('immersiveengineering:textures/gui/turret_prototype.png',gui)
+        self.assertIn('tile.getStackInSlot(0)==null',gui)
+        self.assertIn('tile.getStackInSlot(1)==null',gui)
+        self.assertIn('tip.add(name)',gui)
+        textures=ROOT/'src/main/resources/assets/immersiveengineering/textures/gui'
+        for name,digest in (('turret_upstream.png','bb2d67bf4ded67a243d687671bc2807e009da35a3a2d0a2b922194cc4183d7ca'),
+                            ('turret_prototype.png','4d60e36c7657fd397db1268d91e2d3ca4e42e2c712d9282e96d85873d4657a91')):
+            data=(textures/name).read_bytes()
+            self.assertEqual(hashlib.sha256(data).hexdigest(),digest)
+            self.assertEqual(data[:8],b'\x89PNG\r\n\x1a\n')
+            self.assertEqual(data[16:24],b'\x00\x00\x01\x00\x00\x00\x01\x00')
         for key in ('powerOn','powerOff','filterAllow','filterDeny','energyStateOut','energyStateIn','redstoneStateOn','redstoneStateOff','filterStateAllow','filterStateDeny','outputStateOn','outputStateOff'):
             self.assertIn('"'+key+'"',gui)
 
