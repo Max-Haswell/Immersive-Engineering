@@ -78,7 +78,6 @@ public final class UpdateChecker
         ReleaseVersion installed=ReleaseVersion.parse(current), published=ReleaseVersion.parse(latest);
         if(installed!=null && published!=null && installed.sameLine(published) && published.compareTo(installed)>0)
         { availableVersion=published.toString(); IELogger.warn(updateMessage(latest,current,locale)); }
-        else IELogger.info(statusMessage(current,latest,locale));
     }
     public static synchronized void start(boolean enabled,final String current)
     {
@@ -98,7 +97,7 @@ public final class UpdateChecker
             String latest=fetch(connection,current);
             report(current,latest,loggingLocale());
         }
-        catch(Exception ex) { IELogger.info(unavailableMessage(loggingLocale())); }
+        catch(Exception ex) { /* A failed check is silent; retry at the next start. */ }
         finally { if(connection!=null) connection.disconnect(); }
     }
     static String fetch(HttpURLConnection connection,String current) throws IOException

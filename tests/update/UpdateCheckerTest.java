@@ -44,7 +44,7 @@ public final class UpdateCheckerTest {
    check(actual.equals(UpdateChecker.statusMessage("0.8.173","0.8.173",UpdateChecker.loggingLocale())));
    check(UpdateChecker.unavailableMessage(UpdateChecker.loggingLocale()).contains("Проверка обновлений недоступна"));
    check(UpdateChecker.updateMessage("0.8.174","0.8.173",UpdateChecker.loggingLocale()).startsWith("Доступна"));
-   UpdateChecker.report("0.8.173","0.8.173",UpdateChecker.loggingLocale());check(actual.equals(IELogger.message));
+
   }
   if("en".equals(haswell)) {
    check("en".equals(UpdateChecker.loggingLocale().getLanguage()));
@@ -59,8 +59,11 @@ public final class UpdateCheckerTest {
   } finally {if(haswell==null)System.clearProperty("haswellcore.language");else System.setProperty("haswellcore.language",haswell);}
 
 
-  UpdateChecker.report("0.8.173","0.8.173",russian);check("INFO".equals(IELogger.level) && actual.equals(IELogger.message) && UpdateChecker.availableVersion()==null);
-  UpdateChecker.report("0.8.173",null,russian);check("INFO".equals(IELogger.level) && IELogger.message.toString().contains("не найдены"));
+  IELogger.level=null; IELogger.message=null;
+  UpdateChecker.report("0.8.173","0.8.173",russian);check(IELogger.level==null && IELogger.message==null && UpdateChecker.availableVersion()==null);
+  UpdateChecker.report("0.8.173","0.8.172",english);check(IELogger.level==null && IELogger.message==null);
+  UpdateChecker.report("0.8.173",null,russian);check(IELogger.level==null && IELogger.message==null);
+  UpdateChecker.report("0.8.173","0.12.999",russian);check(IELogger.level==null && IELogger.message==null);
   UpdateChecker.report("0.8.173","0.8.174",russian);check("WARN".equals(IELogger.level) && "0.8.174".equals(UpdateChecker.availableVersion()));
 
   check(ReleaseVersion.parse("v0.8.143").compareTo(ReleaseVersion.parse("0.8.99"))>0);
