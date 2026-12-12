@@ -12,6 +12,12 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_two_block_placement_transaction(self):
+        sources=[METAL/'TwoBlockPlacementTransaction.java',ROOT/'tests/TwoBlockPlacementTransactionTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,sources)),check=True)
+            subprocess.run(['java','-cp',output,'TwoBlockPlacementTransactionTest'],check=True)
+
     def test_two_block_machine_layout(self):
         sources=[METAL/'TwoBlockMachineLayout.java',ROOT/'tests/TwoBlockMachineLayoutTest.java']
         with tempfile.TemporaryDirectory() as output:
