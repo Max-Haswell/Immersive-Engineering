@@ -12,6 +12,19 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_energy_conversion_and_station_display(self):
+        base=ROOT / 'src/main/java/blusunrize/immersiveengineering/common'
+        sources=[base/'util/compat/EnergyConversionMath.java',base/'blocks/metal/EnergyChargeDisplay.java',ROOT/'tests/EnergyConversionAndDisplayTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,sources)),check=True)
+            subprocess.run(['java','-cp',output,'EnergyConversionAndDisplayTest'],check=True)
+        compat=(base/'util/compat/ModCompatability.java').read_text()
+        self.assertIn('EnergyConversionMath.euToRf(eu,Config.getInt("euConversion"))',compat)
+        station=(base/'blocks/metal/TileEntityChargingStation.java').read_text()
+        self.assertIn('EnergyChargeDisplay.fraction(',station)
+        self.assertIn('EnergyChargeDisplay.decile(',station)
+        self.assertNotIn('(10*container.getEnergyStored(inventory))/max',station)
+
     def test_ic2_energy_transfer_accounting(self):
         root=ROOT / 'src/main/java/blusunrize/immersiveengineering'
         helper=root / 'common/util/compat/IC2EnergyTransfer.java'

@@ -35,14 +35,12 @@ public class TileEntityChargingStation extends TileEntityIEBase implements IEner
 				{
 					IEnergyContainerItem container = (IEnergyContainerItem)inventory.getItem();
 					int max = container.getMaxEnergyStored(inventory);
-					if(max>0)
-						charge = container.getEnergyStored(inventory)/(float)max;
+					charge = EnergyChargeDisplay.fraction(container.getEnergyStored(inventory), max);
 				}
 				else
 				{
 					double max = IC2Helper.getMaxItemCharge(inventory);
-					if(max>0)
-						charge = (float)(IC2Helper.getCurrentItemCharge(inventory)/max);
+					charge = EnergyChargeDisplay.fraction(IC2Helper.getCurrentItemCharge(inventory), max);
 				}
 				int max = 3;//charge>.66?3: charge>.33?2: 1;
 				for(int i=0; i<max; i++)
@@ -73,12 +71,12 @@ public class TileEntityChargingStation extends TileEntityIEBase implements IEner
 					int space = max-container.getEnergyStored(inventory);
 					if(max>0 && space>0)
 					{
-						int energyDec = (10*container.getEnergyStored(inventory))/max;
+						int energyDec = EnergyChargeDisplay.decile(container.getEnergyStored(inventory),max);
 						int insert = Math.min(space, Config.getInt("charger_consumption"));
 						int accepted = Math.min(container.receiveEnergy(inventory, insert, true), this.energyStorage.extractEnergy(insert, true));
 						if((accepted=this.energyStorage.extractEnergy(accepted, false))>0)
 							container.receiveEnergy(inventory, accepted, false);
-						int energyDecNew = (10*container.getEnergyStored(inventory))/max;
+						int energyDecNew = EnergyChargeDisplay.decile(container.getEnergyStored(inventory),max);
 						if (energyDec!=energyDecNew)
 							worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 					}
@@ -89,13 +87,13 @@ public class TileEntityChargingStation extends TileEntityIEBase implements IEner
 					double space = max-IC2Helper.getCurrentItemCharge(inventory);
 					if(max>0 && space>0)
 					{
-						int energyDec = (int) ((10*IC2Helper.getCurrentItemCharge(inventory))/max);
+						int energyDec = EnergyChargeDisplay.decile(IC2Helper.getCurrentItemCharge(inventory),max);
 						double insert = Math.min(space, ModCompatability.convertRFtoEU(Config.getInt("charger_consumption"),5));
 						double accepted = IC2Helper.chargeItem(inventory, insert, true);
 						int rfAccepted = this.energyStorage.extractEnergy(ModCompatability.convertEUtoRF(accepted), false);
 						if(rfAccepted>0)
 							IC2Helper.chargeItem(inventory, ModCompatability.convertRFtoEU(rfAccepted,5), false);
-						int energyDecNew = (int) ((10*IC2Helper.getCurrentItemCharge(inventory))/max);
+						int energyDecNew = EnergyChargeDisplay.decile(IC2Helper.getCurrentItemCharge(inventory),max);
 						if (energyDec!=energyDecNew)
 							worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 					}
@@ -116,10 +114,10 @@ public class TileEntityChargingStation extends TileEntityIEBase implements IEner
 				if(inventory.getItem() instanceof IEnergyContainerItem)
 				{
 					IEnergyContainerItem container = (IEnergyContainerItem)inventory.getItem();
-					charge = container.getEnergyStored(inventory)/(float)container.getMaxEnergyStored(inventory);
+					charge = EnergyChargeDisplay.fraction(container.getEnergyStored(inventory),container.getMaxEnergyStored(inventory));
 				}
 				else
-					charge = (float)(IC2Helper.getCurrentItemCharge(inventory)/IC2Helper.getMaxItemCharge(inventory));
+					charge = EnergyChargeDisplay.fraction(IC2Helper.getCurrentItemCharge(inventory),IC2Helper.getMaxItemCharge(inventory));
 			int i = (int)(15*charge);
 			if(i!=this.comparatorOutput)
 			{
