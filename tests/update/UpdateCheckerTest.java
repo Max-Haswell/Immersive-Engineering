@@ -38,6 +38,27 @@ public final class UpdateCheckerTest {
   check(!UpdateChecker.statusMessage("0.8.173",null,russian).contains("актуальная версия"));
   check(UpdateChecker.statusMessage("0.8.173","0.12.999",russian).contains("совместимые релизы не найдены"));
   check(UpdateChecker.unavailableMessage(russian).contains("Проверка обновлений недоступна"));
+  String haswell=System.getProperty("haswellcore.language");
+  if("ru".equals(haswell)) {
+   check("ru".equals(UpdateChecker.loggingLocale().getLanguage()));
+   check(actual.equals(UpdateChecker.statusMessage("0.8.173","0.8.173",UpdateChecker.loggingLocale())));
+   check(UpdateChecker.unavailableMessage(UpdateChecker.loggingLocale()).contains("Проверка обновлений недоступна"));
+   check(UpdateChecker.updateMessage("0.8.174","0.8.173",UpdateChecker.loggingLocale()).startsWith("Доступна"));
+   UpdateChecker.report("0.8.173","0.8.173",UpdateChecker.loggingLocale());check(actual.equals(IELogger.message));
+  }
+  if("en".equals(haswell)) {
+   check("en".equals(UpdateChecker.loggingLocale().getLanguage()));
+   check(UpdateChecker.statusMessage("0.8.173","0.8.173",UpdateChecker.loggingLocale()).contains("is up to date"));
+  }
+  if(haswell==null) check(UpdateChecker.loggingLocale().equals(java.util.Locale.getDefault()));
+  try {
+   System.setProperty("haswellcore.language"," RU-ru ");check("ru".equals(UpdateChecker.loggingLocale().getLanguage()));
+   System.setProperty("haswellcore.language","en_US");check("en".equals(UpdateChecker.loggingLocale().getLanguage()));
+   System.setProperty("haswellcore.language","unknown");check(UpdateChecker.loggingLocale().equals(java.util.Locale.getDefault()));
+   System.setProperty("haswellcore.language","");check(UpdateChecker.loggingLocale().equals(java.util.Locale.getDefault()));
+  } finally {if(haswell==null)System.clearProperty("haswellcore.language");else System.setProperty("haswellcore.language",haswell);}
+
+
   UpdateChecker.report("0.8.173","0.8.173",russian);check("INFO".equals(IELogger.level) && actual.equals(IELogger.message) && UpdateChecker.availableVersion()==null);
   UpdateChecker.report("0.8.173",null,russian);check("INFO".equals(IELogger.level) && IELogger.message.toString().contains("не найдены"));
   UpdateChecker.report("0.8.173","0.8.174",russian);check("WARN".equals(IELogger.level) && "0.8.174".equals(UpdateChecker.availableVersion()));

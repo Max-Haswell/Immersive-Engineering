@@ -29,7 +29,21 @@ public final class UpdateChecker
     }
     private static boolean isRussian(Locale locale)
     { return locale!=null && "ru".equalsIgnoreCase(locale.getLanguage()); }
-    /** The server does not have the client's language resources; use its JVM locale. */
+    /** HaswellCore's explicit server language wins over the JVM default. */
+    static Locale loggingLocale()
+    {
+        String configured=null;
+        try { configured=System.getProperty("haswellcore.language"); }
+        catch(SecurityException denied) { /* fall back to the JVM locale */ }
+        if(configured!=null)
+        {
+            String language=configured.trim().replace('-', '_').toLowerCase(Locale.ROOT);
+            if(language.equals("ru") || language.startsWith("ru_")) return new Locale("ru");
+            if(language.equals("en") || language.startsWith("en_")) return Locale.ENGLISH;
+        }
+        return Locale.getDefault();
+    }
+    /** Uses the selected log locale, independent of client language resources. */
     public static String updateMessage(String newest,String current,Locale locale)
     {
         boolean russian=isRussian(locale);
@@ -82,9 +96,9 @@ public final class UpdateChecker
         {
             connection=(HttpURLConnection)new URL(API).openConnection();
             String latest=fetch(connection,current);
-            report(current,latest,Locale.getDefault());
+            report(current,latest,loggingLocale());
         }
-        catch(Exception ex) { IELogger.info(unavailableMessage(Locale.getDefault())); }
+        catch(Exception ex) { IELogger.info(unavailableMessage(loggingLocale())); }
         finally { if(connection!=null) connection.disconnect(); }
     }
     static String fetch(HttpURLConnection connection,String current) throws IOException
