@@ -1366,8 +1366,19 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('GUIID_GunTurretPrototype', (root / 'common/CommonProxy.java').read_text())
         self.assertIn('GuiGunTurretPrototype', (root / 'client/ClientProxy.java').read_text())
         for lang in ('en_US','ru_RU'):
-            for key in ('title','power','energy','range','redstone','targets','filter','output','charge','page','select','nameHelp'):
-                self.assertIn('gui.ImmersiveEngineering.gunTurretPrototype.'+key+'=',(ROOT / ('src/main/resources/assets/immersiveengineering/lang/'+lang+'.lang')).read_text())
+            lines=(ROOT / ('src/main/resources/assets/immersiveengineering/lang/'+lang+'.lang')).read_text().splitlines()
+            keys=('title','power','energy','range','redstone','targets','filter','output','charge','page','select','nameHelp',
+                  'powerOn','powerOff','filterAllow','filterDeny','powerStateOn','powerStateOff','energyStateOut','energyStateIn',
+                  'redstoneStateOn','redstoneStateOff','filterStateAllow','filterStateDeny','outputStateOn','outputStateOff')
+            for key in keys:
+                entries=[line for line in lines if line.startswith('gui.ImmersiveEngineering.gunTurretPrototype.'+key+'=')]
+                self.assertEqual(len(entries),1,(lang,key))
+                self.assertTrue(entries[0].split('=',1)[1],(lang,key))
+        gui=(root / 'client/gui/GuiGunTurretPrototype.java').read_text()
+        self.assertIn('Keyboard.enableRepeatEvents(true)',gui)
+        self.assertIn('Keyboard.enableRepeatEvents(false)',gui)
+        for key in ('powerOn','powerOff','filterAllow','filterDeny','energyStateOut','energyStateIn','redstoneStateOn','redstoneStateOff','filterStateAllow','filterStateDeny','outputStateOn','outputStateOff'):
+            self.assertIn('"'+key+'"',gui)
 
     def test_gun_turret_prototype(self):
         root = ROOT / 'src/main/java'
