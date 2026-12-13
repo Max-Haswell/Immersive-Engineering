@@ -32,6 +32,17 @@ public final class TurretVisualAim
         float result=wrap(current+delta*(tracking?.5f:.25f));
         return !tracking && Math.abs(result)<.1f ? 0 : result;
     }
+    /** Original five-tick action cycle, interpolated between client ticks. */
+    public static float recoil(int ticks,float partial)
+    {
+        if(ticks<=0 || ticks>5)return 0;
+        if(Float.isNaN(partial) || Float.isInfinite(partial))partial=0;
+        partial=Math.max(0,Math.min(1,partial));
+        float now=recoilStep(ticks),next=recoilStep(ticks-1);
+        return now+(next-now)*partial;
+    }
+    private static float recoilStep(int ticks)
+    {return ticks<=0?0:ticks>3?(5-ticks)/2f:ticks/3f;}
     public static float interpolate(float previous,float current,float partial)
     {
         if(Float.isNaN(partial) || Float.isInfinite(partial)) partial=0;

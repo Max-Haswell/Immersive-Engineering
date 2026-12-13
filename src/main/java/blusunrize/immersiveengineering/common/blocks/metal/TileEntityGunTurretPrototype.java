@@ -67,6 +67,9 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private int clientAimX,clientAimY,clientAimZ;
     private int traceSequence,traceLifetime,traceX,traceY,traceZ;
     private int clientTraceSequence,clientTraceTicks,clientTraceX,clientTraceY,clientTraceZ;
+    private int shotSequence,shotLifetime,clientShotSequence,clientRecoilTicks;
+    /** Client-only transient visual; does not control the server's shot or cooldown. */
+    public int getClientRecoilTicks(){return clientRecoilTicks;}
     public int getClientTraceTicks(){return clientTraceTicks;}
     private float visualYaw,previousVisualYaw,visualPitch,previousVisualPitch;
     public boolean hasClientAim(){return clientAimActive || clientTraceTicks>0;}
@@ -561,9 +564,10 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public void updateEntity()
     {
         if(worldObj==null)return;
-        if(worldObj.isRemote){updateClientAim();if(clientTraceTicks>0)clientTraceTicks--;return;}
+        if(worldObj.isRemote){updateClientAim();if(clientTraceTicks>0)clientTraceTicks--;if(clientRecoilTicks>0)clientRecoilTicks--;return;}
         if(firing)return;
         if(traceLifetime>0)traceLifetime--;
+        if(shotLifetime>0)shotLifetime--;
         if(autoOutput && worldObj.getTotalWorldTime()%20==((xCoord^zCoord)&15))pushCasings();
         if(cooldownTicks>0)cooldownTicks--;
         firing=true;
@@ -637,7 +641,14 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                     EntityTurretShot shot=new EntityTurretShot(shotWorld,this,target,ammunition,sx,sy,sz);
                     if(shotWorld.spawnEntityInWorld(shot))spawned=true;
                 }
-                if(spawned)shotWorld.playSoundEffect(x+.5,y+.5,z+.5,"immersiveengineering:revolverFire",1f,1f);
+                if(spawned && worldObj==shotWorld && !shotWorld.isRemote && shotWorld.blockExists(x,y,z)
+                        && shotWorld.getTileEntity(x,y,z)==this && xCoord==x && yCoord==y && zCoord==z)
+                {
+                    if(++shotSequence==0)shotSequence=1;
+                    shotLifetime=5;shotWorld.markBlockForUpdate(x,y,z);
+                    if(worldObj==shotWorld && shotWorld.blockExists(x,y,z) && shotWorld.getTileEntity(x,y,z)==this)
+                        shotWorld.playSoundEffect(x+.5,y+.5,z+.5,"immersiveengineering:revolverFire",1f,1f);
+                }
             }
             cancelCharge();
         }
@@ -657,9 +668,13 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();targetIds.clear();
             int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
             for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name)){targetNames.add(name);targetIds.add(name.length()>1 && name.charAt(0)=='@' && nbt.getBoolean("gunTargetId"+i));}}
-            enabled=false;export=false;scanCursor=0;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;chargingCost=0;chargingRange=0;cooldownTicks=0;aimActive=false;clientAimActive=false;visualYaw=previousVisualYaw=visualPitch=previousVisualPitch=0;}
+            enabled=false;export=false;scanCursor=0;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;shotLifetime=0;clientRecoilTicks=0;clientShotSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;chargingCost=0;chargingRange=0;cooldownTicks=0;aimActive=false;clientAimActive=false;visualYaw=previousVisualYaw=visualPitch=previousVisualPitch=0;}
         else if(worldObj!=null && worldObj.isRemote)
         {
+            int shot=nbt.getInteger("gunShotSequence"),ticks=nbt.getInteger("gunShotTicks");
+            if(nbt.hasKey("gunShotSequence",3) && nbt.hasKey("gunShotTicks",3)
+                    && shot!=0 && (clientShotSequence==0 || shot-clientShotSequence>0) && ticks>0 && ticks<=5)
+            {clientShotSequence=shot;clientRecoilTicks=ticks;}
             int ax=nbt.getInteger("gunAimX"),ay=nbt.getInteger("gunAimY"),az=nbt.getInteger("gunAimZ");
             clientAimActive=nbt.getBoolean("gunAimActive") && ax>=-4096 && ax<=4096 && ay>=-4096 && ay<=4096 && az>=-4096 && az<=4096;
             if(clientAimActive){clientAimX=ax;clientAimY=ay;clientAimZ=az;}
@@ -675,6 +690,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));nbt.setBoolean("gunShortRange",shortRange);nbt.setBoolean("gunRedstoneInverted",redstoneInverted);nbt.setBoolean("gunWhitelist",whitelist);nbt.setBoolean("gunAutoOutput",autoOutput);nbt.setInteger("gunTargetCount",targetNames.size());for(int i=0;i<targetNames.size();i++){nbt.setString("gunTarget"+i,targetNames.get(i));nbt.setBoolean("gunTargetId"+i,targetIds.get(i));}}
         else {
             nbt.setBoolean("gunAimActive",aimActive);
+            if(shotLifetime>0){nbt.setInteger("gunShotSequence",shotSequence);nbt.setInteger("gunShotTicks",shotLifetime);}
             if(aimActive){nbt.setInteger("gunAimX",aimX);nbt.setInteger("gunAimY",aimY);nbt.setInteger("gunAimZ",aimZ);}
             if(traceLifetime>0){nbt.setInteger("gunTraceSequence",traceSequence);nbt.setInteger("gunTraceX",traceX);nbt.setInteger("gunTraceY",traceY);nbt.setInteger("gunTraceZ",traceZ);}
         }

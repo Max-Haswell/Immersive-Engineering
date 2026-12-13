@@ -13,6 +13,11 @@ public final class TurretVisualAimTest {
         if(Math.abs(Math.sin(pitch)-expected)>1e-6) throw new AssertionError("pitch does not point at target");
     }
     public static void main(String[] args) {
+        if(TurretVisualAim.recoil(5,0)!=0 || TurretVisualAim.recoil(4,0)!=.5f || TurretVisualAim.recoil(3,0)!=1f
+                || Math.abs(TurretVisualAim.recoil(2,0)-2f/3f)>1e-6 || Math.abs(TurretVisualAim.recoil(1,0)-1f/3f)>1e-6
+                || TurretVisualAim.recoil(0,0)!=0 || TurretVisualAim.recoil(6,0)!=0)throw new AssertionError("recoil cycle");
+        if(TurretVisualAim.recoil(5,.5f)!=.25f || TurretVisualAim.recoil(5,Float.NaN)!=0
+                || TurretVisualAim.recoil(5,-1)!=0 || TurretVisualAim.recoil(5,2)!=.5f)throw new AssertionError("recoil interpolation");
         check(0,-1);check(1,0);check(0,1);check(-1,0);check(5,-3);check(-7,2);
         checkPitch(0,0,-1);checkPitch(1,1,0);checkPitch(0,-1,1);checkPitch(0,1,0);checkPitch(0,-1,0);
         if(Math.abs(TurretVisualAim.step(179,-179,true)+180)>1e-5) throw new AssertionError("yaw wrap");

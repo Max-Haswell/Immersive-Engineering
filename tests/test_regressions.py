@@ -1530,7 +1530,9 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('GL11.GL_LINE_BIT', render)
         self.assertIn('renderTrace((TileEntityGunTurretPrototype)tile)', render)
         self.assertIn('MODEL.renderOnly("base")', render)
-        self.assertIn('MODEL.renderOnly("gun", "action")', render)
+        self.assertIn('MODEL.renderOnly("gun")', render)
+        self.assertIn('MODEL.renderOnly("action")', render)
+        self.assertIn('TurretVisualAim.recoil(turret.getClientRecoilTicks(),partial)', render)
         self.assertIn('turret.getVisualYaw(partial)', render)
         self.assertIn('turret.getVisualPitch(partial)', render)
         sounds = ROOT / 'src/main/resources/assets/immersiveengineering'
@@ -1587,6 +1589,13 @@ class RegressionChecks(unittest.TestCase):
             self.assertEqual(hashlib.sha256(data).hexdigest(),digest)
             self.assertEqual(data[:8],b'\x89PNG\r\n\x1a\n')
             self.assertEqual(data[16:24],b'\x00\x00\x01\x00\x00\x00\x01\x00')
+        self.assertIn('redstone.enabled=!tile.isEnabled()',gui)
+        self.assertIn('tile.getGuiCharge()+" / 5"',gui)
+        self.assertIn('tile.getGuiCooldown()+" / 5"',gui)
+        for lang in ('en_US','ru_RU'):
+            data=(ROOT / ('src/main/resources/assets/immersiveengineering/lang/'+lang+'.lang')).read_text()
+            for key in ('redstoneLocked','filterLocked','chargingProgress','cooldownProgress','chargeIdle'):
+                self.assertEqual(sum(line.startswith('gui.ImmersiveEngineering.gunTurretPrototype.'+key+'=') for line in data.splitlines()),1)
         for key in ('powerOn','powerOff','filterAllow','filterDeny','energyStateOut','energyStateIn','redstoneStateOn','redstoneStateOff','filterStateAllow','filterStateDeny','outputStateOn','outputStateOff'):
             self.assertIn('"'+key+'"',gui)
 
@@ -1595,12 +1604,13 @@ class RegressionChecks(unittest.TestCase):
         stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
         sources += [METAL / 'MixerChargeItem.java', METAL / 'AutoWorkbenchItemOutput.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java',
-                    METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', METAL / 'TileEntityGunTurretPrototype.java', root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java', ROOT / 'tests/GunTurretPrototypeTest.java', ROOT / 'tests/GunTurretPairTest.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java']
+                    METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', METAL / 'TileEntityGunTurretPrototype.java', root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java', ROOT / 'tests/GunTurretPrototypeTest.java', ROOT / 'tests/GunTurretRecoilTest.java', ROOT / 'tests/GunTurretPairTest.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockMasterDummyIntegrationTest', 'turret'], check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockMasterLinkTest', 'turret'], check=True)
             subprocess.run(['java', '-cp', output, 'GunTurretPrototypeTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'GunTurretRecoilTest'], check=True)
             subprocess.run(['java', '-cp', output, 'GunTurretPairTest'], check=True)
 
     def test_gun_turret_charge_cycle(self):

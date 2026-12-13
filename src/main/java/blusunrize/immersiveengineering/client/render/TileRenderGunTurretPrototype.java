@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.client.render;
 
 import blusunrize.immersiveengineering.client.ClientUtils;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype;
+import blusunrize.immersiveengineering.common.blocks.turret.TurretVisualAim;
 import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.tileentity.TileEntity;
@@ -41,7 +42,10 @@ public final class TileRenderGunTurretPrototype extends TileEntitySpecialRendere
                 GL11.glRotatef(turret.getVisualYaw(partial),0,1,0);
                 GL11.glRotatef(turret.getVisualPitch(partial),1,0,0);
                 GL11.glTranslatef(-.51f,-.48f,-.68f);
-                MODEL.renderOnly("gun", "action");
+                MODEL.renderOnly("gun");
+                // The recoil is local to the rotating gun and scaled with the prototype mesh.
+                GL11.glTranslatef(0,0,.15f*TurretVisualAim.recoil(turret.getClientRecoilTicks(),partial));
+                MODEL.renderOnly("action");
             }
             finally{GL11.glPopMatrix();}
             renderTrace((TileEntityGunTurretPrototype)tile);

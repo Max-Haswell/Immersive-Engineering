@@ -93,14 +93,14 @@ public final class GuiGunTurretPrototype extends GuiContainer
     {
         if(power!=null){power.displayString=label(tile.isEnabled()?"powerOn":"powerOff");energy.displayString=tile.isExport()?"RF>":"RF<";
             range.displayString=Integer.toString(tile.getGuiRange());redstone.displayString=tile.isRedstoneInverted()?"RS-":"RS+";filter.displayString=label(tile.isWhitelist()?"filterAllow":"filterDeny");output.displayString=tile.isAutoOutput()?"O+":"O-";pageButton.displayString=(page+1)+"/2";
-            filter.enabled=!tile.isEnabled();addName.enabled=!tile.isEnabled();removeName.enabled=!tile.isEnabled();}
+            redstone.enabled=!tile.isEnabled();filter.enabled=!tile.isEnabled();addName.enabled=!tile.isEnabled();removeName.enabled=!tile.isEnabled();}
         super.drawScreen(x,y,partial);if(targetName!=null)targetName.drawTextBox();
         ArrayList<String> tip=new ArrayList<String>();
         if(y>=guiTop+6 && y<guiTop+24){int local=x-guiLeft;String key=local>=8&&local<43?"power":local>=46&&local<81?"energy":local>=84&&local<119?"range":local>=122&&local<157?"redstone":null;
             if(key!=null){tip.add(label(key));
                 if(key.equals("power"))tip.add(label(tile.isEnabled()?"powerStateOn":"powerStateOff"));
-                else if(key.equals("energy"))tip.add(label(tile.isExport()?"energyStateOut":"energyStateIn"));
-                else if(key.equals("redstone"))tip.add(label(tile.isRedstoneInverted()?"redstoneStateOff":"redstoneStateOn"));}}
+                else if(key.equals("energy")){tip.add(label(tile.isExport()?"energyStateOut":"energyStateIn"));tip.add(tile.getGuiEnergy()+" / 16000 RF");}
+                else if(key.equals("redstone")){tip.add(label(tile.isRedstoneInverted()?"redstoneStateOff":"redstoneStateOn"));if(tile.isEnabled())tip.add(label("redstoneLocked"));}}}
         if(y>=guiTop+57 && y<guiTop+75 && x>=guiLeft+88 && x<guiLeft+118)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.page"));
         if(y>=guiTop+78 && y<guiTop+96 && x>=guiLeft+8 && x<guiLeft+167)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.nameHelp"));
         if(y>=guiTop+98 && y<guiTop+130 && x>=guiLeft+8 && x<guiLeft+168)
@@ -114,9 +114,15 @@ public final class GuiGunTurretPrototype extends GuiContainer
             if(x>=guiLeft+44 && x<guiLeft+60 && tile.getStackInSlot(0)==null)tip.add(label("ammoSlot"));
             if(x>=guiLeft+80 && x<guiLeft+96 && tile.getStackInSlot(1)==null)tip.add(label("casingSlot"));
         }
-        if(y>=guiTop+57 && y<guiTop+75 && x>=guiLeft+122 && x<guiLeft+167){tip.add(label("filter"));tip.add(label(tile.isWhitelist()?"filterStateAllow":"filterStateDeny"));}
+        if(y>=guiTop+57 && y<guiTop+75 && x>=guiLeft+122 && x<guiLeft+167){tip.add(label("filter"));tip.add(label(tile.isWhitelist()?"filterStateAllow":"filterStateDeny"));if(tile.isEnabled())tip.add(label("filterLocked"));}
         if(y>=guiTop+31 && y<guiTop+49 && x>=guiLeft+8 && x<guiLeft+38){tip.add(label("output"));tip.add(label(tile.isAutoOutput()?"outputStateOn":"outputStateOff"));}
-        if(y>=guiTop+53 && y<guiTop+57 && x>=guiLeft+8 && x<guiLeft+108)tip.add(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.charge"));
+        if(y>=guiTop+53 && y<guiTop+57 && x>=guiLeft+8 && x<guiLeft+108)
+        {
+            tip.add(label("charge"));
+            if(tile.getGuiCharge()>0)tip.add(label("chargingProgress")+": "+tile.getGuiCharge()+" / 5");
+            else if(tile.getGuiCooldown()>0)tip.add(label("cooldownProgress")+": "+tile.getGuiCooldown()+" / 5");
+            else tip.add(label("chargeIdle"));
+        }
         if(!tip.isEmpty())ClientUtils.drawHoveringText(tip,x,y,fontRendererObj,guiLeft+xSize,-1);
     }
 }
