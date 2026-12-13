@@ -20,3 +20,5 @@
 Интеграция клоша с Actually Additions основана на поведении [интеграции IE 1.12.2](https://github.com/BluSunrize/ImmersiveEngineering/blob/e7563329ddc61589ba552c17fc86e2a6e36fb408/src/main/java/blusunrize/immersiveengineering/common/util/compat/ActuallyAdditionsHelper.java); регистрационные имена и метаданные сверены с [Actually Additions 1.7.10](https://github.com/Ellpeck/ActuallyAdditions/tree/4bfe2cc63e7a9438c2e0a31672e42d22fdd46803) автора Ellpeck. Его код и ресурсы в проект не включены.
 
 - Текстура интерфейса турели IE 1.12.2 (`turret_upstream.png`, автор BluSunrize); `turret_prototype.png` — адаптация под текущий интерфейс 1.7.10.
+
+- Звук разряда Tesla (`sounds/tesla.ogg`) перенесён из Immersive Engineering 1.12.2, коммит `e7563329ddc61589ba552c17fc86e2a6e36fb408`.

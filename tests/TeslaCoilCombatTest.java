@@ -38,6 +38,7 @@ public class TeslaCoilCombatTest {
   c.updateEntity();check(checks[0]==2 && mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);
   Protection.interactHook=null;w.loaded=true;
   c.updateEntity();check(mob.attacks==1 && mob.damage==6f && "flux".equals(mob.type) && c.getEnergyStored(ForgeDirection.UP)==0);
+  check(w.sounds==1 && "immersiveengineering:tesla".equals(w.lastSound));
   check(player.attacks==0 && peaceful.attacks==0);
   NBTTagCompound packet=new NBTTagCompound();c.writeCustomNBT(packet,true);
   check(packet.hasKey("teslaArcSequence") && packet.getInteger("teslaArcX")==128);
@@ -51,12 +52,24 @@ public class TeslaCoilCombatTest {
   addEnergy(c,256);check(c.toggleLowPower(actor));
   mob.posX=20;c.updateEntity();check(mob.attacks==1 && c.getEnergyStored(ForgeDirection.UP)==256);
   mob.posX=23;c.updateEntity();check(mob.attacks==1 && c.getEnergyStored(ForgeDirection.UP)==256);
-  mob.posX=17;c.updateEntity();check(mob.attacks==2 && c.getEnergyStored(ForgeDirection.UP)==0);
+  mob.posX=17;w.soundFails=true;c.updateEntity();check(mob.attacks==2 && c.getEnergyStored(ForgeDirection.UP)==0 && w.sounds==1);w.soundFails=false;
   NBTTagCompound saved=new NBTTagCompound();c.writeCustomNBT(saved,false);
   TileEntityTeslaCoil restored=new TileEntityTeslaCoil();restored.worldObj=w;restored.xCoord=16;restored.yCoord=64;restored.zCoord=16;restored.readCustomNBT(saved,false);w.tile=restored;
   check(!restored.isHostileMode() && restored.isLowPower());
   addEnergy(restored,256);restored.updateEntity();check(mob.attacks==2);
   restored.xCoord=Integer.MAX_VALUE;w.tile=restored;check(restored.toggleHostileMode(actor));restored.updateEntity();check(mob.attacks==2);
+  // A target that rejects damage produces no hit sound.
+  World rejectWorld=new World();TileEntityTeslaCoil rejectCoil=new TileEntityTeslaCoil();rejectCoil.worldObj=rejectWorld;rejectCoil.xCoord=16;rejectCoil.yCoord=64;rejectCoil.zCoord=16;rejectWorld.tile=rejectCoil;
+  EntityPlayer rejectOwner=new EntityPlayer();rejectOwner.worldObj=rejectWorld;rejectCoil.setOwner(rejectOwner);check(rejectCoil.toggleHostileMode(rejectOwner));
+  Mob reject=new Mob(){@Override public boolean attackEntityFrom(DamageSource source,float damage){attacks++;return false;}};
+  reject.worldObj=rejectWorld;reject.posX=17;reject.posY=64;reject.posZ=16;rejectWorld.entities.add(reject);addEnergy(rejectCoil,512);rejectCoil.updateEntity();
+  check(reject.attacks==1 && rejectWorld.sounds==0);
+  // Sync callbacks can revoke protection after RF was spent, but before damage.
+  final World syncWorld=new World();final TileEntityTeslaCoil syncCoil=new TileEntityTeslaCoil();syncCoil.worldObj=syncWorld;syncCoil.xCoord=16;syncCoil.yCoord=64;syncCoil.zCoord=16;syncWorld.tile=syncCoil;
+  EntityPlayer syncOwner=new EntityPlayer();syncOwner.worldObj=syncWorld;syncCoil.setOwner(syncOwner);check(syncCoil.toggleHostileMode(syncOwner));
+  final Mob syncMob=new Mob();syncMob.worldObj=syncWorld;syncMob.posX=17;syncMob.posY=64;syncMob.posZ=16;syncMob.coil=syncCoil;syncMob.actor=syncOwner;syncWorld.entities.add(syncMob);
+  addEnergy(syncCoil,512);final int[] updates={0};syncWorld.updateHook=new Runnable(){public void run(){if(++updates[0]==2)Protection.denyDamage=true;}};
+  syncCoil.updateEntity();syncWorld.updateHook=null;check(updates[0]==2 && syncMob.attacks==0 && syncWorld.sounds==0 && syncCoil.getEnergyStored(ForgeDirection.UP)==0);Protection.denyDamage=false;
   // A tamed creature must never be attacked, including if a protection callback tames it.
   final World petWorld=new World();final TileEntityTeslaCoil petCoil=new TileEntityTeslaCoil();petCoil.worldObj=petWorld;petCoil.xCoord=16;petCoil.yCoord=64;petCoil.zCoord=16;petWorld.tile=petCoil;
   EntityPlayer petOwner=new EntityPlayer();petOwner.worldObj=petWorld;petCoil.setOwner(petOwner);check(petCoil.toggleHostileMode(petOwner));

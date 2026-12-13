@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fast checks that do not need a running Minecraft server."""
 import os
+import json
 import hashlib
 from pathlib import Path
 import subprocess
@@ -1183,7 +1184,7 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/tesla_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/item').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/block').glob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
-        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java', ROOT / 'tests/TeslaCoilConfigTest.java', ROOT / 'tests/TeslaCoilPairPowerTest.java', ROOT / 'tests/TeslaArcRenderBoundsTest.java', ROOT / 'tests/TeslaPairManagementTest.java', ROOT / 'tests/TwoBlockTeslaOwnerTest.java']
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java', ROOT / 'tests/TeslaCoilConfigTest.java', ROOT / 'tests/TeslaCoilPairPowerTest.java', ROOT / 'tests/TeslaArcRenderBoundsTest.java', ROOT / 'tests/TeslaPairManagementTest.java', ROOT / 'tests/TwoBlockTeslaOwnerTest.java', ROOT / 'tests/TwoBlockTeslaSoundTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockMasterDummyIntegrationTest', 'tesla'], check=True)
@@ -1196,6 +1197,10 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'TeslaArcRenderBoundsTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaPairManagementTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockTeslaOwnerTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'TwoBlockTeslaSoundTest'], check=True)
+        sounds=json.loads((ROOT / 'src/main/resources/assets/immersiveengineering/sounds.json').read_text())
+        self.assertEqual(sounds['tesla']['sounds'], ['tesla'])
+        self.assertEqual(hashlib.sha256((ROOT / 'src/main/resources/assets/immersiveengineering/sounds/tesla.ogg').read_bytes()).hexdigest(), '279d776ec26d689c6d43553e4f70bf843856e9750c420ab5644016753d951995')
         render = (root / 'blusunrize/immersiveengineering/client/render/TileRenderTeslaPrototype.java').read_text()
         self.assertIn('GL11.GL_LINE_BIT', render)
         self.assertIn('renderArc((TileEntityTeslaCoil)tile,layout)', render)

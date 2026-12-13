@@ -71,6 +71,17 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		arcLifetime=6;
 		worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
 	}
+    /** Use the oriented ring for a valid two-block coil; legacy coils sound from their centre. */
+    private double[] dischargeSoundPosition()
+    {
+        TwoBlockMachineLink link=getTwoBlockMachineLink();
+        if(link!=null && worldObj!=null && TwoBlockMachineResolver.partner(worldObj,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this) instanceof TileEntityTwoBlockMachineDummy)
+        {
+            TwoBlockMachineLayout layout=TwoBlockMachineLayout.tesla(xCoord,yCoord,zCoord,link.facing(),worldObj.getActualHeight());
+            if(layout!=null)return layout.teslaArcOrigin();
+        }
+        return new double[]{.5,.5,.5};
+    }
 	private static final class TeslaDamage extends DamageSource { TeslaDamage() { super("flux"); setDamageBypassesArmor(); } }
 	public void setOwner(EntityPlayer player) { if(emitting || charging || player==null || owner.hasOwner()) return; owner.setRealPlayer(player); markDirty(); }
 	public boolean hasOwner() { return owner.hasOwner(); }
@@ -291,7 +302,28 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 					|| hostileDamage()!=damage || energyStorage.extractEnergy(cost,false)!=cost) return;
 			markEnergyChanged();
 			if (scanChunksLoaded(lowPower ? 5 : 9) && canShock(target,0) && hostileCost(lowPower)==cost && hostileDamage()==damage)
-			{ recordArc(target); target.attackEntityFrom(new TeslaDamage(),damage); }
+            {
+                net.minecraft.world.World hitWorld=worldObj;int x=xCoord,y=yCoord,z=zCoord;
+                recordArc(target);
+                // Synchronization can invoke external handlers; do not hit after they revoke access.
+                if(worldObj!=hitWorld || xCoord!=x || yCoord!=y || zCoord!=z
+                        || !scanChunksLoaded(lowPower ? 5 : 9) || !canShock(target,0)
+                        || hostileCost(lowPower)!=cost || hostileDamage()!=damage)
+                { arcLifetime=0;return; }
+                if(target.attackEntityFrom(new TeslaDamage(),damage))
+                {
+                    // Sound is cosmetic and must not break the field if another handler fails.
+                    try {
+                        if(worldObj==hitWorld && !hitWorld.isRemote && xCoord==x && yCoord==y && zCoord==z
+                                && hitWorld.blockExists(x,y,z) && hitWorld.getTileEntity(x,y,z)==this)
+                        {
+                            double[] origin=dischargeSoundPosition();
+                            if(worldObj==hitWorld && hitWorld.blockExists(x,y,z) && hitWorld.getTileEntity(x,y,z)==this)
+                                hitWorld.playSoundEffect(x+origin[0],y+origin[1],z+origin[2],"immersiveengineering:tesla",2.5f,.75f);
+                        }
+                    } catch(RuntimeException ignored) { }
+                }
+            }
 			return; // At most one attempted strike per pulse.
 		}
 	}
