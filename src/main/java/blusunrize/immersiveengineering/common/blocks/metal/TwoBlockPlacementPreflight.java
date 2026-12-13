@@ -59,7 +59,14 @@ public final class TwoBlockPlacementPreflight
                 AxisAlignedBB area=AxisAlignedBB.getBoundingBox(p.x,p.y,p.z,(double)p.x+1,(double)p.y+1,(double)p.z+1);
                 if(!world.checkNoEntityCollision(area) || !check.valid() || !check.permitted(p))return false;
             }
-            return check.valid();
+            // Both cells are face-adjacent, so their union is exactly one cuboid.
+            // A single final query checks both after all permission callbacks, rather
+            // than allowing the second callback to invalidate the first collision test.
+            TwoBlockMachineLayout.Position a=check.positions[0],b=check.positions[1];
+            AxisAlignedBB occupied=AxisAlignedBB.getBoundingBox(
+                    Math.min(a.x,b.x),Math.min(a.y,b.y),Math.min(a.z,b.z),
+                    (double)Math.max(a.x,b.x)+1,(double)Math.max(a.y,b.y)+1,(double)Math.max(a.z,b.z)+1);
+            return world.checkNoEntityCollision(occupied) && check.valid();
         }
         catch(RuntimeException failure) { return false; }
         finally { ACTIVE.remove(); }

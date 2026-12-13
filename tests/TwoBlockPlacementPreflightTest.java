@@ -16,7 +16,7 @@ public final class TwoBlockPlacementPreflightTest {
   boolean checkPlace(){return TwoBlockPlacementPreflight.canPlace(w,p,s,layout,1);}
  }
  public static void main(String[] args){
-  Setup a=new Setup();check(a.checkPlace() && a.w.checks==2 && Protection.calls==4 && a.s.stackSize==1);
+  Setup a=new Setup();check(a.checkPlace() && a.w.checks==3 && Protection.calls==4 && a.s.stackSize==1);
   Setup blocked=new Setup();Protection.x=16;Protection.y=70;Protection.z=0;check(!blocked.checkPlace());
   Setup blockedBase=new Setup();Protection.x=15;Protection.y=70;Protection.z=0;check(!blockedBase.checkPlace());
   Setup unloaded=new Setup();unloaded.w.unloaded.add(World.key(16,70,0));check(!unloaded.checkPlace());
@@ -32,6 +32,16 @@ public final class TwoBlockPlacementPreflightTest {
   Setup changedTag=new Setup();Protection.hook=new Runnable(){public void run(){changedTag.s.tag++;}};check(!changedTag.checkPlace());
   Setup changedBlock=new Setup();Protection.hook=new Runnable(){public void run(){changedBlock.w.blocks.put(World.key(16,70,0),new Block());}};check(!changedBlock.checkPlace());
   Setup changedCollision=new Setup();changedCollision.w.collisionHook=new Runnable(){public void run(){changedCollision.p.held=new ItemStack();}};check(!changedCollision.checkPlace());
+  // The second part's permission callback can create a collision in either cell.
+  for(int part=0;part<2;part++){
+   final Setup spawned=new Setup();final int target=part;
+   Protection.hook=new Runnable(){public void run(){if(Protection.calls==4){spawned.w.entityX=15.5+target;spawned.w.entityY=70.5;spawned.w.entityZ=.5;}}};
+   check(!spawned.checkPlace() && spawned.w.checks==3);
+  }
+  Setup finalCallback=new Setup();finalCallback.w.collisionHook=new Runnable(){public void run(){if(finalCallback.w.checks==3)finalCallback.s.tag++;}};
+  check(!finalCallback.checkPlace());
+  Setup finalThrow=new Setup();finalThrow.w.collisionHook=new Runnable(){public void run(){if(finalThrow.w.checks==3)throw new IllegalStateException();}};
+  check(!finalThrow.checkPlace());finalThrow.w.collisionHook=null;check(finalThrow.checkPlace());
   Setup thrower=new Setup();Protection.fail=true;check(!thrower.checkPlace());
   Setup nested=new Setup();final boolean[] inner={true};Protection.hook=new Runnable(){public void run(){inner[0]=nested.checkPlace();}};
   check(nested.checkPlace() && !inner[0]);Protection.hook=null;
@@ -39,6 +49,10 @@ public final class TwoBlockPlacementPreflightTest {
   check(!TwoBlockPlacementPreflight.canPlace(nested.w,nested.p,nested.s,null,1));
   for(int direction=0;direction<6;direction++){
    Setup v=new Setup();v.layout=TwoBlockMachineLayout.tesla(15,70,0,direction,256);check(v.checkPlace());
+   TwoBlockMachineLayout.Position b=v.layout.base(),d=v.layout.dummy();
+   check(v.w.lastArea.x==Math.min(b.x,d.x) && v.w.lastArea.maxX==(double)Math.max(b.x,d.x)+1);
+   check(v.w.lastArea.y==Math.min(b.y,d.y) && v.w.lastArea.maxY==(double)Math.max(b.y,d.y)+1);
+   check(v.w.lastArea.z==Math.min(b.z,d.z) && v.w.lastArea.maxZ==(double)Math.max(b.z,d.z)+1);
   }
   for(int direction=2;direction<6;direction++){
    Setup v=new Setup();v.layout=TwoBlockMachineLayout.turret(15,70,0,direction,256);check(v.checkPlace());
