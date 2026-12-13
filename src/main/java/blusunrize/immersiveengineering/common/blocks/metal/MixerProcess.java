@@ -150,6 +150,7 @@ public final class MixerProcess
 		// Decide the fallback before paying, never substitute unreserved input on completion.
 		// Container-free allocations keep priority. Each callback is followed by the
 		// same inventory, tank, energy, ownership and recipe checks as completion.
+		boolean checkedInitialRemainders=false, initialRemaindersFit=false;
 		int[] noContainer=selected.plan(selectedInput,inventory);
 		int[] original=selected.planWithRemainders(selectedInput,inventory);
 		if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
@@ -164,18 +165,33 @@ public final class MixerProcess
 				if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 				ItemStack[] preferredResult=preferredRemainders==null ? null : MixerRemainderPlan.plan(inventory,selectedPlan,preferredRemainders);
 				if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+				checkedInitialRemainders=true; initialRemaindersFit=preferredResult!=null;
 				if(preferredResult==null)
 				{
 					ItemStack[][] fallbackRemainders=MixerRemainderResolver.resolve(inventory,original);
 					if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 					ItemStack[] fallbackResult=fallbackRemainders==null ? null : MixerRemainderPlan.plan(inventory,original,fallbackRemainders);
 					if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
-					chooseOriginal=fallbackResult!=null;
+					chooseOriginal=fallbackResult!=null; initialRemaindersFit=chooseOriginal;
 				}
 			}
 			if(chooseOriginal) selectedPlan=original;
 		}
 		if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+		// Do not pay for a new operation which cannot currently store its remainders.
+		// An already paid or restored operation keeps its existing reservation instead.
+		if(noContainer==null && progress==0 && pending==null)
+		{
+			if(!checkedInitialRemainders)
+			{
+				ItemStack[][] leftovers=MixerRemainderResolver.resolve(inventory,selectedPlan);
+				if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+				ItemStack[] result=leftovers==null ? null : MixerRemainderPlan.plan(inventory,selectedPlan,leftovers);
+				if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+				initialRemaindersFit=result!=null;
+			}
+			if(!initialRemaindersFit) { clear(); return Result.PAUSED; }
+		}
 		boolean usedAlternate=!Arrays.equals(selectedPlan,selected.planPreferred(selectedInput,inventory));
 		if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		ItemStack[] selectedItems=snapshotItems(inventory,selectedPlan);

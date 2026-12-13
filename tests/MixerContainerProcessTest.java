@@ -49,6 +49,23 @@ public class MixerContainerProcessTest {
   t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(large,3),new ItemStack(small,2),new ItemStack(reusableRemainder,63)};
   check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
   check(inv[0].stackSize==2 && inv[1].stackSize==2 && inv[2].stackSize==64 && e.value==8);
+  // A blocked multistep operation with one possible allocation must not spend RF.
+  MixerRecipe blockedRecipe=MixerRecipe.addRecipe(fluid("blockedOut",4),fluid("blockedIn",1),new Object[]{new ItemStack(filled,1)},8);
+  MultiFluidTank blockedTank=new MultiFluidTank(10);blockedTank.fill(fluid("blockedIn",1),true);Energy blockedEnergy=new Energy();
+  ItemStack[] blockedItems={new ItemStack(filled,2)};MixerProcess blockedProcess=new MixerProcess();
+  check(blockedProcess.tick(blockedTank,blockedEnergy,blockedItems,true)==Result.PAUSED && blockedEnergy.value==10 && blockedProcess.getProgress()==0);
+  blockedItems[0].stackSize=1;check(blockedProcess.tick(blockedTank,blockedEnergy,blockedItems,true)==Result.PROGRESSED && blockedEnergy.value==8);
+  MixerRecipe.removeRecipe(blockedRecipe);
+  // Two different, equally blocked alternatives also pause before payment.
+  Item rejectedA=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(empty);}};
+  Item rejectedB=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(empty);}};
+  net.minecraftforge.oredict.OreDictionary.getOres("blockedAlternatives").add(new ItemStack(rejectedA));
+  net.minecraftforge.oredict.OreDictionary.getOres("blockedAlternatives").add(new ItemStack(rejectedB));
+  MixerRecipe bothBlocked=MixerRecipe.addRecipe(fluid("blockedOut2",4),fluid("blockedIn2",1),new Object[]{"blockedAlternatives"},8);
+  blockedTank=new MultiFluidTank(10);blockedTank.fill(fluid("blockedIn2",1),true);blockedEnergy=new Energy();
+  blockedItems=new ItemStack[]{new ItemStack(rejectedA,3),new ItemStack(rejectedB,2)};blockedProcess=new MixerProcess();
+  check(blockedProcess.tick(blockedTank,blockedEnergy,blockedItems,true)==Result.PAUSED && blockedEnergy.value==10 && blockedProcess.getProgress()==0);
+  MixerRecipe.removeRecipe(bothBlocked);
   // Multi-tick fallback is reserved before payment and survives a reload.
   final boolean[] changed={false};
   Item longLarge=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(changed[0]?blockedRemainder:reusableRemainder);}};

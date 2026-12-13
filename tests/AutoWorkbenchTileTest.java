@@ -375,6 +375,18 @@ check(rm.canModifyInventoryForPlayer(ru));
                 pm.updateEntity();check(pm.getProgress()==0 && pm.getStoredEnergy()==23040 && pm.getStackInSlot(17)==null && pm.getVisualItem()==null);
             }
         }
+        // Do not charge a new process when its only plan cannot fit its container.
+        {
+            World bw=new World();TileEntityAutoWorkbench[] bp=create(bw,2,false);TileEntityAutoWorkbench machine=bp[13];
+            EntityPlayer user=new EntityPlayer();user.worldObj=bw;final Item empty=new Item();
+            Item filled=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(empty);}};
+            BlueprintCraftingRecipe r=new BlueprintCraftingRecipe();r.inputs=new Object[]{new ItemStack(filled)};r.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{r};machine.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));
+            machine.setInventorySlotContents(1,new ItemStack(filled,2));for(int i=2;i<=16;i++)machine.setInventorySlotContents(i,new ItemStack(new Item(),64));
+            check(machine.selectRecipe(user,0));check(bp[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
+            machine.updateEntity();check(machine.getProgress()==0 && machine.getStoredEnergy()==256 && machine.getStackInSlot(1).stackSize==2);
+            machine.setInventorySlotContents(2,null);machine.updateEntity();check(machine.getProgress()==1 && machine.getStoredEnergy()==128);
+        }
         // Choose the viable original allocation before charging, and keep it after reload.
         {
             World altWorld=new World();TileEntityAutoWorkbench[] parts2=create(altWorld,2,false);TileEntityAutoWorkbench machine=parts2[13];

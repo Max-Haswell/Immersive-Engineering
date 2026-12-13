@@ -178,6 +178,7 @@ public final class AutoWorkbenchProcess
 			if (alternative!=null) { plan=alternative; excluded=container; hasContainer=false; }
 			else { compact=true; plan=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,null,true); }
 		}
+		boolean checkedInitialRemainders=false, initialRemaindersFit=false;
 		// Choose a viable fallback before paying for progress. Once paid, the stored
 		// plan and its input snapshots remain authoritative across ticks and reloads.
 		if (compact && context!=null && plan!=null)
@@ -193,13 +194,14 @@ public final class AutoWorkbenchProcess
 					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 					ItemStack[] compactResult=compactRemainders==null ? null : AutoWorkbenchRemainderPlan.plan(inputs,plan,compactRemainders);
 					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+					checkedInitialRemainders=true; initialRemaindersFit=compactResult!=null;
 					if(compactResult==null)
 					{
 						ItemStack[][] originalRemainders=AutoWorkbenchRemainderResolver.resolve(inputs,original);
 						if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 						ItemStack[] originalResult=originalRemainders==null ? null : AutoWorkbenchRemainderPlan.plan(inputs,original,originalRemainders);
 						if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
-						chooseOriginal=originalResult!=null;
+						chooseOriginal=originalResult!=null; initialRemaindersFit=chooseOriginal;
 					}
 				}
 				if(chooseOriginal) { plan=original; compact=false; }
@@ -207,6 +209,18 @@ public final class AutoWorkbenchProcess
 		}
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 		if (hasContainer && context==null) return reset() ? Result.RESET : Result.IDLE;
+		if (hasContainer && progress==0)
+		{
+			if(!checkedInitialRemainders)
+			{
+				ItemStack[][] leftovers=AutoWorkbenchRemainderResolver.resolve(inputs,plan);
+				if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+				ItemStack[] result=leftovers==null ? null : AutoWorkbenchRemainderPlan.plan(inputs,plan,leftovers);
+				if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+				initialRemaindersFit=result!=null;
+			}
+			if(!initialRemaindersFit) { reset(); return Result.PAUSED; }
+		}
 		ItemStack existing = output[0];
 		boolean outputFits=product.stackSize <= Math.min(64,product.getMaxStackSize()) && (existing == null || (existing.isItemEqual(product)
 				&& ItemStack.areItemStackTagsEqual(existing, product) && existing.stackSize > 0
