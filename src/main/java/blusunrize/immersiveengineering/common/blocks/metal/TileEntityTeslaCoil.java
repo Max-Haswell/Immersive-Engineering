@@ -20,6 +20,8 @@ import net.minecraftforge.common.util.ForgeDirection;
 public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHandler, TwoBlockMachinePart
 {
     private final TwoBlockMachineLinkStorage linkStorage=new TwoBlockMachineLinkStorage();
+    /** Includes invalid and future tags: they must never be mistaken for legacy data. */
+    public boolean hasTwoBlockMachineData(){return linkStorage.hasData();}
     /** Optional future link; absence retains legacy single-block behaviour. */
     @Override public TwoBlockMachineLink getTwoBlockMachineLink()
     {return linkStorage.get(xCoord,yCoord,zCoord,worldObj==null?256:worldObj.getActualHeight(),false,0);}

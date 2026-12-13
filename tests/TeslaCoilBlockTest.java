@@ -1,4 +1,5 @@
 import blusunrize.immersiveengineering.common.blocks.metal.BlockTeslaCoil;
+import blusunrize.immersiveengineering.common.blocks.metal.TwoBlockPlacementTransaction;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityTeslaCoil;
 import com.gamerforea.immersiveengineering.Protection;
 import net.minecraft.entity.player.EntityPlayer;
@@ -40,6 +41,35 @@ public class TeslaCoilBlockTest {
   c.empty=true;Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
   p.distance=65;check(!b.removedByPlayer(w,p,10,20,30,true));p.distance=0;
+  // A linked or unrecognized reserved tag is not an old single-block machine.
+  c.linked=true;check(!b.removedByPlayer(w,p,10,20,30,true));b.onBlockExploded(w,10,20,30,new Explosion());
+  check(w.getTileEntity(10,20,30)==c);c.linked=false;
+  p.isDead=true;check(!b.removedByPlayer(w,p,10,20,30,true));p.isDead=false;
+  p.inventory.currentItem=9;check(!b.removedByPlayer(w,p,10,20,30,true));p.inventory.currentItem=0;
+  Protection.hook=new Runnable(){public void run(){p.capabilities.isCreativeMode=true;}};
+  check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;p.capabilities.isCreativeMode=false;
+  Protection.hook=new Runnable(){public void run(){p.isDead=true;}};
+  check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;p.isDead=false;
+  Protection.hook=new Runnable(){public void run(){c.linked=true;}};
+  check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;c.linked=false;
+  // The legacy break guard and paired placement policy share one reentry lock.
+  final TwoBlockPlacementTransaction paired=new TwoBlockPlacementTransaction();final int[] callbacks={0};
+  final TwoBlockPlacementTransaction.Operations attempt=new TwoBlockPlacementTransaction.Operations(){
+   public boolean valid(int mask){callbacks[0]++;return true;}
+   public boolean permitted(int part){return true;}public boolean place(int part){return true;}
+   public boolean finish(){return true;}public boolean rollback(int part){return true;}
+  };
+  Protection.hook=new Runnable(){public void run(){check(paired.place(attempt)==TwoBlockPlacementTransaction.Result.REJECTED);}};
+  // Deny after the callback so this test retains the block.
+  Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
+  check(!b.removedByPlayer(w,p,10,20,30,true) && callbacks[0]==0);
+  Protection.hook=null;Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
+  TwoBlockPlacementTransaction.Operations reverse=new TwoBlockPlacementTransaction.Operations(){
+   public boolean valid(int mask){return true;}
+   public boolean permitted(int part){check(!b.removedByPlayer(w,p,10,20,30,true));b.onBlockExploded(w,10,20,30,new Explosion());return false;}
+   public boolean place(int part){throw new AssertionError();}public boolean finish(){return false;}public boolean rollback(int part){return false;}
+  };
+  check(paired.place(reverse)==TwoBlockPlacementTransaction.Result.REJECTED && w.getTileEntity(10,20,30)==c);
   final TileEntityTeslaCoil checked=c; Protection.hook=new Runnable(){public void run(){checked.empty=false;}};
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;c.empty=true;
   Protection.hook=new Runnable(){public void run(){w.unloaded.add(World.key(10,20,30));}};

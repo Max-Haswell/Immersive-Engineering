@@ -29,12 +29,13 @@ public final class BlockTeslaCoil extends BlockContainer
 	{ return side!=null && side!=net.minecraftforge.common.util.ForgeDirection.UNKNOWN; }
 	@Override public int getMobilityFlag() { return 2; }
     private boolean removalStateValid(World world,EntityPlayer player,int x,int y,int z,int metadata,
-            TileEntity tile,ItemStack held,ItemStack snapshot,int slot)
+            TileEntity tile,ItemStack held,ItemStack snapshot,int slot,boolean creative)
     {
-        return player.worldObj==world && player.getDistanceSq(x+.5,y+.5,z+.5)<=64
+        return !player.isDead && player.capabilities.isCreativeMode==creative && slot>=0 && slot<9
+                && player.worldObj==world && player.getDistanceSq(x+.5,y+.5,z+.5)<=64
                 && player.inventory.currentItem==slot && player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot)
                 && world.blockExists(x,y,z) && world.getBlock(x,y,z)==this && world.getBlockMetadata(x,y,z)==metadata
-                && world.getTileEntity(x,y,z)==tile && ((TileEntityTeslaCoil)tile).isEmptyForRemoval();
+                && world.getTileEntity(x,y,z)==tile && !((TileEntityTeslaCoil)tile).hasTwoBlockMachineData() && ((TileEntityTeslaCoil)tile).isEmptyForRemoval();
     }
     @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
     {
@@ -45,18 +46,19 @@ public final class BlockTeslaCoil extends BlockContainer
     private boolean removeGuarded(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
     {
         if(world.isRemote) return super.removedByPlayer(world,player,x,y,z,harvest);
-        if(player==null || player.worldObj!=world || !world.blockExists(x,y,z) || world.getBlock(x,y,z)!=this
+        if(player==null || player.isDead || player.worldObj!=world || !world.blockExists(x,y,z) || world.getBlock(x,y,z)!=this
                 || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)) return false;
         TileEntity tile=world.getTileEntity(x,y,z);
-        if(!(tile instanceof TileEntityTeslaCoil) || !((TileEntityTeslaCoil)tile).isEmptyForRemoval()) return false;
-        int metadata=world.getBlockMetadata(x,y,z), slot=player.inventory.currentItem;
+        if(!(tile instanceof TileEntityTeslaCoil) || ((TileEntityTeslaCoil)tile).hasTwoBlockMachineData() || !((TileEntityTeslaCoil)tile).isEmptyForRemoval()) return false;
+        int metadata=world.getBlockMetadata(x,y,z), slot=player.inventory.currentItem; boolean creative=player.capabilities.isCreativeMode;
+        if(slot<0 || slot>=9)return false;
         ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
         try
         {
-            if(!player.canPlayerEdit(x,y,z,1,held) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot))return false;
-            if(Protection.cantBreak(player,x,y,z) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot))return false;
-            if(Protection.cantInteract(player,held,x,y,z,1) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot))return false;
-            if(!player.canPlayerEdit(x,y,z,1,held) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot))return false;
+            if(!player.canPlayerEdit(x,y,z,1,held) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot,creative))return false;
+            if(Protection.cantBreak(player,x,y,z) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot,creative))return false;
+            if(Protection.cantInteract(player,held,x,y,z,1) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot,creative))return false;
+            if(!player.canPlayerEdit(x,y,z,1,held) || !removalStateValid(world,player,x,y,z,metadata,tile,held,snapshot,slot,creative))return false;
         }
         catch(RuntimeException failure) { return false; }
         return super.removedByPlayer(world,player,x,y,z,harvest);
@@ -68,9 +70,9 @@ public final class BlockTeslaCoil extends BlockContainer
         {
             if(world==null || !world.blockExists(x,y,z) || world.getBlock(x,y,z)!=this)return;
             TileEntity tile=world.getTileEntity(x,y,z);
-            if(tile instanceof TileEntityTeslaCoil && ((TileEntityTeslaCoil)tile).isEmptyForRemoval()
+            if(tile instanceof TileEntityTeslaCoil && !((TileEntityTeslaCoil)tile).hasTwoBlockMachineData() && ((TileEntityTeslaCoil)tile).isEmptyForRemoval()
                     && world.blockExists(x,y,z) && world.getBlock(x,y,z)==this && world.getTileEntity(x,y,z)==tile
-                    && ((TileEntityTeslaCoil)tile).isEmptyForRemoval())super.onBlockExploded(world,x,y,z,explosion);
+                    && !((TileEntityTeslaCoil)tile).hasTwoBlockMachineData() && ((TileEntityTeslaCoil)tile).isEmptyForRemoval())super.onBlockExploded(world,x,y,z,explosion);
         }
         finally { PrototypeMachineOperationGuard.exit(); }
 	}

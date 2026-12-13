@@ -8,6 +8,7 @@ final class TwoBlockMachineLinkStorage
 {
     private static final String KEY="IETwoBlockLink";
     private NBTBase raw;
+    boolean hasData(){return raw!=null;}
     void read(NBTTagCompound tag)
     {
         NBTBase value=tag==null?null:tag.getTag(KEY);

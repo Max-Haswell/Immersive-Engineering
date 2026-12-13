@@ -1125,7 +1125,7 @@ class RegressionChecks(unittest.TestCase):
     def test_tesla_block_prototype(self):
         root = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java')) + list((ROOT / 'tests/tesla_block_stubs').rglob('*.java'))
-        sources = [ROOT / 'src/main/java/cofh/api/energy/IEnergyContainerItem.java', root / 'common/blocks/multiblocks/MixerLayout.java', root / 'common/blocks/metal/PrototypeMachineOperationGuard.java', METAL/'TwoBlockWorldWriteGuard.java', METAL/'TwoBlockMasterFactoryCapture.java', root / 'common/blocks/metal/BlockTeslaCoil.java', root / 'common/blocks/metal/ItemBlockTeslaCoil.java', ROOT / 'tests/TeslaCoilBlockTest.java', ROOT / 'tests/TeslaCoilPlacementTest.java']
+        sources = [ROOT / 'src/main/java/cofh/api/energy/IEnergyContainerItem.java', root / 'common/blocks/multiblocks/MixerLayout.java', root / 'common/blocks/metal/PrototypeMachineOperationGuard.java', METAL/'TwoBlockTransactionGuard.java', METAL/'TwoBlockPlacementTransaction.java', METAL/'TwoBlockWorldWriteGuard.java', METAL/'TwoBlockMasterFactoryCapture.java', root / 'common/blocks/metal/BlockTeslaCoil.java', root / 'common/blocks/metal/ItemBlockTeslaCoil.java', ROOT / 'tests/TeslaCoilBlockTest.java', ROOT / 'tests/TeslaCoilPlacementTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilBlockTest'], check=True)
@@ -1492,7 +1492,7 @@ class RegressionChecks(unittest.TestCase):
         stubs = list((ROOT / 'tests/mixer_world_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_block_stubs').rglob('*.java'))
         stubs += [p for p in (ROOT / 'tests/tesla_block_stubs').rglob('*.java') if p.name != 'TileEntityTeslaCoil.java']
         stubs += list((ROOT / 'tests/gun_block_stubs').rglob('*.java'))
-        sources = [ROOT / 'src/main/java/cofh/api/energy/IEnergyContainerItem.java', root / 'common/blocks/multiblocks/MixerLayout.java', METAL / 'PrototypeMachineOperationGuard.java', METAL/'TwoBlockWorldWriteGuard.java', METAL/'TwoBlockMasterFactoryCapture.java', METAL / 'BlockGunTurretPrototype.java',
+        sources = [ROOT / 'src/main/java/cofh/api/energy/IEnergyContainerItem.java', root / 'common/blocks/multiblocks/MixerLayout.java', METAL / 'PrototypeMachineOperationGuard.java', METAL/'TwoBlockTransactionGuard.java', METAL/'TwoBlockPlacementTransaction.java', METAL/'TwoBlockWorldWriteGuard.java', METAL/'TwoBlockMasterFactoryCapture.java', METAL / 'BlockGunTurretPrototype.java',
                    METAL / 'ItemBlockGunTurretPrototype.java', ROOT / 'tests/GunTurretBlockTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
