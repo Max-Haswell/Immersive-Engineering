@@ -29,6 +29,18 @@ public class GunTurretBlockTest {
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;w.unloaded.clear();
   final int[] visits={0};Protection.hook=new Runnable(){public void run(){visits[0]++;p.inventory.currentItem++;}};
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && visits[0]==1);Protection.hook=null;p.inventory.currentItem=0;
+  // A protection callback must not recursively place another machine for free.
+  final int[] nestedCalls={0};final boolean[] nestedAllowed={false};
+  Protection.hook=new Runnable(){public void run(){nestedCalls[0]++;nestedAllowed[0]|=item.placeBlockAt(stack,p,w,12,20,30,1,0,0,0,0);}};
+  int placementBefore=w.setCalls;
+  check(item.placeBlockAt(stack,p,w,11,20,30,1,0,0,0,0));
+  check(nestedCalls[0]>0 && !nestedAllowed[0] && w.setCalls==placementBefore+1 && w.getTileEntity(12,20,30)==null);
+  Protection.hook=null;final boolean[] writeReentry={false};
+  w.hookOnSet=w.setCalls+1;w.onSet=new Runnable(){public void run(){writeReentry[0]=item.placeBlockAt(stack,p,w,18,20,30,1,0,0,0,0);}};
+  check(item.placeBlockAt(stack,p,w,13,20,30,1,0,0,0,0) && !writeReentry[0] && w.getTileEntity(18,20,30)==null);
+  w.hookOnSet=-1;w.onSet=null;
+  Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};
+  check(!item.placeBlockAt(stack,p,w,15,20,30,1,0,0,0,0));Protection.hook=null;
   check(item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));
   TileEntityGunTurretPrototype t=(TileEntityGunTurretPrototype)w.getTileEntity(10,20,30);check(t.owner);
   t.empty=false;check(!b.removedByPlayer(w,p,10,20,30,true));b.onBlockExploded(w,10,20,30,new Explosion());check(w.getTileEntity(10,20,30)==t);
@@ -54,6 +66,13 @@ public class GunTurretBlockTest {
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;w.unloaded.clear();
   final int[] checks={0};Protection.hook=new Runnable(){public void run(){checks[0]++;p.inventory.currentItem++;}};
   check(!b.removedByPlayer(w,p,10,20,30,true) && checks[0]==1);Protection.hook=null;p.inventory.currentItem=0;
-  check(b.removedByPlayer(w,p,10,20,30,true));
+  final boolean[] nestedRemove={false},nestedPlace={false};
+  final blusunrize.immersiveengineering.common.blocks.metal.ItemBlockGunTurretPrototype nestedItem=new blusunrize.immersiveengineering.common.blocks.metal.ItemBlockGunTurretPrototype(b);
+  Protection.hook=new Runnable(){public void run(){
+   nestedRemove[0]|=b.removedByPlayer(w,p,10,20,30,true);
+   nestedPlace[0]|=nestedItem.placeBlockAt(p.getHeldItem(),p,w,19,20,30,1,0,0,0,0);
+  }};
+  check(b.removedByPlayer(w,p,10,20,30,true) && !nestedRemove[0] && !nestedPlace[0] && w.getTileEntity(19,20,30)==null);
+  Protection.hook=null;
  }
 }

@@ -46,6 +46,13 @@ public class TeslaCoilBlockTest {
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;w.unloaded.clear();
   final int[] checks={0};Protection.hook=new Runnable(){public void run(){checks[0]++;p.inventory.currentItem++;}};
   check(!b.removedByPlayer(w,p,10,20,30,true) && checks[0]==1);Protection.hook=null;p.inventory.currentItem=0;
-  check(b.removedByPlayer(w,p,10,20,30,true) && w.getTileEntity(10,20,30)==null);
+  final boolean[] nestedRemove={false},nestedPlace={false};
+  final blusunrize.immersiveengineering.common.blocks.metal.ItemBlockTeslaCoil nestedItem=new blusunrize.immersiveengineering.common.blocks.metal.ItemBlockTeslaCoil(b);
+  Protection.hook=new Runnable(){public void run(){
+   nestedRemove[0]|=b.removedByPlayer(w,p,10,20,30,true);
+   nestedPlace[0]|=nestedItem.placeBlockAt(p.getHeldItem(),p,w,19,20,30,1,0,0,0,0);
+  }};
+  check(b.removedByPlayer(w,p,10,20,30,true) && !nestedRemove[0] && !nestedPlace[0] && w.getTileEntity(19,20,30)==null);
+  Protection.hook=null;
  }
 }

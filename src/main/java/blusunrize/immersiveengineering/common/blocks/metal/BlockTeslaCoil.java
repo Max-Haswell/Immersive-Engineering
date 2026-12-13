@@ -37,6 +37,12 @@ public final class BlockTeslaCoil extends BlockContainer
     }
     @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
     {
+        if(!PrototypeMachineOperationGuard.enter())return false;
+        try { return removeGuarded(world,player,x,y,z,harvest); }
+        finally { PrototypeMachineOperationGuard.exit(); }
+    }
+    private boolean removeGuarded(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
+    {
         if(world.isRemote) return super.removedByPlayer(world,player,x,y,z,harvest);
         if(player==null || player.worldObj!=world || !world.blockExists(x,y,z) || world.getBlock(x,y,z)!=this
                 || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)) return false;

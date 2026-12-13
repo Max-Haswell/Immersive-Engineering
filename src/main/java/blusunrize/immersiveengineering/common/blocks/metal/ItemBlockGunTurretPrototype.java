@@ -29,6 +29,12 @@ public final class ItemBlockGunTurretPrototype extends ItemBlock
     }
     @Override public boolean placeBlockAt(ItemStack stack,EntityPlayer player,World world,int x,int y,int z,int side,float hx,float hy,float hz,int meta)
     {
+        if(!PrototypeMachineOperationGuard.enter())return false;
+        try { return placeGuarded(stack,player,world,x,y,z,side,hx,hy,hz,meta); }
+        finally { PrototypeMachineOperationGuard.exit(); }
+    }
+    private boolean placeGuarded(ItemStack stack,EntityPlayer player,World world,int x,int y,int z,int side,float hx,float hy,float hz,int meta)
+    {
         if(stack==null || stack.stackSize<=0 || player==null || world==null || player.worldObj!=world || player.getHeldItem()!=stack
                 || side<0 || side>=6 || y<0 || y>=world.getActualHeight() || !world.blockExists(x,y,z)
                 || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)) return false;

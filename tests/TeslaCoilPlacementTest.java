@@ -32,7 +32,19 @@ public class TeslaCoilPlacementTest {
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;w.unloaded.clear();
   final int[] visits={0};Protection.hook=new Runnable(){public void run(){visits[0]++;p.inventory.currentItem++;}};
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && visits[0]==1);Protection.hook=null;p.inventory.currentItem=0;
+  // A protection callback must not recursively place another machine for free.
+  final int[] nestedCalls={0};final boolean[] nestedAllowed={false};
+  Protection.hook=new Runnable(){public void run(){nestedCalls[0]++;nestedAllowed[0]|=item.placeBlockAt(stack,p,w,12,20,30,1,0,0,0,0);}};
+  int placementBefore=w.setCalls;
+  check(item.placeBlockAt(stack,p,w,11,20,30,1,0,0,0,0));
+  check(nestedCalls[0]>0 && !nestedAllowed[0] && w.setCalls==placementBefore+1 && w.getTileEntity(12,20,30)==null);
+  Protection.hook=null;final boolean[] writeReentry={false};
+  w.hookOnSet=w.setCalls+1;w.onSet=new Runnable(){public void run(){writeReentry[0]=item.placeBlockAt(stack,p,w,18,20,30,1,0,0,0,0);}};
+  check(item.placeBlockAt(stack,p,w,13,20,30,1,0,0,0,0) && !writeReentry[0] && w.getTileEntity(18,20,30)==null);
+  w.hookOnSet=-1;w.onSet=null;
+  Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};
+  check(!item.placeBlockAt(stack,p,w,15,20,30,1,0,0,0,0));Protection.hook=null;
   check(item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && ((TileEntityTeslaCoil)w.getTileEntity(10,20,30)).owner);
-  w.isRemote=true;check(item.placeBlockAt(stack,p,w,11,20,30,1,0,0,0,0) && !((TileEntityTeslaCoil)w.getTileEntity(11,20,30)).owner);
+  w.isRemote=true;check(item.placeBlockAt(stack,p,w,14,20,30,1,0,0,0,0) && !((TileEntityTeslaCoil)w.getTileEntity(14,20,30)).owner);
  }
 }
