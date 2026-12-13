@@ -46,13 +46,28 @@ public class TeslaCoilBlockTest {
   check(!b.removedByPlayer(w,p,10,20,30,true));Protection.hook=null;w.unloaded.clear();
   final int[] checks={0};Protection.hook=new Runnable(){public void run(){checks[0]++;p.inventory.currentItem++;}};
   check(!b.removedByPlayer(w,p,10,20,30,true) && checks[0]==1);Protection.hook=null;p.inventory.currentItem=0;
+  // A protection callback cannot explode the same machine during player removal.
   final boolean[] nestedRemove={false},nestedPlace={false};
   final blusunrize.immersiveengineering.common.blocks.metal.ItemBlockTeslaCoil nestedItem=new blusunrize.immersiveengineering.common.blocks.metal.ItemBlockTeslaCoil(b);
   Protection.hook=new Runnable(){public void run(){
+   b.onBlockExploded(w,10,20,30,new Explosion());
    nestedRemove[0]|=b.removedByPlayer(w,p,10,20,30,true);
    nestedPlace[0]|=nestedItem.placeBlockAt(p.getHeldItem(),p,w,19,20,30,1,0,0,0,0);
   }};
   check(b.removedByPlayer(w,p,10,20,30,true) && !nestedRemove[0] && !nestedPlace[0] && w.getTileEntity(19,20,30)==null);
   Protection.hook=null;
+  // Outside a guarded operation an empty prototype can still be destroyed by an explosion.
+  TileEntityTeslaCoil fresh=new TileEntityTeslaCoil();w.putTile(30,20,30,b,fresh);
+  b.onBlockExploded(w,30,20,30,new Explosion());check(w.getTileEntity(30,20,30)==null);
+  final TileEntityTeslaCoil original=new TileEntityTeslaCoil(),replacement=new TileEntityTeslaCoil();replacement.empty=false;
+  w.putTile(31,20,30,b,original);
+  w.onGetTile=new Runnable(){public void run(){w.onGetTile=null;w.putTile(31,20,30,b,replacement);}};
+  b.onBlockExploded(w,31,20,30,new Explosion());check(w.getTileEntity(31,20,30)==replacement);
+  w.onGetTile=new Runnable(){public void run(){w.onGetTile=null;w.unloaded.add(World.key(31,20,30));}};
+  replacement.empty=true;b.onBlockExploded(w,31,20,30,new Explosion());w.unloaded.clear();check(w.getTileEntity(31,20,30)==replacement);
+  b.onBlockExploded(w,31,20,30,new Explosion());check(w.getTileEntity(31,20,30)==null);
+  w.putTile(32,20,30,b,new TileEntityTeslaCoil());w.onGetTile=new Runnable(){public void run(){throw new IllegalStateException();}};
+  try{b.onBlockExploded(w,32,20,30,new Explosion());throw new AssertionError();}catch(IllegalStateException expected){}
+  w.onGetTile=null;b.onBlockExploded(w,32,20,30,new Explosion());check(w.getTileEntity(32,20,30)==null);
  }
 }

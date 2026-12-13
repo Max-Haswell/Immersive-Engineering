@@ -10,7 +10,7 @@ public class World {
     private final HashMap<String,State> blocks=new HashMap<String,State>();
     public final HashSet<String> unloaded=new HashSet<String>();
     public boolean isRemote,restoringBlockSnapshots; public int failOnSet=-1, setCalls;
-    public int hookOnSet=-1; public Runnable onSet;
+    public int hookOnSet=-1; public Runnable onSet,onGetTile;
     public static String key(int x,int y,int z) { return x+","+y+","+z; }
     public int getActualHeight() { return 256; }
     public boolean blockExists(int x,int y,int z) { return !unloaded.contains(key(x,y,z)); }
@@ -19,7 +19,7 @@ public class World {
     public void remove(int x,int y,int z) { blocks.remove(key(x,y,z)); }
     public Block getBlock(int x,int y,int z) { State s=blocks.get(key(x,y,z)); return s==null?null:s.b; }
     public int getBlockMetadata(int x,int y,int z) { State s=blocks.get(key(x,y,z)); return s==null?0:s.m; }
-    public TileEntity getTileEntity(int x,int y,int z) { State s=blocks.get(key(x,y,z)); return s==null?null:s.tile; }
+    public TileEntity getTileEntity(int x,int y,int z) { State s=blocks.get(key(x,y,z)); TileEntity tile=s==null?null:s.tile; if(onGetTile!=null)onGetTile.run(); return tile; }
     public boolean setBlock(int x,int y,int z,Block b,int meta,int flags) {
         setCalls++; if (setCalls==failOnSet) return false;
         TileEntity t=b==TileEntityMixer.PIPE?new TileEntityFluidPipe():b==TileEntityMixer.MACHINE?new TileEntityMixer():null;

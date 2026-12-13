@@ -1,6 +1,6 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
-/** Prevent nested player placement/removal of either prototype from callbacks on this thread. */
+/** Prevent nested placement/player removal/explosion of either prototype from callbacks on this thread. */
 final class PrototypeMachineOperationGuard
 {
     private static final ThreadLocal<Boolean> ACTIVE=new ThreadLocal<Boolean>();

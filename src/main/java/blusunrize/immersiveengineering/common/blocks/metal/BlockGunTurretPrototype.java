@@ -64,8 +64,16 @@ public final class BlockGunTurretPrototype extends BlockContainer
     }
     @Override public void onBlockExploded(World world,int x,int y,int z,Explosion explosion)
     {
-        TileEntity tile=world.getTileEntity(x,y,z);
-        if(tile instanceof TileEntityGunTurretPrototype && ((TileEntityGunTurretPrototype)tile).isEmptyForRemoval())super.onBlockExploded(world,x,y,z,explosion);
+        if(!PrototypeMachineOperationGuard.enter())return;
+        try
+        {
+            if(world==null || !world.blockExists(x,y,z) || world.getBlock(x,y,z)!=this)return;
+            TileEntity tile=world.getTileEntity(x,y,z);
+            if(tile instanceof TileEntityGunTurretPrototype && ((TileEntityGunTurretPrototype)tile).isEmptyForRemoval()
+                    && world.blockExists(x,y,z) && world.getBlock(x,y,z)==this && world.getTileEntity(x,y,z)==tile
+                    && ((TileEntityGunTurretPrototype)tile).isEmptyForRemoval())super.onBlockExploded(world,x,y,z,explosion);
+        }
+        finally { PrototypeMachineOperationGuard.exit(); }
     }
     @Override public boolean onBlockActivated(World world,int x,int y,int z,EntityPlayer player,int side,float hx,float hy,float hz)
     {
