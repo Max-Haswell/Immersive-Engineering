@@ -44,6 +44,13 @@ public final class TwoBlockMachineLink
         TwoBlockMachineLayout.Position a=layout.base(), b=other.layout.base();
         return a.x==b.x && a.y==b.y && a.z==b.z;
     }
+    /** Same identity and role, even if reconstructed from NBT. */
+    public boolean samePart(TwoBlockMachineLink other)
+    {
+        if(other==null || dummy!=other.dummy || turret!=other.turret || facing!=other.facing || !id.equals(other.id))return false;
+        TwoBlockMachineLayout.Position a=layout.base(),b=other.layout.base();
+        return a.x==b.x && a.y==b.y && a.z==b.z;
+    }
     /** Writes only the reserved subcompound; does not touch existing machine data. */
     public void write(NBTTagCompound parent)
     {
