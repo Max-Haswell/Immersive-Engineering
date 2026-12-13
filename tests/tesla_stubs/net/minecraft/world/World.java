@@ -6,6 +6,7 @@ import net.minecraft.util.AxisAlignedBB;
 public class World {
  public boolean isRemote,powered=true,loaded=true; public long time; public int queries;
  public Runnable queryHook,updateHook; public TileEntity tile; public final List<Entity> entities=new ArrayList<Entity>();
+ public int getActualHeight(){return 256;}
  public boolean blockExists(int x,int y,int z){return loaded;}
  public TileEntity getTileEntity(int x,int y,int z){return tile!=null && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z ? tile : null;}
  public boolean isBlockIndirectlyGettingPowered(int x,int y,int z){return powered;}

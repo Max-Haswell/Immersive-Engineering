@@ -27,8 +27,13 @@ import net.minecraft.util.Vec3;
 import net.minecraftforge.common.util.ForgeDirection;
 
 /** Creative-only, opt-in, stationary test turret. Never targets players or neutral mobs. */
-public final class TileEntityGunTurretPrototype extends TileEntityIEBase implements ISidedInventory, IEnergyHandler
+public final class TileEntityGunTurretPrototype extends TileEntityIEBase implements ISidedInventory, IEnergyHandler, TwoBlockMachinePart
 {
+    private final TwoBlockMachineLinkStorage linkStorage=new TwoBlockMachineLinkStorage();
+    /** Optional future link; absence retains legacy single-block behaviour. */
+    @Override public TwoBlockMachineLink getTwoBlockMachineLink()
+    {return linkStorage.get(xCoord,yCoord,zCoord,worldObj==null?256:worldObj.getActualHeight(),false,1);}
+
     private static final int CHARGE_TICKS=5, COOLDOWN_TICKS=5;
     private static final int[] INPUT={0}, OUTPUT={0,1}, NONE={};
     private static final class GunDamage extends DamageSource { GunDamage(){super("ieTurretPrototype");} }
@@ -579,6 +584,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     @Override public void readCustomNBT(NBTTagCompound nbt,boolean desc)
     {
         if(firing) throw new IllegalStateException("Gun turret is busy");
+        linkStorage.read(nbt);
         energy.readFromNBT(nbt);energy.setEnergyStored(energy.getEnergyStored());
         if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();targetIds.clear();
             int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
@@ -596,6 +602,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     }
     @Override public void writeCustomNBT(NBTTagCompound nbt,boolean desc)
     {
+        linkStorage.write(nbt);
         energy.writeToNBT(nbt);
         if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));nbt.setBoolean("gunShortRange",shortRange);nbt.setBoolean("gunRedstoneInverted",redstoneInverted);nbt.setBoolean("gunWhitelist",whitelist);nbt.setBoolean("gunAutoOutput",autoOutput);nbt.setInteger("gunTargetCount",targetNames.size());for(int i=0;i<targetNames.size();i++){nbt.setString("gunTarget"+i,targetNames.get(i));nbt.setBoolean("gunTargetId"+i,targetIds.get(i));}}
         else {

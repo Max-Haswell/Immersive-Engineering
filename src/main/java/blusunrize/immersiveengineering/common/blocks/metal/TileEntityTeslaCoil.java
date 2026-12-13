@@ -17,8 +17,13 @@ import net.minecraft.util.MathHelper;
 import net.minecraftforge.common.util.ForgeDirection;
 
 /** Creative-only prototype with guarded tube pulses and opt-in hostile strikes. */
-public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHandler
+public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHandler, TwoBlockMachinePart
 {
+    private final TwoBlockMachineLinkStorage linkStorage=new TwoBlockMachineLinkStorage();
+    /** Optional future link; absence retains legacy single-block behaviour. */
+    @Override public TwoBlockMachineLink getTwoBlockMachineLink()
+    {return linkStorage.get(xCoord,yCoord,zCoord,worldObj==null?256:worldObj.getActualHeight(),false,0);}
+
 	public final EnergyStorage energyStorage=new EnergyStorage(48000,256,48000);
 	private final Protection.TileOwner owner=new Protection.TileOwner(this);
 	private boolean lowPower,redstoneInverted,emitting,charging,energyExport,hostileMode;
@@ -286,6 +291,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	@Override public void readCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{
 		if(emitting || charging) throw new IllegalStateException("Tesla coil is busy");
+        linkStorage.read(nbt);
 		energyStorage.readFromNBT(nbt); energyStorage.setEnergyStored(energyStorage.getEnergyStored()); lowPower=nbt.getBoolean("lowPower"); redstoneInverted=nbt.getBoolean("redstoneInverted");
 		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; hostileMode=false; hostileScanCursor=0; tubeScanCursor=0; arcLifetime=0; clientArcTicks=0; }
 		else if (worldObj!=null && worldObj.isRemote && nbt.hasKey("teslaArcSequence"))
@@ -297,6 +303,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	}
 	@Override public void writeCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{
+		linkStorage.write(nbt);
 		energyStorage.writeToNBT(nbt); nbt.setBoolean("lowPower",lowPower); nbt.setBoolean("redstoneInverted",redstoneInverted);
 		if(!descPacket) { NBTTagCompound tag=new NBTTagCompound(); owner.writeToNBT(tag); nbt.setTag("teslaOwner",tag); }
 		else if (arcLifetime>0)

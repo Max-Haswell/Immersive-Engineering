@@ -1,7 +1,6 @@
 package blusunrize.immersiveengineering.common.blocks.metal;
 
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
-import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 
@@ -12,26 +11,14 @@ import net.minecraft.world.World;
  */
 public final class TileEntityTwoBlockMachineDummy extends TileEntityIEBase implements TwoBlockMachineResolver.Part
 {
-    private static final String LINK="IETwoBlockLink";
-    private NBTBase rawLink;
+    private final TwoBlockMachineLinkStorage linkStorage=new TwoBlockMachineLinkStorage();
     @Override public boolean canUpdate(){return false;}
-    @Override public void readCustomNBT(NBTTagCompound nbt,boolean descPacket)
-    {
-        NBTBase value=nbt==null?null:nbt.getTag(LINK);
-        rawLink=value==null?null:value.copy();
-    }
-    @Override public void writeCustomNBT(NBTTagCompound nbt,boolean descPacket)
-    {
-        if(rawLink==null)nbt.removeTag(LINK);
-        else nbt.setTag(LINK,rawLink.copy());
-    }
+    @Override public void readCustomNBT(NBTTagCompound nbt,boolean descPacket){linkStorage.read(nbt);}
+    @Override public void writeCustomNBT(NBTTagCompound nbt,boolean descPacket){linkStorage.write(nbt);}
     /** Returns a validated dummy link only; it is not a permission or a reservation. */
     @Override public TwoBlockMachineLink getTwoBlockMachineLink()
     {
-        if(rawLink==null)return null;
-        NBTTagCompound tag=new NBTTagCompound();tag.setTag(LINK,rawLink.copy());
         World world=getWorldObj();int height=world==null?256:world.getActualHeight();
-        TwoBlockMachineLink.ReadResult parsed=TwoBlockMachineLink.read(tag,xCoord,yCoord,zCoord,height);
-        return parsed.state==TwoBlockMachineLink.State.LINKED && parsed.link.isDummy()?parsed.link:null;
+        return linkStorage.get(xCoord,yCoord,zCoord,height,true,-1);
     }
 }
