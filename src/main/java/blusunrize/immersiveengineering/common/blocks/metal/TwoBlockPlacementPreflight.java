@@ -16,16 +16,17 @@ public final class TwoBlockPlacementPreflight
     private final ItemStack held,snapshot;
     private final TwoBlockMachineLayout.Position[] positions;
     private final int slot,side;
+    private final boolean creative;
     private TwoBlockPlacementPreflight(World world,EntityPlayer player,ItemStack held,
             ItemStack snapshot,TwoBlockMachineLayout layout,int side)
     {
         this.world=world;this.player=player;this.held=held;this.snapshot=snapshot;
-        this.slot=player.inventory.currentItem;this.side=side;
+        this.slot=player.inventory.currentItem;this.side=side;this.creative=player.capabilities.isCreativeMode;
         this.positions=new TwoBlockMachineLayout.Position[]{layout.base(),layout.dummy()};
     }
     private boolean valid()
     {
-        if(world.isRemote || player.worldObj!=world || slot<0 || slot>=9 || player.inventory.currentItem!=slot
+        if(world.isRemote || player.worldObj!=world || player.isDead || player.capabilities.isCreativeMode!=creative || slot<0 || slot>=9 || player.inventory.currentItem!=slot
                 || held.stackSize<=0 || player.getHeldItem()!=held || !ItemStack.areItemStacksEqual(held,snapshot))return false;
         int height=world.getActualHeight();
         for(TwoBlockMachineLayout.Position p:positions)
@@ -51,7 +52,7 @@ public final class TwoBlockPlacementPreflight
         ACTIVE.set(Boolean.TRUE);
         try
         {
-            if(world.isRemote || player.worldObj!=world || stack.getItem()==null || stack.stackSize<=0 || player.getHeldItem()!=stack)return false;
+            if(world.isRemote || player.worldObj!=world || player.isDead || stack.getItem()==null || stack.stackSize<=0 || player.getHeldItem()!=stack)return false;
             TwoBlockPlacementPreflight check=new TwoBlockPlacementPreflight(world,player,stack,stack.copy(),layout,side);
             if(!check.valid())return false;
             for(TwoBlockMachineLayout.Position p:check.positions)

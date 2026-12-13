@@ -29,6 +29,13 @@ public final class TwoBlockMasterWorldWrite
         private final TwoBlockMachineLink link;private final NBTTagCompound data;private final int x,y,z;private boolean used;
         private Receipt(World world,Block block,TileEntityIEBase tile,TwoBlockMachineLink link,NBTTagCompound data,int x,int y,int z)
         {this.world=world;this.block=block;this.tile=tile;this.link=link;this.data=data;this.x=x;this.y=y;this.z=z;}
+        /** A snapshot check, not a reservation or permission. */
+        public boolean isCurrent()
+        {
+            if(used || world.isRemote)return false;
+            try{return matches(world,block,tile,x,y,z,link) && unownedEmpty(tile) && sameData(tile,data);}
+            catch(RuntimeException failure){return false;}
+        }
         public RollbackResult rollback()
         {
             if(used || world.isRemote)return RollbackResult.NOT_OWNED;

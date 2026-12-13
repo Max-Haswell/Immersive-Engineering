@@ -18,12 +18,13 @@ class RegressionChecks(unittest.TestCase):
         stubs += list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))
         stubs += [ROOT/'tests/two_block_world_write_stubs/net/minecraft/init/Blocks.java']
         stubs += list((ROOT/'tests/two_block_master_write_stubs').rglob('*.java'))
-        names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockMasterFactoryCapture','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite','TwoBlockMasterWorldWrite','TwoBlockTransactionGuard','TwoBlockPlacementTransaction','TwoBlockRemovalTransaction')
-        sources=[METAL/(name+'.java') for name in names]+[ROOT/'tests/TwoBlockMasterWorldWriteTest.java',ROOT/'tests/TwoBlockWorldPlacementIntegrationTest.java']
+        names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockMasterFactoryCapture','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite','TwoBlockMasterWorldWrite','TwoBlockTransactionGuard','TwoBlockPlacementTransaction','TwoBlockRemovalTransaction','TwoBlockPlacementPreflight','TwoBlockPlayerPlacement')
+        sources=[METAL/(name+'.java') for name in names]+[ROOT/'tests/TwoBlockMasterWorldWriteTest.java',ROOT/'tests/TwoBlockWorldPlacementIntegrationTest.java',ROOT/'tests/TwoBlockPlayerPlacementTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'TwoBlockMasterWorldWriteTest'],check=True)
             subprocess.run(['java','-cp',output,'TwoBlockWorldPlacementIntegrationTest'],check=True)
+            subprocess.run(['java','-cp',output,'blusunrize.immersiveengineering.common.blocks.metal.TwoBlockPlayerPlacementTest'],check=True)
 
     def test_two_block_dummy_world_write(self):
         stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))

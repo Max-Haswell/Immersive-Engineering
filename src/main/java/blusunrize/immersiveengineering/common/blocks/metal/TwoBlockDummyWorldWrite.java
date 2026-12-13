@@ -31,6 +31,13 @@ public final class TwoBlockDummyWorldWrite
         private Receipt(World world,BlockTwoBlockMachineDummy block,TileEntityTwoBlockMachineDummy tile,
                 TwoBlockMachineLink link,NBTTagCompound data,int x,int y,int z)
         {this.world=world;this.block=block;this.tile=tile;this.link=link;this.data=data;this.x=x;this.y=y;this.z=z;}
+        /** A snapshot check, not a reservation or permission. */
+        public boolean isCurrent()
+        {
+            if(used || world.isRemote)return false;
+            try{return matches(world,block,x,y,z,tile) && link.samePart(tile.getTwoBlockMachineLink()) && sameData(tile,data);}
+            catch(RuntimeException failure){return false;}
+        }
         /** Restore only this unchanged tile; a callback can still directly mutate the world. */
         public RollbackResult rollback()
         {

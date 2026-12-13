@@ -28,6 +28,9 @@ public final class TwoBlockPlacementPreflightTest {
   Setup far=new Setup();far.p.distance=Double.NaN;check(!far.checkPlace());far.p.distance=65;check(!far.checkPlace());
   Setup remote=new Setup();remote.w.isRemote=true;check(!remote.checkPlace());
   Setup noEdit=new Setup();noEdit.p.edit=false;check(!noEdit.checkPlace());
+  Setup dead=new Setup();dead.p.isDead=true;check(!dead.checkPlace());
+  Setup changedMode=new Setup();Protection.hook=new Runnable(){public void run(){changedMode.p.capabilities.isCreativeMode=true;}};check(!changedMode.checkPlace());
+  Setup killed=new Setup();Protection.hook=new Runnable(){public void run(){killed.p.isDead=true;}};check(!killed.checkPlace());
   Setup slot=new Setup();Protection.hook=new Runnable(){public void run(){slot.p.inventory.currentItem++;}};check(!slot.checkPlace());
   Setup changedTag=new Setup();Protection.hook=new Runnable(){public void run(){changedTag.s.tag++;}};check(!changedTag.checkPlace());
   Setup changedBlock=new Setup();Protection.hook=new Runnable(){public void run(){changedBlock.w.blocks.put(World.key(16,70,0),new Block());}};check(!changedBlock.checkPlace());
