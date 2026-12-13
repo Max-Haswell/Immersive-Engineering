@@ -1,6 +1,8 @@
 package net.minecraft.tileentity;
 import net.minecraft.world.World;
 public class TileEntity {
- public World worldObj;public int xCoord,yCoord,zCoord;public boolean invalid;
+ private World worldObj;public int xCoord,yCoord,zCoord;public boolean invalid;
+ public World getWorldObj(){return worldObj;}
+ public void setWorldObj(World world){worldObj=world;}
  public boolean isInvalid(){return invalid;}
 }

@@ -35,7 +35,7 @@ public final class TwoBlockMachineResolverTest {
   Setup missing=new Setup(false,5);missing.w.tiles.remove(World.key(16,70,0));check(missing.get(missing.base)==null);
   Setup wrongBlock=new Setup(false,5);wrongBlock.w.blocks.put(World.key(16,70,0),new Block());check(wrongBlock.get(wrongBlock.base)==null);
   Setup invalid=new Setup(false,5);invalid.dummy.invalid=true;check(invalid.get(invalid.base)==null);
-  Setup otherWorld=new Setup(false,5);otherWorld.dummy.worldObj=new World();check(otherWorld.get(otherWorld.base)==null);
+  Setup otherWorld=new Setup(false,5);otherWorld.dummy.setWorldObj(new World());check(otherWorld.get(otherWorld.base)==null);
   Setup moved=new Setup(false,5);moved.dummy.xCoord=99;check(moved.get(moved.base)==null);
   Setup replaced=new Setup(false,5);replaced.dummy.hook=new Runnable(){public void run(){replaced.w.tiles.put(World.key(15,70,0),new TileEntity());}};check(replaced.get(replaced.base)==null);
   Setup unloadDuring=new Setup(false,5);unloadDuring.base.hook=new Runnable(){public void run(){unloadDuring.w.unloaded.add(World.key(16,70,0));}};check(unloadDuring.get(unloadDuring.base)==null && unloadDuring.w.unloadedReads==0);

@@ -13,7 +13,7 @@ public final class TwoBlockMachineResolver
     private TwoBlockMachineResolver() {}
     private static boolean at(World world,Block block,TileEntity tile,int x,int y,int z)
     {
-        return tile!=null && tile instanceof Part && tile.worldObj==world && !tile.isInvalid()
+        return tile!=null && tile instanceof Part && tile.getWorldObj()==world && !tile.isInvalid()
                 && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z
                 && y>=0 && y<world.getActualHeight() && world.blockExists(x,y,z)
                 && world.getBlock(x,y,z)==block && world.getTileEntity(x,y,z)==tile;
