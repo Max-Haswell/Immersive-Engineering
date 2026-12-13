@@ -3,7 +3,8 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 /**
  * Transaction policy for a future two-block placement adapter. This class does not
  * touch a world, decide permissions, debit a stack, or install a machine.
- * Re-entry protection is per instance; an adapter must share a guard per operation.
+ * Placement and removal policies share a per-thread guard; adapters must also
+ * guard their own direct world operations.
  */
 public final class TwoBlockPlacementTransaction
 {
@@ -27,7 +28,6 @@ public final class TwoBlockPlacementTransaction
          */
         boolean rollback(int part);
     }
-    private boolean active;
     private boolean check(Operations ops,int mask)
     {
         if(!ops.valid(mask))return false;
@@ -43,8 +43,7 @@ public final class TwoBlockPlacementTransaction
      */
     public Result place(Operations ops)
     {
-        if(active || ops==null)return Result.REJECTED;
-        active=true;
+        if(ops==null || !TwoBlockTransactionGuard.enter())return Result.REJECTED;
         int attempted=0;
         try
         {
@@ -60,7 +59,7 @@ public final class TwoBlockPlacementTransaction
         {
             return attempted==0 ? Result.REJECTED : rollback(ops,attempted);
         }
-        finally { active=false; }
+        finally { TwoBlockTransactionGuard.exit(); }
     }
     private Result rollback(Operations ops,int attempted)
     {

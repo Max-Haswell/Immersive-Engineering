@@ -12,6 +12,12 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_two_block_removal_transaction(self):
+        sources=[METAL/'TwoBlockTransactionGuard.java',METAL/'TwoBlockPlacementTransaction.java',METAL/'TwoBlockRemovalTransaction.java',ROOT/'tests/TwoBlockRemovalTransactionTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,sources)),check=True)
+            subprocess.run(['java','-cp',output,'TwoBlockRemovalTransactionTest'],check=True)
+
     def test_two_block_machine_resolver(self):
         stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_resolver_stubs').rglob('*.java'))
         sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachineResolver.java',ROOT/'tests/TwoBlockMachineResolverTest.java']
@@ -34,7 +40,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java','-cp',output,'TwoBlockPlacementPreflightTest'],check=True)
 
     def test_two_block_placement_transaction(self):
-        sources=[METAL/'TwoBlockPlacementTransaction.java',ROOT/'tests/TwoBlockPlacementTransactionTest.java']
+        sources=[METAL/'TwoBlockTransactionGuard.java',METAL/'TwoBlockPlacementTransaction.java',ROOT/'tests/TwoBlockPlacementTransactionTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,sources)),check=True)
             subprocess.run(['java','-cp',output,'TwoBlockPlacementTransactionTest'],check=True)
