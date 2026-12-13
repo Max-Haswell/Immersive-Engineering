@@ -1183,7 +1183,7 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/tesla_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/item').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/block').glob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
-        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java', ROOT / 'tests/TeslaCoilConfigTest.java', ROOT / 'tests/TeslaCoilPairPowerTest.java', ROOT / 'tests/TeslaArcRenderBoundsTest.java', ROOT / 'tests/TeslaPairManagementTest.java']
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java', ROOT / 'tests/TeslaCoilConfigTest.java', ROOT / 'tests/TeslaCoilPairPowerTest.java', ROOT / 'tests/TeslaArcRenderBoundsTest.java', ROOT / 'tests/TeslaPairManagementTest.java', ROOT / 'tests/TwoBlockTeslaOwnerTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockMasterDummyIntegrationTest', 'tesla'], check=True)
@@ -1195,6 +1195,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'TeslaCoilPairPowerTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaArcRenderBoundsTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaPairManagementTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'TwoBlockTeslaOwnerTest'], check=True)
         render = (root / 'blusunrize/immersiveengineering/client/render/TileRenderTeslaPrototype.java').read_text()
         self.assertIn('GL11.GL_LINE_BIT', render)
         self.assertIn('renderArc((TileEntityTeslaCoil)tile,layout)', render)
@@ -1453,6 +1454,11 @@ class RegressionChecks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source), str(ROOT / 'tests/TurretMotionEnvelopeTest.java')], check=True)
             subprocess.run(['java', '-cp', output, 'TurretMotionEnvelopeTest'], check=True)
+        stubs=list((ROOT / 'tests/turret_clearance_stubs').rglob('*.java'))
+        adapter=ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretMotionWorldClearance.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[source,adapter,ROOT/'tests/TurretMotionWorldClearanceTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'TurretMotionWorldClearanceTest'],check=True)
         text=(ROOT / 'src/main/resources/assets/immersiveengineering/models/gun_turret/gun_turret_fullsize.obj').read_text()
         vertices=[]; moving=set(); group=None
         for line in text.splitlines():
@@ -1466,6 +1472,7 @@ class RegressionChecks(unittest.TestCase):
         for i in moving:
             x,y,z=vertices[i]
             self.assertLessEqual((x-.5)**2+(y-1)**2+(z-.5)**2, 1.34**2)
+            self.assertLessEqual(((x-.5)**2+(y-1)**2+(z-.5)**2)**.5 + .3125, 1.34+.3125)
         for name in ('Tesla','GunTurret'):
             item=(ROOT / ('src/main/java/blusunrize/immersiveengineering/client/render/ItemRender'+name+'Prototype.java')).read_text()
             self.assertIn('renderFullModel()',item)

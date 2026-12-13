@@ -198,6 +198,19 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		catch (RuntimeException failure) { return false; }
 		finally { try { if(energyStorage.getEnergyStored()!=before) markEnergyChanged(); } finally { charging=false; } }
 	}
+    /** Machine-owner authorization of the second cell, with pair identity rechecked after the callback. */
+    private boolean ownerMayUseDummy()
+    {
+        if(!hasTwoBlockMachineData())return true;
+        TwoBlockMachineLink link=getTwoBlockMachineLink();
+        if(link==null || worldObj==null)return false;
+        net.minecraft.world.World world=worldObj;
+        net.minecraft.tileentity.TileEntity part=TwoBlockMachineResolver.partner(world,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this);
+        if(!(part instanceof TileEntityTwoBlockMachineDummy))return false;
+        TwoBlockMachineLayout.Position p=link.partnerPosition();
+        return owner.canInteract(null,p.x,p.y,p.z,1) && worldObj==world && link.samePart(getTwoBlockMachineLink())
+                && TwoBlockMachineResolver.partner(world,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this)==part;
+    }
 	/** Called by the receiving tube as well as the scanner; never load a chunk. */
 	public boolean canActivate(EntityFluorescentTube tube,boolean pulseLowPower)
 	{
@@ -213,6 +226,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		int x=MathHelper.floor_double(tx), y=MathHelper.floor_double(ty), z=MathHelper.floor_double(tz);
 		if(!fieldTargetValid(world,tube,cx,cy,cz,tx,ty,tz,pulseLowPower,false,1)) return false;
 		if(!owner.canInteract(null,cx,cy,cz,1) || !fieldTargetValid(world,tube,cx,cy,cz,tx,ty,tz,pulseLowPower,false,1)) return false;
+		if(!ownerMayUseDummy() || !fieldTargetValid(world,tube,cx,cy,cz,tx,ty,tz,pulseLowPower,false,1)) return false;
 		if(!owner.canInteract(null,x,y,z,1) || !fieldTargetValid(world,tube,cx,cy,cz,tx,ty,tz,pulseLowPower,false,1)) return false;
 		return owner.canDamage(tube) && fieldTargetValid(world,tube,cx,cy,cz,tx,ty,tz,pulseLowPower,false,1);
 	}
@@ -241,6 +255,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		int x=MathHelper.floor_double(tx), y=MathHelper.floor_double(ty), z=MathHelper.floor_double(tz);
 		if(!fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost)) return false;
 		if(!owner.canInteract(null,cx,cy,cz,1) || !fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost)) return false;
+		if(!ownerMayUseDummy() || !fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost)) return false;
 		if(!owner.canInteract(null,x,y,z,1) || !fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost)) return false;
 		return owner.canDamage(target) && fieldTargetValid(world,target,cx,cy,cz,tx,ty,tz,power,true,cost);
 	}
@@ -302,7 +317,8 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		int radius=lowPower ? 5 : 9, x=xCoord, y=yCoord, z=zCoord;
 		boolean power=lowPower; net.minecraft.world.World world=worldObj;
 		if(!pulseStateValid(world,x,y,z,power,radius) || !owner.canInteract(null,x,y,z,1)
-				|| !pulseStateValid(world,x,y,z,power,radius)) return;
+				|| !pulseStateValid(world,x,y,z,power,radius) || !ownerMayUseDummy()
+                || !pulseStateValid(world,x,y,z,power,radius)) return;
 		int upkeep=fieldCost(power);
 		if(energyStorage.getEnergyStored()<upkeep || fieldCost(power)!=upkeep) return;
 		if(upkeep>0) { if(energyStorage.extractEnergy(upkeep,false)!=upkeep) return; markEnergyChanged(); }

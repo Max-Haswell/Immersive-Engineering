@@ -382,6 +382,18 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 && (casing==null || (casing.getItem()==IEContent.itemBullet && casing.getItemDamage()==((ammo.getItemDamage()==4 || ammo.getItemDamage()==6)?1:0)
                 && casing.stackSize>0 && casing.stackSize<Math.min(64,casing.getMaxStackSize()) && !casing.hasTagCompound()));
     }
+    private boolean ownerMayUseDummy(ItemStack held)
+    {
+        if(!hasTwoBlockMachineData())return true;
+        TwoBlockMachineLink link=getTwoBlockMachineLink();
+        if(link==null || worldObj==null)return false;
+        net.minecraft.world.World world=worldObj;
+        net.minecraft.tileentity.TileEntity part=TwoBlockMachineResolver.partner(world,IEContent.blockGunTurretPrototype,IEContent.blockTwoBlockMachineDummy,this);
+        if(!(part instanceof TileEntityTwoBlockMachineDummy))return false;
+        TwoBlockMachineLayout.Position p=link.partnerPosition();
+        return owner.canInteract(held,p.x,p.y,p.z,1) && worldObj==world && link.samePart(getTwoBlockMachineLink())
+                && TwoBlockMachineResolver.partner(world,IEContent.blockGunTurretPrototype,IEContent.blockTwoBlockMachineDummy,this)==part;
+    }
     private boolean validTarget(EntityLivingBase target)
     {
         if(worldObj==null || worldObj.isRemote || !enabled || export || !owner.hasOwner() || target==null
@@ -397,6 +409,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(!targetSnapshotValid(shotWorld,target,ox,oy,oz,tx,ty,tz,x,y,z,checkedRange))return false;
         if(!owner.canInteract(null,xCoord,yCoord,zCoord,1)
                 || !targetSnapshotValid(shotWorld,target,ox,oy,oz,tx,ty,tz,x,y,z,checkedRange))return false;
+        if(!ownerMayUseDummy(null) || !targetSnapshotValid(shotWorld,target,ox,oy,oz,tx,ty,tz,x,y,z,checkedRange))return false;
         if(!owner.canInteract(null,x,y,z,1)
                 || !targetSnapshotValid(shotWorld,target,ox,oy,oz,tx,ty,tz,x,y,z,checkedRange))return false;
         if(!owner.canDamage(target)
@@ -525,6 +538,8 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                             && owner.canInteract(stack.copy(),x,y,z,0)
                             && autoOutput && owner.hasOwner() && pairAvailable() && worldObj==world && xCoord==x && yCoord==y && zCoord==z
                             && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==TileEntityGunTurretPrototype.this
+                            && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target
+                            && ownerMayUseDummy(stack.copy()) && pairAvailable() && worldObj==world
                             && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target
                             && owner.canInteract(stack.copy(),x,y-1,z,1)
                             && worldObj==world && xCoord==x && yCoord==y && zCoord==z

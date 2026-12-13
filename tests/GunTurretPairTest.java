@@ -22,6 +22,12 @@ public final class GunTurretPairTest {
    IEContent.blockGunTurretPrototype=w.firstBlock=new Block();IEContent.blockTwoBlockMachineDummy=w.secondBlock=new Block();
    gun.readCustomNBT(tag(master),false);aux.readCustomNBT(tag(dummy),false);
    check(powered(gun) && gun.canAccessGui(player));
+   gun.setOwner(player);check(gun.toggleEnabled(player));
+   GunTurretPrototypeTest.Monster target=new GunTurretPrototypeTest.Monster();target.worldObj=w;target.posX=19;target.posY=70;w.entities.add(target);
+   java.lang.reflect.Method valid=gun.getClass().getDeclaredMethod("validTarget",net.minecraft.entity.EntityLivingBase.class);valid.setAccessible(true);
+   check((Boolean)valid.invoke(gun,target));
+   Protection.denyX=15;Protection.denyY=71;Protection.denyZ=0;check(!(Boolean)valid.invoke(gun,target));Protection.denyX=Integer.MAX_VALUE;
+   check((Boolean)valid.invoke(gun,target));check(gun.toggleEnabled(player));
    check(gun.toggleRange(player) && gun.toggleExport(player) && gun.toggleAutoOutput(player));
    check(gun.toggleEnabled(player) && gun.toggleEnabled(player));
    check(gun.toggleRedstoneInverted(player) && !powered(gun));check(gun.toggleRedstoneInverted(player) && powered(gun));

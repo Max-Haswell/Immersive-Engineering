@@ -9,7 +9,7 @@ public class Protection {
  public static final class TileOwner {
   boolean owned; public TileOwner(net.minecraft.tileentity.TileEntity tile){}
   public void setRealPlayer(EntityPlayer p){if(p!=null){owned=true;ownerAssignments++;}} public boolean hasOwner(){return owned;}
-  public boolean canInteract(Object stack,int x,int y,int z,int side){if(interactHook!=null)interactHook.run();return owned && !deny;}
+  public boolean canInteract(Object stack,int x,int y,int z,int side){if(interactHook!=null)interactHook.run();return owned && !deny && !(x==denyX && y==denyY && z==denyZ);}
   public boolean canDamage(Entity target){if(hook!=null)hook.run();return owned && !denyDamage;}
   public void writeToNBT(NBTTagCompound n){n.setBoolean("owner",owned);} public void readFromNBT(NBTTagCompound n){owned=n.getBoolean("owner");}
  }
