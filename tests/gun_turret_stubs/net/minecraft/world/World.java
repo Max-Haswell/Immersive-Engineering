@@ -5,7 +5,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 public class World {
  public java.util.Random rand=new java.util.Random(42); public boolean isRemote,powered=true,loaded=true,blocked,air=true; public long time; public int queries, sounds; public String lastSound;
- public int unloadedFromX=Integer.MAX_VALUE; public boolean rejectSpawn; public int spawnAttempts,spawnLimit=Integer.MAX_VALUE; public Runnable spawnHook; public TileEntity tile, below; public net.minecraft.block.Block firstBlock,secondBlock; public final List<Entity> entities=new ArrayList<Entity>();
+ public int unloadedFromX=Integer.MAX_VALUE; public boolean rejectSpawn; public int spawnAttempts,spawnLimit=Integer.MAX_VALUE; public Runnable spawnHook,powerHook; public TileEntity tile, below; public net.minecraft.block.Block firstBlock,secondBlock; public final List<Entity> entities=new ArrayList<Entity>();
  public Entity getEntityByID(int id){for(Entity e:entities)if(e.getEntityId()==id)return e;return null;}
  public int getActualHeight(){return 256;}
  public boolean isAirBlock(int x,int y,int z){return air;}
@@ -15,7 +15,7 @@ public class World {
  public boolean blockExists(int x,int y,int z){return loaded && x<unloadedFromX;}
  public TileEntity getTileEntity(int x,int y,int z){return tile!=null && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z ? tile : below!=null && below.xCoord==x && below.yCoord==y && below.zCoord==z ? below : null;}
  public net.minecraft.block.Block getBlock(int x,int y,int z){TileEntity t=getTileEntity(x,y,z);return t==tile && t!=null?firstBlock:t==below && t!=null?secondBlock:null;}
- public boolean isBlockIndirectlyGettingPowered(int x,int y,int z){return powered;}
+ public boolean isBlockIndirectlyGettingPowered(int x,int y,int z){if(powerHook!=null)powerHook.run();return powered;}
  public long getTotalWorldTime(){return time;}
  public void markBlockForUpdate(int x,int y,int z){}
  public void playSoundEffect(double x,double y,double z,String sound,float volume,float pitch){sounds++;lastSound=sound;}

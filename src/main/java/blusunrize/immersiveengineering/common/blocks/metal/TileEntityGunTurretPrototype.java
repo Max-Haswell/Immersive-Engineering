@@ -85,7 +85,18 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public double getClientAimX(){return (clientAimActive?clientAimX:clientTraceX)/256.0;}
     public double getClientAimY(){return (clientAimActive?clientAimY:clientTraceY)/256.0;}
     public double getClientAimZ(){return (clientAimActive?clientAimZ:clientTraceZ)/256.0;}
-    @Override public AxisAlignedBB getRenderBoundingBox(){return AxisAlignedBB.getBoundingBox(xCoord-1,yCoord-1,zCoord-1,xCoord+2,yCoord+2,zCoord+2);}
+    @Override public AxisAlignedBB getRenderBoundingBox()
+    {
+        double minX=(double)xCoord-1,minY=(double)yCoord-1,minZ=(double)zCoord-1;
+        double maxX=(double)xCoord+2,maxY=(double)yCoord+2,maxZ=(double)zCoord+2;
+        if(clientTraceTicks>0)
+        {
+            double x=xCoord+.5+getClientTraceX(),y=yCoord+.5+getClientTraceY(),z=zCoord+.5+getClientTraceZ();
+            minX=Math.min(minX,x-.25);minY=Math.min(minY,y-.25);minZ=Math.min(minZ,z-.25);
+            maxX=Math.max(maxX,x+.25);maxY=Math.max(maxY,y+.25);maxZ=Math.max(maxZ,z+.25);
+        }
+        return AxisAlignedBB.getBoundingBox(minX,minY,minZ,maxX,maxY,maxZ);
+    }
     public double getClientTraceX(){return clientTraceX/256.0;}
     public double getClientTraceY(){return clientTraceY/256.0;}
     public double getClientTraceZ(){return clientTraceZ/256.0;}
@@ -204,7 +215,21 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         try{if(!canManage(player) || enabled || (container!=null && player.openContainer!=container))return false;redstoneInverted=!redstoneInverted;projectileEpoch++;markDirty();return true;}
         finally{firing=false;}
     }
-    private boolean isPowered(){return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)!=redstoneInverted;}
+    /** Upstream turret reads redstone at the master, but a linked pair must remain intact. */
+    private boolean isPowered()
+    {
+        if(worldObj==null)return false;
+        if(!hasTwoBlockMachineData())return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)!=redstoneInverted;
+        TwoBlockMachineLink link=getTwoBlockMachineLink();
+        if(link==null || IEContent.blockGunTurretPrototype==null || IEContent.blockTwoBlockMachineDummy==null)return false;
+        net.minecraft.tileentity.TileEntity part=TwoBlockMachineResolver.partner(worldObj,IEContent.blockGunTurretPrototype,IEContent.blockTwoBlockMachineDummy,this);
+        if(!(part instanceof TileEntityTwoBlockMachineDummy))return false;
+        boolean inverted=redstoneInverted;
+        boolean signal=worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord);
+        return inverted==redstoneInverted && link.samePart(getTwoBlockMachineLink())
+                && TwoBlockMachineResolver.partner(worldObj,IEContent.blockGunTurretPrototype,IEContent.blockTwoBlockMachineDummy,this)==part
+                && signal!=inverted;
+    }
     public boolean toggleRange(EntityPlayer player) { return toggleRange(player,null); }
     public boolean toggleRange(EntityPlayer player,Object container)
     {
@@ -223,24 +248,43 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public void setClientGuiRange(int value){if(worldObj!=null && worldObj.isRemote)clientGuiRange=Math.max(1,Math.min(16,value));}
     public boolean isEmptyForRemoval(){return !firing && energy.getEnergyStored()==0 && inventory[0]==null && inventory[1]==null;}
     private boolean managementStateValid(net.minecraft.world.World world,EntityPlayer player,int x,int y,int z,
-            ItemStack held,ItemStack snapshot,int slot)
+            ItemStack held,ItemStack snapshot,int slot,TwoBlockMachineLink link,net.minecraft.tileentity.TileEntity partner,boolean creative)
     {
-        return worldObj==world && !world.isRemote && player.worldObj==world && xCoord==x && yCoord==y && zCoord==z
-                && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==this
-                && player.getDistanceSq(x+.5,y+.5,z+.5)<=64 && player.inventory.currentItem==slot
-                && player.getHeldItem()==held && ItemStack.areItemStacksEqual(held,snapshot);
+        if(worldObj!=world || world.isRemote || player.worldObj!=world || player.isDead || player.capabilities.isCreativeMode!=creative
+                || xCoord!=x || yCoord!=y || zCoord!=z || slot<0 || slot>=9 || player.inventory.currentItem!=slot
+                || player.getHeldItem()!=held || !ItemStack.areItemStacksEqual(held,snapshot) || (held!=null && held.stackSize<=0)
+                || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64) || !world.blockExists(x,y,z) || world.getTileEntity(x,y,z)!=this)return false;
+        if(link==null)return !hasTwoBlockMachineData();
+        TwoBlockMachineLayout.Position p=link.partnerPosition();
+        return link.samePart(getTwoBlockMachineLink()) && player.getDistanceSq(p.x+.5,p.y+.5,p.z+.5)<=64
+                && IEContent.blockGunTurretPrototype!=null && IEContent.blockTwoBlockMachineDummy!=null
+                && TwoBlockMachineResolver.partner(world,IEContent.blockGunTurretPrototype,IEContent.blockTwoBlockMachineDummy,this)==partner;
     }
     private boolean canManage(EntityPlayer player)
     {
-        if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj)return false;
+        if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj || player.isDead)return false;
         net.minecraft.world.World world=worldObj;int x=xCoord,y=yCoord,z=zCoord,slot=player.inventory.currentItem;
-        ItemStack held=player.getHeldItem(),snapshot=held==null?null:held.copy();
+        ItemStack held=player.getHeldItem(),snapshot=held==null?null:held.copy();boolean creative=player.capabilities.isCreativeMode;
         try
         {
-            if(!managementStateValid(world,player,x,y,z,held,snapshot,slot))return false;
-            if(!player.canPlayerEdit(x,y,z,1,held) || !managementStateValid(world,player,x,y,z,held,snapshot,slot))return false;
-            if(Protection.cantInteract(player,held,x,y,z,1) || !managementStateValid(world,player,x,y,z,held,snapshot,slot))return false;
-            return player.canPlayerEdit(x,y,z,1,held) && managementStateValid(world,player,x,y,z,held,snapshot,slot);
+            TwoBlockMachineLink link=null;net.minecraft.tileentity.TileEntity partner=null;
+            if(hasTwoBlockMachineData())
+            {
+                link=getTwoBlockMachineLink();
+                if(link==null || IEContent.blockGunTurretPrototype==null || IEContent.blockTwoBlockMachineDummy==null)return false;
+                partner=TwoBlockMachineResolver.partner(world,IEContent.blockGunTurretPrototype,IEContent.blockTwoBlockMachineDummy,this);
+                if(!(partner instanceof TileEntityTwoBlockMachineDummy))return false;
+            }
+            if(!managementStateValid(world,player,x,y,z,held,snapshot,slot,link,partner,creative))return false;
+            TwoBlockMachineLayout.Position p=link==null?null:link.partnerPosition();
+            for(int i=0;i<(link==null?1:2);i++)
+            {
+                int px=i==0?x:p.x,py=i==0?y:p.y,pz=i==0?z:p.z;
+                if(!player.canPlayerEdit(px,py,pz,1,held) || !managementStateValid(world,player,x,y,z,held,snapshot,slot,link,partner,creative))return false;
+                if(Protection.cantInteract(player,held,px,py,pz,1) || !managementStateValid(world,player,x,y,z,held,snapshot,slot,link,partner,creative))return false;
+                if(!player.canPlayerEdit(px,py,pz,1,held) || !managementStateValid(world,player,x,y,z,held,snapshot,slot,link,partner,creative))return false;
+            }
+            return true;
         }
         catch(RuntimeException failure){return false;}
     }
@@ -454,10 +498,16 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         catch(RuntimeException failure){return false;}
         finally{firing=false;}
     }
+    private boolean pairAvailable()
+    {
+        if(!hasTwoBlockMachineData())return true;
+        return getTwoBlockMachineLink()!=null && IEContent.blockGunTurretPrototype!=null && IEContent.blockTwoBlockMachineDummy!=null
+                && TwoBlockMachineResolver.partner(worldObj,IEContent.blockGunTurretPrototype,IEContent.blockTwoBlockMachineDummy,this) instanceof TileEntityTwoBlockMachineDummy;
+    }
     /** Bounded casing export to the inventory below, never a world item drop. */
     private void pushCasings()
     {
-        if(firing || !autoOutput || !owner.hasOwner() || inventory[1]==null || yCoord<=0 || worldObj==null || worldObj.isRemote)return;
+        if(firing || !autoOutput || !owner.hasOwner() || inventory[1]==null || yCoord<=0 || worldObj==null || worldObj.isRemote || !pairAvailable())return;
         final net.minecraft.world.World world=worldObj;final int x=xCoord,y=yCoord,z=zCoord;
         if(!world.blockExists(x,y-1,z))return;
         final net.minecraft.tileentity.TileEntity target=world.getTileEntity(x,y-1,z);
@@ -469,17 +519,17 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 public ItemStack peek(){return inventory[1];}
                 public boolean allowed(ItemStack stack)
                 {
-                    return autoOutput && owner.hasOwner() && worldObj==world && xCoord==x && yCoord==y && zCoord==z
+                    return autoOutput && owner.hasOwner() && pairAvailable() && worldObj==world && xCoord==x && yCoord==y && zCoord==z
                             && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==TileEntityGunTurretPrototype.this
                             && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target
                             && owner.canInteract(stack.copy(),x,y,z,0)
-                            && autoOutput && owner.hasOwner() && worldObj==world && xCoord==x && yCoord==y && zCoord==z
+                            && autoOutput && owner.hasOwner() && pairAvailable() && worldObj==world && xCoord==x && yCoord==y && zCoord==z
                             && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==TileEntityGunTurretPrototype.this
                             && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target
                             && owner.canInteract(stack.copy(),x,y-1,z,1)
                             && worldObj==world && xCoord==x && yCoord==y && zCoord==z
                             && world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==TileEntityGunTurretPrototype.this
-                            && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target && autoOutput && owner.hasOwner();
+                            && world.blockExists(x,y-1,z) && world.getTileEntity(x,y-1,z)==target && autoOutput && owner.hasOwner() && pairAvailable();
                 }
                 public boolean reserve(ItemStack expected,int count)
                 {
