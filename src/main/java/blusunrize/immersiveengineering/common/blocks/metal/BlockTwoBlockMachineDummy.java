@@ -45,7 +45,10 @@ public final class BlockTwoBlockMachineDummy extends BlockContainer
     @Override public boolean isSideSolid(IBlockAccess world,int x,int y,int z,ForgeDirection side){return false;}
     @Override public boolean onBlockActivated(World world,int x,int y,int z,EntityPlayer player,int side,float hx,float hy,float hz)
     {return TwoBlockDummyInteraction.activate(world,this,x,y,z,player,side,hx,hy,hz);}
-    @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest){return false;}
+    @Override public float getPlayerRelativeBlockHardness(EntityPlayer player,World world,int x,int y,int z)
+    {return TwoBlockPlayerRemoval.hardness(world,x,y,z,player);}
+    @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
+    {return TwoBlockPlayerRemoval.remove(world,player,x,y,z,harvest);}
     @Override public void onBlockExploded(World world,int x,int y,int z,Explosion explosion){}
     @Override public ArrayList<ItemStack> getDrops(World world,int x,int y,int z,int metadata,int fortune){return new ArrayList<ItemStack>();}
     /** A missing, unloaded or invalid link retains the conservative full cube. */

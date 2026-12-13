@@ -18,19 +18,20 @@ class RegressionChecks(unittest.TestCase):
         stubs += list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))
         stubs += [ROOT/'tests/two_block_world_write_stubs/net/minecraft/init/Blocks.java']
         stubs += list((ROOT/'tests/two_block_master_write_stubs').rglob('*.java'))
-        names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockMasterFactoryCapture','TwoBlockDummyInteraction','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite','TwoBlockMasterWorldWrite','TwoBlockTransactionGuard','TwoBlockPlacementTransaction','TwoBlockRemovalTransaction','TwoBlockPlacementPreflight','TwoBlockPlayerPlacement')
-        sources=[METAL/(name+'.java') for name in names]+[ROOT/'src/main/java/blusunrize/immersiveengineering/client/render/TeslaPairView.java',ROOT/'tests/TwoBlockTeslaPairViewTest.java',ROOT/'tests/TwoBlockMasterWorldWriteTest.java',ROOT/'tests/TwoBlockWorldPlacementIntegrationTest.java',ROOT/'tests/TwoBlockPlayerPlacementTest.java']
+        names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockMasterFactoryCapture','TwoBlockDummyInteraction','TwoBlockPlayerRemoval','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite','TwoBlockMasterWorldWrite','TwoBlockTransactionGuard','TwoBlockPlacementTransaction','TwoBlockRemovalTransaction','TwoBlockPlacementPreflight','TwoBlockPlayerPlacement')
+        sources=[METAL/(name+'.java') for name in names]+[ROOT/'src/main/java/blusunrize/immersiveengineering/client/render/TeslaPairView.java',ROOT/'tests/TwoBlockTeslaPairViewTest.java',ROOT/'tests/TwoBlockMasterWorldWriteTest.java',ROOT/'tests/TwoBlockWorldPlacementIntegrationTest.java',ROOT/'tests/TwoBlockPlayerPlacementTest.java',ROOT/'tests/TwoBlockPlayerRemovalTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'TwoBlockMasterWorldWriteTest'],check=True)
             subprocess.run(['java','-cp',output,'TwoBlockTeslaPairViewTest'],check=True)
+            subprocess.run(['java','-cp',output,'blusunrize.immersiveengineering.common.blocks.metal.TwoBlockPlayerRemovalTest'],check=True)
             subprocess.run(['java','-cp',output,'TwoBlockWorldPlacementIntegrationTest'],check=True)
             subprocess.run(['java','-cp',output,'blusunrize.immersiveengineering.common.blocks.metal.TwoBlockPlayerPlacementTest'],check=True)
 
     def test_two_block_dummy_world_write(self):
         stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))
         stubs += [p for p in (ROOT/'tests/two_block_resolver_stubs').rglob('*.java') if p.name!='World.java']
-        stubs += list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_world_write_stubs').rglob('*.java'))
+        stubs += list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_world_write_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_dummy_removal_stubs').rglob('*.java'))
         names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockTransactionGuard','TwoBlockDummyInteraction','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite')
         sources=[METAL/(name+'.java') for name in names]+[ROOT/'tests/TwoBlockDummyWorldWriteTest.java']
         with tempfile.TemporaryDirectory() as output:
@@ -38,7 +39,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java','-cp',output,'TwoBlockDummyWorldWriteTest'],check=True)
 
     def test_two_block_dummy_block(self):
-        stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_resolver_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))
+        stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_resolver_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_dummy_removal_stubs').rglob('*.java'))
         sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachinePart.java',METAL/'TwoBlockMachineLinkStorage.java',METAL/'TwoBlockMachineResolver.java',METAL/'TileEntityTwoBlockMachineDummy.java',METAL/'TwoBlockWorldWriteGuard.java',METAL/'TwoBlockDummyFactoryCapture.java',METAL/'TwoBlockTransactionGuard.java',METAL/'TwoBlockDummyInteraction.java',METAL/'BlockTwoBlockMachineDummy.java',METAL/'ItemBlockTwoBlockMachineDummy.java',ROOT/'tests/TwoBlockDummyBlockTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
