@@ -1,7 +1,9 @@
 package net.minecraft.entity.player;
 import net.minecraft.item.ItemStack;
 public class EntityPlayer {
-    public boolean edit = true;
+    public boolean edit = true, isDead;
+    public static class Capabilities { public boolean isCreativeMode; }
+    public final Capabilities capabilities=new Capabilities();
     public net.minecraft.world.World worldObj;
     public double distance;
     public float rotationYaw;

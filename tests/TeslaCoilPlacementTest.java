@@ -19,6 +19,12 @@ public class TeslaCoilPlacementTest {
   TestWorld w=new TestWorld();EntityPlayer p=new EntityPlayer();p.worldObj=w;p.held=stack;
   Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
   check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && w.setCalls==0);Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
+  p.isDead=true;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.isDead=false;
+  p.inventory.currentItem=9;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.inventory.currentItem=0;
+  Protection.hook=new Runnable(){public void run(){p.capabilities.isCreativeMode=true;}};
+  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;p.capabilities.isCreativeMode=false;
+  Protection.hook=new Runnable(){public void run(){p.isDead=true;}};
+  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;p.isDead=false;
   p.distance=65;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.distance=0;
   p.edit=false;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.edit=true;
   w.unloaded.add(World.key(10,20,30));check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));w.unloaded.clear();

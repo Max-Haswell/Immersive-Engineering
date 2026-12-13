@@ -37,5 +37,22 @@ public final class TwoBlockDummyBlockTest {
   world.put(15,70,0,masterBlock,master);world.put(16,70,0,block,dummy);
   check(TwoBlockMachineResolver.partner(world,masterBlock,block,master)==dummy);
   check(TwoBlockMachineResolver.partner(world,block,masterBlock,dummy)==master);
+
+  // Original auxiliary hitboxes for all Tesla and turret orientations.
+  for(int kind=0;kind<2;kind++)for(int direction=kind==1?2:0;direction<6;direction++){
+   TwoBlockMachineLink link=TwoBlockMachineLink.create(id,kind==1,true,direction,30,80,30,256);
+   TwoBlockMachineLayout.Position at=link.position();TileEntityTwoBlockMachineDummy part=new TileEntityTwoBlockMachineDummy();
+   NBTTagCompound data=new NBTTagCompound();link.write(data);part.readCustomNBT(data,false);
+   world.put(at.x,at.y,at.z,block,part);float[] expected=link.dummyBounds();
+   AxisAlignedBB hit=block.getCollisionBoundingBoxFromPool(world,at.x,at.y,at.z);
+   AxisAlignedBB select=block.getSelectedBoundingBoxFromPool(world,at.x,at.y,at.z);
+   check(hit.minX==at.x+(double)expected[0] && hit.minY==at.y+(double)expected[1] && hit.minZ==at.z+(double)expected[2]);
+   check(hit.maxX==at.x+(double)expected[3] && hit.maxY==at.y+(double)expected[4] && hit.maxZ==at.z+(double)expected[5]);
+   check(select.minX==hit.minX && select.minY==hit.minY && select.minZ==hit.minZ && select.maxX==hit.maxX && select.maxY==hit.maxY && select.maxZ==hit.maxZ);
+   part.readCustomNBT(new NBTTagCompound(),false);bounds(block.getCollisionBoundingBoxFromPool(world,at.x,at.y,at.z),at.x,at.y,at.z);
+   world.unloaded.add(World.key(at.x,at.y,at.z));int reads=world.unloadedReads;
+   bounds(block.getSelectedBoundingBoxFromPool(world,at.x,at.y,at.z),at.x,at.y,at.z);check(world.unloadedReads==reads);world.unloaded.clear();
+  }
+
  }
 }

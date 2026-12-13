@@ -36,6 +36,8 @@ public final class TwoBlockMachineLink
     public boolean isDummy(){return dummy;}
     public boolean isTurret(){return turret;}
     public int facing(){return facing;}
+    /** Local original bounds of the auxiliary part, independent of its world position. */
+    public float[] dummyBounds(){return layout.dummyBounds();}
     public TwoBlockMachineLayout.Position position(){return dummy?layout.dummy():layout.base();}
     public TwoBlockMachineLayout.Position partnerPosition(){return dummy?layout.base():layout.dummy();}
     public boolean matchesPartner(TwoBlockMachineLink other)

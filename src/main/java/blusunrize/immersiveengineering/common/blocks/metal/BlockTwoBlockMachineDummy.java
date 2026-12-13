@@ -40,8 +40,34 @@ public final class BlockTwoBlockMachineDummy extends BlockContainer
     @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest){return false;}
     @Override public void onBlockExploded(World world,int x,int y,int z,Explosion explosion){}
     @Override public ArrayList<ItemStack> getDrops(World world,int x,int y,int z,int metadata,int fortune){return new ArrayList<ItemStack>();}
+    /** A missing, unloaded or invalid link retains the conservative full cube. */
+    private AxisAlignedBB bounds(World world,int x,int y,int z)
+    {
+        try
+        {
+            if(world!=null && y>=0 && y<world.getActualHeight() && world.blockExists(x,y,z)
+                    && world.getBlock(x,y,z)==this)
+            {
+                TileEntity tile=world.getTileEntity(x,y,z);
+                if(tile instanceof TileEntityTwoBlockMachineDummy && !tile.isInvalid() && tile.getWorldObj()==world
+                        && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z)
+                {
+                    TwoBlockMachineLink link=((TileEntityTwoBlockMachineDummy)tile).getTwoBlockMachineLink();
+                    if(link!=null && link.isDummy() && world.blockExists(x,y,z)
+                            && world.getBlock(x,y,z)==this && world.getTileEntity(x,y,z)==tile)
+                    {
+                        float[] b=link.dummyBounds();
+                        return AxisAlignedBB.getBoundingBox(x+(double)b[0],y+(double)b[1],z+(double)b[2],
+                                x+(double)b[3],y+(double)b[4],z+(double)b[5]);
+                    }
+                }
+            }
+        }
+        catch(RuntimeException failure) { /* Fail closed for corrupt or unavailable tile data. */ }
+        return AxisAlignedBB.getBoundingBox(x,y,z,(double)x+1,(double)y+1,(double)z+1);
+    }
     @Override public AxisAlignedBB getCollisionBoundingBoxFromPool(World world,int x,int y,int z)
-    {return AxisAlignedBB.getBoundingBox(x,y,z,(double)x+1,(double)y+1,(double)z+1);}
+    {return bounds(world,x,y,z);}
     @Override public AxisAlignedBB getSelectedBoundingBoxFromPool(World world,int x,int y,int z)
-    {return AxisAlignedBB.getBoundingBox(x,y,z,(double)x+1,(double)y+1,(double)z+1);}
+    {return bounds(world,x,y,z);}
 }
