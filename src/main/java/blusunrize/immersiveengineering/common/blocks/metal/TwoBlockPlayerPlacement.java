@@ -196,9 +196,13 @@ final class TwoBlockPlayerPlacement
             NBTTagCompound actual=new NBTTagCompound();((TileEntityIEBase)primary).writeCustomNBT(actual,false);
             AxisAlignedBB bounds=AxisAlignedBB.getBoundingBox(Math.min(p.x,q.x),Math.min(p.y,q.y),Math.min(p.z,q.z),
                     (double)Math.max(p.x,q.x)+1,(double)Math.max(p.y,q.y)+1,(double)Math.max(p.z,q.z)+1);
-            return expected.equals(actual) && world.checkNoEntityCollision(bounds)
-                    && TwoBlockMachineResolver.partner(world,master,dummy,primary)==world.getTileEntity(q.x,q.y,q.z)
-                    && dummyReceipt.isCurrent() && actorState();
+            if(!expected.equals(actual) || !world.checkNoEntityCollision(bounds)
+                    || TwoBlockMachineResolver.partner(world,master,dummy,primary)!=world.getTileEntity(q.x,q.y,q.z)
+                    || !dummyReceipt.isCurrent() || !actorState())return false;
+            NBTTagCompound after=new NBTTagCompound();((TileEntityIEBase)primary).writeCustomNBT(after,false);
+            boolean stillEmpty=primary instanceof TileEntityTeslaCoil?((TileEntityTeslaCoil)primary).isEmptyForRemoval()
+                    :((TileEntityGunTurretPrototype)primary).isEmptyForRemoval();
+            return expected.equals(after) && stillEmpty && actorState();
         }
         boolean assignOwner()
         {
@@ -215,6 +219,12 @@ final class TwoBlockPlayerPlacement
                 if(Protection.cantBreak(player,part.x,part.y,part.z) || !ownedState(primary,ownedData))return false;
                 if(Protection.cantInteract(player,stack,part.x,part.y,part.z,side) || !ownedState(primary,ownedData))return false;
             }
+            // World writes used client-update-only flags; notify adjacent redstone and
+            // automation after the pair and owner are stable, then check again.
+            world.notifyBlocksOfNeighborChange(p.x,p.y,p.z,master);
+            if(!ownedState(primary,ownedData))return false;
+            TwoBlockMachineLayout.Position q=layout.dummy();
+            world.notifyBlocksOfNeighborChange(q.x,q.y,q.z,dummy);
             return ownedState(primary,ownedData);
         }
         public boolean rollback(int part)

@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 import java.util.List;
 import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
 import blusunrize.immersiveengineering.common.Config;
+import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.entities.EntityFluorescentTube;
 import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyHandler;
@@ -72,7 +73,23 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		try { if(!canManage(player)) return false; hostileMode=!hostileMode; markEnergyChanged(); return true; }
 		finally { charging=false; }
 	}
-	private boolean isPowered() { return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord) != redstoneInverted; }
+    /** Legacy coils use the base only; linked coils accept either half and require a valid pair. */
+    private boolean isPowered()
+    {
+        if(worldObj==null)return false;
+        if(!hasTwoBlockMachineData())return worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord)!=redstoneInverted;
+        TwoBlockMachineLink link=getTwoBlockMachineLink();
+        if(link==null || IEContent.blockTeslaCoilPrototype==null || IEContent.blockTwoBlockMachineDummy==null)return false;
+        net.minecraft.tileentity.TileEntity part=TwoBlockMachineResolver.partner(worldObj,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this);
+        if(!(part instanceof TileEntityTwoBlockMachineDummy))return false;
+        boolean inverted=redstoneInverted;TwoBlockMachineLayout.Position p=link.partnerPosition();
+        boolean signal=worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord);
+        boolean auxiliary=worldObj.isBlockIndirectlyGettingPowered(p.x,p.y,p.z);
+        TwoBlockMachineLink current=getTwoBlockMachineLink();
+        if(inverted!=redstoneInverted || !link.samePart(current)
+                || TwoBlockMachineResolver.partner(worldObj,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this)!=part)return false;
+        return (signal || auxiliary)!=inverted;
+    }
 	/** Do not discard energy or remove the tile while a field callback is in progress. */
 	public boolean isEmptyForRemoval() { return !emitting && !charging && energyStorage.getEnergyStored()==0; }
 	private boolean managementStateValid(net.minecraft.world.World world,EntityPlayer player,int x,int y,int z,

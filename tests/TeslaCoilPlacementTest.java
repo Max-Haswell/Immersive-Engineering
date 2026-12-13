@@ -1,56 +1,61 @@
-import blusunrize.immersiveengineering.common.blocks.metal.BlockTeslaCoil;
-import blusunrize.immersiveengineering.common.blocks.metal.ItemBlockTeslaCoil;
-import blusunrize.immersiveengineering.common.blocks.metal.TileEntityTeslaCoil;
+package blusunrize.immersiveengineering.common.blocks.metal;
+
+import blusunrize.immersiveengineering.common.IEContent;
 import com.gamerforea.immersiveengineering.Protection;
-import net.minecraft.block.Block;
-import net.minecraft.entity.player.EntityPlayer;
-import net.minecraft.item.ItemStack;
-import net.minecraft.world.World;
-public class TeslaCoilPlacementTest {
- static void check(boolean b){if(!b)throw new AssertionError();}
- static class TestWorld extends World {
-  public boolean setBlock(int x,int y,int z,Block block,int meta,int flags){
-   if(!super.setBlock(x,y,z,block,meta,flags)) return false;
-   if(block instanceof BlockTeslaCoil) putTile(x,y,z,block,meta,new TileEntityTeslaCoil()); return true;
-  }
+import net.minecraft.init.Blocks;
+import net.minecraftforge.common.util.BlockSnapshot;
+import net.minecraftforge.event.ForgeEventFactory;
+
+/** ItemBlock and paired placement against a fake Forge world. */
+public final class TeslaCoilPlacementTest {
+ static void check(boolean value){if(!value)throw new AssertionError();}
+ static class Setup extends TwoBlockPlayerPlacementTest.Setup {
+  final ItemBlockTeslaCoil item;
+  Setup(int direction){super(false,direction);IEContent.blockTeslaCoilPrototype=base;IEContent.blockTwoBlockMachineDummy=dummy;
+   w.captureBlockSnapshots=true;s.stackSize=2;item=new ItemBlockTeslaCoil(base);}
+  boolean use(int dir){return item.onItemUse(s,p,w,15,70,0,dir,.5f,.5f,.5f);}
  }
  public static void main(String[] args){
-  BlockTeslaCoil block=new BlockTeslaCoil();ItemBlockTeslaCoil item=new ItemBlockTeslaCoil(block);ItemStack stack=new ItemStack(block,0);
-  TestWorld w=new TestWorld();EntityPlayer p=new EntityPlayer();p.worldObj=w;p.held=stack;
-  Protection.blockedX=10;Protection.blockedY=20;Protection.blockedZ=30;
-  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && w.setCalls==0);Protection.blockedX=Protection.blockedY=Protection.blockedZ=999;
-  p.isDead=true;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.isDead=false;
-  p.inventory.currentItem=9;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.inventory.currentItem=0;
-  Protection.hook=new Runnable(){public void run(){p.capabilities.isCreativeMode=true;}};
-  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;p.capabilities.isCreativeMode=false;
-  Protection.hook=new Runnable(){public void run(){p.isDead=true;}};
-  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;p.isDead=false;
-  p.distance=65;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.distance=0;
-  p.edit=false;check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.edit=true;
-  w.unloaded.add(World.key(10,20,30));check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));w.unloaded.clear();
-  p.worldObj=new World();check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));p.worldObj=w;
-  check(!item.placeBlockAt(stack,p,w,10,256,30,1,0,0,0,0));
-  Protection.hook=new Runnable(){public void run(){stack.stackSize=2;}};
-  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;stack.stackSize=1;
-  Protection.hook=new Runnable(){public void run(){p.distance=65;}};
-  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;p.distance=0;
-  Protection.hook=new Runnable(){public void run(){w.unloaded.add(World.key(10,20,30));}};
-  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0));Protection.hook=null;w.unloaded.clear();
-  final int[] visits={0};Protection.hook=new Runnable(){public void run(){visits[0]++;p.inventory.currentItem++;}};
-  check(!item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && visits[0]==1);Protection.hook=null;p.inventory.currentItem=0;
-  // A protection callback must not recursively place another machine for free.
-  final int[] nestedCalls={0};final boolean[] nestedAllowed={false};
-  Protection.hook=new Runnable(){public void run(){nestedCalls[0]++;nestedAllowed[0]|=item.placeBlockAt(stack,p,w,12,20,30,1,0,0,0,0);}};
-  int placementBefore=w.setCalls;
-  check(item.placeBlockAt(stack,p,w,11,20,30,1,0,0,0,0));
-  check(nestedCalls[0]>0 && !nestedAllowed[0] && w.setCalls==placementBefore+1 && w.getTileEntity(12,20,30)==null);
-  Protection.hook=null;final boolean[] writeReentry={false};
-  w.hookOnSet=w.setCalls+1;w.onSet=new Runnable(){public void run(){writeReentry[0]=item.placeBlockAt(stack,p,w,18,20,30,1,0,0,0,0);}};
-  check(item.placeBlockAt(stack,p,w,13,20,30,1,0,0,0,0) && !writeReentry[0] && w.getTileEntity(18,20,30)==null);
-  w.hookOnSet=-1;w.onSet=null;
-  Protection.hook=new Runnable(){public void run(){throw new IllegalStateException();}};
-  check(!item.placeBlockAt(stack,p,w,15,20,30,1,0,0,0,0));Protection.hook=null;
-  check(item.placeBlockAt(stack,p,w,10,20,30,1,0,0,0,0) && ((TileEntityTeslaCoil)w.getTileEntity(10,20,30)).owner);
-  w.isRemote=true;check(item.placeBlockAt(stack,p,w,14,20,30,1,0,0,0,0) && !((TileEntityTeslaCoil)w.getTileEntity(14,20,30)).owner);
+  for(int dir=0;dir<6;dir++){
+   Setup s=new Setup(dir);final boolean[] captureDuringEvent={true};
+   ForgeEventFactory.hook=new Runnable(){public void run(){captureDuringEvent[0]=s.w.captureBlockSnapshots;}};
+   check(s.use(dir));TwoBlockMachineLayout.Position d=s.layout.dummy();
+   check(s.w.getBlock(15,70,0)==s.base && s.w.getBlock(d.x,d.y,d.z)==s.dummy && s.s.stackSize==1);
+   check(((FakeMaster)s.w.getTileEntity(15,70,0)).hasOwner() && ForgeEventFactory.calls==1 && s.w.notifications==2);
+   check(!captureDuringEvent[0] && s.w.captureBlockSnapshots && s.w.capturedBlockSnapshots.isEmpty());
+   check(TwoBlockMachineResolver.partner(s.w,s.base,s.dummy,s.w.getTileEntity(15,70,0))==s.w.getTileEntity(d.x,d.y,d.z));
+  }
+  // Full fake-world lifecycle: player placement, owner, linked auxiliary and one drop.
+  Setup lifecycle=new Setup(5);check(lifecycle.use(5));net.minecraft.entity.player.EntityPlayerMP breaker=new net.minecraft.entity.player.EntityPlayerMP();
+  breaker.worldObj=lifecycle.w;breaker.held=lifecycle.s;TwoBlockMachineLayout.Position linked=lifecycle.layout.dummy();
+  net.minecraftforge.common.ForgeHooks.cancel=false;net.minecraftforge.common.ForgeHooks.hook=null;
+  check(lifecycle.dummy.removedByPlayer(lifecycle.w,breaker,linked.x,linked.y,linked.z,true));
+  check(lifecycle.air() && lifecycle.base.drops==1 && lifecycle.s.stackSize==1);
+  Setup recursion=new Setup(1);final boolean[] nested={true};
+  ForgeEventFactory.hook=new Runnable(){public void run(){nested[0]=TwoBlockTeslaItemPlacement.place(recursion.w,recursion.p,recursion.s,recursion.base,15,70,0,1);}};
+  check(recursion.use(1) && !nested[0] && recursion.s.stackSize==1 && !recursion.air());
+  Setup creative=new Setup(1);creative.p.capabilities.isCreativeMode=true;int before=creative.s.stackSize;
+  check(creative.use(1));creative.s.stackSize=before; // the vanilla creative interaction manager restores the count
+  check(creative.s.stackSize==2 && ((FakeMaster)creative.w.getTileEntity(15,70,0)).hasOwner());
+  Setup cancel=new Setup(1);ForgeEventFactory.cancel=true;check(cancel.use(1) && cancel.air() && cancel.s.stackSize==2 && cancel.w.captureBlockSnapshots);
+  Setup denied=new Setup(1);Protection.x=15;Protection.y=71;Protection.z=0;
+  check(denied.use(1) && denied.air() && denied.s.stackSize==2 && ForgeEventFactory.calls==0);
+  Setup fail=new Setup(5);fail.w.failDummy=true;
+  check(fail.use(5) && fail.s.stackSize==1 && !fail.air() && fail.w.captureBlockSnapshots);
+  Setup mutation=new Setup(5);ForgeEventFactory.hook=new Runnable(){public void run(){mutation.s.tag++;}};
+  check(mutation.use(5) && mutation.s.stackSize==1 && !mutation.air() && mutation.w.captureBlockSnapshots);
+  Setup nestedSnapshots=new Setup(1);nestedSnapshots.w.capturedBlockSnapshots.add(BlockSnapshot.getBlockSnapshot(nestedSnapshots.w,9,9,9));
+  check(nestedSnapshots.use(1) && nestedSnapshots.air() && nestedSnapshots.s.stackSize==2 && nestedSnapshots.w.capturedBlockSnapshots.size()==1);
+  Setup missingContext=new Setup(1);missingContext.w.captureBlockSnapshots=false;
+  check(missingContext.use(1) && missingContext.air() && missingContext.s.stackSize==2 && !missingContext.w.captureBlockSnapshots);
+  Setup noProfile=new Setup(1);noProfile.p.profile.id=null;check(noProfile.use(1) && noProfile.air() && noProfile.s.stackSize==2);
+  Setup noSpace=new Setup(1);noSpace.w.blocks.put(TwoBlockPlayerPlacementTest.PairWorld.key(15,71,0),new net.minecraft.block.Block());
+  check(noSpace.use(1) && noSpace.w.getBlock(15,70,0)==Blocks.air && noSpace.s.stackSize==2);
+  Setup entity=new Setup(1);entity.w.collision=false;check(entity.use(1) && entity.air() && entity.s.stackSize==2);
+  Setup notice=new Setup(1);notice.w.onNotify=new Runnable(){public void run(){notice.p.inventory.currentItem=1;}};
+  check(notice.use(1) && notice.s.stackSize==1 && !notice.air() && notice.w.captureBlockSnapshots);
+  Setup client=new Setup(1);client.w.isRemote=true;client.w.captureBlockSnapshots=false;
+  check(client.item.placeBlockAt(client.s,client.p,client.w,15,70,0,1,0,0,0,0) && client.air());
+  Setup height=new Setup(1);check(!height.item.placeBlockAt(height.s,height.p,height.w,0,255,0,1,0,0,0,0));
  }
 }

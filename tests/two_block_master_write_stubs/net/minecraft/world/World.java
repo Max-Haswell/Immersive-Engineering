@@ -2,7 +2,10 @@ package net.minecraft.world;
 import net.minecraft.block.Block;import net.minecraft.init.Blocks;import net.minecraft.tileentity.TileEntity;import net.minecraft.util.AxisAlignedBB;
 import blusunrize.immersiveengineering.common.blocks.metal.*;
 public class World {
- public boolean isRemote,loaded=true,collision=true,failSet,throwSet;public int height=256,setCalls,collisionCalls,updates;
+ public boolean isRemote,loaded=true,collision=true,failSet,throwSet,captureBlockSnapshots;
+ public final java.util.ArrayList<net.minecraftforge.common.util.BlockSnapshot> capturedBlockSnapshots=new java.util.ArrayList<net.minecraftforge.common.util.BlockSnapshot>();
+ public int notifications;public Runnable onNotify;
+ public void notifyBlocksOfNeighborChange(int x,int y,int z,Block block){notifications++;if(onNotify!=null)onNotify.run();}public int height=256,setCalls,collisionCalls,updates;
  public Runnable onSet,onCollision,onUpdate;public Block current=Blocks.air;public TileEntity tile;public int meta;
  public int getActualHeight(){return height;}public boolean blockExists(int x,int y,int z){return loaded;}
  public Block getBlock(int x,int y,int z){return current;}public int getBlockMetadata(int x,int y,int z){return meta;}
