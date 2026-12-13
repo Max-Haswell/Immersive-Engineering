@@ -12,6 +12,15 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_two_block_dummy_block(self):
+        stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_resolver_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))
+        sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachinePart.java',METAL/'TwoBlockMachineLinkStorage.java',METAL/'TwoBlockMachineResolver.java',METAL/'TileEntityTwoBlockMachineDummy.java',METAL/'BlockTwoBlockMachineDummy.java',METAL/'ItemBlockTwoBlockMachineDummy.java',ROOT/'tests/TwoBlockDummyBlockTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'TwoBlockDummyBlockTest'],check=True)
+        content=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text()
+        self.assertIn('ItemBlockTwoBlockMachineDummy.class, "twoBlockMachineDummy"',content)
+
     def test_two_block_dummy_tile(self):
         stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_resolver_stubs').rglob('*.java'))
         sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachinePart.java',METAL/'TwoBlockMachineLinkStorage.java',METAL/'TwoBlockMachineResolver.java',METAL/'TileEntityTwoBlockMachineDummy.java',ROOT/'tests/TwoBlockDummyTileTest.java']

@@ -198,6 +198,7 @@ public class IEContent
 	public static Block blockMixer;
 	public static Block blockAutoWorkbench;
 	public static Block blockTeslaCoilPrototype;
+	public static Block blockTwoBlockMachineDummy;
 	public static Block blockGunTurretPrototype;
 	public static Block blockFakeLight;
 	public static BlockIEBase blockClothDevice;
@@ -264,6 +265,8 @@ public class IEContent
 		GameRegistry.registerBlock(blockMixer, blusunrize.immersiveengineering.common.blocks.metal.ItemBlockMultiblockPart.class, "mixerPart");
 		blockAutoWorkbench = new blusunrize.immersiveengineering.common.blocks.metal.BlockAutoWorkbench();
 		GameRegistry.registerBlock(blockAutoWorkbench, blusunrize.immersiveengineering.common.blocks.metal.ItemBlockMultiblockPart.class, "autoWorkbenchPart");
+		blockTwoBlockMachineDummy = new blusunrize.immersiveengineering.common.blocks.metal.BlockTwoBlockMachineDummy();
+		GameRegistry.registerBlock(blockTwoBlockMachineDummy, blusunrize.immersiveengineering.common.blocks.metal.ItemBlockTwoBlockMachineDummy.class, "twoBlockMachineDummy");
 		blockTeslaCoilPrototype = new blusunrize.immersiveengineering.common.blocks.metal.BlockTeslaCoil().setCreativeTab(ImmersiveEngineering.creativeTab);
 		GameRegistry.registerBlock(blockTeslaCoilPrototype, blusunrize.immersiveengineering.common.blocks.metal.ItemBlockTeslaCoil.class, "teslaCoilPrototype");
 		blockGunTurretPrototype = new blusunrize.immersiveengineering.common.blocks.metal.BlockGunTurretPrototype().setCreativeTab(ImmersiveEngineering.creativeTab);
