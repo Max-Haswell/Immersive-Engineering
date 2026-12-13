@@ -98,6 +98,8 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
         if(!(part instanceof TileEntityTwoBlockMachineDummy))return false;
         boolean inverted=redstoneInverted;TwoBlockMachineLayout.Position p=link.partnerPosition();
         boolean signal=worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord);
+        if(inverted!=redstoneInverted || !link.samePart(getTwoBlockMachineLink())
+                || TwoBlockMachineResolver.partner(worldObj,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this)!=part)return false;
         boolean auxiliary=worldObj.isBlockIndirectlyGettingPowered(p.x,p.y,p.z);
         TwoBlockMachineLink current=getTwoBlockMachineLink();
         if(inverted!=redstoneInverted || !link.samePart(current)
@@ -106,28 +108,53 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
     }
 	/** Do not discard energy or remove the tile while a field callback is in progress. */
 	public boolean isEmptyForRemoval() { return !emitting && !charging && energyStorage.getEnergyStored()==0; }
-	private boolean managementStateValid(net.minecraft.world.World world,EntityPlayer player,int x,int y,int z,
-			net.minecraft.item.ItemStack held,net.minecraft.item.ItemStack snapshot,int slot)
-	{
-		return worldObj==world && !world.isRemote && player.worldObj==world && xCoord==x && yCoord==y && zCoord==z
-				&& world.blockExists(x,y,z) && world.getTileEntity(x,y,z)==this
-				&& player.getDistanceSq(x+.5,y+.5,z+.5)<=64 && player.inventory.currentItem==slot
-				&& player.getHeldItem()==held && net.minecraft.item.ItemStack.areItemStacksEqual(held,snapshot);
-	}
-	private boolean canManage(EntityPlayer player)
-	{
-		if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj) return false;
-		net.minecraft.world.World world=worldObj; int x=xCoord,y=yCoord,z=zCoord,slot=player.inventory.currentItem;
-		net.minecraft.item.ItemStack held=player.getHeldItem(), snapshot=held==null?null:held.copy();
-		try
-		{
-			if(!managementStateValid(world,player,x,y,z,held,snapshot,slot)) return false;
-			if(!player.canPlayerEdit(x,y,z,1,held) || !managementStateValid(world,player,x,y,z,held,snapshot,slot)) return false;
-			if(Protection.cantInteract(player,held,x,y,z,1) || !managementStateValid(world,player,x,y,z,held,snapshot,slot)) return false;
-			return player.canPlayerEdit(x,y,z,1,held) && managementStateValid(world,player,x,y,z,held,snapshot,slot);
-		}
-		catch(RuntimeException failure) { return false; }
-	}
+    private boolean managementStateValid(net.minecraft.world.World world,EntityPlayer player,int x,int y,int z,
+            net.minecraft.item.ItemStack held,net.minecraft.item.ItemStack snapshot,int slot,
+            TwoBlockMachineLink link,net.minecraft.tileentity.TileEntity partner,boolean creative)
+    {
+        if(worldObj!=world || world.isRemote || player.worldObj!=world || player.isDead || player.capabilities.isCreativeMode!=creative || xCoord!=x || yCoord!=y || zCoord!=z
+                || slot<0 || slot>=9 || player.inventory.currentItem!=slot || player.getHeldItem()!=held
+                || !net.minecraft.item.ItemStack.areItemStacksEqual(held,snapshot)
+                || (held!=null && held.stackSize<=0) || !(player.getDistanceSq(x+.5,y+.5,z+.5)<=64)
+                || !world.blockExists(x,y,z) || world.getTileEntity(x,y,z)!=this)return false;
+        if(link==null)return !hasTwoBlockMachineData();
+        TwoBlockMachineLink current=getTwoBlockMachineLink();
+        TwoBlockMachineLayout.Position p=link.partnerPosition();
+        return link.samePart(current) && player.getDistanceSq(p.x+.5,p.y+.5,p.z+.5)<=64
+                && IEContent.blockTeslaCoilPrototype!=null && IEContent.blockTwoBlockMachineDummy!=null
+                && TwoBlockMachineResolver.partner(world,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this)==partner;
+    }
+    private boolean canManage(EntityPlayer player)
+    {
+        if(worldObj==null || worldObj.isRemote || player==null || player.worldObj!=worldObj || player.isDead)return false;
+        net.minecraft.world.World world=worldObj;int x=xCoord,y=yCoord,z=zCoord,slot=player.inventory.currentItem;
+        net.minecraft.item.ItemStack held=player.getHeldItem(),snapshot=held==null?null:held.copy();
+        boolean creative=player.capabilities.isCreativeMode;
+        try
+        {
+            TwoBlockMachineLink link=null;net.minecraft.tileentity.TileEntity partner=null;
+            if(hasTwoBlockMachineData())
+            {
+                link=getTwoBlockMachineLink();
+                if(link==null || IEContent.blockTeslaCoilPrototype==null || IEContent.blockTwoBlockMachineDummy==null)return false;
+                partner=TwoBlockMachineResolver.partner(world,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this);
+                if(!(partner instanceof TileEntityTwoBlockMachineDummy))return false;
+            }
+            if(!managementStateValid(world,player,x,y,z,held,snapshot,slot,link,partner,creative))return false;
+            TwoBlockMachineLayout.Position p=link==null?null:link.partnerPosition();
+            int count=link==null?1:2;
+            for(int i=0;i<count;i++)
+            {
+                int px=i==0?x:p.x,py=i==0?y:p.y,pz=i==0?z:p.z;
+                if(!player.canPlayerEdit(px,py,pz,1,held) || !managementStateValid(world,player,x,y,z,held,snapshot,slot,link,partner,creative))return false;
+                if(Protection.cantInteract(player,held,px,py,pz,1) || !managementStateValid(world,player,x,y,z,held,snapshot,slot,link,partner,creative))return false;
+                if(!player.canPlayerEdit(px,py,pz,1,held) || !managementStateValid(world,player,x,y,z,held,snapshot,slot,link,partner,creative))return false;
+            }
+            return true;
+        }
+        catch(RuntimeException failure){return false;}
+    }
+
 	public boolean toggleEnergyExport(EntityPlayer player)
 	{
 		if(emitting || charging) return false;

@@ -11,7 +11,7 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 
-/** Creative-only, single-block prototype. The upstream two-block model is not yet implemented. */
+/** Tesla prototype: new placements use a linked pair; legacy single-block saves remain supported. */
 public final class BlockTeslaCoil extends BlockContainer
 {
 	public BlockTeslaCoil()

@@ -3,9 +3,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.nbt.NBTTagCompound;
 public class Protection {
- public static int ownerAssignments;
+ public static int ownerAssignments,denyX=Integer.MAX_VALUE,denyY,denyZ;
  public static boolean deny,denyDamage; public static Runnable hook,interactHook;
- public static boolean cantInteract(EntityPlayer p,Object stack,int x,int y,int z,int side){if(interactHook!=null)interactHook.run();return deny;}
+ public static boolean cantInteract(EntityPlayer p,Object stack,int x,int y,int z,int side){if(interactHook!=null)interactHook.run();return deny || (x==denyX && y==denyY && z==denyZ);}
  public static final class TileOwner {
   boolean owned; public TileOwner(net.minecraft.tileentity.TileEntity tile){}
   public void setRealPlayer(EntityPlayer p){if(p!=null){owned=true;ownerAssignments++;}} public boolean hasOwner(){return owned;}
