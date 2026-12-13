@@ -18,6 +18,9 @@ public final class TwoBlockMachineLayoutTest {
             check(t!=null && t.facing()==facing);pos(t.base(),7,50,-9);pos(t.dummy(),7+d[0],50+d[1],-9+d[2]);
             pos(TwoBlockMachineLayout.baseFromDummy(t.dummy().x,t.dummy().y,t.dummy().z,facing,false,256),7,50,-9);
             eq(t.dummyBounds(),tesla[facing]);float[] altered=t.dummyBounds();altered[0]=8;eq(t.dummyBounds(),tesla[facing]);
+            double[] centre=t.teslaPointFromUpright(.5,.5,.5);for(int axis=0;axis<3;axis++)check(centre[axis]==.5);
+            double[] tip=t.teslaPointFromUpright(.5,1.875,.5);for(int axis=0;axis<3;axis++)check(Math.abs(tip[axis]-(.5+1.375*d[axis]))<1e-12);
+            check(t.teslaPointFromUpright(Double.NaN,0,0)==null && t.teslaPointFromUpright(0,Double.POSITIVE_INFINITY,0)==null);
             double[] origin=t.teslaArcOrigin();for(int axis=0;axis<3;axis++)check(Math.abs(origin[axis]-(.5+1.125*d[axis]))<1e-12);
             if(facing<2)check(TwoBlockMachineLayout.turret(7,50,-9,facing,256)==null);
             else {
@@ -25,6 +28,7 @@ public final class TwoBlockMachineLayoutTest {
                 pos(g.dummy(),7,51,-9);pos(TwoBlockMachineLayout.baseFromDummy(7,51,-9,facing,true,256),7,50,-9);
                 eq(g.dummyBounds(),turret[facing-2]);
                 try{g.teslaArcOrigin();throw new AssertionError();}catch(IllegalStateException expected){}
+                try{g.teslaPointFromUpright(0,0,0);throw new AssertionError();}catch(IllegalStateException expected){}
             }
         }
         check(TwoBlockMachineLayout.tesla(0,0,0,0,256)==null);

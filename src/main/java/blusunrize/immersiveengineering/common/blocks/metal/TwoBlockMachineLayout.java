@@ -74,10 +74,30 @@ public final class TwoBlockMachineLayout
             default:throw new IllegalStateException("Invalid Tesla direction");
         }
     }
+    /**
+     * Rotate an upright full-size Tesla model point about the base block centre.
+     * This is geometry only, not a rendering transform or a collision check.
+     */
+    public double[] teslaPointFromUpright(double x,double y,double z)
+    {
+        if(turret)throw new IllegalStateException("A turret is not a Tesla coil");
+        if(Double.isNaN(x) || Double.isNaN(y) || Double.isNaN(z)
+                || Double.isInfinite(x) || Double.isInfinite(y) || Double.isInfinite(z))return null;
+        switch(facing)
+        {
+            case DOWN:return new double[]{x,1-y,1-z};
+            case UP:return new double[]{x,y,z};
+            case NORTH:return new double[]{x,z,1-y};
+            case SOUTH:return new double[]{x,1-z,y};
+            case WEST:return new double[]{1-y,x,z};
+            case EAST:return new double[]{y,1-x,z};
+            default:throw new IllegalStateException("Invalid Tesla direction");
+        }
+    }
     /** Approximate center of the Tesla discharge ring, relative to the base block. */
     public double[] teslaArcOrigin()
     {
         if(turret)throw new IllegalStateException("A turret is not a Tesla coil");
-        return new double[]{.5+DX[facing]*1.125,.5+DY[facing]*1.125,.5+DZ[facing]*1.125};
+        return teslaPointFromUpright(.5,1.625,.5);
     }
 }

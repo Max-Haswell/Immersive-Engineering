@@ -12,6 +12,14 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_two_block_visual_geometry(self):
+        arc=ROOT/'src/main/java/blusunrize/immersiveengineering/client/render/TeslaArcGeometry.java'
+        sources=[METAL/'TwoBlockMachineLayout.java',arc,ROOT/'tests/TwoBlockVisualGeometryTest.java']
+        model=ROOT/'src/main/resources/assets/immersiveengineering/models/tesla_coil/teslacoil_fullsize.obj'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,sources)),check=True)
+            subprocess.run(['java','-cp',output,'TwoBlockVisualGeometryTest',str(model)],check=True)
+
     def test_two_block_removal_transaction(self):
         sources=[METAL/'TwoBlockTransactionGuard.java',METAL/'TwoBlockPlacementTransaction.java',METAL/'TwoBlockRemovalTransaction.java',ROOT/'tests/TwoBlockRemovalTransactionTest.java']
         with tempfile.TemporaryDirectory() as output:
@@ -1394,6 +1402,10 @@ class RegressionChecks(unittest.TestCase):
         self.assertEqual(records(original,'vt'),records(full,'vt'))
         self.assertEqual(sorted(records(original,'f')),sorted(records(full,'f')))
         self.assertAlmostEqual(max(v[1] for v in full_vertices),1.9375)
+        # The original moving gun extends beyond the two vertical cells even at rest.
+        # Do not assume full-size rendering is collision-safe merely because it is two blocks tall.
+        self.assertLess(min(v[2] for v in full_vertices),-.74)
+        self.assertLess(min(v[0] for v in full_vertices),-.08)
         vertices = [list(map(float, line.split()[1:])) for line in result.splitlines() if line.startswith('v ')]
         self.assertEqual(len(vertices), 256)
         self.assertTrue(all(0 <= axis <= 1 for vertex in vertices for axis in vertex))
