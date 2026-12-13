@@ -7,6 +7,9 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import blusunrize.immersiveengineering.common.blocks.TileEntityIEBase;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.world.World;
 
@@ -20,10 +23,27 @@ final class TwoBlockPlayerPlacement
 {
     enum Result { REJECTED, READY, UNCERTAIN }
     enum AbortResult { ABORTED, UNCERTAIN }
+    enum CommitResult { OWNED, ABORTED, UNCERTAIN }
+    /** A single guarded foreign callback, for example a Forge multi-place event. */
+    interface PlacementEvent { boolean allowed(); }
     static final class Attempt
     {
         final Result result;private final Operations operations;private boolean closed;
         private Attempt(Result result,Operations operations){this.result=result;this.operations=operations;}
+        /** One-shot ownership transition; this does not consume the item. */
+        CommitResult commitOwner()
+        {
+            if(result!=Result.READY || closed || !TwoBlockTransactionGuard.enter())return CommitResult.UNCERTAIN;
+            closed=true;
+            try
+            {
+                if(!operations.authorized(3) || !operations.pairCurrent())
+                    return operations.cleanUnowned()?CommitResult.ABORTED:CommitResult.UNCERTAIN;
+                return operations.assignOwner()?CommitResult.OWNED:CommitResult.UNCERTAIN;
+            }
+            catch(RuntimeException failure){return CommitResult.UNCERTAIN;}
+            finally {TwoBlockTransactionGuard.exit();}
+        }
         /** Explicit one-shot, re-authorized cleanup of an unchanged unowned pair. */
         AbortResult abort()
         {
@@ -43,8 +63,12 @@ final class TwoBlockPlayerPlacement
     private static Attempt rejected(){return new Attempt(Result.REJECTED,null);}
     static Attempt begin(World world,EntityPlayer player,ItemStack stack,TwoBlockMachineLayout requested,
                          Block master,BlockTwoBlockMachineDummy dummy,int side)
+    {return begin(world,player,stack,requested,master,dummy,side,null);}
+    static Attempt begin(World world,EntityPlayer player,ItemStack stack,TwoBlockMachineLayout requested,
+                         Block master,BlockTwoBlockMachineDummy dummy,int side,PlacementEvent event)
     {
         if(world==null || player==null || stack==null || requested==null || master==null || dummy==null || side<0 || side>=6)return rejected();
+        boolean transactionStarted=false;
         try
         {
             boolean turret=master instanceof BlockGunTurretPrototype;
@@ -65,25 +89,26 @@ final class TwoBlockPlayerPlacement
             TwoBlockMachineLink a=TwoBlockMachineLink.create(id,turret,false,normalized.facing(),base.x,base.y,base.z,world.getActualHeight());
             TwoBlockMachineLink b=TwoBlockMachineLink.create(id,turret,true,normalized.facing(),base.x,base.y,base.z,world.getActualHeight());
             if(a==null || b==null)return rejected();
-            Operations ops=new Operations(world,player,stack,originalStack,normalized,master,dummy,a,b,side,originalSlot,originalCreative);
+            Operations ops=new Operations(world,player,stack,originalStack,normalized,master,dummy,a,b,side,originalSlot,originalCreative,event);
+            transactionStarted=true;
             TwoBlockPlacementTransaction.Result result=new TwoBlockPlacementTransaction().place(ops);
             if(result==TwoBlockPlacementTransaction.Result.PLACED)return new Attempt(Result.READY,ops);
             return new Attempt(result==TwoBlockPlacementTransaction.Result.REJECTED?Result.REJECTED:Result.UNCERTAIN,null);
         }
-        catch(RuntimeException failure){return rejected();}
+        catch(RuntimeException failure){return transactionStarted?new Attempt(Result.UNCERTAIN,null):rejected();}
     }
     private static final class Operations implements TwoBlockPlacementTransaction.Operations
     {
         final World world;final EntityPlayer player;final ItemStack stack,snapshot;final int slot,side;final boolean creative;
         final TwoBlockMachineLayout layout;final Block master;final BlockTwoBlockMachineDummy dummy;final TwoBlockMachineLink a,b;
         TwoBlockMasterWorldWrite.Receipt masterReceipt;TwoBlockDummyWorldWrite.Receipt dummyReceipt;
-        boolean uncertainMaster,uncertainDummy;int currentMask;
+        boolean uncertainMaster,uncertainDummy;int currentMask;final PlacementEvent event;
         Operations(World world,EntityPlayer player,ItemStack stack,ItemStack snapshot,TwoBlockMachineLayout layout,
-                   Block master,BlockTwoBlockMachineDummy dummy,TwoBlockMachineLink a,TwoBlockMachineLink b,int side,int slot,boolean creative)
+                   Block master,BlockTwoBlockMachineDummy dummy,TwoBlockMachineLink a,TwoBlockMachineLink b,int side,int slot,boolean creative,PlacementEvent event)
         {
             this.world=world;this.player=player;this.stack=stack;this.snapshot=snapshot;this.layout=layout;
             this.master=master;this.dummy=dummy;this.a=a;this.b=b;this.side=side;
-            this.slot=slot;this.creative=creative;
+            this.slot=slot;this.creative=creative;this.event=event;
         }
         private boolean air(TwoBlockMachineLayout.Position p)
         {return world.blockExists(p.x,p.y,p.z) && world.getBlock(p.x,p.y,p.z)==Blocks.air && world.getBlockMetadata(p.x,p.y,p.z)==0 && world.getTileEntity(p.x,p.y,p.z)==null;}
@@ -142,10 +167,55 @@ final class TwoBlockPlayerPlacement
             if(part==1){TwoBlockDummyWorldWrite.Outcome o=TwoBlockDummyWorldWrite.installWithReceipt(world,dummy,b);dummyReceipt=o.receipt;uncertainDummy=o.result==TwoBlockDummyWorldWrite.Result.UNCERTAIN;return o.result==TwoBlockDummyWorldWrite.Result.INSTALLED;}
             return false;
         }
-        public boolean finish()
+        boolean pairCurrent()
         {
             if(!valid(3))return false;TwoBlockMachineLayout.Position p=layout.base(),q=layout.dummy();
             return TwoBlockMachineResolver.partner(world,master,dummy,world.getTileEntity(p.x,p.y,p.z))==world.getTileEntity(q.x,q.y,q.z) && valid(3);
+        }
+        public boolean finish()
+        {return pairCurrent() && (event==null || event.allowed()) && pairCurrent();}
+        /** Never remove a foreign or modified write when an authorization was revoked. */
+        boolean cleanUnowned()
+        {
+            boolean second=rollback(1),first=rollback(0);
+            return second && first && valid(0);
+        }
+        private boolean ownedState(TileEntity primary,NBTTagCompound expected)
+        {
+            if(!actorState() || dummyReceipt==null || !dummyReceipt.isCurrent())return false;
+            TwoBlockMachineLayout.Position p=layout.base(),q=layout.dummy();
+            if(!world.blockExists(p.x,p.y,p.z) || world.getBlock(p.x,p.y,p.z)!=master
+                    || world.getBlockMetadata(p.x,p.y,p.z)!=0 || world.getTileEntity(p.x,p.y,p.z)!=primary
+                    || primary.getWorldObj()!=world || primary.isInvalid())return false;
+            if(primary instanceof TileEntityTeslaCoil)
+            {TileEntityTeslaCoil t=(TileEntityTeslaCoil)primary;if(!t.hasOwner() || !t.isEmptyForRemoval())return false;}
+            else if(primary instanceof TileEntityGunTurretPrototype)
+            {TileEntityGunTurretPrototype t=(TileEntityGunTurretPrototype)primary;if(!t.hasOwner() || !t.isEmptyForRemoval())return false;}
+            else return false;
+            if(!(primary instanceof TileEntityIEBase))return false;
+            NBTTagCompound actual=new NBTTagCompound();((TileEntityIEBase)primary).writeCustomNBT(actual,false);
+            AxisAlignedBB bounds=AxisAlignedBB.getBoundingBox(Math.min(p.x,q.x),Math.min(p.y,q.y),Math.min(p.z,q.z),
+                    (double)Math.max(p.x,q.x)+1,(double)Math.max(p.y,q.y)+1,(double)Math.max(p.z,q.z)+1);
+            return expected.equals(actual) && world.checkNoEntityCollision(bounds)
+                    && TwoBlockMachineResolver.partner(world,master,dummy,primary)==world.getTileEntity(q.x,q.y,q.z)
+                    && dummyReceipt.isCurrent() && actorState();
+        }
+        boolean assignOwner()
+        {
+            TwoBlockMachineLayout.Position p=layout.base();TileEntity primary=world.getTileEntity(p.x,p.y,p.z);
+            if(primary instanceof TileEntityTeslaCoil)((TileEntityTeslaCoil)primary).setOwner(player);
+            else if(primary instanceof TileEntityGunTurretPrototype)((TileEntityGunTurretPrototype)primary).setOwner(player);
+            else return false;
+            NBTTagCompound ownedData=new NBTTagCompound();((TileEntityIEBase)primary).writeCustomNBT(ownedData,false);
+            if(!ownedState(primary,ownedData))return false;
+            // Access callbacks can mutate the pair; revalidate after each call.
+            for(TwoBlockMachineLayout.Position part:new TwoBlockMachineLayout.Position[]{layout.base(),layout.dummy()})
+            {
+                if(!player.canPlayerEdit(part.x,part.y,part.z,side,stack) || !ownedState(primary,ownedData))return false;
+                if(Protection.cantBreak(player,part.x,part.y,part.z) || !ownedState(primary,ownedData))return false;
+                if(Protection.cantInteract(player,stack,part.x,part.y,part.z,side) || !ownedState(primary,ownedData))return false;
+            }
+            return ownedState(primary,ownedData);
         }
         public boolean rollback(int part)
         {

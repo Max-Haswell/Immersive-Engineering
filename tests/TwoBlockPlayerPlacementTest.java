@@ -9,6 +9,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
+import net.minecraftforge.event.ForgeEventFactory;
 
 public final class TwoBlockPlayerPlacementTest {
  static void check(boolean b){if(!b)throw new AssertionError();}
@@ -31,6 +32,7 @@ public final class TwoBlockPlayerPlacementTest {
   final PairWorld w=new PairWorld();final EntityPlayer p=new EntityPlayer();final ItemStack s=new ItemStack();
   final Block base;final BlockTwoBlockMachineDummy dummy=new BlockTwoBlockMachineDummy();final TwoBlockMachineLayout layout;
   Setup(boolean turret,int direction){Protection.x=Protection.y=Protection.z=999;Protection.calls=0;Protection.hook=null;Protection.fail=false;
+   FakeMaster.ownerHook=null;ForgeEventFactory.cancel=ForgeEventFactory.fail=false;ForgeEventFactory.calls=0;ForgeEventFactory.hook=null;
    base=turret?new BlockGunTurretPrototype():new BlockTeslaCoil();layout=turret?TwoBlockMachineLayout.turret(15,70,0,direction,256):TwoBlockMachineLayout.tesla(15,70,0,direction,256);
    p.worldObj=w;p.held=s;s.item=Item.getItemFromBlock(base);
   }
@@ -44,6 +46,34 @@ public final class TwoBlockPlayerPlacementTest {
    check(a.abort()==TwoBlockPlayerPlacement.AbortResult.ABORTED && v.air() && v.s.stackSize==1);
    check(a.abort()==TwoBlockPlayerPlacement.AbortResult.UNCERTAIN);
   }
+  // Explicit Forge multi-place event and one-shot ownership transition for both machine kinds.
+  for(int kind=0;kind<2;kind++)for(int dir=kind==1?2:0;dir<6;dir++){
+   Setup v=new Setup(kind==1,dir);
+   TwoBlockForgePlacementEvent event=TwoBlockForgePlacementEvent.capture(v.w,v.p,v.layout,1);check(event!=null);
+   TwoBlockPlayerPlacement.Attempt a=TwoBlockPlayerPlacement.begin(v.w,v.p,v.s,v.layout,v.base,v.dummy,1,event);
+   check(a.result==TwoBlockPlayerPlacement.Result.READY && ForgeEventFactory.calls==1 && ForgeEventFactory.last.size()==2);
+   check(ForgeEventFactory.last.get(0).replacedBlock==Blocks.air && ForgeEventFactory.last.get(1).replacedBlock==Blocks.air);
+   check(ForgeEventFactory.last.get(0).x==15 && ForgeEventFactory.last.get(0).y==70 && ForgeEventFactory.last.get(0).z==0);
+   check(ForgeEventFactory.last.get(1).x==v.layout.dummy().x && ForgeEventFactory.last.get(1).y==v.layout.dummy().y && ForgeEventFactory.last.get(1).z==v.layout.dummy().z);
+   check(!event.allowed() && a.commitOwner()==TwoBlockPlayerPlacement.CommitResult.OWNED);
+   check(((FakeMaster)v.w.getTileEntity(15,70,0)).hasOwner() && v.s.stackSize==1);
+   check(a.commitOwner()==TwoBlockPlayerPlacement.CommitResult.UNCERTAIN && a.abort()==TwoBlockPlayerPlacement.AbortResult.UNCERTAIN);
+  }
+  Setup cancelEvent=new Setup(false,5);TwoBlockForgePlacementEvent cancelHook=TwoBlockForgePlacementEvent.capture(cancelEvent.w,cancelEvent.p,cancelEvent.layout,1);
+  ForgeEventFactory.cancel=true;check(TwoBlockPlayerPlacement.begin(cancelEvent.w,cancelEvent.p,cancelEvent.s,cancelEvent.layout,cancelEvent.base,cancelEvent.dummy,1,cancelHook).result==TwoBlockPlayerPlacement.Result.REJECTED && cancelEvent.air());
+  Setup exceptionEvent=new Setup(false,5);TwoBlockForgePlacementEvent failingHook=TwoBlockForgePlacementEvent.capture(exceptionEvent.w,exceptionEvent.p,exceptionEvent.layout,1);
+  ForgeEventFactory.fail=true;check(TwoBlockPlayerPlacement.begin(exceptionEvent.w,exceptionEvent.p,exceptionEvent.s,exceptionEvent.layout,exceptionEvent.base,exceptionEvent.dummy,1,failingHook).result==TwoBlockPlayerPlacement.Result.REJECTED && exceptionEvent.air());
+  Setup eventMutation=new Setup(false,5);TwoBlockForgePlacementEvent changedHook=TwoBlockForgePlacementEvent.capture(eventMutation.w,eventMutation.p,eventMutation.layout,1);
+  ForgeEventFactory.hook=new Runnable(){public void run(){eventMutation.s.tag++;}};
+  check(TwoBlockPlayerPlacement.begin(eventMutation.w,eventMutation.p,eventMutation.s,eventMutation.layout,eventMutation.base,eventMutation.dummy,1,changedHook).result==TwoBlockPlayerPlacement.Result.UNCERTAIN && !eventMutation.air());
+  Setup noOwner=new Setup(false,5);TwoBlockPlayerPlacement.Attempt open=noOwner.run();check(open.result==TwoBlockPlayerPlacement.Result.READY);
+  Protection.x=15;Protection.y=70;Protection.z=0;check(open.commitOwner()==TwoBlockPlayerPlacement.CommitResult.UNCERTAIN && !noOwner.air());
+  Setup ownerSideEffect=new Setup(false,5);TwoBlockPlayerPlacement.Attempt ownedAttempt=ownerSideEffect.run();
+  FakeMaster.ownerHook=new Runnable(){public void run(){Protection.x=15;Protection.y=70;Protection.z=0;}};
+  check(ownedAttempt.commitOwner()==TwoBlockPlayerPlacement.CommitResult.UNCERTAIN && ((FakeMaster)ownerSideEffect.w.getTileEntity(15,70,0)).hasOwner());
+  Setup ownerThrow=new Setup(false,5);TwoBlockPlayerPlacement.Attempt thrown=ownerThrow.run();
+  FakeMaster.ownerHook=new Runnable(){public void run(){throw new IllegalStateException();}};
+  check(thrown.commitOwner()==TwoBlockPlayerPlacement.CommitResult.UNCERTAIN && ((FakeMaster)ownerThrow.w.getTileEntity(15,70,0)).hasOwner());FakeMaster.ownerHook=null;
   Setup wrongItem=new Setup(false,5);wrongItem.s.item=new Item();check(wrongItem.run().result==TwoBlockPlayerPlacement.Result.REJECTED && wrongItem.w.setCalls==0);
   Setup wrongLayout=new Setup(true,2);TwoBlockMachineLayout sideways=TwoBlockMachineLayout.tesla(15,70,0,2,256);
   check(TwoBlockPlayerPlacement.begin(wrongLayout.w,wrongLayout.p,wrongLayout.s,sideways,wrongLayout.base,wrongLayout.dummy,1).result==TwoBlockPlayerPlacement.Result.REJECTED && wrongLayout.w.setCalls==0);
