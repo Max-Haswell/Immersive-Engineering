@@ -1617,7 +1617,7 @@ class RegressionChecks(unittest.TestCase):
         mc=ROOT / 'tests/mixer_stubs'
         stubs=list((ROOT / 'tests/blueprint_mt_stubs').rglob('*.java'))
         stubs += [mc / ('net/minecraft/item/'+name+'.java') for name in ('Item','ItemStack')]
-        stubs += [mc / ('net/minecraft/nbt/'+name+'.java') for name in ('NBTTagCompound','NBTTagList')]
+        stubs += [mc / ('net/minecraft/nbt/'+name+'.java') for name in ('NBTBase','NBTTagCompound','NBTTagList')]
         stubs += [mc/'net/minecraft/block/Block.java',mc/'net/minecraftforge/oredict/OreDictionary.java']
         stubs += list(mt.rglob('*.java')) + list((mc/'net/minecraftforge/fluids').rglob('*.java'))
         sources=[root/'blusunrize/immersiveengineering/api/crafting/BlueprintCraftingRecipe.java',root/'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java',METAL/'AutoWorkbenchIngredientPlan.java',root/'blusunrize/immersiveengineering/common/util/compat/minetweaker/Blueprint.java',ROOT/'tests/BlueprintMineTweakerTest.java']
