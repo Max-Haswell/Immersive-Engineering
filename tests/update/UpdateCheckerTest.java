@@ -60,11 +60,19 @@ public final class UpdateCheckerTest {
 
 
   IELogger.level=null; IELogger.message=null;
-  UpdateChecker.report("0.8.173","0.8.173",russian);check(IELogger.level==null && IELogger.message==null && UpdateChecker.availableVersion()==null);
-  UpdateChecker.report("0.8.173","0.8.172",english);check(IELogger.level==null && IELogger.message==null);
-  UpdateChecker.report("0.8.173",null,russian);check(IELogger.level==null && IELogger.message==null);
-  UpdateChecker.report("0.8.173","0.12.999",russian);check(IELogger.level==null && IELogger.message==null);
-  UpdateChecker.report("0.8.173","0.8.174",russian);check("WARN".equals(IELogger.level) && "0.8.174".equals(UpdateChecker.availableVersion()));
+  UpdateChecker.report("0.8.173","0.8.173",russian,true);check(IELogger.level==null && IELogger.message==null && UpdateChecker.availableVersion()==null);
+  UpdateChecker.report("0.8.173","0.8.172",english,true);check(IELogger.level==null && IELogger.message==null);
+  UpdateChecker.report("0.8.173",null,russian,true);check(IELogger.level==null && IELogger.message==null);
+  UpdateChecker.report("0.8.173","0.12.999",russian,true);check(IELogger.level==null && IELogger.message==null);
+  // Physical client: update remains available to chat, with no separate warning.
+  UpdateChecker.report("0.8.173","0.8.174",english,false);
+  check(IELogger.level==null && IELogger.message==null && "0.8.174".equals(UpdateChecker.availableVersion()));
+  // A dedicated server has no client chat, so its localized warning remains.
+  UpdateChecker.report("0.8.173","0.8.174",russian,true);
+  check("WARN".equals(IELogger.level) && UpdateChecker.updateMessage("0.8.174","0.8.173",russian).equals(IELogger.message));
+  IELogger.level=null;IELogger.message=null;
+  UpdateChecker.report("0.8.173","0.8.174",english,true);
+  check("WARN".equals(IELogger.level) && UpdateChecker.updateMessage("0.8.174","0.8.173",english).equals(IELogger.message));
 
   check(ReleaseVersion.parse("v0.8.143").compareTo(ReleaseVersion.parse("0.8.99"))>0);
   check(ReleaseVersion.parse("0.8.0009").compareTo(ReleaseVersion.parse("0.8.9"))==0);
@@ -95,6 +103,6 @@ public final class UpdateCheckerTest {
   InputStream limited=new UpdateChecker.LimitedInputStream(new ByteArrayInputStream(new byte[]{1,2,3}),2);
   check(limited.read()==1 && limited.read()==2);try{limited.read();throw new AssertionError();}catch(IOException expected){}
   InputStream exact=new UpdateChecker.LimitedInputStream(new ByteArrayInputStream(new byte[]{1,2}),2);byte[] buf=new byte[4];check(exact.read(buf)==2 && exact.read(buf)==-1);
-  UpdateChecker.start(false,"0.8.142");check("0.8.174".equals(UpdateChecker.availableVersion()));
+  UpdateChecker.start(false,"0.8.142",false);check("0.8.174".equals(UpdateChecker.availableVersion()));
  }
 }

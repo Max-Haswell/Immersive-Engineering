@@ -176,7 +176,7 @@ public class ImmersiveEngineering
 			ArcRecyclingThreadHandler.doRecipeProfiling();
 		// Physical side is important: an integrated server shares the client's checker.
 		if(FMLCommonHandler.instance().getSide()==Side.SERVER)
-			UpdateChecker.start(Config.getBoolean("checkForUpdates"), VERSION);
+			UpdateChecker.start(Config.getBoolean("checkForUpdates"), VERSION, true);
 	}
 
 	public static CreativeTabs creativeTab = new CreativeTabs(MODID)

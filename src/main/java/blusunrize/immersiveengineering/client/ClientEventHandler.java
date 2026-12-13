@@ -217,7 +217,7 @@ public class ClientEventHandler
 				&& event.player==ClientUtils.mc().thePlayer && ClientUtils.mc().theWorld!=null
 				&& event.player.worldObj==ClientUtils.mc().theWorld)
 		{
-			blusunrize.immersiveengineering.common.util.update.UpdateChecker.start(Config.getBoolean("checkForUpdates"), ImmersiveEngineering.VERSION);
+			blusunrize.immersiveengineering.common.util.update.UpdateChecker.start(Config.getBoolean("checkForUpdates"), ImmersiveEngineering.VERSION, false);
 			String update = blusunrize.immersiveengineering.common.util.update.UpdateChecker.availableVersion();
 			if(!updateNotified && event.player!=null && update!=null)
 			{

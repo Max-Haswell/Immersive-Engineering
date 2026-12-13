@@ -73,29 +73,34 @@ public final class UpdateChecker
         return isRussian(locale) ? "[Immersive Engineering] Проверка обновлений недоступна; повторная попытка при следующем запуске."
                 : "[Immersive Engineering] Update check unavailable; will retry at next start.";
     }
-    static void report(String current,String latest,Locale locale)
+    static void report(String current,String latest,Locale locale,boolean logUpdate)
     {
         ReleaseVersion installed=ReleaseVersion.parse(current), published=ReleaseVersion.parse(latest);
         if(installed!=null && published!=null && installed.sameLine(published) && published.compareTo(installed)>0)
-        { availableVersion=published.toString(); IELogger.warn(updateMessage(latest,current,locale)); }
+        {
+            availableVersion=published.toString();
+            // Dedicated servers have no local chat; the physical client displays
+            // the localized notification itself and must not log it twice.
+            if(logUpdate) IELogger.warn(updateMessage(latest,current,locale));
+        }
     }
-    public static synchronized void start(boolean enabled,final String current)
+    public static synchronized void start(boolean enabled,final String current,final boolean logUpdate)
     {
         // Unexpanded development builds and incompatible version schemes make no network request.
         if(!enabled || started || ReleaseVersion.parse(current)==null) return;
         started=true;
-        Thread thread=new Thread(new Runnable() { public void run() { check(current); } },"IE update checker");
+        Thread thread=new Thread(new Runnable() { public void run() { check(current,logUpdate); } },"IE update checker");
         thread.setDaemon(true);
         thread.start();
     }
-    private static void check(String current)
+    private static void check(String current,boolean logUpdate)
     {
         HttpURLConnection connection=null;
         try
         {
             connection=(HttpURLConnection)new URL(API).openConnection();
             String latest=fetch(connection,current);
-            report(current,latest,loggingLocale());
+            report(current,latest,logUpdate?loggingLocale():null,logUpdate);
         }
         catch(Exception ex) { /* A failed check is silent; retry at the next start. */ }
         finally { if(connection!=null) connection.disconnect(); }
