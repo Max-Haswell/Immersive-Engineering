@@ -56,8 +56,8 @@ public final class TwoBlockDummyBlockTest {
   Protection.hook=new Runnable(){public void run(){stack.tag++;}};
   check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));Protection.hook=null;stack.tag=0;
   Protection.hook=new Runnable(){public void run(){world.unloaded.add(World.key(15,70,0));}};
-  int reads=world.unloadedReads;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));
-  check(reads==world.unloadedReads);Protection.hook=null;world.unloaded.clear();
+  int unloadedBefore=world.unloadedReads;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));
+  check(unloadedBefore==world.unloadedReads);Protection.hook=null;world.unloaded.clear();
   Protection.fail=true;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));Protection.fail=false;
   final boolean[] nested={true};masterBlock.onActivate=new Runnable(){public void run(){nested[0]=block.onBlockActivated(world,16,70,0,player,4,0,0,0);}};
   check(block.onBlockActivated(world,16,70,0,player,4,0,0,0) && !nested[0] && masterBlock.activated==3);masterBlock.onActivate=null;
