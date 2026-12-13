@@ -12,9 +12,19 @@ METAL = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/meta
 
 
 class RegressionChecks(unittest.TestCase):
+    def test_two_block_dummy_world_write(self):
+        stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))
+        stubs += [p for p in (ROOT/'tests/two_block_resolver_stubs').rglob('*.java') if p.name!='World.java']
+        stubs += list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_world_write_stubs').rglob('*.java'))
+        names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockDummyFactoryCapture','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite')
+        sources=[METAL/(name+'.java') for name in names]+[ROOT/'tests/TwoBlockDummyWorldWriteTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'TwoBlockDummyWorldWriteTest'],check=True)
+
     def test_two_block_dummy_block(self):
         stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_resolver_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))
-        sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachinePart.java',METAL/'TwoBlockMachineLinkStorage.java',METAL/'TwoBlockMachineResolver.java',METAL/'TileEntityTwoBlockMachineDummy.java',METAL/'BlockTwoBlockMachineDummy.java',METAL/'ItemBlockTwoBlockMachineDummy.java',ROOT/'tests/TwoBlockDummyBlockTest.java']
+        sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachinePart.java',METAL/'TwoBlockMachineLinkStorage.java',METAL/'TwoBlockMachineResolver.java',METAL/'TileEntityTwoBlockMachineDummy.java',METAL/'TwoBlockDummyFactoryCapture.java',METAL/'BlockTwoBlockMachineDummy.java',METAL/'ItemBlockTwoBlockMachineDummy.java',ROOT/'tests/TwoBlockDummyBlockTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'TwoBlockDummyBlockTest'],check=True)

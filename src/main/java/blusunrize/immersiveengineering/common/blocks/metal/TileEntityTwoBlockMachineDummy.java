@@ -7,7 +7,7 @@ import net.minecraft.world.World;
 /**
  * Passive storage for the future auxiliary part. It has no inventory, energy,
  * targeting, automatic neighbour lookup, or removal/interaction behaviour.
- * No current block creates it. Unknown or malformed link data is preserved.
+ * Existing prototypes do not place its block. Unknown or malformed link data is preserved.
  */
 public final class TileEntityTwoBlockMachineDummy extends TileEntityIEBase implements TwoBlockMachineResolver.Part
 {

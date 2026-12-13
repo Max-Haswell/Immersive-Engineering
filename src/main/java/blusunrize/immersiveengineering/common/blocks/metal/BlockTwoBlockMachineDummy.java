@@ -27,7 +27,12 @@ public final class BlockTwoBlockMachineDummy extends BlockContainer
         setBlockTextureName("immersiveengineering:metal_multiblockTop");
         setHardness(-1f);setResistance(6000000f);
     }
-    @Override public TileEntity createNewTileEntity(World world,int meta){return new TileEntityTwoBlockMachineDummy();}
+    @Override public TileEntity createNewTileEntity(World world,int meta)
+    {
+        TileEntityTwoBlockMachineDummy tile=new TileEntityTwoBlockMachineDummy();
+        TwoBlockDummyFactoryCapture.created(world,tile);
+        return tile;
+    }
     @Override public boolean canPlaceBlockAt(World world,int x,int y,int z){return false;}
     @Override public boolean canPlaceBlockOnSide(World world,int x,int y,int z,int side){return false;}
     @Override public int getMobilityFlag(){return 2;}
