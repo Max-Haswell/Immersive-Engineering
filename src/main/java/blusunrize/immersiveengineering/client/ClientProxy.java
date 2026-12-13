@@ -215,6 +215,8 @@ public class ClientProxy extends CommonProxy
 		nixieFontOptional = Config.getBoolean("nixietubeFont")?new IENixieFontRender():ClientUtils.font();
 		nixieFont = new IENixieFontRender();
 		//METAL
+		blusunrize.immersiveengineering.common.blocks.metal.BlockTwoBlockMachineDummy.clientRenderId = blusunrize.immersiveengineering.client.render.BlockRenderTwoBlockMachineDummy.RENDER_ID;
+		RenderingRegistry.registerBlockHandler(new blusunrize.immersiveengineering.client.render.BlockRenderTwoBlockMachineDummy());
 		RenderingRegistry.registerBlockHandler(new BlockRenderMetalDevices());
 		RenderingRegistry.registerBlockHandler(new BlockRenderMetalDevices2());
 		RenderingRegistry.registerBlockHandler(new BlockRenderMetalDecoration());

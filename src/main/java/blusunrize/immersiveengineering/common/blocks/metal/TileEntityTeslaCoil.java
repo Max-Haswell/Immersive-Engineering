@@ -22,6 +22,8 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
     private final TwoBlockMachineLinkStorage linkStorage=new TwoBlockMachineLinkStorage();
     /** Includes invalid and future tags: they must never be mistaken for legacy data. */
     public boolean hasTwoBlockMachineData(){return linkStorage.hasData();}
+    @Override public AxisAlignedBB getRenderBoundingBox()
+    {return AxisAlignedBB.getBoundingBox((double)xCoord-1,(double)yCoord-1,(double)zCoord-1,(double)xCoord+2,(double)yCoord+2,(double)zCoord+2);}
     /** Optional future link; absence retains legacy single-block behaviour. */
     @Override public TwoBlockMachineLink getTwoBlockMachineLink()
     {return linkStorage.get(xCoord,yCoord,zCoord,worldObj==null?256:worldObj.getActualHeight(),false,0);}
@@ -293,7 +295,18 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	@Override public void readCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{
 		if(emitting || charging) throw new IllegalStateException("Tesla coil is busy");
+        boolean refresh=descPacket && worldObj!=null && worldObj.isRemote;
+        TwoBlockMachineLink previous=refresh?getTwoBlockMachineLink():null;
         linkStorage.read(nbt);
+        if(refresh)
+        {
+            TwoBlockMachineLink current=getTwoBlockMachineLink();
+            if(previous==null?current!=null:!previous.samePart(current))
+            {
+                if(worldObj.blockExists(xCoord,yCoord,zCoord))worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
+                refreshPartner(previous);refreshPartner(current);
+            }
+        }
 		energyStorage.readFromNBT(nbt); energyStorage.setEnergyStored(energyStorage.getEnergyStored()); lowPower=nbt.getBoolean("lowPower"); redstoneInverted=nbt.getBoolean("redstoneInverted");
 		if(!descPacket) { owner.readFromNBT(nbt.getCompoundTag("teslaOwner")); energyExport=false; hostileMode=false; hostileScanCursor=0; tubeScanCursor=0; arcLifetime=0; clientArcTicks=0; }
 		else if (worldObj!=null && worldObj.isRemote && nbt.hasKey("teslaArcSequence"))
@@ -303,6 +316,11 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 			{ clientArcSequence=sequence; clientArcX=x; clientArcY=y; clientArcZ=z; clientArcTicks=6; }
 		}
 	}
+    private void refreshPartner(TwoBlockMachineLink link)
+    {
+        if(link==null)return;TwoBlockMachineLayout.Position p=link.partnerPosition();
+        if(worldObj.blockExists(p.x,p.y,p.z))worldObj.markBlockForUpdate(p.x,p.y,p.z);
+    }
 	@Override public void writeCustomNBT(NBTTagCompound nbt,boolean descPacket)
 	{
 		linkStorage.write(nbt);

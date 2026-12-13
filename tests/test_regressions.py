@@ -19,10 +19,11 @@ class RegressionChecks(unittest.TestCase):
         stubs += [ROOT/'tests/two_block_world_write_stubs/net/minecraft/init/Blocks.java']
         stubs += list((ROOT/'tests/two_block_master_write_stubs').rglob('*.java'))
         names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockMasterFactoryCapture','TwoBlockDummyInteraction','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite','TwoBlockMasterWorldWrite','TwoBlockTransactionGuard','TwoBlockPlacementTransaction','TwoBlockRemovalTransaction','TwoBlockPlacementPreflight','TwoBlockPlayerPlacement')
-        sources=[METAL/(name+'.java') for name in names]+[ROOT/'tests/TwoBlockMasterWorldWriteTest.java',ROOT/'tests/TwoBlockWorldPlacementIntegrationTest.java',ROOT/'tests/TwoBlockPlayerPlacementTest.java']
+        sources=[METAL/(name+'.java') for name in names]+[ROOT/'src/main/java/blusunrize/immersiveengineering/client/render/TeslaPairView.java',ROOT/'tests/TwoBlockTeslaPairViewTest.java',ROOT/'tests/TwoBlockMasterWorldWriteTest.java',ROOT/'tests/TwoBlockWorldPlacementIntegrationTest.java',ROOT/'tests/TwoBlockPlayerPlacementTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'TwoBlockMasterWorldWriteTest'],check=True)
+            subprocess.run(['java','-cp',output,'TwoBlockTeslaPairViewTest'],check=True)
             subprocess.run(['java','-cp',output,'TwoBlockWorldPlacementIntegrationTest'],check=True)
             subprocess.run(['java','-cp',output,'blusunrize.immersiveengineering.common.blocks.metal.TwoBlockPlayerPlacementTest'],check=True)
 
@@ -57,7 +58,7 @@ class RegressionChecks(unittest.TestCase):
 
     def test_two_block_visual_geometry(self):
         arc=ROOT/'src/main/java/blusunrize/immersiveengineering/client/render/TeslaArcGeometry.java'
-        sources=[METAL/'TwoBlockMachineLayout.java',arc,ROOT/'tests/TwoBlockVisualGeometryTest.java']
+        sources=[METAL/'TwoBlockMachineLayout.java',arc,ROOT/'src/main/java/blusunrize/immersiveengineering/client/render/TeslaModelRotation.java',ROOT/'tests/TwoBlockVisualGeometryTest.java']
         model=ROOT/'src/main/resources/assets/immersiveengineering/models/tesla_coil/teslacoil_fullsize.obj'
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,sources)),check=True)
@@ -1189,7 +1190,15 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'TeslaCoilConfigTest'], check=True)
         render = (root / 'blusunrize/immersiveengineering/client/render/TileRenderTeslaPrototype.java').read_text()
         self.assertIn('GL11.GL_LINE_BIT', render)
-        self.assertIn('renderArc((TileEntityTeslaCoil)tile)', render)
+        self.assertIn('renderArc((TileEntityTeslaCoil)tile,layout)', render)
+        self.assertIn('TeslaPairView.layout(tile)', render)
+        self.assertIn('teslacoil_fullsize.obj', render)
+        self.assertIn('pointsFrom(origin[0],origin[1],origin[2]', render)
+        proxy=(root / 'blusunrize/immersiveengineering/client/ClientProxy.java').read_text()
+        self.assertIn('registerBlockHandler(new blusunrize.immersiveengineering.client.render.BlockRenderTwoBlockMachineDummy())', proxy)
+        dummy_renderer=(root / 'blusunrize/immersiveengineering/client/render/BlockRenderTwoBlockMachineDummy.java').read_text()
+        self.assertIn('TeslaPairView.layout(tile)!=null', dummy_renderer)
+        self.assertIn('renderer.renderStandardBlock', dummy_renderer)
         for lang in ('en_US', 'ru_RU'):
             translations = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text()
             for key in ('helpPulse', 'helpHostile', 'helpRecovery'):

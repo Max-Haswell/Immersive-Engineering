@@ -37,6 +37,14 @@ public final class TwoBlockDummyTileTest {
    dummy.readCustomNBT(new NBTTagCompound(),false);check(dummy.getTwoBlockMachineLink()==null);
    NBTTagCompound cleared=tag(aux);dummy.writeCustomNBT(cleared,false);check(!cleared.hasKey("IETwoBlockLink"));
   }
+  // Client description changes invalidate both loaded render chunks; repeated identical packets do not.
+  World clientWorld=new World();clientWorld.isRemote=true;Block clientBlock=new Block();
+  TileEntityTwoBlockMachineDummy clientPart=new TileEntityTwoBlockMachineDummy();clientWorld.put(1,51,1,clientBlock,clientPart);
+  TwoBlockMachineLink visible=TwoBlockMachineLink.create(new UUID(4,5),false,true,1,1,50,1,256);
+  clientPart.readCustomNBT(tag(visible),true);check(clientWorld.updates==2);
+  clientPart.readCustomNBT(tag(visible),true);check(clientWorld.updates==2);
+  clientPart.readCustomNBT(new NBTTagCompound(),true);check(clientWorld.updates==4);
+  clientWorld.unloaded.add(World.key(1,50,1));clientPart.readCustomNBT(tag(visible),true);check(clientWorld.updates==5);
   TileEntityTwoBlockMachineDummy tile=new TileEntityTwoBlockMachineDummy();tile.xCoord=0;tile.yCoord=11;tile.zCoord=0;
   TwoBlockMachineLink aux=TwoBlockMachineLink.create(id,true,true,2,0,10,0,256);
   NBTTagCompound future=tag(aux);future.getCompoundTag("IETwoBlockLink").setInteger("version",42);future.getCompoundTag("IETwoBlockLink").setInteger("future",123);

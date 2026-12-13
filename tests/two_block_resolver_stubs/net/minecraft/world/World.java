@@ -6,6 +6,7 @@ public class World {
  public boolean isRemote;public int height=256,unloadedReads;public final Set<String> unloaded=new HashSet<String>();
  public final Map<String,Block> blocks=new HashMap<String,Block>();public final Map<String,TileEntity> tiles=new HashMap<String,TileEntity>();
  public static String key(int x,int y,int z){return x+","+y+","+z;}
+ public int updates;public void markBlockForUpdate(int x,int y,int z){updates++;}
  public int getActualHeight(){return height;}
  public boolean blockExists(int x,int y,int z){return !unloaded.contains(key(x,y,z));}
  public Block getBlock(int x,int y,int z){if(!blockExists(x,y,z))unloadedReads++;return blocks.get(key(x,y,z));}

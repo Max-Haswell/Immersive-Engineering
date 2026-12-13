@@ -21,6 +21,11 @@ import net.minecraftforge.common.util.ForgeDirection;
  */
 public final class BlockTwoBlockMachineDummy extends BlockContainer
 {
+    /** Set only by the client proxy; the server does not load client renderer classes. */
+    public static int clientRenderId=0;
+    @Override public int getRenderType(){return clientRenderId;}
+    @Override public boolean isOpaqueCube(){return false;}
+    @Override public boolean renderAsNormalBlock(){return false;}
     public BlockTwoBlockMachineDummy()
     {
         super(Material.iron);

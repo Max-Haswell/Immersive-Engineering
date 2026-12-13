@@ -5,6 +5,7 @@ public abstract class BlockContainer extends Block {
  public void setBlockName(String s){} public void setBlockTextureName(String s){} public void setHardness(float v){hardness=v;}public void setResistance(float v){resistance=v;}
  public abstract TileEntity createNewTileEntity(World w,int meta);
  public boolean canPlaceBlockAt(World w,int x,int y,int z){return true;}public boolean canPlaceBlockOnSide(World w,int x,int y,int z,int s){return true;}
+ public int getRenderType(){return 0;}public boolean isOpaqueCube(){return true;}public boolean renderAsNormalBlock(){return true;}
  public int getMobilityFlag(){return 0;}public boolean isSideSolid(IBlockAccess w,int x,int y,int z,ForgeDirection s){return true;}
  public boolean removedByPlayer(World w,EntityPlayer p,int x,int y,int z,boolean h){return true;}public void onBlockExploded(World w,int x,int y,int z,Explosion e){}
  public ArrayList<ItemStack> getDrops(World w,int x,int y,int z,int m,int f){return new ArrayList<ItemStack>();}
