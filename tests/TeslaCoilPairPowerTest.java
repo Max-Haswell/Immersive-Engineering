@@ -19,7 +19,7 @@ public final class TeslaCoilPairPowerTest {
    aux.worldObj=w;aux.xCoord=p.x;aux.yCoord=p.y;aux.zCoord=p.z;w.tile=base;w.below=aux;
    IEContent.blockTeslaCoilPrototype=w.firstBlock=new Block();IEContent.blockTwoBlockMachineDummy=w.secondBlock=new Block();
    check(!powered(base)); // old one-block saves ignore the second cell
-   base.readCustomNBT(tag(a),false);aux.readCustomNBT(tag(b),false);check(powered(base));
+   base.readCustomNBT(tag(a),false);aux.readCustomNBT(tag(b),false);check(!powered(base)); // dummy redstone does not power upstream Tesla
    w.auxPower=false;check(!powered(base));w.powered=true;check(powered(base));
    NBTTagCompound inverse=tag(a);inverse.setBoolean("redstoneInverted",true);base.readCustomNBT(inverse,false);
    check(!powered(base));w.powered=false;check(powered(base));base.readCustomNBT(tag(a),false);

@@ -5,7 +5,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.IItemRenderer;
 import org.lwjgl.opengl.GL11;
 
-/** Static item model for the experimental one-block turret. */
+/** Inventory/held representation uses the original full-size static turret geometry. */
 public final class ItemRenderGunTurretPrototype implements IItemRenderer
 {
     @Override public boolean handleRenderType(ItemStack stack,ItemRenderType type){return true;}
@@ -15,10 +15,10 @@ public final class ItemRenderGunTurretPrototype implements IItemRenderer
         GL11.glPushMatrix();GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT);
         try
         {
-            if(type==ItemRenderType.INVENTORY){GL11.glRotatef(25,1,0,0);GL11.glRotatef(45,0,1,0);GL11.glScalef(.8f,.8f,.8f);GL11.glTranslatef(-.5f,-.5f,-.5f);}
-            else if(type==ItemRenderType.ENTITY){if(RenderItem.renderInFrame)GL11.glRotatef(90,1,0,0);GL11.glScalef(.65f,.65f,.65f);GL11.glTranslatef(-.5f,0,-.5f);}
-            else{GL11.glScalef(.65f,.65f,.65f);GL11.glTranslatef(.25f,0,.25f);}
-            TileRenderGunTurretPrototype.renderModel();
+            if(type==ItemRenderType.INVENTORY){GL11.glRotatef(25,1,0,0);GL11.glRotatef(45,0,1,0);GL11.glScalef(.42f,.42f,.42f);GL11.glTranslatef(-.5f,-.95f,-.5f);}
+            else if(type==ItemRenderType.ENTITY){if(RenderItem.renderInFrame)GL11.glRotatef(90,1,0,0);GL11.glScalef(.5f,.5f,.5f);GL11.glTranslatef(-.5f,0,-.5f);}
+            else{GL11.glScalef(.5f,.5f,.5f);GL11.glTranslatef(.25f,0,.25f);}
+            TileRenderGunTurretPrototype.renderFullModel();
         }
         finally{GL11.glPopAttrib();GL11.glPopMatrix();}
     }

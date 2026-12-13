@@ -13,6 +13,12 @@ import org.lwjgl.opengl.GL11;
 public final class TileRenderGunTurretPrototype extends TileEntitySpecialRenderer
 {
     private static final WavefrontObject MODEL=ClientUtils.getModel("immersiveengineering:models/gun_turret/gun_turret_prototype.obj");
+    private static final WavefrontObject FULL_MODEL=ClientUtils.getModel("immersiveengineering:models/gun_turret/gun_turret_fullsize.obj");
+    static void renderFullModel()
+    {
+        ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_device1_gun_turret.png");
+        GL11.glColor4f(1,1,1,1);FULL_MODEL.renderOnly("base", "gun", "action");
+    }
     static void renderModel()
     {
         ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_device1_gun_turret.png");

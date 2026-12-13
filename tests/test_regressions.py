@@ -1448,6 +1448,28 @@ class RegressionChecks(unittest.TestCase):
         for value in ('ChemthrowerImpactGuard.canImpactBlock(impactWorld,mop,this.fake', 'this.getShooter() instanceof EntityPlayer', 'nbt.setString("ieFluid", this.fluid.getName())', 'FluidRegistry.getFluid(nbt.getString("ieFluid"))'):
             self.assertIn(value, shot)
 
+    def test_turret_motion_envelope(self):
+        source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretMotionEnvelope.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output, str(source), str(ROOT / 'tests/TurretMotionEnvelopeTest.java')], check=True)
+            subprocess.run(['java', '-cp', output, 'TurretMotionEnvelopeTest'], check=True)
+        text=(ROOT / 'src/main/resources/assets/immersiveengineering/models/gun_turret/gun_turret_fullsize.obj').read_text()
+        vertices=[]; moving=set(); group=None
+        for line in text.splitlines():
+            parts=line.split()
+            if not parts: continue
+            if parts[0]=='v': vertices.append(tuple(map(float,parts[1:])))
+            elif parts[0]=='o': group=parts[1]
+            elif parts[0]=='f' and group in ('gun','action'):
+                moving.update(int(ref.split('/')[0])-1 for ref in parts[1:])
+        self.assertTrue(moving)
+        for i in moving:
+            x,y,z=vertices[i]
+            self.assertLessEqual((x-.5)**2+(y-1)**2+(z-.5)**2, 1.34**2)
+        for name in ('Tesla','GunTurret'):
+            item=(ROOT / ('src/main/java/blusunrize/immersiveengineering/client/render/ItemRender'+name+'Prototype.java')).read_text()
+            self.assertIn('renderFullModel()',item)
+
     def test_gun_turret_prototype_model(self):
         import importlib.util
         tool = ROOT / 'tools/prepare_gun_turret_prototype_model.py'

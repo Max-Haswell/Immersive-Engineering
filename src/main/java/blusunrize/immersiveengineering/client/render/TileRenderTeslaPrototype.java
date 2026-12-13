@@ -20,6 +20,11 @@ public final class TileRenderTeslaPrototype extends TileEntitySpecialRenderer
         GL11.glColor4f(1,1,1,1);
         MODEL.renderOnly("coil");
     }
+    static void renderFullModel()
+    {
+        ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_device1_teslacoil.png");
+        GL11.glColor4f(1,1,1,1);FULL_MODEL.renderOnly("coil");
+    }
     @Override public void renderTileEntityAt(TileEntity tile,double x,double y,double z,float partial)
     {
         if(!(tile instanceof TileEntityTeslaCoil)) return;

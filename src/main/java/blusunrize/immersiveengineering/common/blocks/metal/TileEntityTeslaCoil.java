@@ -87,7 +87,7 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 		try { if(!canManage(player)) return false; hostileMode=!hostileMode; markEnergyChanged(); return true; }
 		finally { charging=false; }
 	}
-    /** Legacy coils use the base only; linked coils accept either half and require a valid pair. */
+    /** Upstream reads redstone at the base; linked coils also require an intact pair. */
     private boolean isPowered()
     {
         if(worldObj==null)return false;
@@ -96,15 +96,11 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
         if(link==null || IEContent.blockTeslaCoilPrototype==null || IEContent.blockTwoBlockMachineDummy==null)return false;
         net.minecraft.tileentity.TileEntity part=TwoBlockMachineResolver.partner(worldObj,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this);
         if(!(part instanceof TileEntityTwoBlockMachineDummy))return false;
-        boolean inverted=redstoneInverted;TwoBlockMachineLayout.Position p=link.partnerPosition();
+        boolean inverted=redstoneInverted;
         boolean signal=worldObj.isBlockIndirectlyGettingPowered(xCoord,yCoord,zCoord);
         if(inverted!=redstoneInverted || !link.samePart(getTwoBlockMachineLink())
                 || TwoBlockMachineResolver.partner(worldObj,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this)!=part)return false;
-        boolean auxiliary=worldObj.isBlockIndirectlyGettingPowered(p.x,p.y,p.z);
-        TwoBlockMachineLink current=getTwoBlockMachineLink();
-        if(inverted!=redstoneInverted || !link.samePart(current)
-                || TwoBlockMachineResolver.partner(worldObj,IEContent.blockTeslaCoilPrototype,IEContent.blockTwoBlockMachineDummy,this)!=part)return false;
-        return (signal || auxiliary)!=inverted;
+        return signal!=inverted;
     }
 	/** Do not discard energy or remove the tile while a field callback is in progress. */
 	public boolean isEmptyForRemoval() { return !emitting && !charging && energyStorage.getEnergyStored()==0; }
