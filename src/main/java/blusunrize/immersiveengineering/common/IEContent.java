@@ -521,6 +521,7 @@ public class IEContent
 		registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityAutoWorkbench.class);
 		registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityTeslaCoil.class);
 		registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype.class);
+		registerTile(blusunrize.immersiveengineering.common.blocks.metal.TileEntityTwoBlockMachineDummy.class);
 		registerTile(TileEntityBlastFurnacePreheater.class);
 
 		registerTile(TileEntityFakeLight.class);
