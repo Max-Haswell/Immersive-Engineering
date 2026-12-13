@@ -31,7 +31,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	private final EnergyStorage energy = new EnergyStorage(32000, 256, 256);
 	private final AutoWorkbenchProcess process = new AutoWorkbenchProcess();
 	private final AutoWorkbenchVisualState visual = new AutoWorkbenchVisualState();
-	private ItemStack visualItem;
+	private ItemStack visualItem,visualProduct;
 	private ItemStack[] visualExtra=new ItemStack[0];
 	private final Protection.TileOwner owner = new Protection.TileOwner(this);
 	private boolean transferringOutput, updating, selectingRecipe, redstoneInverted, checkingGuiInventory, checkingGuiAccess, energyExport, autoOutputDisabled;
@@ -95,9 +95,11 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 	{
 		ItemStack[] items=process.getVisualItems();
 		ItemStack next=items.length==0 ? null : items[0];
+		ItemStack nextProduct=process.getVisualProduct();
 		ItemStack[] extra=items.length<=1 ? new ItemStack[0] : Arrays.copyOfRange(items,1,items.length);
-		boolean itemChanged=!ItemStack.areItemStacksEqual(visualItem,next) || !sameVisualItems(visualExtra,extra);
-		visualItem=next; visualExtra=extra;
+		boolean itemChanged=!ItemStack.areItemStacksEqual(visualItem,next) || !sameVisualItems(visualExtra,extra)
+				|| !ItemStack.areItemStacksEqual(visualProduct,nextProduct);
+		visualItem=next; visualExtra=extra; visualProduct=nextProduct;
 		if (visual.updateServer(active,process.getProgress()) || itemChanged) worldObj.markBlockForUpdate(xCoord,yCoord,zCoord);
 	}
 	private static boolean sameVisualItems(ItemStack[] a,ItemStack[] b)
@@ -115,6 +117,8 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 			for(int i=0;i<visualExtra.length;i++) result[i+1]=visualExtra[i].copy(); return result;
 		} catch(RuntimeException invalid) { return new ItemStack[0]; }
 	}
+	/** A detached, unsaved visual preview; it is not the output inventory. */
+	public ItemStack getVisualProduct() { try { return visualProduct==null ? null : visualProduct.copy(); } catch(RuntimeException invalid) { return null; } }
 	public float getVisualFrame(float partialTicks) { return visual.frame(partialTicks); }
 	/** Render-only copy: changing it cannot mutate the inventory or process. */
 	public ItemStack getVisualItem() { try { return visualItem==null ? null : visualItem.copy(); } catch (RuntimeException failed) { return null; } }
@@ -469,6 +473,11 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 				if (visualItem!=null) { if (visualItem.getItem()==null || visualItem.stackSize<=0) visualItem=null; else visualItem.stackSize=1; }
 			}
 			catch (RuntimeException malformedVisual) { visualItem=null; }
+			visualProduct=null;
+			try {
+				if(visualItem!=null && nbt.hasKey("workbenchVisualProduct",10)) visualProduct=ItemStack.loadItemStackFromNBT(nbt.getCompoundTag("workbenchVisualProduct"));
+				if(visualProduct!=null) { if(visualProduct.getItem()==null || visualProduct.stackSize<=0) visualProduct=null; else visualProduct.stackSize=1; }
+			} catch(RuntimeException malformedVisual) { visualProduct=null; }
 			visualExtra=new ItemStack[0];
 			if(visualItem!=null && nbt.hasKey("workbenchVisualExtra",9)) try
 			{
@@ -482,7 +491,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 				visualExtra=extra.toArray(new ItemStack[extra.size()]);
 			} catch(RuntimeException malformedVisual) { visualExtra=new ItemStack[0]; }
 		}
-		else { visual.receive(false,0); visualItem=null; visualExtra=new ItemStack[0]; }
+		else { visual.receive(false,0); visualItem=null; visualProduct=null; visualExtra=new ItemStack[0]; }
 		redstoneInverted=nbt.getBoolean("workbenchRedstoneInverted");
 		autoOutputDisabled=nbt.getBoolean("workbenchAutoOutputDisabled");
 		selectedRecipe=nbt.hasKey("selectedRecipe") ? nbt.getInteger("selectedRecipe") : -1;
@@ -504,6 +513,8 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 			nbt.setBoolean("workbenchVisualActive",visual.isActive()); nbt.setInteger("workbenchVisualProgress",visual.getProgress());
 			if (visualItem!=null) nbt.setTag("workbenchVisualItem",visualItem.writeToNBT(new NBTTagCompound()));
 			else nbt.removeTag("workbenchVisualItem");
+			if(visualItem!=null && visualProduct!=null) nbt.setTag("workbenchVisualProduct",visualProduct.writeToNBT(new NBTTagCompound()));
+			else nbt.removeTag("workbenchVisualProduct");
 			if(visualItem!=null && visualExtra.length>0)
 			{
 				NBTTagList list=new NBTTagList();
@@ -512,7 +523,7 @@ public final class TileEntityAutoWorkbench extends TileEntityMultiblockPart impl
 			}
 			else nbt.removeTag("workbenchVisualExtra");
 		}
-		else { nbt.removeTag("workbenchVisualActive"); nbt.removeTag("workbenchVisualProgress"); nbt.removeTag("workbenchVisualItem"); nbt.removeTag("workbenchVisualExtra"); }
+		else { nbt.removeTag("workbenchVisualActive"); nbt.removeTag("workbenchVisualProgress"); nbt.removeTag("workbenchVisualItem"); nbt.removeTag("workbenchVisualProduct"); nbt.removeTag("workbenchVisualExtra"); }
 		if (originalTileData!=null) nbt.setTag("workbenchOriginalTile",originalTileData.copy());
 		energy.writeToNBT(nbt); nbt.setTag("inventory",Utils.writeInventory(inventory));
 		if (!descPacket)

@@ -16,6 +16,7 @@ public final class AutoWorkbenchProcess
 	private NBTTagCompound fingerprint;
 	private boolean ticking;
 	private ItemStack[] visualItems;
+	private ItemStack visualProduct;
 
 	public interface Context {
 		AutoWorkbenchCompletionGuard capture(ItemStack product, ItemStack[] inputs, ItemStack[] output, IEnergyStorage energy, int index);
@@ -32,7 +33,9 @@ public final class AutoWorkbenchProcess
 			for(int i=0;i<result.length;i++) result[i]=visualItems[i].copy(); return result; }
 		catch (RuntimeException failed) { return new ItemStack[0]; }
 	}
-	private boolean reset() { boolean changed = progress != 0 || fingerprint != null; progress = 0; fingerprint = null; visualItems=null; return changed; }
+	/** Preview only: the real product is committed exclusively at completion. */
+	public ItemStack getVisualProduct() { try { return visualProduct==null?null:visualProduct.copy(); } catch(RuntimeException failure) { return null; } }
+	private boolean reset() { boolean changed = progress != 0 || fingerprint != null; progress = 0; fingerprint = null; visualItems=null; visualProduct=null; return changed; }
 	public NBTTagCompound writeToNBT()
 	{
 		NBTTagCompound tag = new NBTTagCompound();
@@ -229,24 +232,24 @@ public final class AutoWorkbenchProcess
 		NBTTagCompound current = fingerprint(category, recipeIndex, product, inputs, plan, signature);
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 		boolean lostProgress = false;
-		if (!current.equals(fingerprint)) { lostProgress = progress > 0; progress = 0; fingerprint = current; visualItems=null; }
+		if (!current.equals(fingerprint)) { lostProgress = progress > 0; progress = 0; fingerprint = current; visualItems=null; visualProduct=null; }
 		// After a reload, recover the display only after validating the current fingerprint.
 		// This does not consume RF or change the paid progress when the output or power is blocked.
 		if (progress>0 && visualItems==null)
 		{
-			ItemStack[] restored=representatives(inputs,plan);
+			ItemStack[] restored=representatives(inputs,plan); ItemStack restoredProduct=product.copy(); restoredProduct.stackSize=1;
 			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
-			visualItems=restored;
+			visualItems=restored; visualProduct=restoredProduct;
 		}
 		if (!outputFits) return lostProgress ? Result.RESET : Result.PAUSED;
 		int cost = (int)(((long)ENERGY*(progress+1))/DURATION - ((long)ENERGY*progress)/DURATION);
 		boolean canPay=energy.extractEnergy(cost, true)==cost;
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 		if (!canPay) return lostProgress ? Result.RESET : Result.PAUSED;
-		ItemStack[] visualCandidate=null;
+		ItemStack[] visualCandidate=null; ItemStack productCandidate=null;
 		if (progress+1<DURATION)
 		{
-			visualCandidate=representatives(inputs,plan);
+			visualCandidate=representatives(inputs,plan); productCandidate=product.copy(); productCandidate.stackSize=1;
 			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 		}
 		ItemStack[] finished=null; ItemStack finishedOutput=null;
@@ -265,7 +268,7 @@ public final class AutoWorkbenchProcess
 		if (energy.extractEnergy(cost, false) != cost) { reset(); return Result.RESET; }
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy-cost,signature,excluded,compact)) { reset(); return Result.RESET; }
 		progress++;
-		if (progress < DURATION) { visualItems=visualCandidate; return Result.PROGRESSED; }
+		if (progress < DURATION) { visualItems=visualCandidate; visualProduct=productCandidate; return Result.PROGRESSED; }
 		System.arraycopy(finished,0,inputs,0,inputs.length); output[0]=finishedOutput;
 		reset(); return Result.COMPLETED;
 	}

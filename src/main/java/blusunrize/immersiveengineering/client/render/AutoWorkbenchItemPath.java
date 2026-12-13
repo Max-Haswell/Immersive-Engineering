@@ -31,4 +31,42 @@ public final class AutoWorkbenchItemPath
         else { x+=2+(t-172)/16f; z+=1; }
         return new float[]{mirrored ? 1-x : x,y,z,angle};
     }
+
+    /** Grouped representatives enter in pairs as in the original renderer.
+     * A bounded four-column layout remains for unusually large recipes.
+     * The returned coordinates are detached and never influence processing. */
+    public static float[] position(float t,boolean mirrored,int index,int count)
+    {
+        if(count<1 || count>16 || index<0 || index>=count) return null;
+        float[] p=position(t,false);
+        if(p==null) return null;
+        if(count>1 && count<=6)
+        {
+            int lines=(count+1)/2,row=index/2;
+            float ox=(count>2?-.3125f:0)+(lines-row)*.0625f+(index%2)*.3125f;
+            float oz=-(lines-1)*.234375f/2f+row*.234375f;
+            p[0]+=ox;p[2]+=oz;
+            float sub=t-row*4;
+            if(sub<=24)
+            {
+                p[3]=67.5f;
+                if(sub<=19)
+                {
+                    p[2]=-.5f+.25f+(19-sub)/10f*.5f;
+                    p[1]=.15625f+.25f+(19-sub)/10f*.21875f;
+                }
+                else
+                {
+                    p[2]=-.5f+oz-(24-sub)/5f*oz;
+                    p[1]=.15625f+(24-sub)/5f*.25f;
+                }
+            }
+        }
+        else if(count>1)
+        {
+            p[0]+=((index%4)-1.5f)*.105f;p[2]+=(index/4)*.105f;
+        }
+        if(mirrored)p[0]=1-p[0];
+        return p;
+    }
 }

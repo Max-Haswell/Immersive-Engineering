@@ -20,11 +20,12 @@ public class AutoWorkbenchProcessTest {
         AutoWorkbenchProcess multi=new AutoWorkbenchProcess();Energy multiEnergy=new Energy(23040);ItemStack[] multiOut={null};
         Object[] multiRecipe={new ItemStack(firstItem,2),new ItemStack(second,1)};
         check(multi.tick("multi",0,multiRecipe,new ItemStack(third),multiInputs,multiOut,multiEnergy,true)==Result.PROGRESSED);
+        ItemStack preview=multi.getVisualProduct();check(preview!=null && preview.getItem()==third && preview.stackSize==1);preview.stackSize=9;check(multi.getVisualProduct().stackSize==1);
         ItemStack[] visuals=multi.getVisualItems();check(visuals.length==2 && visuals[0].getItem()==firstItem && visuals[1].getItem()==second && visuals[0].stackSize==1);
         visuals[0].stackSize=99;visuals[1]=null;check(multi.getVisualItems()[0].stackSize==1 && multi.getVisualItems()[1].getItem()==second);
         NBTTagCompound multiSave=multi.writeToNBT();AutoWorkbenchProcess reloadMulti=new AutoWorkbenchProcess();reloadMulti.readFromNBT(multiSave);
         check(reloadMulti.getVisualItems().length==0);check(reloadMulti.tick("multi",0,multiRecipe,new ItemStack(third),multiInputs,multiOut,new Energy(0),true)==Result.PAUSED);
-        check(reloadMulti.getVisualItems().length==2);multiInputs[1]=null;check(reloadMulti.tick("multi",0,multiRecipe,new ItemStack(third),multiInputs,multiOut,new Energy(0),true)==Result.RESET && reloadMulti.getVisualItems().length==0);
+        check(reloadMulti.getVisualItems().length==2 && reloadMulti.getVisualProduct().getItem()==third);multiInputs[1]=null;check(reloadMulti.tick("multi",0,multiRecipe,new ItemStack(third),multiInputs,multiOut,new Energy(0),true)==Result.RESET && reloadMulti.getVisualItems().length==0 && reloadMulti.getVisualProduct()==null);
         Item a=new Item(), out=new Item(); ItemStack[] inputs={new ItemStack(a,2)}, output={null};
         Object[] recipe={new ItemStack(a,2)}; ItemStack product=new ItemStack(out,3); Energy e=new Energy(23040);
         AutoWorkbenchProcess p=new AutoWorkbenchProcess();

@@ -54,14 +54,14 @@ public final class TileRenderAutoWorkbench extends TileEntitySpecialRenderer
 	private static void renderItem(TileEntityAutoWorkbench workbench,float frame)
 	{
 		ItemStack[] items=workbench.getVisualItems();
+		ItemStack product=workbench.getVisualProduct();
+		if(items.length>0 && product!=null && frame>180*.78f) items=new ItemStack[]{product};
 		if(workbench.getWorldObj()==null || items.length==0) return;
 		for(int i=0;i<items.length;i++)
 		{
-			float[] p=AutoWorkbenchItemPath.position(frame,workbench.mirrored);
+			float[] p=AutoWorkbenchItemPath.position(frame,workbench.mirrored,i,items.length);
 			ItemStack item=items[i];
 			if(p==null || item==null || item.getItem()==null) continue;
-			// Compact grid, mirrored with the machine. Single-item layout is unchanged.
-			if(items.length>1) { float dx=((i%4)-1.5f)*.105f; p[0]+=workbench.mirrored ? -dx : dx; p[2]+=(i/4)*.105f; }
 			boolean previous=RenderItem.renderInFrame;
 			GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_TEXTURE_BIT | GL11.GL_LIGHTING_BIT | GL11.GL_COLOR_BUFFER_BIT);
 			GL11.glPushMatrix();
