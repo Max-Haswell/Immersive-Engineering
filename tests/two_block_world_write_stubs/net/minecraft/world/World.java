@@ -10,8 +10,9 @@ public class World {
  public TileEntity getTileEntity(int x,int y,int z){return tile;}
  public boolean checkNoEntityCollision(AxisAlignedBB box){collisionCalls++;if(onCollision!=null)onCollision.run();return collision;}
  public boolean setBlock(int x,int y,int z,Block block,int metadata,int flags){
-  setCalls++;current=block;meta=metadata;tile=((BlockTwoBlockMachineDummy)block).createNewTileEntity(this,metadata);
-  tile.setWorldObj(this);tile.xCoord=x;tile.yCoord=y;tile.zCoord=z;
+  setCalls++;current=block;meta=metadata;
+  tile=block==Blocks.air?null:((BlockTwoBlockMachineDummy)block).createNewTileEntity(this,metadata);
+  if(tile!=null){tile.setWorldObj(this);tile.xCoord=x;tile.yCoord=y;tile.zCoord=z;}
   if(onSet!=null)onSet.run();if(throwSet)throw new IllegalStateException();return !failSet;
  }
  public void markBlockForUpdate(int x,int y,int z){updates++;if(onUpdate!=null)onUpdate.run();}

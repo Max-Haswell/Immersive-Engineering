@@ -22,7 +22,8 @@ public final class BlockGunTurretPrototype extends BlockContainer
         super(Material.iron);setBlockName(ImmersiveEngineering.MODID+".gunTurretPrototype");
         setBlockTextureName("immersiveengineering:metal_multiblockTop");setHardness(3f);setResistance(15f);
     }
-    @Override public TileEntity createNewTileEntity(World world,int meta){return new TileEntityGunTurretPrototype();}
+    @Override public TileEntity createNewTileEntity(World world,int meta)
+    {TileEntityGunTurretPrototype tile=new TileEntityGunTurretPrototype();TwoBlockMasterFactoryCapture.created(world,tile);return tile;}
     @Override public int getRenderType(){return -1;}
     @Override public boolean isOpaqueCube(){return false;}
     @Override public boolean renderAsNormalBlock(){return false;}

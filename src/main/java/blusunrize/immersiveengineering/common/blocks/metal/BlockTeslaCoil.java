@@ -19,7 +19,8 @@ public final class BlockTeslaCoil extends BlockContainer
 		super(Material.iron); setBlockName(ImmersiveEngineering.MODID+".teslaCoilPrototype");
 		setBlockTextureName("immersiveengineering:metal_device1_teslacoil"); setHardness(3f); setResistance(15f);
 	}
-	@Override public TileEntity createNewTileEntity(World world,int meta) { return new TileEntityTeslaCoil(); }
+	@Override public TileEntity createNewTileEntity(World world,int meta)
+    {TileEntityTeslaCoil tile=new TileEntityTeslaCoil();TwoBlockMasterFactoryCapture.created(world,tile);return tile;}
 	@Override public int getRenderType() { return -1; }
 	@Override public boolean isOpaqueCube() { return false; }
 	@Override public boolean renderAsNormalBlock() { return false; }

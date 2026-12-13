@@ -12,7 +12,7 @@ final class TwoBlockDummyFactoryCapture
     private TwoBlockDummyFactoryCapture(World world){this.world=world;}
     static TwoBlockDummyFactoryCapture begin(World world)
     {
-        if(ACTIVE.get()!=null)return null;
+        if(ACTIVE.get()!=null || !TwoBlockWorldWriteGuard.enter())return null;
         TwoBlockDummyFactoryCapture capture=new TwoBlockDummyFactoryCapture(world);ACTIVE.set(capture);return capture;
     }
     static void created(World world,TileEntityTwoBlockMachineDummy tile)
@@ -24,5 +24,5 @@ final class TwoBlockDummyFactoryCapture
         }
     }
     boolean owns(TileEntityTwoBlockMachineDummy value){return !ambiguous && tile!=null && tile==value;}
-    void end(){if(ACTIVE.get()==this)ACTIVE.remove();}
+    void end(){if(ACTIVE.get()==this){ACTIVE.remove();TwoBlockWorldWriteGuard.exit();}}
 }

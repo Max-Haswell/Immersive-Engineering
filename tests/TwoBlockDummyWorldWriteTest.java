@@ -43,6 +43,25 @@ public final class TwoBlockDummyWorldWriteTest {
    ((TileEntityTwoBlockMachineDummy)changedData.tile).readCustomNBT(n,false);
   }};
   expect(put(changedData,block),TwoBlockDummyWorldWrite.Result.UNCERTAIN);
+  World rollbackWorld=new World();TwoBlockDummyWorldWrite.Outcome placed=TwoBlockDummyWorldWrite.installWithReceipt(rollbackWorld,block,LINK);
+  check(placed.result==TwoBlockDummyWorldWrite.Result.INSTALLED && placed.receipt!=null);
+  check(placed.receipt.rollback()==TwoBlockDummyWorldWrite.RollbackResult.RESTORED && rollbackWorld.current==Blocks.air && rollbackWorld.tile==null);
+  check(placed.receipt.rollback()==TwoBlockDummyWorldWrite.RollbackResult.NOT_OWNED);
+  World swapped=new World();TwoBlockDummyWorldWrite.Outcome swap=TwoBlockDummyWorldWrite.installWithReceipt(swapped,block,LINK);
+  TileEntityTwoBlockMachineDummy swappedTile=new TileEntityTwoBlockMachineDummy();swappedTile.setWorldObj(swapped);swappedTile.xCoord=16;swappedTile.yCoord=70;swapped.tile=swappedTile;
+  check(swap.receipt.rollback()==TwoBlockDummyWorldWrite.RollbackResult.NOT_OWNED && swapped.tile==swappedTile);
+  World extra=new World();TwoBlockDummyWorldWrite.Outcome extraPlaced=TwoBlockDummyWorldWrite.installWithReceipt(extra,block,LINK);
+  NBTTagCompound edited=new NBTTagCompound();LINK.write(edited);edited.getCompoundTag("IETwoBlockLink").setInteger("other",5);((TileEntityTwoBlockMachineDummy)extra.tile).readCustomNBT(edited,false);
+  check(extraPlaced.receipt.rollback()==TwoBlockDummyWorldWrite.RollbackResult.NOT_OWNED && extra.current==block);
+  World unloadRollback=new World();TwoBlockDummyWorldWrite.Outcome unloadPlaced=TwoBlockDummyWorldWrite.installWithReceipt(unloadRollback,block,LINK);unloadRollback.loaded=false;
+  check(unloadPlaced.receipt.rollback()==TwoBlockDummyWorldWrite.RollbackResult.NOT_OWNED && unloadRollback.current==block);
+  World failedRollback=new World();TwoBlockDummyWorldWrite.Outcome failedPlaced=TwoBlockDummyWorldWrite.installWithReceipt(failedRollback,block,LINK);failedRollback.failSet=true;
+  check(failedPlaced.receipt.rollback()==TwoBlockDummyWorldWrite.RollbackResult.UNCERTAIN && failedRollback.current==Blocks.air);
+  World thrownRollback=new World();TwoBlockDummyWorldWrite.Outcome thrownPlaced=TwoBlockDummyWorldWrite.installWithReceipt(thrownRollback,block,LINK);thrownRollback.throwSet=true;
+  check(thrownPlaced.receipt.rollback()==TwoBlockDummyWorldWrite.RollbackResult.UNCERTAIN && thrownRollback.current==Blocks.air);
+  World replacementRollback=new World();TwoBlockDummyWorldWrite.Outcome replacementPlaced=TwoBlockDummyWorldWrite.installWithReceipt(replacementRollback,block,LINK);
+  replacementRollback.onSet=new Runnable(){public void run(){replacementRollback.current=block;}};
+  check(replacementPlaced.receipt.rollback()==TwoBlockDummyWorldWrite.RollbackResult.UNCERTAIN && replacementRollback.current==block);
   World updateThrow=new World();updateThrow.onUpdate=new Runnable(){public void run(){throw new IllegalStateException();}};
   expect(put(updateThrow,block),TwoBlockDummyWorldWrite.Result.UNCERTAIN);
  }
