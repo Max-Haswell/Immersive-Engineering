@@ -456,19 +456,21 @@ check(rm.canModifyInventoryForPlayer(ru));
             rm.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));rm.setInventorySlotContents(1,new ItemStack(filled,2));
             if(mode==1)for(int i=2;i<=16;i++)rm.setInventorySlotContents(i,new ItemStack(new Item()));
             check(rm.selectRecipe(player,0));for(int i=0;i<90;i++)check(rp[9].receiveEnergy(ForgeDirection.NORTH,256,false)==256);
-            for(int i=0;i<179;i++)rm.updateEntity();
-            check(rm.getProgress()==179 && rm.getStoredEnergy()==128 && callbacks[0]==0);
-            rm.updateEntity(); check(callbacks[0]==1 && rm.getStoredEnergy()==(mode==0?0:128));
-            if(mode==0)check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==1 && rm.getStackInSlot(2).getItem()==empty && rm.getStackInSlot(17).getItem()==product);
-            if(mode==1) {
-                check(rm.getProgress()==179 && rm.getStackInSlot(1).stackSize==2 && rm.getStackInSlot(17)==null);
-                check(rp[9].canExtractItem(2,rp[9].getStackInSlot(2),0));
-                check(rp[9].decrStackSize(2,1)!=null);
-                rm.updateEntity();
-                check(rm.getProgress()==0 && rm.getStoredEnergy()==0 && callbacks[0]==2 && rm.getStackInSlot(2).getItem()==empty && rm.getStackInSlot(17).getItem()==product);
+            if(mode==0) {
+                for(int i=0;i<179;i++)rm.updateEntity();
+                check(rm.getProgress()==179 && rm.getStoredEnergy()==128 && callbacks[0]==1);
+                rm.updateEntity();check(callbacks[0]==2 && rm.getStoredEnergy()==0);
+                check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==1 && rm.getStackInSlot(2).getItem()==empty && rm.getStackInSlot(17).getItem()==product);
+            } else if(mode==1) {
+                rm.updateEntity();check(rm.getProgress()==0 && rm.getStoredEnergy()==23040 && callbacks[0]==1 && rm.getStackInSlot(1).stackSize==2);
+                check(rp[9].canExtractItem(2,rp[9].getStackInSlot(2),0));check(rp[9].decrStackSize(2,1)!=null);
+                for(int i=0;i<180;i++)rm.updateEntity();
+                check(rm.getProgress()==0 && rm.getStoredEnergy()==0 && callbacks[0]==3 && rm.getStackInSlot(2).getItem()==empty && rm.getStackInSlot(17).getItem()==product);
+            } else if(mode==2) {
+                rm.updateEntity();check(callbacks[0]==1 && rm.getProgress()==0 && rm.getStoredEnergy()==23040 && rm.getStackInSlot(1).stackSize==2 && rm.getStackInSlot(17)==null);
+            } else {
+                rm.updateEntity();check(callbacks[0]==1 && rm.getProgress()==0 && rm.getStoredEnergy()==23040 && rm.getStackInSlot(1).stackSize==3 && rm.getStackInSlot(17)==null);
             }
-            if(mode==2)check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==2 && rm.getStackInSlot(17)==null);
-            if(mode==3)check(rm.getProgress()==0 && rm.getStackInSlot(1).stackSize==3 && rm.getStackInSlot(17)==null);
         }
         BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{recipe};
         for(int facing=2;facing<=5;facing++) for(boolean mirror:new boolean[]{false,true}) {
