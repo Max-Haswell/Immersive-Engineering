@@ -502,7 +502,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
             if(fragment)target.hurtResistantTime=0;
             try{hit=target.attackEntityFrom(damage,amount);}
             finally{if(fragment && !hit && target.hurtResistantTime==0)target.hurtResistantTime=previousImmunity;}
-            if(hit && ammunition==4)target.hurtResistantTime=0;
+            if(hit && (ammunition==4 || ammunition==6))target.hurtResistantTime=0;
             // Damage callbacks can revoke access, move the target or replace the turret.
             // Fire is a separate effect and must be authorized again after the hit.
             if(hit && ammunition==6 && target.posX==tx && target.posY==ty && target.posZ==tz
@@ -626,13 +626,13 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
             {
                 net.minecraft.world.World shotWorld=worldObj;int x=xCoord,y=yCoord,z=zCoord;
                 boolean spawned=false;
-                int pellets=ammunition==4?10:1;
+                int pellets=ammunition==4?10:ammunition==6?30:1;
                 for(int i=0;i<pellets;i++)
                 {
                     if(worldObj!=shotWorld || xCoord!=x || yCoord!=y || zCoord!=z || !chunksLoaded() || !validTarget(target)
                             || !shotWorld.blockExists(x,y,z) || shotWorld.getTileEntity(x,y,z)!=this || chargingRange!=range())break;
                     double sx=0,sy=0,sz=0;
-                    if(pellets>1)
+                    if(pellets>1 && (ammunition!=6 || i>0))
                     {
                         sx=Math.max(-.3,Math.min(.3,shotWorld.rand.nextGaussian()*.1));
                         sy=Math.max(-.3,Math.min(.3,shotWorld.rand.nextGaussian()*.1));

@@ -91,7 +91,7 @@ public final class EntityTurretShot extends Entity
     }
     private void updateServer()
     {
-        if(++age>24 || source==null || target==null || target.isDead || target.worldObj!=worldObj
+        if(++age>(ammunition==6?9:24) || source==null || target==null || target.isDead || target.worldObj!=worldObj
                 || worldObj.getEntityByID(target.getEntityId())!=target || source.getWorldObj()!=worldObj
                 || source.xCoord!=sourceX || source.yCoord!=sourceY || source.zCoord!=sourceZ
                 || !worldObj.blockExists(source.xCoord,source.yCoord,source.zCoord)

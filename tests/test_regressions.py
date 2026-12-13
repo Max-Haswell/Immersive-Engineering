@@ -1604,13 +1604,14 @@ class RegressionChecks(unittest.TestCase):
         stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
         sources += [METAL / 'MixerChargeItem.java', METAL / 'AutoWorkbenchItemOutput.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java',
-                    METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', METAL / 'TileEntityGunTurretPrototype.java', root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java', ROOT / 'tests/GunTurretPrototypeTest.java', ROOT / 'tests/GunTurretRecoilTest.java', ROOT / 'tests/GunTurretPairTest.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java']
+                    METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', METAL / 'TileEntityGunTurretPrototype.java', root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java', ROOT / 'tests/GunTurretPrototypeTest.java', ROOT / 'tests/GunTurretRecoilTest.java', ROOT / 'tests/GunTurretDragonSpreadTest.java', ROOT / 'tests/GunTurretPairTest.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockMasterDummyIntegrationTest', 'turret'], check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockMasterLinkTest', 'turret'], check=True)
             subprocess.run(['java', '-cp', output, 'GunTurretPrototypeTest'], check=True)
             subprocess.run(['java', '-cp', output, 'GunTurretRecoilTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'GunTurretDragonSpreadTest'], check=True)
             subprocess.run(['java', '-cp', output, 'GunTurretPairTest'], check=True)
 
     def test_gun_turret_charge_cycle(self):

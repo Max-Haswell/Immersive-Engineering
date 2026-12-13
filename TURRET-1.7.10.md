@@ -192,3 +192,7 @@
 ### Prototype recoil and interface (v0.8.217)
 
 Successful server projectile spawns send a short-lived sequence and remaining recoil ticks to clients; rejected spawns do not animate. The rotating prototype action uses a five-tick interpolated visual cycle, independent of server cooldown and projectile physics. The GUI indicates charge/cooldown progress and why redstone and filter controls are locked while enabled. These are prototype improvements, not a full original GUI or a full-size, two-block turret. Packet delivery and rendering still require in-game testing.
+
+### Картечь «Дыхание дракона» (0.8.218)
+
+Прототип запускает до 30 ограниченных снарядов из одного патрона и создаёт одну гильзу, как в IE 1.12.2. Первый летит по центру, остальные получают разброс; снаряды живут не более девяти шагов, а не 24. Каждый снаряд может нанести настроенный урон и зажечь только свою разрешённую цель, повторно проверяя владельца, линию огня и состояние турели. Успешное попадание снимает задержку урона, поэтому **суммарный урон может существенно вырасти**: настройка урона применяется к каждому попавшему снаряду, а не ко всему залпу. Увеличение числа сущностей также повышает нагрузку на сервер. При отказе или изменении условий после оплаты возможен неполный залп и потеря ресурсов. Это адаптация, не полный перенос: стреляет только по выбранной цели, первый снаряд направлен точно, а остальные проверки безопасности строже оригинала. Игровые баланс, визуальные эффекты и настоящие приваты не проверены.
