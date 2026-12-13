@@ -1140,9 +1140,10 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/tesla_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/item').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/block').glob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
-        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TwoBlockMasterLinkTest.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java', ROOT / 'tests/TeslaCoilConfigTest.java']
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java', ROOT / 'tests/TeslaCoilConfigTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
+            subprocess.run(['java', '-cp', output, 'TwoBlockMasterDummyIntegrationTest', 'tesla'], check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockMasterLinkTest', 'tesla'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilPrototypeTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilModesTest'], check=True)
@@ -1506,9 +1507,10 @@ class RegressionChecks(unittest.TestCase):
         stubs = list((ROOT / 'tests/gun_turret_stubs').rglob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
         sources += [METAL / 'MixerChargeItem.java', METAL / 'AutoWorkbenchItemOutput.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretTargetRules.java', root / 'blusunrize/immersiveengineering/common/blocks/turret/TurretVisualAim.java',
-                    METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL / 'TileEntityGunTurretPrototype.java', root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java', ROOT / 'tests/GunTurretPrototypeTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java']
+                    METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', METAL / 'TileEntityGunTurretPrototype.java', root / 'blusunrize/immersiveengineering/common/entities/EntityTurretShot.java', ROOT / 'tests/GunTurretPrototypeTest.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
+            subprocess.run(['java', '-cp', output, 'TwoBlockMasterDummyIntegrationTest', 'turret'], check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockMasterLinkTest', 'turret'], check=True)
             subprocess.run(['java', '-cp', output, 'GunTurretPrototypeTest'], check=True)
 

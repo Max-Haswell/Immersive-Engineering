@@ -25,6 +25,12 @@ public final class TwoBlockMachineResolverTest {
   for(int kind=0;kind<2;kind++)for(int dir=kind==0?0:2;dir<6;dir++){
    Setup s=new Setup(kind==1,dir);check(s.get(s.base)==s.dummy && s.get(s.dummy)==s.base && s.w.unloadedReads==0);
   }
+  Setup distinct=new Setup(false,5);Block auxiliary=new Block();distinct.w.blocks.put(World.key(16,70,0),auxiliary);
+  check(TwoBlockMachineResolver.partner(distinct.w,distinct.block,auxiliary,distinct.base)==distinct.dummy);
+  check(TwoBlockMachineResolver.partner(distinct.w,auxiliary,distinct.block,distinct.dummy)==distinct.base);
+  check(TwoBlockMachineResolver.partner(distinct.w,distinct.block,distinct.base)==null);
+  check(TwoBlockMachineResolver.partner(distinct.w,auxiliary,distinct.block,distinct.base)==null);
+  check(TwoBlockMachineResolver.partner(distinct.w,distinct.block,null,distinct.base)==null);
   Setup unloaded=new Setup(false,5);unloaded.w.unloaded.add(World.key(16,70,0));check(unloaded.get(unloaded.base)==null && unloaded.w.unloadedReads==0);
   Setup sourceUnloaded=new Setup(false,5);sourceUnloaded.w.unloaded.add(World.key(15,70,0));check(sourceUnloaded.get(sourceUnloaded.base)==null && sourceUnloaded.w.unloadedReads==0);
   Setup legacy=new Setup(false,5);legacy.dummy.link=null;check(legacy.get(legacy.base)==null);

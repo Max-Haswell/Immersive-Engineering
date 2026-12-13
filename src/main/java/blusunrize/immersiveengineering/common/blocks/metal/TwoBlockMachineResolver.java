@@ -31,29 +31,32 @@ public final class TwoBlockMachineResolver
      * Third-party callbacks and direct world mutation cannot be made atomic here.
      */
     public static TileEntity partner(World world,Block block,TileEntity source)
+    {return partner(world,block,block,source);}
+    /** Source and partner may have different block types; callers must supply both expected identities. */
+    public static TileEntity partner(World world,Block sourceBlock,Block partnerBlock,TileEntity source)
     {
-        if(world==null || block==null || source==null || Boolean.TRUE.equals(ACTIVE.get()))return null;
+        if(world==null || sourceBlock==null || partnerBlock==null || source==null || Boolean.TRUE.equals(ACTIVE.get()))return null;
         ACTIVE.set(Boolean.TRUE);
         try
         {
             int x=source.xCoord,y=source.yCoord,z=source.zCoord;
-            if(!at(world,block,source,x,y,z))return null;
+            if(!at(world,sourceBlock,source,x,y,z))return null;
             TwoBlockMachineLink first=((TwoBlockMachinePart)source).getTwoBlockMachineLink();
-            if(!positionIs(first,x,y,z) || !at(world,block,source,x,y,z))return null;
+            if(!positionIs(first,x,y,z) || !at(world,sourceBlock,source,x,y,z))return null;
             TwoBlockMachineLayout.Position p=first.partnerPosition();
             // Test loadedness before either block or tile lookup; do not guess a pair.
             if(p.y<0 || p.y>=world.getActualHeight() || !world.blockExists(p.x,p.y,p.z))return null;
             TileEntity other=world.getTileEntity(p.x,p.y,p.z);
-            if(!at(world,block,other,p.x,p.y,p.z))return null;
+            if(!at(world,partnerBlock,other,p.x,p.y,p.z))return null;
             TwoBlockMachineLink second=((TwoBlockMachinePart)other).getTwoBlockMachineLink();
             if(!positionIs(second,p.x,p.y,p.z) || !first.matchesPartner(second))return null;
-            if(!at(world,block,source,x,y,z) || !at(world,block,other,p.x,p.y,p.z))return null;
+            if(!at(world,sourceBlock,source,x,y,z) || !at(world,partnerBlock,other,p.x,p.y,p.z))return null;
             // Part implementations are callbacks: verify both links again and then
             // check both tile identities/positions after the last callback.
             TwoBlockMachineLink firstNow=((TwoBlockMachinePart)source).getTwoBlockMachineLink();
             TwoBlockMachineLink secondNow=((TwoBlockMachinePart)other).getTwoBlockMachineLink();
             if(!first.samePart(firstNow) || !second.samePart(secondNow) || !firstNow.matchesPartner(secondNow))return null;
-            if(!at(world,block,source,x,y,z) || !at(world,block,other,p.x,p.y,p.z))return null;
+            if(!at(world,sourceBlock,source,x,y,z) || !at(world,partnerBlock,other,p.x,p.y,p.z))return null;
             return other;
         }
         catch(RuntimeException failure) { return null; }

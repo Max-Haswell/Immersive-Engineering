@@ -5,10 +5,11 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 public class World {
  public boolean isRemote,powered=true,loaded=true; public long time; public int queries;
- public Runnable queryHook,updateHook; public TileEntity tile; public final List<Entity> entities=new ArrayList<Entity>();
+ public Runnable queryHook,updateHook; public TileEntity tile,below; public net.minecraft.block.Block firstBlock,secondBlock; public final List<Entity> entities=new ArrayList<Entity>();
  public int getActualHeight(){return 256;}
  public boolean blockExists(int x,int y,int z){return loaded;}
- public TileEntity getTileEntity(int x,int y,int z){return tile!=null && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z ? tile : null;}
+ public TileEntity getTileEntity(int x,int y,int z){return tile!=null && tile.xCoord==x && tile.yCoord==y && tile.zCoord==z ? tile : below!=null && below.xCoord==x && below.yCoord==y && below.zCoord==z ? below : null;}
+ public net.minecraft.block.Block getBlock(int x,int y,int z){TileEntity t=getTileEntity(x,y,z);return t==tile && t!=null?firstBlock:t==below && t!=null?secondBlock:null;}
  public boolean isBlockIndirectlyGettingPowered(int x,int y,int z){return powered;}
  public long getTotalWorldTime(){return time;}
  public void markBlockForUpdate(int x,int y,int z){if(updateHook!=null)updateHook.run();}
