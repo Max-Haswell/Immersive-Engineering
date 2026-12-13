@@ -221,7 +221,7 @@ public class ClientEventHandler
 			String update = blusunrize.immersiveengineering.common.util.update.UpdateChecker.availableVersion();
 			if(!updateNotified && event.player!=null && update!=null)
 			{
-				net.minecraft.util.ChatComponentText prefix = new net.minecraft.util.ChatComponentText("[Immersive Engineering]");
+				net.minecraft.util.ChatComponentText prefix = new net.minecraft.util.ChatComponentText("Immersive Engineering");
 				prefix.getChatStyle().setColor(EnumChatFormatting.GOLD);
 				net.minecraft.util.ChatComponentText latest = new net.minecraft.util.ChatComponentText(blusunrize.immersiveengineering.common.util.update.UpdateChecker.displayVersion(update));
 				latest.getChatStyle().setColor(EnumChatFormatting.WHITE);

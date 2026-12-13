@@ -315,6 +315,8 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('UpdateChecker.displayVersion(update)', client)
         self.assertIn('UpdateChecker.displayVersion(ImmersiveEngineering.VERSION)', client)
         self.assertIn('ClickEvent.Action.OPEN_URL', client)
+        self.assertIn('new net.minecraft.util.ChatComponentText("Immersive Engineering")', player_tick)
+        self.assertIn('ChatComponentTranslation("ie.chat.info.updateAvailable", prefix, latest, installed, link)', player_tick)
         for color in ('GOLD','YELLOW','WHITE','AQUA'):
             self.assertIn('EnumChatFormatting.'+color, player_tick)
         self.assertIn('setUnderlined(true)', player_tick)
@@ -322,12 +324,13 @@ class RegressionChecks(unittest.TestCase):
             lines=(ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + language + '.lang')).read_text().splitlines()
             templates=[line.split('=',1)[1] for line in lines if line.startswith('ie.chat.info.updateAvailable=')]
             self.assertEqual(len(templates), 1)
-            message=templates[0] % ('[Immersive Engineering]', 'v0.8.146', 'v0.8.143', 'https://github.com/Max-Haswell/Immersive-Engineering/releases')
-            self.assertTrue(message.startswith('[Immersive Engineering]'))
+            message=templates[0] % ('Immersive Engineering', 'v0.8.146', 'v0.8.143', 'https://github.com/Max-Haswell/Immersive-Engineering/releases')
             self.assertIn('v0.8.146', message)
             self.assertIn('v0.8.143', message)
             if language=='ru_RU':
-                self.assertEqual(message, '[Immersive Engineering] Доступно новая версия v0.8.146 (у вас v0.8.143). Скачать: https://github.com/Max-Haswell/Immersive-Engineering/releases')
+                self.assertEqual(message, 'Доступна новая версия Immersive Engineering: v0.8.146 (у вас v0.8.143). Скачать: https://github.com/Max-Haswell/Immersive-Engineering/releases')
+            else:
+                self.assertEqual(message, 'A new version of Immersive Engineering is available: v0.8.146 (installed v0.8.143). Download: https://github.com/Max-Haswell/Immersive-Engineering/releases')
             self.assertIn('https://github.com/Max-Haswell/Immersive-Engineering/releases', message)
         manual=(root / 'client/IEManualInstance.java').read_text()
         proxy=(root / 'client/ClientProxy.java').read_text()
