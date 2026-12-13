@@ -1183,7 +1183,7 @@ class RegressionChecks(unittest.TestCase):
         root = ROOT / 'src/main/java'
         stubs = list((ROOT / 'tests/tesla_stubs').rglob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/nbt').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/item').glob('*.java')) + list((ROOT / 'tests/mixer_stubs/net/minecraft/block').glob('*.java'))
         sources = [root / ('cofh/api/energy/' + name) for name in ('IEnergyStorage.java', 'EnergyStorage.java', 'IEnergyConnection.java', 'IEnergyReceiver.java', 'IEnergyProvider.java', 'IEnergyHandler.java', 'IEnergyContainerItem.java')]
-        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java', ROOT / 'tests/TeslaCoilConfigTest.java', ROOT / 'tests/TeslaCoilPairPowerTest.java']
+        sources += [root / 'blusunrize/immersiveengineering/common/blocks/metal/MixerChargeItem.java', METAL/'TwoBlockMachineLayout.java', METAL/'TwoBlockMachineLink.java', METAL/'TwoBlockMachinePart.java', METAL/'TwoBlockMachineLinkStorage.java', METAL/'TwoBlockMachineResolver.java', METAL/'TileEntityTwoBlockMachineDummy.java', root / 'blusunrize/immersiveengineering/common/blocks/metal/TileEntityTeslaCoil.java', ROOT / 'tests/TwoBlockMasterDummyIntegrationTest.java', ROOT / 'tests/TwoBlockMasterLinkTest.java', ROOT / 'tests/TeslaCoilPrototypeTest.java', ROOT / 'tests/TeslaCoilModesTest.java', ROOT / 'tests/TeslaCoilCombatTest.java', ROOT / 'tests/TeslaCoilConfigTest.java', ROOT / 'tests/TeslaCoilPairPowerTest.java', ROOT / 'tests/TeslaArcRenderBoundsTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + [str(p) for p in stubs + sources], check=True)
             subprocess.run(['java', '-cp', output, 'TwoBlockMasterDummyIntegrationTest', 'tesla'], check=True)
@@ -1193,6 +1193,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'TeslaCoilCombatTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilConfigTest'], check=True)
             subprocess.run(['java', '-cp', output, 'TeslaCoilPairPowerTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'TeslaArcRenderBoundsTest'], check=True)
         render = (root / 'blusunrize/immersiveengineering/client/render/TileRenderTeslaPrototype.java').read_text()
         self.assertIn('GL11.GL_LINE_BIT', render)
         self.assertIn('renderArc((TileEntityTeslaCoil)tile,layout)', render)
@@ -1206,7 +1207,7 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('renderer.renderStandardBlock', dummy_renderer)
         for lang in ('en_US', 'ru_RU'):
             translations = (ROOT / ('src/main/resources/assets/immersiveengineering/lang/' + lang + '.lang')).read_text()
-            for key in ('helpPulse', 'helpHostile', 'helpRecovery'):
+            for key in ('helpPulse', 'helpHostile', 'helpRecovery', 'helpSpace', 'helpDirection', 'helpDismantle'):
                 self.assertIn('desc.ImmersiveEngineering.teslaPrototype.' + key + '=', translations)
         protection = (root / 'com/gamerforea/immersiveengineering/Protection.java').read_text()
         self.assertIn('backend.canDamage(target)', protection)

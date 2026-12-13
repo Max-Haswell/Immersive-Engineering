@@ -18,7 +18,7 @@ public class TeslaCoilBlockTest {
   TileEntityTeslaCoil c=new TileEntityTeslaCoil();w.putTile(10,20,30,b,c);
   java.util.List<String> tooltip=new java.util.ArrayList<String>();
   new blusunrize.immersiveengineering.common.blocks.metal.ItemBlockTeslaCoil(b).addInformation(new ItemStack(b,0),p,tooltip,false);
-  check(tooltip.size()==3 && tooltip.get(1).endsWith("helpHostile"));
+  check(tooltip.size()==6 && tooltip.get(1).endsWith("helpHostile") && tooltip.get(3).endsWith("helpSpace") && tooltip.get(5).endsWith("helpDismantle"));
   check(b.createNewTileEntity(w,0) instanceof TileEntityTeslaCoil && b.getMobilityFlag()==2 && b.getRenderType()==-1 && !b.isOpaqueCube() && !b.renderAsNormalBlock());
   check(b.isSideSolid(null,10,20,30,net.minecraftforge.common.util.ForgeDirection.UP));
   check(!b.isSideSolid(null,10,20,30,net.minecraftforge.common.util.ForgeDirection.UNKNOWN));

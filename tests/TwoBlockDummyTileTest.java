@@ -45,6 +45,8 @@ public final class TwoBlockDummyTileTest {
   clientPart.readCustomNBT(tag(visible),true);check(clientWorld.updates==2);
   clientPart.readCustomNBT(new NBTTagCompound(),true);check(clientWorld.updates==4);
   clientWorld.unloaded.add(World.key(1,50,1));clientPart.readCustomNBT(tag(visible),true);check(clientWorld.updates==5);
+  clientPart.onChunkUnload();check(clientWorld.updates==5);clientWorld.unloaded.clear();
+  clientPart.onChunkUnload();check(clientWorld.updates==6);clientPart.invalidate();check(clientWorld.updates==7);
   TileEntityTwoBlockMachineDummy tile=new TileEntityTwoBlockMachineDummy();tile.xCoord=0;tile.yCoord=11;tile.zCoord=0;
   TwoBlockMachineLink aux=TwoBlockMachineLink.create(id,true,true,2,0,10,0,256);
   NBTTagCompound future=tag(aux);future.getCompoundTag("IETwoBlockLink").setInteger("version",42);future.getCompoundTag("IETwoBlockLink").setInteger("future",123);

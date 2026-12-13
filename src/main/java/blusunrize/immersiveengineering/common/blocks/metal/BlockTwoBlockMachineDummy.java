@@ -2,6 +2,9 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 
 import java.util.ArrayList;
 import blusunrize.immersiveengineering.ImmersiveEngineering;
+import blusunrize.immersiveengineering.common.IEContent;
+import net.minecraft.block.Block;
+import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
@@ -47,6 +50,22 @@ public final class BlockTwoBlockMachineDummy extends BlockContainer
     {return TwoBlockDummyInteraction.activate(world,this,x,y,z,player,side,hx,hy,hz);}
     @Override public float getPlayerRelativeBlockHardness(EntityPlayer player,World world,int x,int y,int z)
     {return TwoBlockPlayerRemoval.hardness(world,x,y,z,player);}
+    /** Creative pick-block returns the actual machine, never the hidden technical item. */
+    @Override public ItemStack getPickBlock(MovingObjectPosition target,World world,int x,int y,int z,EntityPlayer player)
+    {
+        if(world==null || !world.blockExists(x,y,z) || world.getBlock(x,y,z)!=this)return null;
+        try
+        {
+            TileEntity tile=world.getTileEntity(x,y,z);
+            if(!(tile instanceof TileEntityTwoBlockMachineDummy))return null;
+            TwoBlockMachineLink link=((TileEntityTwoBlockMachineDummy)tile).getTwoBlockMachineLink();
+            if(link==null || !link.isDummy())return null;
+            Block base=link.isTurret()?IEContent.blockGunTurretPrototype:IEContent.blockTeslaCoilPrototype;
+            if(base==null || TwoBlockMachineResolver.partner(world,this,base,tile)==null)return null;
+            return new ItemStack(base,1,0);
+        }
+        catch(RuntimeException failure){return null;}
+    }
     @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest)
     {return TwoBlockPlayerRemoval.remove(world,player,x,y,z,harvest);}
     @Override public void onBlockExploded(World world,int x,int y,int z,Explosion explosion){}

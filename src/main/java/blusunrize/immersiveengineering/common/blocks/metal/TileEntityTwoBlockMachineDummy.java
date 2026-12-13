@@ -13,6 +13,13 @@ public final class TileEntityTwoBlockMachineDummy extends TileEntityIEBase imple
 {
     private final TwoBlockMachineLinkStorage linkStorage=new TwoBlockMachineLinkStorage();
     @Override public boolean canUpdate(){return false;}
+    private void refreshBeforeRemoval()
+    {
+        World world=getWorldObj();
+        if(world!=null && world.isRemote)refreshPartner(world,getTwoBlockMachineLink());
+    }
+    @Override public void invalidate(){refreshBeforeRemoval();super.invalidate();}
+    @Override public void onChunkUnload(){refreshBeforeRemoval();super.onChunkUnload();}
     @Override public void readCustomNBT(NBTTagCompound nbt,boolean descPacket)
     {
         World world=getWorldObj();boolean refresh=descPacket && world!=null && world.isRemote;

@@ -1168,3 +1168,6 @@ desc.ImmersiveEngineering.clocheOutputOff=Automatic harvest output disabled
 ie.chat.info.updateAvailable=A new version of %s is available: %s (installed %s). Download: %s
 desc.ImmersiveEngineering.autoWorkbench.outputOn=Automatic output enabled
 desc.ImmersiveEngineering.autoWorkbench.outputOff=Automatic output disabled
+desc.ImmersiveEngineering.teslaPrototype.helpSpace=Placement requires two empty blocks along the selected face.
+desc.ImmersiveEngineering.teslaPrototype.helpDirection=Direction is chosen on placement and cannot be rotated afterwards.
+desc.ImmersiveEngineering.teslaPrototype.helpDismantle=Remove all stored energy before dismantling either part.

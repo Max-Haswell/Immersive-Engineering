@@ -24,10 +24,24 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
     /** Includes invalid and future tags: they must never be mistaken for legacy data. */
     public boolean hasTwoBlockMachineData(){return linkStorage.hasData();}
     @Override public AxisAlignedBB getRenderBoundingBox()
-    {return AxisAlignedBB.getBoundingBox((double)xCoord-1,(double)yCoord-1,(double)zCoord-1,(double)xCoord+2,(double)yCoord+2,(double)zCoord+2);}
+    {
+        double minX=(double)xCoord-1,minY=(double)yCoord-1,minZ=(double)zCoord-1;
+        double maxX=(double)xCoord+2,maxY=(double)yCoord+2,maxZ=(double)zCoord+2;
+        if(clientArcTicks>0)
+        {
+            double x=xCoord+.5+getClientArcX(),y=yCoord+.5+getClientArcY(),z=zCoord+.5+getClientArcZ();
+            minX=Math.min(minX,x-.25);minY=Math.min(minY,y-.25);minZ=Math.min(minZ,z-.25);
+            maxX=Math.max(maxX,x+.25);maxY=Math.max(maxY,y+.25);maxZ=Math.max(maxZ,z+.25);
+        }
+        return AxisAlignedBB.getBoundingBox(minX,minY,minZ,maxX,maxY,maxZ);
+    }
     /** Optional future link; absence retains legacy single-block behaviour. */
     @Override public TwoBlockMachineLink getTwoBlockMachineLink()
     {return linkStorage.get(xCoord,yCoord,zCoord,worldObj==null?256:worldObj.getActualHeight(),false,0);}
+    private void refreshBeforeRemoval()
+    {if(worldObj!=null && worldObj.isRemote)refreshPartner(getTwoBlockMachineLink());}
+    @Override public void invalidate(){refreshBeforeRemoval();super.invalidate();}
+    @Override public void onChunkUnload(){refreshBeforeRemoval();super.onChunkUnload();}
 
 	public final EnergyStorage energyStorage=new EnergyStorage(48000,256,48000);
 	private final Protection.TileOwner owner=new Protection.TileOwner(this);

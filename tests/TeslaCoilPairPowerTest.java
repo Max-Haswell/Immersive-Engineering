@@ -25,6 +25,9 @@ public final class TeslaCoilPairPowerTest {
    check(!powered(base));w.powered=false;check(powered(base));base.readCustomNBT(tag(a),false);
    w.loaded=false;check(!powered(base));w.loaded=true;w.powered=false;w.auxPower=true;
    aux.readCustomNBT(tag(TwoBlockMachineLink.create(new UUID(1,2),false,true,dir,15,70,0,256)),false);check(!powered(base));
+   // Client removal/unload invalidates the loaded partner's cached block render.
+   aux.readCustomNBT(tag(b),false);w.isRemote=true;final int[] updates={0};w.updateHook=new Runnable(){public void run(){updates[0]++;}};
+   base.onChunkUnload();base.invalidate();check(updates[0]==2);w.updateHook=null;w.isRemote=false;
    NBTTagCompound corrupt=tag(a);corrupt.getCompoundTag("IETwoBlockLink").setInteger("version",99);base.readCustomNBT(corrupt,false);check(!powered(base));
   }
  }

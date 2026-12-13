@@ -1168,3 +1168,6 @@ desc.ImmersiveEngineering.clocheOutputOff=Автоматическая выгр�
 ie.chat.info.updateAvailable=Доступна новая версия %s: %s (у вас %s). Скачать: %s
 desc.ImmersiveEngineering.autoWorkbench.outputOn=Автоматическая выгрузка включена
 desc.ImmersiveEngineering.autoWorkbench.outputOff=Автоматическая выгрузка выключена
+desc.ImmersiveEngineering.teslaPrototype.helpSpace=Для установки нужны две свободные клетки по направлению выбранной грани.
+desc.ImmersiveEngineering.teslaPrototype.helpDirection=Направление выбирается при установке; поворот после установки недоступен.
+desc.ImmersiveEngineering.teslaPrototype.helpDismantle=Перед демонтажем обеих частей извлеките всю энергию.

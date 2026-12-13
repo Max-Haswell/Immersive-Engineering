@@ -5,6 +5,6 @@ public class TileEntity {
  public World getWorldObj(){return worldObj;}
  public void setWorldObj(World world){worldObj=world;}
  public void markDirty(){dirty++;}
- public boolean canUpdate(){return true;}
+ public boolean canUpdate(){return true;} public void invalidate(){} public void onChunkUnload(){}
  public boolean isInvalid(){return invalid;}
 }

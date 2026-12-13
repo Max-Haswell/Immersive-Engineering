@@ -41,6 +41,10 @@ public final class TwoBlockDummyBlockTest {
   check(TwoBlockMachineResolver.partner(world,block,masterBlock,dummy)==master);
 
   IEContent.blockTeslaCoilPrototype=masterBlock;player.worldObj=world;player.held=stack;
+  ItemStack picked=block.getPickBlock(null,world,16,70,0,player);
+  check(picked!=null && picked.getItem()==net.minecraft.item.Item.getItemFromBlock(masterBlock) && picked.stackSize==1);
+  world.unloaded.add(World.key(15,70,0));int readsBeforePick=world.unloadedReads;
+  check(block.getPickBlock(null,world,16,70,0,player)==null && world.unloadedReads==readsBeforePick);world.unloaded.clear();
   check(block.onBlockActivated(world,16,70,0,player,4,.5f,.5f,.5f) && masterBlock.activated==1);
   player.held=null;check(block.onBlockActivated(world,16,70,0,player,4,.5f,.5f,.5f) && masterBlock.activated==2);player.held=stack;
   Protection.x=16;Protection.y=70;Protection.z=0;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));
@@ -79,6 +83,8 @@ public final class TwoBlockDummyBlockTest {
    Master main=new Master(a);TileEntityTwoBlockMachineDummy aux=new TileEntityTwoBlockMachineDummy();
    NBTTagCompound data=new NBTTagCompound();b.write(data);aux.readCustomNBT(data,false);TwoBlockMachineLayout.Position pos=b.position();
    other.put(30,80,30,primary,main);other.put(pos.x,pos.y,pos.z,block,aux);
+   ItemStack selection=block.getPickBlock(null,other,pos.x,pos.y,pos.z,player);
+   check(selection!=null && selection.getItem()==net.minecraft.item.Item.getItemFromBlock(primary));
    check(block.onBlockActivated(other,pos.x,pos.y,pos.z,player,5,.1f,.2f,.3f));
    check(primary.activated==1 && primary.lastX==30 && primary.lastY==80 && primary.lastZ==30 && primary.lastSide==5);
   }
