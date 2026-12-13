@@ -1,5 +1,7 @@
 import blusunrize.immersiveengineering.common.blocks.metal.*;
 import java.util.UUID;
+import com.gamerforea.immersiveengineering.Protection;
+import blusunrize.immersiveengineering.common.IEContent;
 import net.minecraft.block.Block;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
@@ -37,6 +39,52 @@ public final class TwoBlockDummyBlockTest {
   world.put(15,70,0,masterBlock,master);world.put(16,70,0,block,dummy);
   check(TwoBlockMachineResolver.partner(world,masterBlock,block,master)==dummy);
   check(TwoBlockMachineResolver.partner(world,block,masterBlock,dummy)==master);
+
+  IEContent.blockTeslaCoilPrototype=masterBlock;player.worldObj=world;player.held=stack;
+  check(block.onBlockActivated(world,16,70,0,player,4,.5f,.5f,.5f) && masterBlock.activated==1);
+  player.held=null;check(block.onBlockActivated(world,16,70,0,player,4,.5f,.5f,.5f) && masterBlock.activated==2);player.held=stack;
+  Protection.x=16;Protection.y=70;Protection.z=0;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));
+  Protection.x=15;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));Protection.x=999;
+  check(masterBlock.activated==2);
+  player.edit=false;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));player.edit=true;
+  player.isDead=true;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));player.isDead=false;
+  player.distance=65;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));player.distance=0;
+  Protection.hook=new Runnable(){public void run(){player.inventory.currentItem=1;}};
+  check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));Protection.hook=null;player.inventory.currentItem=0;
+  Protection.hook=new Runnable(){public void run(){player.capabilities.isCreativeMode=true;}};
+  check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));Protection.hook=null;player.capabilities.isCreativeMode=false;
+  Protection.hook=new Runnable(){public void run(){stack.tag++;}};
+  check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));Protection.hook=null;stack.tag=0;
+  Protection.hook=new Runnable(){public void run(){world.unloaded.add(World.key(15,70,0));}};
+  int reads=world.unloadedReads;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));
+  check(reads==world.unloadedReads);Protection.hook=null;world.unloaded.clear();
+  Protection.fail=true;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));Protection.fail=false;
+  final boolean[] nested={true};masterBlock.onActivate=new Runnable(){public void run(){nested[0]=block.onBlockActivated(world,16,70,0,player,4,0,0,0);}};
+  check(block.onBlockActivated(world,16,70,0,player,4,0,0,0) && !nested[0] && masterBlock.activated==3);masterBlock.onActivate=null;
+  world.isRemote=true;Protection.x=16;check(block.onBlockActivated(world,16,70,0,player,4,0,0,0));world.isRemote=false;Protection.x=999;
+  check(!block.onBlockActivated(world,16,70,0,player,-1,0,0,0));
+  NBTTagCompound wrong=new NBTTagCompound();TwoBlockMachineLink.create(new UUID(3,4),false,true,5,15,70,0,256).write(wrong);dummy.readCustomNBT(wrong,false);
+  check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));dummy.readCustomNBT(tag,false);
+  IEContent.blockTeslaCoilPrototype=new Block();check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));IEContent.blockTeslaCoilPrototype=masterBlock;
+
+  masterBlock.onActivate=new Runnable(){public void run(){throw new IllegalStateException();}};
+  check(block.onBlockActivated(world,16,70,0,player,4,0,0,0));masterBlock.onActivate=null;
+  stack.stackSize=0;check(!block.onBlockActivated(world,16,70,0,player,4,0,0,0));stack.stackSize=1;
+  // Exercise both kinds and every permitted direction, from the auxiliary coordinates.
+  for(int kind=0;kind<2;kind++)for(int direction=kind==1?2:0;direction<6;direction++){
+   World other=new World();player.worldObj=other;Block primary=new Block();
+   if(kind==1)IEContent.blockGunTurretPrototype=primary;else IEContent.blockTeslaCoilPrototype=primary;
+   TwoBlockMachineLink a=TwoBlockMachineLink.create(id,kind==1,false,direction,30,80,30,256);
+   TwoBlockMachineLink b=TwoBlockMachineLink.create(id,kind==1,true,direction,30,80,30,256);
+   Master main=new Master(a);TileEntityTwoBlockMachineDummy aux=new TileEntityTwoBlockMachineDummy();
+   NBTTagCompound data=new NBTTagCompound();b.write(data);aux.readCustomNBT(data,false);TwoBlockMachineLayout.Position pos=b.position();
+   other.put(30,80,30,primary,main);other.put(pos.x,pos.y,pos.z,block,aux);
+   check(block.onBlockActivated(other,pos.x,pos.y,pos.z,player,5,.1f,.2f,.3f));
+   check(primary.activated==1 && primary.lastX==30 && primary.lastY==80 && primary.lastZ==30 && primary.lastSide==5);
+  }
+  player.worldObj=world;IEContent.blockTeslaCoilPrototype=masterBlock;
+
+
 
   // Original auxiliary hitboxes for all Tesla and turret orientations.
   for(int kind=0;kind<2;kind++)for(int direction=kind==1?2:0;direction<6;direction++){

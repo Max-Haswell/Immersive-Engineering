@@ -18,7 +18,7 @@ class RegressionChecks(unittest.TestCase):
         stubs += list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))
         stubs += [ROOT/'tests/two_block_world_write_stubs/net/minecraft/init/Blocks.java']
         stubs += list((ROOT/'tests/two_block_master_write_stubs').rglob('*.java'))
-        names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockMasterFactoryCapture','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite','TwoBlockMasterWorldWrite','TwoBlockTransactionGuard','TwoBlockPlacementTransaction','TwoBlockRemovalTransaction','TwoBlockPlacementPreflight','TwoBlockPlayerPlacement')
+        names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockMasterFactoryCapture','TwoBlockDummyInteraction','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite','TwoBlockMasterWorldWrite','TwoBlockTransactionGuard','TwoBlockPlacementTransaction','TwoBlockRemovalTransaction','TwoBlockPlacementPreflight','TwoBlockPlayerPlacement')
         sources=[METAL/(name+'.java') for name in names]+[ROOT/'tests/TwoBlockMasterWorldWriteTest.java',ROOT/'tests/TwoBlockWorldPlacementIntegrationTest.java',ROOT/'tests/TwoBlockPlayerPlacementTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
@@ -30,7 +30,7 @@ class RegressionChecks(unittest.TestCase):
         stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))
         stubs += [p for p in (ROOT/'tests/two_block_resolver_stubs').rglob('*.java') if p.name!='World.java']
         stubs += list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_world_write_stubs').rglob('*.java'))
-        names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite')
+        names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockTransactionGuard','TwoBlockDummyInteraction','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite')
         sources=[METAL/(name+'.java') for name in names]+[ROOT/'tests/TwoBlockDummyWorldWriteTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
@@ -38,7 +38,7 @@ class RegressionChecks(unittest.TestCase):
 
     def test_two_block_dummy_block(self):
         stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_resolver_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_dummy_block_stubs').rglob('*.java'))
-        sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachinePart.java',METAL/'TwoBlockMachineLinkStorage.java',METAL/'TwoBlockMachineResolver.java',METAL/'TileEntityTwoBlockMachineDummy.java',METAL/'TwoBlockWorldWriteGuard.java',METAL/'TwoBlockDummyFactoryCapture.java',METAL/'BlockTwoBlockMachineDummy.java',METAL/'ItemBlockTwoBlockMachineDummy.java',ROOT/'tests/TwoBlockDummyBlockTest.java']
+        sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachinePart.java',METAL/'TwoBlockMachineLinkStorage.java',METAL/'TwoBlockMachineResolver.java',METAL/'TileEntityTwoBlockMachineDummy.java',METAL/'TwoBlockWorldWriteGuard.java',METAL/'TwoBlockDummyFactoryCapture.java',METAL/'TwoBlockTransactionGuard.java',METAL/'TwoBlockDummyInteraction.java',METAL/'BlockTwoBlockMachineDummy.java',METAL/'ItemBlockTwoBlockMachineDummy.java',ROOT/'tests/TwoBlockDummyBlockTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'TwoBlockDummyBlockTest'],check=True)
@@ -47,6 +47,7 @@ class RegressionChecks(unittest.TestCase):
 
     def test_two_block_dummy_tile(self):
         stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_resolver_stubs').rglob('*.java'))
+        stubs += list((ROOT/'tests/two_block_dummy_block_stubs/net/minecraft/entity').rglob('*.java'))+[ROOT/'tests/two_block_dummy_block_stubs/net/minecraft/item/Item.java',ROOT/'tests/two_block_dummy_block_stubs/net/minecraft/item/ItemStack.java']
         sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachinePart.java',METAL/'TwoBlockMachineLinkStorage.java',METAL/'TwoBlockMachineResolver.java',METAL/'TileEntityTwoBlockMachineDummy.java',ROOT/'tests/TwoBlockDummyTileTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
@@ -70,6 +71,7 @@ class RegressionChecks(unittest.TestCase):
 
     def test_two_block_machine_resolver(self):
         stubs=list((ROOT/'tests/two_block_link_stubs').rglob('*.java'))+list((ROOT/'tests/two_block_resolver_stubs').rglob('*.java'))
+        stubs += list((ROOT/'tests/two_block_dummy_block_stubs/net/minecraft/entity').rglob('*.java'))+[ROOT/'tests/two_block_dummy_block_stubs/net/minecraft/item/Item.java',ROOT/'tests/two_block_dummy_block_stubs/net/minecraft/item/ItemStack.java']
         sources=[METAL/'TwoBlockMachineLayout.java',METAL/'TwoBlockMachineLink.java',METAL/'TwoBlockMachinePart.java',METAL/'TwoBlockMachineLinkStorage.java',METAL/'TwoBlockMachineResolver.java',ROOT/'tests/TwoBlockMachineResolverTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)

@@ -16,6 +16,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 /**
  * Reserved auxiliary block; no production code places it yet. It deliberately
  * cannot be obtained through drops, placed as an item, moved, exploded or mined.
+ * Interaction is delegated only to a validated, authorized linked master.
  * Direct world edits/commands remain outside these protections.
  */
 public final class BlockTwoBlockMachineDummy extends BlockContainer
@@ -37,6 +38,8 @@ public final class BlockTwoBlockMachineDummy extends BlockContainer
     @Override public boolean canPlaceBlockOnSide(World world,int x,int y,int z,int side){return false;}
     @Override public int getMobilityFlag(){return 2;}
     @Override public boolean isSideSolid(IBlockAccess world,int x,int y,int z,ForgeDirection side){return false;}
+    @Override public boolean onBlockActivated(World world,int x,int y,int z,EntityPlayer player,int side,float hx,float hy,float hz)
+    {return TwoBlockDummyInteraction.activate(world,this,x,y,z,player,side,hx,hy,hz);}
     @Override public boolean removedByPlayer(World world,EntityPlayer player,int x,int y,int z,boolean harvest){return false;}
     @Override public void onBlockExploded(World world,int x,int y,int z,Explosion explosion){}
     @Override public ArrayList<ItemStack> getDrops(World world,int x,int y,int z,int metadata,int fortune){return new ArrayList<ItemStack>();}
