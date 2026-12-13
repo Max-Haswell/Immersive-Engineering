@@ -193,6 +193,45 @@ public final class MixerPotionRecipe
                 upgrades(fluid,result,bottled,null,glowstoneSources,upgradedSources);
             }
         }
+        // Legacy brewing accepts changes from effectless potions even if the result
+        // also has no effects. Explore only the vanilla base flags (at most 32
+        // metadata combinations), never arbitrary modded effects or extra NBT.
+        Set<Integer> intermediates=new LinkedHashSet<Integer>(basePotions);
+        if(noEffects(awkward)) intermediates.add(awkward);
+        ArrayList<Integer> pendingBases=new ArrayList<Integer>(intermediates);
+        ItemStack[] baseModifiers={wart,new ItemStack(Items.redstone),new ItemStack(Items.glowstone_dust),gunpowder};
+        final int allowedBaseBits=16|32|64|8192|16384;
+        for(int cursor=0;cursor<pendingBases.size();cursor++)
+        {
+            int source=pendingBases.get(cursor);
+            if((source & ~allowedBaseBits)!=0 || !noEffects(source)) continue;
+            for(ItemStack modifier:baseModifiers)
+            {
+                int result=applyRaw(source,modifier);
+                if(result<0 || (result & ~allowedBaseBits)!=0 || !noEffects(result)) continue;
+                boolean splashBefore=(source&0x4000)!=0, splashAfter=(result&0x4000)!=0;
+                if(splashBefore && !splashAfter) continue;
+                // Mundane -> splash was already registered above.
+                if(source==8192 && result==16384 && modifier.getItem()==Items.gunpowder) continue;
+                MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,source,1000),new Object[]{modifier},6400);
+                if(bottled.add(result)) bottle(fluid,result);
+                if(intermediates.add(result)) pendingBases.add(result);
+            }
+        }
+        // Pre-modified awkward potions can turn into an already-known vanilla
+        // effect, retaining strength/duration flags. Avoid creating unverified
+        // effects or new arbitrary metadata for this path.
+        for(int source:intermediates)
+        {
+            if(source==awkward) continue; // already registered above
+            boolean splash=(source&0x4000)!=0;
+            for(ItemStack ingredient:ingredients)
+            {
+                int result=applyRaw(source,ingredient);
+                if(result<0 || ((result&0x4000)!=0)!=splash || !bottled.contains(result) || effectId(result)<0) continue;
+                MixerRecipe.addRecipe(potion(fluid,result,1000),potion(fluid,source,1000),new Object[]{ingredient},6400);
+            }
+        }
         Set<Integer> corrupted=new LinkedHashSet<Integer>();
         for (int source:candidates)
         {
