@@ -1182,3 +1182,6 @@ desc.ImmersiveEngineering.gunTurretPrototype.helpDismantle=Empty ammo, casings a
 
 item.ImmersiveEngineering.mold.bullet_casing.name=Metal Press Mold: Bullet Casing
 item.ImmersiveEngineering.mold.wire.name=Metal Press Mold: Wire
+
+desc.ImmersiveEngineering.info.mineral.Cinnabar=Cinnabar
+desc.ImmersiveEngineering.info.mineral.Silt=Silt

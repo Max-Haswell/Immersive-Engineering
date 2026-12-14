@@ -416,7 +416,7 @@ public class IERecipes
 		addCrusherRecipe(new ItemStack(IEContent.itemMetal,1,15), "ingotConstantan", 3600, null,0);
 		addCrusherRecipe(new ItemStack(IEContent.itemMetal,1,16), "ingotElectrum", 3600, null,0);
 		addCrusherRecipe(new ItemStack(IEContent.itemMetal,1,19), "ingotHOPGraphite", 3600, null,0);
-		CrusherRecipe.addRecipe(new ItemStack(IEContent.itemMetal,1,17), "fuelCoke", 4800);
+		CrusherRecipe.addRecipe(new ItemStack(IEContent.itemMetal,1,17), "fuelCoke", 2400);
 		CrusherRecipe.addRecipe(new ItemStack(IEContent.itemMetal,1,18), "gemQuartz", 4800);
 
 		oreOutputModifier.put("Lapis", new ItemStack(Items.dye,9,4));
@@ -556,7 +556,8 @@ public class IERecipes
 					if(ApiUtils.isExistingOreName("ingot"+ore))
 					{
 						registeredMoldBases.putAll("rod",OreDictionary.getOres(name));
-						MetalPressRecipe.addRecipe(Utils.copyStackWithAmount(IEApi.getPreferredOreStack(name),2), "ingot"+ore, new ItemStack(IEContent.itemMold,1,2), 2400);
+						if(!name.startsWith("rod") || !ApiUtils.isExistingOreName("stick"+ore))
+							MetalPressRecipe.addRecipe(Utils.copyStackWithAmount(IEApi.getPreferredOreStack(name),2), "ingot"+ore, new ItemStack(IEContent.itemMold,1,2), 2400);
 					}
 				}
 		java.util.List<ItemStack> wireMoldCenters = blusunrize.immersiveengineering.common.crafting.PortedMetalPressRecipes.registerWires();
@@ -614,7 +615,7 @@ public class IERecipes
 		if(ApiUtils.isExistingOreName("oreBlackgranite"+ore))
 			addCrusherRecipe(output, "oreBlackgranite"+ore, energy, secondary,secChance, "dustGraniteBlack",.5f);
 		if(ApiUtils.isExistingOreName("oreRedgranite"+ore))
-			addCrusherRecipe(output, "oreRedgranite"+ore, energy, secondary,secChance, "dustGraniteBlack",.5f);
+			addCrusherRecipe(output, "oreRedgranite"+ore, energy, secondary,secChance, "dustGraniteRed",.5f);
 	}
 	public static void addOreDictCrusherRecipe(String ore, Object secondary, float chance)
 	{

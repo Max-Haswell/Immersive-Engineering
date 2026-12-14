@@ -1182,3 +1182,6 @@ desc.ImmersiveEngineering.gunTurretPrototype.helpDismantle=Перед разбо
 
 item.ImmersiveEngineering.mold.bullet_casing.name=Форма металлического пресса: гильза
 item.ImmersiveEngineering.mold.wire.name=Форма металлического пресса: проволока
+
+desc.ImmersiveEngineering.info.mineral.Cinnabar=Киноварь
+desc.ImmersiveEngineering.info.mineral.Silt=Ил

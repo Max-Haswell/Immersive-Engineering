@@ -662,7 +662,7 @@ public class IEContent
 		ExcavatorHandler.mineralVeinCapacity = Config.getInt("excavator_depletion");
 		ExcavatorHandler.addMineral("Iron", 25, .1f, new String[]{"oreIron","oreNickel","oreTin","denseoreIron"}, new float[]{.5f,.25f,.20f,.05f});
 		ExcavatorHandler.addMineral("Magnetite", 25, .1f, new String[]{"oreIron","oreGold"}, new float[]{.85f,.15f});
-		ExcavatorHandler.addMineral("Pyrite", 20, .1f, new String[]{"oreIron","oreSulfur"}, new float[]{.5f,.5f});
+		ExcavatorHandler.addMineral("Pyrite", 20, .1f, new String[]{"oreIron",blusunrize.immersiveengineering.common.crafting.PortedMineralDeposits.sulfur()}, new float[]{.5f,.5f});
 		ExcavatorHandler.addMineral("Bauxite", 20, .2f, new String[]{"oreAluminum","oreTitanium","denseoreAluminum"}, new float[]{.90f,.05f,.05f});
 		ExcavatorHandler.addMineral("Copper", 30, .2f, new String[]{"oreCopper","oreGold","oreNickel","denseoreCopper"}, new float[]{.65f,.25f,.05f,.05f});
 		if(OreDictionary.doesOreNameExist("oreTin"))
@@ -676,7 +676,8 @@ public class IEContent
 		ExcavatorHandler.addMineral("Galena", 15, .2f, new String[]{"oreLead","oreSilver","oreSulfur","denseoreLead","denseoreSilver"}, new float[]{.40f,.40f,.1f,.05f,.05f});
 		ExcavatorHandler.addMineral("Lead", 10, .15f, new String[]{"oreLead","oreSilver","denseoreLead"}, new float[]{.55f,.4f,.05f});
 		ExcavatorHandler.addMineral("Silver", 10, .2f, new String[]{"oreSilver","oreLead","denseoreSilver"}, new float[]{.55f,.4f,.05f});
-		ExcavatorHandler.addMineral("Lapis", 10, .2f, new String[]{"oreLapis","oreIron","oreSulfur","denseoreLapis"}, new float[]{.65f,.275f,.025f,.05f});
+		ExcavatorHandler.addMineral("Lapis", 10, .2f, new String[]{"oreLapis","oreIron",blusunrize.immersiveengineering.common.crafting.PortedMineralDeposits.sulfur(),"denseoreLapis"}, new float[]{.65f,.275f,.025f,.05f});
+		blusunrize.immersiveengineering.common.crafting.PortedMineralDeposits.register();
 		ExcavatorHandler.addMineral("Coal", 25, .1f, new String[]{"oreCoal","denseoreCoal","oreDiamond","oreEmerald"}, new float[]{.92f,.1f,.015f,.015f});
 
 		MultiblockHandler.registerMultiblock(MultiblockCokeOven.instance);

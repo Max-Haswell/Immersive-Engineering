@@ -29,15 +29,7 @@ public class NEIMetalPressHandler extends TemplateRecipeHandler
 		public int energy;
 		public CachedMetalPressRecipe(MetalPressRecipe recipe)
 		{
-			Object in = recipe.input;
-			if(in instanceof String)
-				in = OreDictionary.getOres((String)in);
-			if(in instanceof List)
-			{
-				in = new ArrayList<ItemStack>((List)in);
-				for(ItemStack s : (ArrayList<ItemStack>)in)
-					s.stackSize = recipe.inputSize;
-			}
+			Object in = MetalPressNEIInputs.copy(recipe.input, recipe.inputSize);
 			input = new PositionedStack(in, 44, 9);
 			mould = new PositionedStack(recipe.mold.oreID!=-1?OreDictionary.getOres(OreDictionary.getOreName(recipe.mold.oreID)):recipe.mold.stack, 75, 9);
 			output = new PositionedStack(recipe.output, 107,9);
@@ -51,7 +43,7 @@ public class NEIMetalPressHandler extends TemplateRecipeHandler
 		@Override
 		public List<PositionedStack> getIngredients()
 		{
-			input.setPermutationToRender(NEIMetalPressHandler.this.cycleticks/20 % input.items.length);
+			if(input.items!=null && input.items.length>0) input.setPermutationToRender(NEIMetalPressHandler.this.cycleticks/20 % input.items.length);
 			return Arrays.asList(input);
 		}
 		@Override
@@ -59,6 +51,13 @@ public class NEIMetalPressHandler extends TemplateRecipeHandler
 		{
 			return output;
 		}
+	}
+
+	private static boolean displayable(MetalPressRecipe recipe)
+	{
+		if(recipe==null || recipe.output==null || recipe.mold==null || MetalPressNEIInputs.copy(recipe.input,recipe.inputSize).isEmpty())return false;
+		Object mold=recipe.mold.oreID!=-1?OreDictionary.getOres(OreDictionary.getOreName(recipe.mold.oreID)):recipe.mold.stack;
+		return !MetalPressNEIInputs.copy(mold,1).isEmpty();
 	}
 
 	@Override
@@ -69,10 +68,10 @@ public class NEIMetalPressHandler extends TemplateRecipeHandler
 	@Override
 	public void loadCraftingRecipes(String outputId, Object... results)
 	{
-		if(outputId == getOverlayIdentifier())
+		if(getOverlayIdentifier().equals(outputId))
 		{
 			for(MetalPressRecipe r : MetalPressRecipe.recipeList.values())
-				if(r!=null)
+				if(displayable(r))
 					this.arecipes.add(new CachedMetalPressRecipe(r));
 		}
 		else
@@ -103,7 +102,7 @@ public class NEIMetalPressHandler extends TemplateRecipeHandler
 	{
 		if(result!=null)
 			for(MetalPressRecipe r : MetalPressRecipe.recipeList.values())
-				if(r!=null && Utils.stackMatchesObject(result, r.output))
+				if(displayable(r) && Utils.stackMatchesObject(result, r.output))
 					this.arecipes.add(new CachedMetalPressRecipe(r));
 	}
 	@Override
@@ -111,13 +110,14 @@ public class NEIMetalPressHandler extends TemplateRecipeHandler
 	{
 		if(ingredient!=null)
 			for(MetalPressRecipe r : MetalPressRecipe.recipeList.values())
-				if(r!=null && (Utils.stackMatchesObject(ingredient, r.input) || r.mold.equals(ApiUtils.createComparableItemStack(ingredient))))
+				if(displayable(r) && (Utils.stackMatchesObject(ingredient, r.input) || r.mold.equals(ApiUtils.createComparableItemStack(ingredient))))
 					this.arecipes.add(new CachedMetalPressRecipe(r));
 	}
 
 	@Override
 	public void drawBackground(int recipe)
 	{
+		if(arecipes.isEmpty())return;
 		CachedMetalPressRecipe r = (CachedMetalPressRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)
 		{

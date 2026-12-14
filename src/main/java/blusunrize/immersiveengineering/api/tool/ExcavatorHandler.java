@@ -113,7 +113,7 @@ public class ExcavatorHandler
 			double dd = r.nextDouble();
 			boolean empty = dd>.125;
 			int query = r.nextInt(); 
-			if(!empty)
+			if(!empty && getDimensionTotalWeight(dim)>0)
 			{
 				int weight = Math.abs(query%getDimensionTotalWeight(dim));
 				for(Map.Entry<MineralMix, Integer> e : mineralList.entrySet())

@@ -1473,6 +1473,28 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('LegacyModChemthrowerEffects.forestry()', (compat/'ForestryHelper.java').read_text())
         self.assertIn('LegacyModChemthrowerEffects.enderIO()', (compat/'EnderIOHelper.java').read_text())
 
+    def test_metal_press_nei_input_copies(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=[ROOT/'tests/sponge_stubs/net/minecraft/item/ItemStack.java',ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'client/nei/MetalPressNEIInputs.java',ROOT/'tests/MetalPressNEIInputsTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'MetalPressNEIInputsTest'],check=True)
+        handler=(base/'client/nei/NEIMetalPressHandler.java').read_text()
+        self.assertIn('MetalPressNEIInputs.copy(recipe.input, recipe.inputSize)',handler)
+        self.assertIn('if(displayable(r)',handler)
+        self.assertIn('if(arecipes.isEmpty())return;',handler)
+
+    def test_ported_mineral_deposits(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT/'tests/mineral_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'common/crafting/PortedMineralDeposits.java',ROOT/'tests/PortedMineralDepositsTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'PortedMineralDepositsTest'],check=True)
+        content=(base/'common/IEContent.java').read_text()
+        self.assertEqual(content.count('PortedMineralDeposits.sulfur()'),2)
+        self.assertIn('PortedMineralDeposits.register()',content)
+        self.assertIn('if(!empty && getDimensionTotalWeight(dim)>0)',(base/'api/tool/ExcavatorHandler.java').read_text())
+
     def test_ported_processing_recipes(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering'
         stubs=[p for p in (ROOT/'tests/sponge_stubs').rglob('*.java') if p.name!='Blocks.java']
@@ -1488,6 +1510,9 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('oreOutputSecondaries.put("Lapis", new Object[]{"dustSulfur",.15f})',recipes)
         self.assertIn('new Object[]{"dustPlatinum",.1f}',recipes)
         self.assertNotIn('"dustPlatium"',recipes)
+        self.assertIn('"fuelCoke", 2400',recipes)
+        self.assertIn('"oreRedgranite"+ore, energy, secondary,secChance, "dustGraniteRed"',recipes)
+        self.assertIn('!name.startsWith("rod") || !ApiUtils.isExistingOreName("stick"+ore)',recipes)
         for metal,base_name,additive in ((5,'Copper','Nickel'),(5,'Nickel','Copper'),(6,'Gold','Silver'),(6,'Silver','Gold')):
             self.assertIn('addOreDictAlloyingRecipe(new ItemStack(IEContent.itemMetal,2,%d), "%s", 100,512, "dust%s")' % (metal,base_name,additive),recipes)
         self.assertIn('TConstructAlloys.register()', (base/'common/util/compat/TConstructHelper.java').read_text())
