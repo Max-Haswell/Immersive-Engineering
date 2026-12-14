@@ -1513,6 +1513,17 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('PortedMineralDeposits.register()',content)
         self.assertIn('if(!empty && getDimensionTotalWeight(dim)>0)',(base/'api/tool/ExcavatorHandler.java').read_text())
 
+    def test_dynamic_press_packing(self):
+        root=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT/'tests/dynamic_press_stubs').rglob('*.java'))
+        sources=[root/'common/crafting/DynamicPressPacking.java',ROOT/'tests/DynamicPressPackingTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'DynamicPressPackingTest'],check=True)
+        machine=(root/'common/blocks/metal/TileEntityMetalPress.java').read_text()
+        self.assertEqual(machine.count('DynamicPressPacking.findAfterRegistered('),4)
+        self.assertIn('this.curRecipes[slot] = null;',machine)
+
     def test_ported_processing_recipes(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering'
         stubs=[p for p in (ROOT/'tests/sponge_stubs').rglob('*.java') if p.name!='Blocks.java']

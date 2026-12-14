@@ -1,0 +1,1 @@
+package net.minecraftforge.oredict;import net.minecraft.item.ItemStack;import net.minecraft.item.crafting.ShapedRecipes;public class ShapedOreRecipe extends ShapedRecipes {public ShapedOreRecipe(ItemStack a,ItemStack b,int n){super(a,b,n);}}

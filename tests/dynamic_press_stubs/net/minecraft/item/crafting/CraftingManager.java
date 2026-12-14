@@ -1,0 +1,1 @@
+package net.minecraft.item.crafting;import java.util.*;public class CraftingManager {static final CraftingManager INSTANCE=new CraftingManager();public static CraftingManager getInstance(){return INSTANCE;}public List<IRecipe> recipes=new ArrayList<IRecipe>();public List<IRecipe> getRecipeList(){return recipes;}}

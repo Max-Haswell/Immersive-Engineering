@@ -2,6 +2,7 @@ package blusunrize.immersiveengineering.common.blocks.metal;
 
 import blusunrize.immersiveengineering.api.ComparableItemStack;
 import blusunrize.immersiveengineering.api.crafting.MetalPressRecipe;
+import blusunrize.immersiveengineering.common.crafting.DynamicPressPacking;
 import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockMetalPress;
@@ -118,7 +119,7 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 					update = true;
 				}
 				if (this.curRecipes[i] == null)
-					this.curRecipes[i] = MetalPressRecipe.findRecipe(this.mold, this.inventory[i], true);
+					this.curRecipes[i] = DynamicPressPacking.findAfterRegistered(this.worldObj, this.mold, this.inventory[i], true);
 
 				int perTick = this.curRecipes[i] != null ? this.curRecipes[i].energy / MAX_PROCESS : 0;
 				if ((perTick == 0 || this.energyStorage.extractEnergy(perTick, true) == perTick) && this.process[i] >= 0)
@@ -152,7 +153,7 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 			{
 				if (this.stoppedReqSize < 0)
 				{
-					MetalPressRecipe recipe = MetalPressRecipe.findRecipe(this.mold, this.inventory[i], false);
+					MetalPressRecipe recipe = DynamicPressPacking.findAfterRegistered(this.worldObj, this.mold, this.inventory[i], false);
 					if (recipe != null)
 						this.stoppedReqSize = recipe.inputSize;
 					else
@@ -207,6 +208,7 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		this.facing = nbt.getInteger("facing");
 		int[] processTmp = nbt.getIntArray("process");
 		this.inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 3);
+		this.curRecipes = new MetalPressRecipe[3];
 		for (int i = 0; i < processTmp.length; i++)
 		{
 			if (this.process[i] < 0 ^ processTmp[i] < 0 || !descPacket)
@@ -411,10 +413,11 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		}
 		int stackLimit = this.getInventoryStackLimit();
 		this.inventory[slot] = stack;
+		this.curRecipes[slot] = null;
 		this.process[slot] = stack != null ? 0 : -1;
 		if (stack != null && stack.stackSize > stackLimit)
 			stack.stackSize = stackLimit;
-		MetalPressRecipe recipe = MetalPressRecipe.findRecipe(this.mold, stack, false);
+		MetalPressRecipe recipe = DynamicPressPacking.findAfterRegistered(this.worldObj, this.mold, stack, false);
 		if (recipe != null && recipe.inputSize > this.inventory[slot].stackSize)
 		{
 			this.stopped = slot;
@@ -446,7 +449,7 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		{
 			//some stack is waiting for more items to be able to process
 			ItemStack input = this.inventory[this.stopped];
-			MetalPressRecipe recipe = MetalPressRecipe.findRecipe(this.mold, input, false);
+			MetalPressRecipe recipe = DynamicPressPacking.findAfterRegistered(this.worldObj, this.mold, input, false);
 			if (recipe != null)
 				return recipe.inputSize;
 			this.stopped = -1;
