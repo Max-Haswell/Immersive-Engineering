@@ -728,6 +728,9 @@ public class IEContent
 
 	public static void postInit()
 	{
+		blusunrize.immersiveengineering.common.crafting.PortedProcessingRecipes.registerCrusher();
+		blusunrize.immersiveengineering.common.crafting.PortedProcessingRecipes.registerBlood();
+		blusunrize.immersiveengineering.common.crafting.PortedProcessingRecipes.registerElectrode();
 		IERecipes.postInitCrusherAndArcRecipes();
 		//Villager Trades
 		//These are done so late to account for Blueprints added by addons

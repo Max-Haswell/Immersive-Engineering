@@ -420,6 +420,7 @@ public class IERecipes
 		CrusherRecipe.addRecipe(new ItemStack(IEContent.itemMetal,1,18), "gemQuartz", 4800);
 
 		oreOutputModifier.put("Lapis", new ItemStack(Items.dye,9,4));
+		oreOutputSecondaries.put("Lapis", new Object[]{"dustSulfur",.15f});
 		oreOutputModifier.put("Diamond", new ItemStack(Items.diamond,2));
 		oreOutputModifier.put("Redstone", new ItemStack(Items.redstone,6));
 		oreOutputSecondaries.put("Redstone", new Object[]{"crystalCinnabar",.25f});
@@ -435,7 +436,7 @@ public class IERecipes
 		oreOutputSecondaries.put("Plutonium", new Object[]{"dustUranium",.1f});
 		Item item = GameRegistry.findItem("IC2", "itemOreIridium");
 		oreOutputSecondaries.put("Osmium", new Object[]{item,.01f});
-		oreOutputSecondaries.put("Iridium", new Object[]{"dustPlatium",.1f});
+		oreOutputSecondaries.put("Iridium", new Object[]{"dustPlatinum",.1f});
 		oreOutputSecondaries.put("FzDarkIron", new Object[]{"dustIron",.1f});
 		item = GameRegistry.findItem("Railcraft", "firestone.raw");
 		if(item!=null)

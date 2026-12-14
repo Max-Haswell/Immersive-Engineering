@@ -1473,6 +1473,21 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('LegacyModChemthrowerEffects.forestry()', (compat/'ForestryHelper.java').read_text())
         self.assertIn('LegacyModChemthrowerEffects.enderIO()', (compat/'EnderIOHelper.java').read_text())
 
+    def test_ported_processing_recipes(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=[p for p in (ROOT/'tests/sponge_stubs').rglob('*.java') if p.name!='Blocks.java']
+        stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java']
+        stubs += list((ROOT/'tests/ported_processing_stubs').rglob('*.java'))
+        sources=[base/'api/crafting/CrusherRecipe.java',base/'api/crafting/ArcFurnaceRecipe.java',base/'common/util/compat/TConstructAlloys.java',base/'api/crafting/MetalPressRecipe.java',base/'api/energy/DieselHandler.java',base/'common/crafting/PortedProcessingRecipes.java',ROOT/'tests/PortedProcessingRecipesTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'PortedProcessingRecipesTest'],check=True)
+        recipes=(base/'common/IERecipes.java').read_text()
+        self.assertIn('oreOutputSecondaries.put("Lapis", new Object[]{"dustSulfur",.15f})',recipes)
+        self.assertIn('new Object[]{"dustPlatinum",.1f}',recipes)
+        self.assertNotIn('"dustPlatium"',recipes)
+        self.assertIn('TConstructAlloys.register()', (base/'common/util/compat/TConstructHelper.java').read_text())
+
     def test_fluid_producer_nei(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering'
         stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))
