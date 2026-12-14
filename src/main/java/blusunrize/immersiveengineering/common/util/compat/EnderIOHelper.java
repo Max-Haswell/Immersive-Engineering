@@ -22,12 +22,17 @@ public class EnderIOHelper extends IECompatModule
 		IERecipes.addOreDictAlloyingRecipe("ingotElectricalSteel",1, "Iron", 400,512, "dustCoal","itemSilicon");
 		IERecipes.addOreDictAlloyingRecipe("ingotEnergeticAlloy",1, "Gold", 200,512, "dustRedstone","dustGlowstone");
 		Item itemPowder = GameRegistry.findItem("EnderIO", "itemPowderIngot");
-		Object dustEnderPearl = ApiUtils.isExistingOreName("dustEnderPearl")?"dustEnderPearl": new ItemStack(itemPowder,1,5);
-		IERecipes.addOreDictAlloyingRecipe("ingotPhasedGold",1, "EnergeticAlloy", 200,512, dustEnderPearl);
-		IERecipes.addOreDictAlloyingRecipe("ingotPhasedIron",1, "Iron", 200,512, dustEnderPearl);
+		Object dustEnderPearl = ApiUtils.isExistingOreName("dustEnderPearl")?"dustEnderPearl": itemPowder==null?null:new ItemStack(itemPowder,1,5);
+		if(dustEnderPearl!=null)
+		{
+			IERecipes.addOreDictAlloyingRecipe("ingotPhasedGold",1, "EnergeticAlloy", 200,512, dustEnderPearl);
+			IERecipes.addOreDictAlloyingRecipe("ingotPhasedIron",1, "Iron", 200,512, dustEnderPearl);
+		}
+		IERecipes.addOreDictAlloyingRecipe("ingotSoularium",1, "Gold", 200,512, net.minecraft.init.Blocks.soul_sand);
 		IERecipes.addOreDictAlloyingRecipe("ingotConductiveIron",1, "Iron", 100,512, "dustRedstone");
 		IERecipes.addOreDictAlloyingRecipe("ingotDarkSteel",1, "Iron", 400,512, "dustCoal","dustObsidian");
 
+		LegacyModChemthrowerEffects.enderIO();
 		ChemthrowerHandler.registerEffect("nutrient_distillation", new ChemthrowerEffect_Potion(null,0, Potion.confusion,80,1));
 	}
 

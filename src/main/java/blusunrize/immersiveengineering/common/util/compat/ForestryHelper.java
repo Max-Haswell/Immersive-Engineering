@@ -46,7 +46,6 @@ public class ForestryHelper extends IECompatModule
 		EngineBronzeFuel engineBronzeFuel = new EngineBronzeFuel(IEContent.fluidBiodiesel, 50, burnDuration, 1);
 		FuelManager.bronzeEngineFuel.put(IEContent.fluidBiodiesel, engineBronzeFuel);
 	
-		ChemthrowerHandler.registerFlammable("bioEthanol");
-		ChemthrowerHandler.registerEffect("for.honey", new ChemthrowerEffect_Potion(null,0, IEPotions.sticky,60,0));
+		LegacyModChemthrowerEffects.forestry();
 	}
 }

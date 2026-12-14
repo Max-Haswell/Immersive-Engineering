@@ -1457,6 +1457,32 @@ class RegressionChecks(unittest.TestCase):
         for value in ('ChemthrowerImpactGuard.canImpactBlock(impactWorld,mop,this.fake', 'this.getShooter() instanceof EntityPlayer', 'nbt.setString("ieFluid", this.fluid.getName())', 'FluidRegistry.getFluid(nbt.getString("ieFluid"))'):
             self.assertIn(value, shot)
 
+    def test_enderio_compat_recipes(self):
+        compat=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat'
+        stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/thermal_chem_stubs').rglob('*.java'))+list((ROOT/'tests/enderio_compat_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[compat/'EnderIOHelper.java',compat/'LegacyModChemthrowerEffects.java',ROOT/'tests/EnderIOCompatTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'EnderIOCompatTest'],check=True)
+
+    def test_legacy_mod_chemthrower_effects(self):
+        compat=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat'
+        stubs=list((ROOT/'tests/thermal_chem_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[compat/'LegacyModChemthrowerEffects.java',ROOT/'tests/LegacyModChemthrowerEffectsTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'LegacyModChemthrowerEffectsTest'],check=True)
+        self.assertIn('LegacyModChemthrowerEffects.forestry()', (compat/'ForestryHelper.java').read_text())
+        self.assertIn('LegacyModChemthrowerEffects.enderIO()', (compat/'EnderIOHelper.java').read_text())
+
+    def test_fluid_producer_nei(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))
+        stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java', ROOT/'tests/optional_squeezer_stubs/blusunrize/immersiveengineering/common/IEContent.java']
+        stubs += list((ROOT/'tests/fluid_producer_nei_stubs').rglob('*.java'))
+        sources=[base/'api/energy/DieselHandler.java']+[base/('client/nei/'+n+'.java') for n in ['FluidProducerNEI','FluidContainerNEILookup','NEISqueezerHandler','NEIFermenterHandler']]+[ROOT/'tests/FluidProducerNEITest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'FluidProducerNEITest'],check=True)
+
     def test_diesel_recipe_manual_empty_inputs(self):
         root=ROOT/'src/main/java/blusunrize/immersiveengineering/api/energy/DieselHandler.java'
         stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))

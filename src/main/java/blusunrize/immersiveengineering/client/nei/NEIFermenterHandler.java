@@ -40,9 +40,7 @@ public class NEIFermenterHandler extends TemplateRecipeHandler
 		public int time;
 		public CachedFermenterRecipe(FermenterRecipe recipe)
 		{
-			Object in = recipe.input;
-			if(in instanceof String)
-				in = OreDictionary.getOres((String)in);
+			Object in = FluidProducerNEI.input(recipe.input);
 			input = new PositionedStack(in, 19,9);
 			if(recipe.output!=null)
 				output = new PositionedStack(recipe.output, 86,27);
@@ -75,21 +73,24 @@ public class NEIFermenterHandler extends TemplateRecipeHandler
 	@Override
 	public void loadCraftingRecipes(String outputId, Object... results)
 	{
-		Fluid ff = null;
-		if(outputId == "liquid" && results!=null && results.length>0 && results[0] instanceof FluidStack)
-			ff = ((FluidStack)results[0]).getFluid();
-		if(outputId == "item" && results!=null && results.length>0 && results[0] instanceof ItemStack && FluidContainerRegistry.isFilledContainer((ItemStack) results[0]))
-			ff = FluidContainerRegistry.getFluidForFilledItem((ItemStack) results[0]).getFluid();
-
+		if("item".equals(outputId))
+		{
+			if(results!=null && results.length>0 && results[0] instanceof ItemStack)loadCraftingRecipes((ItemStack)results[0]);
+			return;
+		}
+		FluidStack query = null;
+		if("liquid".equals(outputId) && results!=null && results.length>0 && results[0] instanceof FluidStack)
+			query=(FluidStack)results[0];
 		for(FermenterRecipe r : DieselHandler.fermenterList)
-			if(r!=null)
-				if(outputId == getOverlayIdentifier())
-					this.arecipes.add(new CachedFermenterRecipe(r));
-				else if(ff!=null && r.fluid!=null && r.fluid.getFluid()==ff)
-					this.arecipes.add(new CachedFermenterRecipe(r));
+			if(displayable(r) && (getOverlayIdentifier().equals(outputId)
+					|| (query!=null && r.fluid!=null && r.fluid.isFluidEqual(query))))
+				this.arecipes.add(new CachedFermenterRecipe(r));
+		if(getOverlayIdentifier().equals(outputId) || "liquid".equals(outputId))return;
 
 		super.loadCraftingRecipes(outputId, results);
 	}
+	private static boolean displayable(FermenterRecipe r)
+	{return r!=null && FluidProducerNEI.validRecipe(r.input,r.output,r.fluid,r.time);}
 	@Override
 	public String getRecipeName()
 	{
@@ -113,10 +114,12 @@ public class NEIFermenterHandler extends TemplateRecipeHandler
 	@Override
 	public void loadCraftingRecipes(ItemStack result)
 	{
-		if(result!=null)
-			for(FermenterRecipe r : DieselHandler.fermenterList)
-				if(r!=null && Utils.stackMatchesObject(result, r.output))
-					this.arecipes.add(new CachedFermenterRecipe(r));
+		if(result==null)return;
+		FluidStack fluid=FluidContainerNEILookup.fluid(result);
+		for(FermenterRecipe r : DieselHandler.fermenterList)
+			if(displayable(r) && ((r.output!=null && Utils.stackMatchesObject(result,r.output))
+					|| (fluid!=null && r.fluid!=null && r.fluid.isFluidEqual(fluid))))
+				this.arecipes.add(new CachedFermenterRecipe(r));
 	}
 	@Override
 	public void loadUsageRecipes(ItemStack ingredient)
@@ -124,7 +127,7 @@ public class NEIFermenterHandler extends TemplateRecipeHandler
 		if(ingredient!=null)
 		{
 			FermenterRecipe r = DieselHandler.findFermenterRecipe(ingredient);
-			if(r!=null)
+			if(displayable(r))
 				this.arecipes.add(new CachedFermenterRecipe(r));
 		}
 	}
@@ -132,12 +135,13 @@ public class NEIFermenterHandler extends TemplateRecipeHandler
 	@Override
 	public boolean keyTyped(GuiRecipe<?> gui, char keyChar, int keyCode, int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return super.keyTyped(gui, keyChar, keyCode, recipe);
 		CachedFermenterRecipe r = (CachedFermenterRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null && r.fluid!=null)
 		{
 			Point localPoint = GuiDraw.getMousePosition();
 			int gl = (gui.width-176)/2;
-			int gt = (gui.height-176)/2;
+			int gt = (gui.height-134)/2;
 			if(localPoint.x>gl+110 && localPoint.x<=gl+110+16  &&  localPoint.y>gt+(64*(recipe%2))+13 && localPoint.y<=gt+(64*(recipe%2))+13+47)
 			{
 				if(keyCode==NEIClientConfig.getKeyBinding("gui.recipe"))
@@ -157,12 +161,13 @@ public class NEIFermenterHandler extends TemplateRecipeHandler
 	@Override
 	public boolean mouseClicked(GuiRecipe<?> gui, int button, int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return super.mouseClicked(gui, button, recipe);
 		CachedFermenterRecipe r = (CachedFermenterRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null && r.fluid!=null)
 		{
 			Point localPoint = GuiDraw.getMousePosition();
 			int gl = (gui.width-176)/2;
-			int gt = (gui.height-176)/2;
+			int gt = (gui.height-134)/2;
 			if(localPoint.x>gl+110 && localPoint.x<=gl+110+16  &&  localPoint.y>gt+(64*(recipe%2))+13 && localPoint.y<=gt+(64*(recipe%2))+13+47)
 			{
 				if(button==0)
@@ -183,6 +188,7 @@ public class NEIFermenterHandler extends TemplateRecipeHandler
 	@Override
 	public List<String> handleTooltip(GuiRecipe<?> gui, List<String> list, int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return super.handleTooltip(gui, list, recipe);
 		CachedFermenterRecipe r = (CachedFermenterRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)
 		{
@@ -204,19 +210,19 @@ public class NEIFermenterHandler extends TemplateRecipeHandler
 	@Override
 	public void drawBackground(int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return;
 		GL11.glColor4f(1, 1, 1, 1);
 		changeTexture(getGuiTexture());
 		drawTexturedModalRect(-5,0, 0,8, 176, 68);
 		CachedFermenterRecipe r = (CachedFermenterRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)
 		{
-			int h = (int)(18*((this.cycleticks%r.time)/(float)r.time));
+			int h = FluidProducerNEI.progress(this.cycleticks,r.time);
 			ClientUtils.drawGradientRect(75,26+h, 82,44, 0xffd4d2ab, 0xffc4c29e);
 
 			if(r.fluid!=null)
 			{
-				int max = 12000/r.fluid.amount;
-				h = (int)Math.max(1,47*( ((this.cycleticks/2)%max)/(float)max ));
+				h = FluidProducerNEI.level(this.cycleticks,r.fluid.amount);
 				ClientUtils.drawRepeatedFluidIcon(r.fluid.getFluid(), 106,13+47-h, 16, h);
 				ClientUtils.bindTexture(getGuiTexture());
 			}
