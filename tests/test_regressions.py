@@ -1478,10 +1478,11 @@ class RegressionChecks(unittest.TestCase):
         stubs=[p for p in (ROOT/'tests/sponge_stubs').rglob('*.java') if p.name!='Blocks.java']
         stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java']
         stubs += list((ROOT/'tests/ported_processing_stubs').rglob('*.java'))
-        sources=[base/'api/crafting/CrusherRecipe.java',base/'api/crafting/ArcFurnaceRecipe.java',base/'common/util/compat/TConstructAlloys.java',base/'common/util/compat/EnderIOArcRecipes.java',base/'api/crafting/MetalPressRecipe.java',base/'api/energy/DieselHandler.java',base/'common/crafting/PortedProcessingRecipes.java',ROOT/'tests/PortedProcessingRecipesTest.java',ROOT/'tests/ArcRecipeMatchingTest.java']
+        sources=[base/'api/crafting/CrusherRecipe.java',base/'api/crafting/ArcFurnaceRecipe.java',base/'common/util/compat/TConstructAlloys.java',base/'common/util/compat/EnderIOArcRecipes.java',base/'api/crafting/MetalPressRecipe.java',base/'api/energy/DieselHandler.java',base/'common/crafting/PortedProcessingRecipes.java',base/'common/crafting/PortedMetalPressRecipes.java',ROOT/'tests/PortedProcessingRecipesTest.java',ROOT/'tests/PortedMetalPressTest.java',ROOT/'tests/ArcRecipeMatchingTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'PortedProcessingRecipesTest'],check=True)
+            subprocess.run(['java','-cp',output,'PortedMetalPressTest'],check=True)
             subprocess.run(['java','-cp',output,'ArcRecipeMatchingTest'],check=True)
         recipes=(base/'common/IERecipes.java').read_text()
         self.assertIn('oreOutputSecondaries.put("Lapis", new Object[]{"dustSulfur",.15f})',recipes)

@@ -1,1 +1,1 @@
-package blusunrize.immersiveengineering.common; import net.minecraftforge.fluids.Fluid; public class IEContent {public static Object itemMetal=new Object(),itemMold=new Object(),itemGraphiteElectrode=new Object(); public static Fluid fluidPlantoil,fluidEthanol;}
+package blusunrize.immersiveengineering.common; import net.minecraftforge.fluids.Fluid; public class IEContent {public static Object itemMetal=new Object(),itemBullet=new Object(),itemMold=new Object(),itemGraphiteElectrode=new Object(); public static Fluid fluidPlantoil,fluidEthanol;}

@@ -559,6 +559,10 @@ public class IERecipes
 						MetalPressRecipe.addRecipe(Utils.copyStackWithAmount(IEApi.getPreferredOreStack(name),2), "ingot"+ore, new ItemStack(IEContent.itemMold,1,2), 2400);
 					}
 				}
+		java.util.List<ItemStack> wireMoldCenters = blusunrize.immersiveengineering.common.crafting.PortedMetalPressRecipes.registerWires();
+		if(!wireMoldCenters.isEmpty()) IEContent.itemMold.setMetaUnhidden(4);
+		// Adapted to the existing 1.7.10 mold crafting pattern.
+		addOredictRecipe(new ItemStack(IEContent.itemMold,1,3), " P ","PCP"," P ", 'P',"plateSteel",'C',new ItemStack(IEContent.itemBullet,1,0));
 		boolean addedAny = false;
 		if(registeredMoldBases.containsKey("plate"))
 		{
@@ -574,6 +578,11 @@ public class IERecipes
 		{
 			GameRegistry.addRecipe(new RecipeShapedArrayList(new ItemStack(IEContent.itemMold,1,2), " P ","PCP"," P ", 'P',"plateSteel",'C',registeredMoldBases.get("rod")));
 			addedAny = true;
+		}
+		if(!wireMoldCenters.isEmpty())
+		{
+			GameRegistry.addRecipe(new RecipeShapedArrayList(new ItemStack(IEContent.itemMold,1,4), " P ","PCP"," P ", 'P',"plateSteel",'C',wireMoldCenters));
+			addedAny=true;
 		}
 		if (addedAny)
 			RecipeSorter.register(ImmersiveEngineering.MODID.toLowerCase()+":ArrayListShaped", RecipeShapedArrayList.class, Category.SHAPED, "after:forge:shapedore");
