@@ -90,8 +90,9 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public double getClientAimZ(){return (clientAimActive?clientAimZ:clientTraceZ)/256.0;}
     @Override public AxisAlignedBB getRenderBoundingBox()
     {
-        double minX=(double)xCoord-1,minY=(double)yCoord-1,minZ=(double)zCoord-1;
-        double maxX=(double)xCoord+2,maxY=(double)yCoord+2,maxZ=(double)zCoord+2;
+        // The full linked model rotates outside its two cells; include its entire motion envelope.
+        double minX=(double)xCoord-2,minY=(double)yCoord-1,minZ=(double)zCoord-2;
+        double maxX=(double)xCoord+3,maxY=(double)yCoord+3,maxZ=(double)zCoord+3;
         if(clientTraceTicks>0)
         {
             double x=xCoord+.5+getClientTraceX(),y=yCoord+.5+getClientTraceY(),z=zCoord+.5+getClientTraceZ();

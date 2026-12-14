@@ -20,7 +20,7 @@ class RegressionChecks(unittest.TestCase):
         stubs += [ROOT/'tests/two_block_world_write_stubs/net/minecraft/init/Blocks.java']
         stubs += list((ROOT/'tests/two_block_master_write_stubs').rglob('*.java'))
         names=('TwoBlockMachineLayout','TwoBlockMachineLink','TwoBlockMachinePart','TwoBlockMachineLinkStorage','TwoBlockMachineResolver','TileEntityTwoBlockMachineDummy','TwoBlockWorldWriteGuard','TwoBlockDummyFactoryCapture','TwoBlockMasterFactoryCapture','TwoBlockDummyInteraction','TwoBlockPlayerRemoval','TwoBlockForgePlacementEvent','TwoBlockTeslaItemPlacement','BlockTwoBlockMachineDummy','TwoBlockDummyWorldWrite','TwoBlockMasterWorldWrite','TwoBlockTransactionGuard','TwoBlockPlacementTransaction','TwoBlockRemovalTransaction','TwoBlockPlacementPreflight','TwoBlockPlayerPlacement')
-        sources=[METAL/(name+'.java') for name in names]+[ROOT/'src/main/java/blusunrize/immersiveengineering/client/render/TeslaPairView.java',ROOT/'tests/TwoBlockTeslaPairViewTest.java',ROOT/'tests/TwoBlockMasterWorldWriteTest.java',ROOT/'tests/TwoBlockWorldPlacementIntegrationTest.java',ROOT/'tests/TwoBlockPlayerPlacementTest.java',ROOT/'tests/TwoBlockPlayerRemovalTest.java',METAL/'ItemBlockTeslaCoil.java',ROOT/'tests/TeslaCoilPlacementTest.java']
+        sources=[METAL/(name+'.java') for name in names]+[ROOT/'src/main/java/blusunrize/immersiveengineering/client/render/TeslaPairView.java',ROOT/'src/main/java/blusunrize/immersiveengineering/client/render/TurretPairView.java',ROOT/'tests/TwoBlockTeslaPairViewTest.java',ROOT/'tests/TwoBlockMasterWorldWriteTest.java',ROOT/'tests/TwoBlockWorldPlacementIntegrationTest.java',ROOT/'tests/TwoBlockPlayerPlacementTest.java',ROOT/'tests/TwoBlockPlayerRemovalTest.java',METAL/'ItemBlockTeslaCoil.java',ROOT/'tests/TeslaCoilPlacementTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'TwoBlockMasterWorldWriteTest'],check=True)
@@ -1563,6 +1563,11 @@ class RegressionChecks(unittest.TestCase):
         render = (ROOT / 'src/main/java/blusunrize/immersiveengineering/client/render/TileRenderGunTurretPrototype.java').read_text()
         self.assertIn('GL11.GL_LINE_BIT', render)
         self.assertIn('renderTrace((TileEntityGunTurretPrototype)tile)', render)
+        self.assertIn('TurretPairView.layout(turret)', render)
+        self.assertIn('TurretMotionWorldClearance.clearSweep(', render)
+        self.assertIn('FULL_MODEL.renderOnly("base")', render)
+        self.assertIn('FULL_MODEL.renderOnly("gun")', render)
+        self.assertIn('FULL_MODEL.renderOnly("action")', render)
         self.assertIn('MODEL.renderOnly("base")', render)
         self.assertIn('MODEL.renderOnly("gun")', render)
         self.assertIn('MODEL.renderOnly("action")', render)

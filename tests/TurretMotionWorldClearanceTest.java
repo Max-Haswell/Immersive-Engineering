@@ -6,8 +6,10 @@ public final class TurretMotionWorldClearanceTest {
   World w=new World();w.x=0;w.y=64;w.z=-1;
   check(TurretMotionWorldClearance.clear(w,0,64,0));
   check(TurretMotionWorldClearance.clearPose(w,0,64,0,0,0));
+  check(TurretMotionWorldClearance.clearSweep(w,0,64,0,0,0,10,5));
   w.occupied=true;check(!TurretMotionWorldClearance.clear(w,0,64,0));
-  check(!TurretMotionWorldClearance.clearPose(w,0,64,0,0,0));w.occupied=false;
+  check(!TurretMotionWorldClearance.clearPose(w,0,64,0,0,0));
+  check(!TurretMotionWorldClearance.clearSweep(w,0,64,0,0,0,10,5));w.occupied=false;
   w.metadata=true;check(!TurretMotionWorldClearance.clear(w,0,64,0));w.metadata=false;
   w.tile=true;check(!TurretMotionWorldClearance.clear(w,0,64,0));w.tile=false;
   w.unloaded=true;check(!TurretMotionWorldClearance.clear(w,0,64,0) && w.unloadedReads==0);w.unloaded=false;

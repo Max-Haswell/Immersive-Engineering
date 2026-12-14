@@ -7,7 +7,7 @@ import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.IBlockAccess;
 
-/** Hide only an intact Tesla auxiliary: its model is rendered by the master TESR. */
+/** Hide an intact auxiliary only when its machine master renders the model. */
 public final class BlockRenderTwoBlockMachineDummy implements ISimpleBlockRenderingHandler
 {
     public static final int RENDER_ID=RenderingRegistry.getNextAvailableRenderId();
@@ -17,8 +17,8 @@ public final class BlockRenderTwoBlockMachineDummy implements ISimpleBlockRender
     @Override public boolean renderWorldBlock(IBlockAccess access,int x,int y,int z,Block block,int modelId,RenderBlocks renderer)
     {
         TileEntity tile=access.getTileEntity(x,y,z);
-        if(TeslaPairView.layout(tile)!=null)return true;
-        // Unknown, broken, unloaded and turret links retain the visible warning cube.
+        if(TeslaPairView.layout(tile)!=null || TurretPairView.layout(tile)!=null)return true;
+        // Unknown, broken and unloaded links retain the visible warning cube.
         renderer.setRenderBounds(0,0,0,1,1,1);
         return renderer.renderStandardBlock(block,x,y,z);
     }

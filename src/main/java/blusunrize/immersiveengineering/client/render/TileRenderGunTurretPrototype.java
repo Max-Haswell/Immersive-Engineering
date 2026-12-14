@@ -34,6 +34,12 @@ public final class TileRenderGunTurretPrototype extends TileEntitySpecialRendere
             GL11.glTranslated(x,y,z);
             TileEntityGunTurretPrototype turret=(TileEntityGunTurretPrototype)tile;
             ClientUtils.bindTexture("immersiveengineering:textures/blocks/metal_device1_gun_turret.png");
+            if(turret.hasTwoBlockMachineData())
+            {
+                if(TurretPairView.layout(turret)!=null) renderLinked(turret,partial);
+                else {GL11.glColor4f(1,1,1,1);FULL_MODEL.renderOnly("base");}
+                return;
+            }
             GL11.glColor4f(1,1,1,1);MODEL.renderOnly("base");
             GL11.glPushMatrix();
             try
@@ -51,6 +57,25 @@ public final class TileRenderGunTurretPrototype extends TileEntitySpecialRendere
             renderTrace((TileEntityGunTurretPrototype)tile);
         }
         finally{GL11.glPopAttrib();GL11.glPopMatrix();}
+    }
+    /** Full-scale paired view. A blocked or unloaded pose hides moving geometry rather than clipping through blocks. */
+    private static void renderLinked(TileEntityGunTurretPrototype turret,float partial)
+    {
+        GL11.glColor4f(1,1,1,1);FULL_MODEL.renderOnly("base");
+        float yaw=turret.getVisualYaw(partial),pitch=turret.getVisualPitch(partial);
+        if(!blusunrize.immersiveengineering.common.blocks.turret.TurretMotionWorldClearance.clearSweep(
+                turret.getWorldObj(),turret.xCoord,turret.yCoord,turret.zCoord,
+                turret.getVisualYaw(0),turret.getVisualPitch(0),yaw,pitch)
+                || TurretPairView.layout(turret)==null)return;
+        GL11.glPushMatrix();
+        try
+        {
+            GL11.glTranslatef(.5f,1f,.5f);GL11.glRotatef(yaw,0,1,0);GL11.glRotatef(pitch,1,0,0);GL11.glTranslatef(-.5f,-1f,-.5f);
+            FULL_MODEL.renderOnly("gun");
+            GL11.glTranslatef(0,0,.3125f*TurretVisualAim.recoil(turret.getClientRecoilTicks(),partial));
+            FULL_MODEL.renderOnly("action");
+        }
+        finally {GL11.glPopMatrix();}
     }
     private static void renderTrace(TileEntityGunTurretPrototype turret)
     {

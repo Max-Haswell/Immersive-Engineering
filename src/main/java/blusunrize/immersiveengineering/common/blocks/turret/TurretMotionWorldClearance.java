@@ -20,6 +20,13 @@ public final class TurretMotionWorldClearance
         try {return TurretPoseClearance.clear(space(world),x,y,z,world.getActualHeight(),yaw,pitch);}
         catch(RuntimeException failure){return false;}
     }
+    /** Only a read-only snapshot for this particular interpolated movement. */
+    public static boolean clearSweep(final World world,int x,int y,int z,double yaw0,double pitch0,double yaw1,double pitch1)
+    {
+        if(world==null)return false;
+        try {return TurretPoseClearance.clearSweep(space(world),x,y,z,world.getActualHeight(),yaw0,pitch0,yaw1,pitch1);}
+        catch(RuntimeException failure){return false;}
+    }
     private static TurretMotionEnvelope.Space space(final World world)
     {
         return new TurretMotionEnvelope.Space()
