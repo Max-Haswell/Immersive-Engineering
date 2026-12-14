@@ -32,6 +32,22 @@ public final class TurretVisualAim
         float result=wrap(current+delta*(tracking?.5f:.25f));
         return !tracking && Math.abs(result)<.1f ? 0 : result;
     }
+    /**
+     * Parameter along a ray from the base centre to just outside the machine.
+     * For a linked vertical pair, a ray leaving through the top of the base
+     * must also leave the upper cell. Callers still check entities along this
+     * skipped section and block visibility for the remainder of the ray.
+     */
+    public static double projectileExit(double dx,double dy,double dz,boolean paired)
+    {
+        if(!finite(dx) || !finite(dy) || !finite(dz))return Double.NaN;
+        double horizontal=Math.max(Math.abs(dx),Math.abs(dz));
+        double max=Math.max(horizontal,Math.abs(dy));
+        if(max<=0)return Double.NaN;
+        if(!paired || dy<=0 || dy<=horizontal)return .501/max;
+        double side=horizontal==0?Double.POSITIVE_INFINITY:.501/horizontal;
+        return Math.min(1.501/dy,side);
+    }
     /** Original five-tick action cycle, interpolated between client ticks. */
     public static float recoil(int ticks,float partial)
     {

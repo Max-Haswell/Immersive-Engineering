@@ -1176,3 +1176,6 @@ gui.ImmersiveEngineering.gunTurretPrototype.filterLocked=Выключите ту
 gui.ImmersiveEngineering.gunTurretPrototype.chargingProgress=Подготовка выстрела
 gui.ImmersiveEngineering.gunTurretPrototype.cooldownProgress=Осталось до перезарядки
 gui.ImmersiveEngineering.gunTurretPrototype.chargeIdle=Подготовки и перезарядки нет
+
+desc.ImmersiveEngineering.gunTurretPrototype.helpSpace=Высота — два блока; вокруг полноразмерной вращающейся модели нужно свободное место. Начальное направление зависит от игрока.
+desc.ImmersiveEngineering.gunTurretPrototype.helpDismantle=Перед разбором с любой части извлеките патроны, гильзы и RF. Препятствия могут скрыть ствол, но не отключают стрельбу.

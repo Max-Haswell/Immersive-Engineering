@@ -1176,3 +1176,6 @@ gui.ImmersiveEngineering.gunTurretPrototype.filterLocked=Disable the turret befo
 gui.ImmersiveEngineering.gunTurretPrototype.chargingProgress=Target charge
 gui.ImmersiveEngineering.gunTurretPrototype.cooldownProgress=Cooldown remaining
 gui.ImmersiveEngineering.gunTurretPrototype.chargeIdle=No charge or cooldown
+
+desc.ImmersiveEngineering.gunTurretPrototype.helpSpace=Two blocks high; leave air around the full-sized rotating model. Aim follows the player facing.
+desc.ImmersiveEngineering.gunTurretPrototype.helpDismantle=Empty ammo, casings and RF before removing either part. Obstructions may hide the moving model, but do not disable firing.

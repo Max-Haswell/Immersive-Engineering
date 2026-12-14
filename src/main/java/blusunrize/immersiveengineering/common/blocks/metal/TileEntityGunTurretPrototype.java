@@ -79,7 +79,10 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     {
         previousVisualYaw=visualYaw;previousVisualPitch=visualPitch;
         boolean tracking=hasClientAim();
-        float yaw=tracking?TurretVisualAim.yaw(getClientAimX(),getClientAimZ()):0;
+        TwoBlockMachineLink link=getTwoBlockMachineLink();
+        float idleYaw=link==null?0:link.facing()==TwoBlockMachineLayout.SOUTH?180:
+                link.facing()==TwoBlockMachineLayout.WEST?90:link.facing()==TwoBlockMachineLayout.EAST?-90:0;
+        float yaw=tracking?TurretVisualAim.yaw(getClientAimX(),getClientAimZ()):idleYaw;
         float pitch=tracking?TurretVisualAim.pitch(getClientAimX(),getClientAimY(),getClientAimZ()):0;
         visualYaw=TurretVisualAim.step(visualYaw,yaw,tracking);
         visualPitch=TurretVisualAim.step(visualPitch,pitch,tracking);
@@ -424,11 +427,13 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 || target.posZ!=tz || !enabled || export || !worldObj.blockExists(xCoord,yCoord,zCoord)
                 || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this || !worldObj.blockExists(x,y,z)
                 || !isPowered())return false;
-        // Start outside the solid prototype block so it does not obstruct its own ray.
-        double dx=tx-ox,dy=ty-oy,dz=tz-oz,max=Math.max(Math.abs(dx),Math.max(Math.abs(dy),Math.abs(dz)));
-        if(max<=.501)return false;
-        double t=.501/max;
+        // Exit both cells for a linked turret, checking bystanders in the skipped segment.
+        double dx=tx-ox,dy=ty-oy,dz=tz-oz;
+        boolean paired=hasTwoBlockMachineData();
+        double t=TurretVisualAim.projectileExit(dx,dy,dz,paired);
+        if(Double.isNaN(t) || Double.isInfinite(t) || t<=0 || t>=1)return false;
         Vec3 start=Vec3.createVectorHelper(ox+dx*t,oy+dy*t,oz+dz*t),end=Vec3.createVectorHelper(tx,ty,tz);
+        if(paired && !clearEntities(target,Vec3.createVectorHelper(ox,oy,oz),start))return false;
         if(worldObj.rayTraceBlocks(start,end)!=null || !clearEntities(target,start,end))return false;
         // The visibility scan invokes foreign entity methods; reject changed target or tile afterwards.
         return range()==checkedRange && worldObj==shotWorld && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz && owner.hasOwner()
@@ -640,6 +645,16 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                         sz=Math.max(-.3,Math.min(.3,shotWorld.rand.nextGaussian()*.1));
                     }
                     EntityTurretShot shot=new EntityTurretShot(shotWorld,this,target,ammunition,sx,sy,sz);
+                    if(hasTwoBlockMachineData())
+                    {
+                        // Each spread pellet exits along a different ray; do not skip a
+                        // bystander occupying either machine cell on that ray.
+                        Vec3 origin=Vec3.createVectorHelper(x+.5,y+.5,z+.5);
+                        Vec3 departure=Vec3.createVectorHelper(shot.posX,shot.posY,shot.posZ);
+                        if(!shot.isFollowing(this,target,ammunition) || !clearEntities(target,origin,departure)
+                                || !validTarget(target) || !shot.isFollowing(this,target,ammunition)
+                                || worldObj!=shotWorld || xCoord!=x || yCoord!=y || zCoord!=z || chargingRange!=range())break;
+                    }
                     if(shotWorld.spawnEntityInWorld(shot))spawned=true;
                 }
                 if(spawned && worldObj==shotWorld && !shotWorld.isRemote && shotWorld.blockExists(x,y,z)

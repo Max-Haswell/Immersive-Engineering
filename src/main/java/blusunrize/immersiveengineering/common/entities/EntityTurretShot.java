@@ -2,6 +2,7 @@ package blusunrize.immersiveengineering.common.entities;
 
 import java.util.List;
 import blusunrize.immersiveengineering.common.blocks.metal.TileEntityGunTurretPrototype;
+import blusunrize.immersiveengineering.common.blocks.turret.TurretVisualAim;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.nbt.NBTTagCompound;
@@ -33,7 +34,9 @@ public final class EntityTurretShot extends Entity
         dx=dx/length+spreadX;dy=dy/length+spreadY;dz=dz/length+spreadZ;
         double max=Math.max(Math.abs(dx),Math.max(Math.abs(dy),Math.abs(dz)));length=Math.sqrt(dx*dx+dy*dy+dz*dz);
         if(max<=0 || !finite(length) || length<=0)return;
-        double step=.501/max;setPosition(ox+dx*step,oy+dy*step,oz+dz*step);
+        double step=TurretVisualAim.projectileExit(dx,dy,dz,source.hasTwoBlockMachineData());
+        if(!finite(step) || step<=0)return;
+        setPosition(ox+dx*step,oy+dy*step,oz+dz*step);
         motionX=dx/length;motionY=dy/length;motionZ=dz/length;
         rotationYaw=(float)(Math.atan2(motionX,motionZ)*180/Math.PI);
         rotationPitch=(float)(Math.atan2(motionY,Math.sqrt(motionX*motionX+motionZ*motionZ))*180/Math.PI);

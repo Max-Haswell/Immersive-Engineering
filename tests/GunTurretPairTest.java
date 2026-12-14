@@ -59,6 +59,25 @@ public final class GunTurretPairTest {
    gun.readCustomNBT(corrupt,false);check(!powered(gun) && !gun.canAccessGui(player));
    gun.readCustomNBT(new NBTTagCompound(),false);check(powered(gun) && gun.canAccessGui(player));
   }
+  // An upward shot exits the linked upper cell before tracing, but checks
+  // the otherwise skipped region for any collidable bystander.
+  World up=new World();EntityPlayer owner=new EntityPlayer();owner.worldObj=up;
+  TileEntityGunTurretPrototype gun=new TileEntityGunTurretPrototype();gun.worldObj=up;gun.yCoord=10;up.tile=gun;
+  TileEntityTwoBlockMachineDummy head=new TileEntityTwoBlockMachineDummy();head.worldObj=up;head.yCoord=11;up.below=head;
+  IEContent.blockGunTurretPrototype=up.firstBlock=new Block();IEContent.blockTwoBlockMachineDummy=up.secondBlock=new Block();
+  UUID id=new UUID(101,102);gun.readCustomNBT(tag(TwoBlockMachineLink.create(id,true,false,2,0,10,0,256)),false);
+  head.readCustomNBT(tag(TwoBlockMachineLink.create(id,true,true,2,0,10,0,256)),false);
+  gun.setOwner(owner);gun.setInventorySlotContents(0,new net.minecraft.item.ItemStack(IEContent.itemBullet,2,2));
+  gun.receiveEnergy(net.minecraftforge.common.util.ForgeDirection.UP,256,false);check(gun.toggleEnabled(owner));
+  GunTurretPrototypeTest.Monster above=new GunTurretPrototypeTest.Monster();above.worldObj=up;above.posX=.5;above.posY=14;above.posZ=.5;up.entities.add(above);up.dummyRay=true;
+  java.lang.reflect.Method valid=gun.getClass().getDeclaredMethod("validTarget",net.minecraft.entity.EntityLivingBase.class);valid.setAccessible(true);
+  check((Boolean)valid.invoke(gun,above));
+  net.minecraft.entity.Entity bystander=new net.minecraft.entity.Entity();bystander.worldObj=up;bystander.posX=.5;bystander.posY=11;bystander.posZ=.5;up.entities.add(bystander);
+  check(!(Boolean)valid.invoke(gun,above));up.entities.remove(bystander);
+  for(int n=0;n<5;n++){gun.updateEntity();up.time++;}
+  check(up.spawnAttempts==1);blusunrize.immersiveengineering.common.entities.EntityTurretShot shot=null;
+  for(net.minecraft.entity.Entity e:up.entities)if(e instanceof blusunrize.immersiveengineering.common.entities.EntityTurretShot)shot=(blusunrize.immersiveengineering.common.entities.EntityTurretShot)e;
+  check(shot!=null && shot.posY>12);up.tickShots();check(above.attacks==1);
   World client=new World();client.isRemote=true;TileEntityGunTurretPrototype visual=new TileEntityGunTurretPrototype();visual.worldObj=client;visual.xCoord=10;visual.yCoord=64;visual.zCoord=-3;
   AxisAlignedBB normal=visual.getRenderBoundingBox();NBTTagCompound trace=new NBTTagCompound();trace.setInteger("gunTraceSequence",1);trace.setInteger("gunTraceX",4096);trace.setInteger("gunTraceY",-4096);trace.setInteger("gunTraceZ",2048);visual.readCustomNBT(trace,true);
   AxisAlignedBB active=visual.getRenderBoundingBox();check(active.d>=26.75 && active.b<=48.25 && active.f>=5.75);

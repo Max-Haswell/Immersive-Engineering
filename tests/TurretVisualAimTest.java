@@ -18,6 +18,11 @@ public final class TurretVisualAimTest {
                 || TurretVisualAim.recoil(0,0)!=0 || TurretVisualAim.recoil(6,0)!=0)throw new AssertionError("recoil cycle");
         if(TurretVisualAim.recoil(5,.5f)!=.25f || TurretVisualAim.recoil(5,Float.NaN)!=0
                 || TurretVisualAim.recoil(5,-1)!=0 || TurretVisualAim.recoil(5,2)!=.5f)throw new AssertionError("recoil interpolation");
+        if(Math.abs(TurretVisualAim.projectileExit(0,1,0,true)-1.501)>1e-9
+                || Math.abs(TurretVisualAim.projectileExit(0,1,0,false)-.501)>1e-9
+                || Math.abs(TurretVisualAim.projectileExit(1,1,0,true)-.501)>1e-9
+                || Math.abs(TurretVisualAim.projectileExit(.5,1,0,true)-1.002)>1e-9
+                || !Double.isNaN(TurretVisualAim.projectileExit(0,0,0,true))) throw new AssertionError("pair ray exit");
         check(0,-1);check(1,0);check(0,1);check(-1,0);check(5,-3);check(-7,2);
         checkPitch(0,0,-1);checkPitch(1,1,0);checkPitch(0,-1,1);checkPitch(0,1,0);checkPitch(0,-1,0);
         if(Math.abs(TurretVisualAim.step(179,-179,true)+180)>1e-5) throw new AssertionError("yaw wrap");
