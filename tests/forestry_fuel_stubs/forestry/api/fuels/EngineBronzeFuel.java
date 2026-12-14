@@ -1,0 +1,1 @@
+package forestry.api.fuels;import net.minecraftforge.fluids.Fluid;public class EngineBronzeFuel {public Fluid fluid;public int power,duration,heat;public EngineBronzeFuel(Fluid f,int p,int d,int h){fluid=f;power=p;duration=d;heat=h;}}

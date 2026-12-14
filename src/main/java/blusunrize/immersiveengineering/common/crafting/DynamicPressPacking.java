@@ -34,7 +34,7 @@ public final class DynamicPressPacking {
     }
     private static boolean supported(IRecipe recipe) {
         Class<?> type=recipe.getClass();
-        return type==ShapedRecipes.class || type==ShapelessRecipes.class || type==ShapedOreRecipe.class || type==ShapelessOreRecipe.class;
+        return type==ShapedRecipes.class || type==ShapelessRecipes.class || type==ShapedOreRecipe.class || type==ShapelessOreRecipe.class || type==RecipeShapedArrayList.class;
     }
     private static ItemStack craft(World world,ItemStack stack,int size) {
         if(world==null)return null;

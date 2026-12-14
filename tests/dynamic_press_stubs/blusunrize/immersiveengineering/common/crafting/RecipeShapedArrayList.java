@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.crafting;import net.minecraft.item.ItemStack;import net.minecraftforge.oredict.ShapedOreRecipe;public class RecipeShapedArrayList extends ShapedOreRecipe {public RecipeShapedArrayList(ItemStack in,ItemStack out,int n){super(in,out,n);}}

@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api;import net.minecraft.item.ItemStack;import net.minecraftforge.oredict.OreDictionary;public class IEApi {public static ItemStack getPreferredOreStack(String n){return OreDictionary.getOres(n).get(0);}}

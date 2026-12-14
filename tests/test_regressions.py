@@ -1484,6 +1484,16 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if(displayable(r)',handler)
         self.assertIn('if(arecipes.isEmpty())return;',handler)
 
+    def test_tconstruct_projectile_registration(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=[p for p in (ROOT/'tests/railgun_stubs').rglob('*.java') if p.name!='ComparableItemStack.java']
+        stubs+=list((ROOT/'tests/tconstruct_projectile_stubs').rglob('*.java'))
+        sources=[base/'api/tool/RailgunHandler.java',base/'common/util/compat/TConstructProjectiles.java',ROOT/'tests/TConstructProjectilesTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'TConstructProjectilesTest'],check=True)
+        self.assertEqual((base/'common/util/compat/TConstructHelper.java').read_text().count('TConstructProjectiles.register();'),2)
+
     def test_railcraft_projectile_registration(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering'
         stubs=list((ROOT/'tests/railgun_stubs').rglob('*.java'))
@@ -1512,6 +1522,16 @@ class RegressionChecks(unittest.TestCase):
         self.assertEqual(content.count('PortedMineralDeposits.sulfur()'),2)
         self.assertIn('PortedMineralDeposits.register()',content)
         self.assertIn('if(!empty && getDimensionTotalWeight(dim)>0)',(base/'api/tool/ExcavatorHandler.java').read_text())
+
+    def test_metal_press_inventory_safety(self):
+        root=ROOT/'src/main/java/blusunrize/immersiveengineering/common/blocks/metal'
+        stubs=[ROOT/'tests/dynamic_press_stubs/net/minecraft/item/Item.java', ROOT/'tests/dynamic_press_stubs/net/minecraft/item/ItemStack.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[root/'MetalPressInventorySafety.java',ROOT/'tests/MetalPressInventorySafetyTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'MetalPressInventorySafetyTest'],check=True)
+        machine=(root/'TileEntityMetalPress.java').read_text()
+        for check in ('MetalPressInventorySafety.loadProgress(', 'MetalPressInventorySafety.canMerge(', 'amount <= 0', '(long)master.inventory[slot].stackSize'):
+            self.assertIn(check,machine)
 
     def test_dynamic_press_packing(self):
         root=ROOT/'src/main/java/blusunrize/immersiveengineering'
@@ -1602,6 +1622,26 @@ class RegressionChecks(unittest.TestCase):
         for seed, amount in [('wheat_seeds',80),('pumpkin_seeds',40),('melon_seeds',20)]:
             self.assertIn('DieselHandler.addSqueezerRecipe(Items.%s, 80, new FluidStack(fluidPlantoil, %d), null)' % (seed, amount), content)
         self.assertIn('DieselHandler.addSqueezerRecipe(itemSeeds, 80, new FluidStack(fluidPlantoil, 120), null)',content)
+
+    def test_forestry_biodiesel_fuel(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=[ROOT/'tests/sponge_stubs/net/minecraftforge/fluids/Fluid.java',ROOT/'tests/sponge_stubs/net/minecraftforge/fluids/FluidStack.java']+list((ROOT/'tests/forestry_fuel_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'common/util/compat/ForestryBiodieselFuel.java',ROOT/'tests/ForestryBiodieselFuelTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'ForestryBiodieselFuelTest'],check=True)
+        helper=(base/'common/util/compat/ForestryHelper.java').read_text()
+        self.assertIn('if(ForestryAPI.activeMode!=null)',helper)
+        self.assertIn('ForestryBiodieselFuel.register(',helper)
+
+    def test_forestry_honey_recipes(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))
+        stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java', ROOT/'tests/optional_squeezer_stubs/blusunrize/immersiveengineering/common/IEContent.java']
+        sources=[base/'api/energy/DieselHandler.java',base/'common/util/compat/ForestryHoneyRecipes.java',ROOT/'tests/ForestryHoneyRecipesTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'ForestryHoneyRecipesTest'],check=True)
+        self.assertIn('ForestryHoneyRecipes.register()', (base/'common/util/compat/ForestryHelper.java').read_text())
 
     def test_optional_squeezer_recipes(self):
         source=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/OptionalSqueezerRecipes.java'

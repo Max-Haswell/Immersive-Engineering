@@ -9,10 +9,14 @@ public class DynamicPressPackingTest {
   List<MetalPressRecipe> usages=DynamicPressNEI.usages(world,one);check(usages.size()==1 && usages.get(0).inputSize==9 && usages.get(0).output.item==block && one.stackSize==1);
   check(DynamicPressNEI.usages(null,one).isEmpty() && DynamicPressNEI.usages(world,null).isEmpty());
   check(DynamicPressNEI.usages(world,packed).size()==1 && DynamicPressNEI.usages(world,packed).get(0).output.stackSize==9);
+  check(DynamicPressNEI.results(world,packed).size()==1 && DynamicPressNEI.results(world,packed).get(0).inputSize==9);
+  check(DynamicPressNEI.results(world,one).size()==1 && DynamicPressNEI.results(world,one).get(0).output.stackSize==9);
+  check(DynamicPressNEI.results(null,one).isEmpty() && DynamicPressNEI.results(world,null).isEmpty());
+  recipes.add(new ShapedRecipes(one,packed,4));check(DynamicPressNEI.results(world,one).size()==1);recipes.remove(recipes.size()-1);
   check(DynamicPressPacking.find(world,m(6),one,true)==null);one.stackSize=9;check(DynamicPressPacking.find(world,m(6),one,true)!=null);
   r=DynamicPressPacking.find(world,m(7),packed,true);check(r!=null && r.output.item==unit && r.output.stackSize==9 && r.inputSize==1);
-  recipes.clear();check(DynamicPressPacking.find(world,m(6),one,false)==null); // no stale cache
-  recipes.add(new ShapedRecipes(one,packed,4));one.stackSize=4;check(DynamicPressPacking.find(world,m(5),one,true)!=null);
+  recipes.clear();check(DynamicPressNEI.results(world,one).isEmpty() && DynamicPressPacking.find(world,m(6),one,false)==null); // no stale cache
+  recipes.add(new blusunrize.immersiveengineering.common.crafting.RecipeShapedArrayList(one,packed,4));one.stackSize=4;check(DynamicPressPacking.find(world,m(5),one,true)!=null);
   check(DynamicPressPacking.find(world,m(6),one,false)==null && DynamicPressPacking.find(null,m(5),one,false)==null);
   check(DynamicPressPacking.find(world,m(3),one,false)==null && DynamicPressPacking.find(world,s(other,1),one,false)==null);
   ItemStack tagged=m(5);tagged.tag=1;check(DynamicPressPacking.find(world,tagged,one,false)==null);

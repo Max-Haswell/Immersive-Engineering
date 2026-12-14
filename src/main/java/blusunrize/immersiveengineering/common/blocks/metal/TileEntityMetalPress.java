@@ -23,7 +23,6 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.ForgeDirection;
-import net.minecraftforge.oredict.OreDictionary;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -94,6 +93,8 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		}
 
 		boolean update = false;
+		if (this.stopped >= 0 && MetalPressInventorySafety.stopped(this.stopped, this.inventory) < 0)
+		{ this.stopped = -1; this.stoppedReqSize = -1; update = true; }
 		for (int i = 0; i < this.inventory.length; i++)
 		{
 			if (this.stopped != i && this.inventory[i] != null)
@@ -206,20 +207,17 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 	{
 		super.readCustomNBT(nbt, descPacket);
 		this.facing = nbt.getInteger("facing");
+		if (this.facing < 2 || this.facing > 5)this.facing = 2;
 		int[] processTmp = nbt.getIntArray("process");
 		this.inventory = Utils.readInventory(nbt.getTagList("inventory", 10), 3);
 		this.curRecipes = new MetalPressRecipe[3];
-		for (int i = 0; i < processTmp.length; i++)
-		{
-			if (this.process[i] < 0 ^ processTmp[i] < 0 || !descPacket)
-				this.process[i] = processTmp[i];
-		}
+		MetalPressInventorySafety.loadProgress(this.process, processTmp, this.inventory, descPacket);
 		this.energyStorage.readFromNBT(nbt);
 		this.mold = ItemStack.loadItemStackFromNBT(nbt.getCompoundTag("mold"));
 		if (descPacket)
 			this.active = nbt.getBoolean("active");
-		if (nbt.hasKey("stoppedSlot"))
-			this.stopped = nbt.getInteger("stoppedSlot");
+		this.stopped = MetalPressInventorySafety.stopped(nbt.hasKey("stoppedSlot") ? nbt.getInteger("stoppedSlot") : -1, this.inventory);
+		this.stoppedReqSize = -1;
 	}
 
 	@Override
@@ -359,7 +357,7 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		TileEntityMetalPress master = this.master();
 		if (master != null)
 			return master.getStackInSlot(slot);
-		if (slot < this.inventory.length)
+		if (MetalPressInventorySafety.slot(slot, this.inventory.length))
 			return this.inventory[slot];
 		return null;
 	}
@@ -367,7 +365,7 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 	@Override
 	public ItemStack decrStackSize(int slot, int amount)
 	{
-		if (!this.formed)
+		if (amount <= 0 || !this.formed)
 			return null;
 		TileEntityMetalPress master = this.master();
 		if (master != null)
@@ -411,6 +409,7 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 			master.setInventorySlotContents(slot, stack);
 			return;
 		}
+		if (!MetalPressInventorySafety.slot(slot, this.inventory.length))return;
 		int stackLimit = this.getInventoryStackLimit();
 		this.inventory[slot] = stack;
 		this.curRecipes[slot] = null;
@@ -445,6 +444,8 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		TileEntityMetalPress master = this.master();
 		if (master != null)
 			return master.getInventoryStackLimit();
+		if (this.stopped >= 0 && MetalPressInventorySafety.stopped(this.stopped, this.inventory) < 0)
+		{ this.stopped = -1; this.stoppedReqSize = -1; }
 		if (this.stopped >= 0)
 		{
 			//some stack is waiting for more items to be able to process
@@ -499,9 +500,8 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		TileEntityMetalPress master = this.master();
 		if (master != null)
 			return master.isItemValidForSlot(slot, stack);
-		if (this.mold != null)
-			return this.inventory[slot] == null || OreDictionary.itemMatches(stack, this.inventory[slot], true);
-		return true;
+		return MetalPressInventorySafety.slot(slot, this.inventory.length)
+				&& MetalPressInventorySafety.canMerge(this.inventory[slot], stack);
 	}
 
 	@Override
@@ -512,6 +512,9 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		if (this.pos == 3)
 		{
 			TileEntityMetalPress master = this.master();
+			if (master == null)return new int[0];
+			if (master.stopped >= 0 && MetalPressInventorySafety.stopped(master.stopped, master.inventory) < 0)
+			{ master.stopped = -1; master.stoppedReqSize = -1; }
 			if (master.stopped >= 0)
 				return new int[] { master.stopped };
 			int next = this.getNextProcessID();
@@ -532,9 +535,10 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 			if (!this.isItemValidForSlot(slot, stack))
 				return false;
 			TileEntityMetalPress master = this.master();
+			if (master == null || !MetalPressInventorySafety.slot(slot, master.inventory.length))return false;
 			if (master.inventory[slot] == null)
 				return stack.stackSize <= master.getInventoryStackLimit();
-			return master.inventory[slot].stackSize + stack.stackSize <= master.getInventoryStackLimit();
+			return (long)master.inventory[slot].stackSize + stack.stackSize <= master.getInventoryStackLimit();
 		}
 		return false;
 	}

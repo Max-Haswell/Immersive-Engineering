@@ -102,9 +102,13 @@ public class NEIMetalPressHandler extends TemplateRecipeHandler
 	public void loadCraftingRecipes(ItemStack result)
 	{
 		if(result!=null)
+		{
 			for(MetalPressRecipe r : MetalPressRecipe.recipeList.values())
 				if(displayable(r) && Utils.stackMatchesObject(result, r.output))
 					this.arecipes.add(new CachedMetalPressRecipe(r));
+			for(MetalPressRecipe r : DynamicPressNEI.results(Minecraft.getMinecraft().theWorld,result))
+				if(displayable(r))this.arecipes.add(new CachedMetalPressRecipe(r));
+		}
 	}
 	@Override
 	public void loadUsageRecipes(ItemStack ingredient)
