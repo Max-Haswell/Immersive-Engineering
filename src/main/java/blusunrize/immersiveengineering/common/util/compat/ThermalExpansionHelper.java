@@ -34,24 +34,7 @@ public class ThermalExpansionHelper extends IECompatModule
 	{
 		blusunrize.immersiveengineering.common.blocks.metal.GardenClocheThermalFertilizers.register(
 				GameRegistry.findItemStack("ThermalExpansion", "material", 1));
-		Block blockFrame = GameRegistry.findBlock("ThermalExpansion", "Frame");
-		if(blockFrame!=null)
-		{
-			Fluid fluidRedstone = FluidRegistry.getFluid("redstone");
-			if(fluidRedstone!=null)
-			{
-				BottlingMachineRecipe.addRecipe(new ItemStack(blockFrame,1,7), new ItemStack(blockFrame,1,6), new FluidStack(fluidRedstone,4000));
-				BottlingMachineRecipe.addRecipe(new ItemStack(blockFrame,1,9), new ItemStack(blockFrame,1,8), new FluidStack(fluidRedstone,4000));
-			}
-			Fluid fluidEnder = FluidRegistry.getFluid("ender");
-			if(fluidEnder!=null)
-				BottlingMachineRecipe.addRecipe(new ItemStack(blockFrame,1,11), new ItemStack(blockFrame,1,10), new FluidStack(fluidEnder,1000));
-
-			Fluid fluidGlowstone = FluidRegistry.getFluid("glowstone");
-			Block blockIlluminator = GameRegistry.findBlock("ThermalExpansion", "Light");
-			if(fluidGlowstone!=null && blockIlluminator!=null)
-				BottlingMachineRecipe.addRecipe(new ItemStack(blockIlluminator), new ItemStack(blockFrame,1,12), new FluidStack(fluidGlowstone,500));
-		}
+		ThermalBottlingRecipes.registerExpansion();
 	}
 
 	public static void addSmelterRecipe(ItemStack output, ItemStack input0, ItemStack input1, int energy, ItemStack secondaryOuput, int secondaryChance)

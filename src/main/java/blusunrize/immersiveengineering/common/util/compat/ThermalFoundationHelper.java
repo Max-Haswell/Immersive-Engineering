@@ -41,6 +41,8 @@ public class ThermalFoundationHelper extends IECompatModule
 		if(r!=null)
 			r.addToSecondaryOutput(Items.snowball,.5f);
 
+		ThermalChemthrowerEffects.register();
+
 		ChemthrowerHandler.registerEffect("coal", new ChemthrowerEffect_Potion(null,0, IEPotions.flammable,100,0));
 		ChemthrowerHandler.registerFlammable("coal");
 		ChemthrowerHandler.registerEffect("cryotheum", new ChemthrowerEffect_Potion(DamageHelper.cryotheum,2, Potion.moveSlowdown,50,3));

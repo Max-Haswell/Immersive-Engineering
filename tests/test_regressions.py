@@ -1457,6 +1457,23 @@ class RegressionChecks(unittest.TestCase):
         for value in ('ChemthrowerImpactGuard.canImpactBlock(impactWorld,mop,this.fake', 'this.getShooter() instanceof EntityPlayer', 'nbt.setString("ieFluid", this.fluid.getName())', 'FluidRegistry.getFluid(nbt.getString("ieFluid"))'):
             self.assertIn(value, shot)
 
+    def test_thermal_chemthrower_effects(self):
+        source=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/ThermalChemthrowerEffects.java'
+        stubs=list((ROOT/'tests/thermal_chem_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[source,ROOT/'tests/ThermalChemthrowerEffectsTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'ThermalChemthrowerEffectsTest'],check=True)
+        self.assertIn('ThermalChemthrowerEffects.register()', (ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/ThermalFoundationHelper.java').read_text())
+
+    def test_thermal_bottling_recipes(self):
+        source=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/ThermalBottlingRecipes.java'
+        stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[source,ROOT/'tests/ThermalBottlingRecipesTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'ThermalBottlingRecipesTest'],check=True)
+        self.assertIn('ThermalBottlingRecipes.registerDynamics()', (ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/ThermalDynamicsHelper.java').read_text())
+        self.assertIn('ThermalBottlingRecipes.registerExpansion()', (ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/ThermalExpansionHelper.java').read_text())
+
     def test_et_futurum_sponge_recipe(self):
         source=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/EtFuturumSpongeRecipe.java'
         stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))
