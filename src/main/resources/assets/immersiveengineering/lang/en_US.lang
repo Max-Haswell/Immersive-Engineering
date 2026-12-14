@@ -1202,3 +1202,6 @@ item.ImmersiveEngineering.material.wire_aluminum.name=Aluminium Wire
 item.ImmersiveEngineering.material.wire_steel.name=Steel Wire
 
 desc.ImmersiveEngineering.info.cutterDurability=Wirecutter durability: %s / %s
+gui.ImmersiveEngineering.gunTurretPrototype.animals=Target untamed animals
+gui.ImmersiveEngineering.gunTurretPrototype.animalsOn=Enabled: animals may be attacked
+gui.ImmersiveEngineering.gunTurretPrototype.animalsOff=Disabled: animals are protected

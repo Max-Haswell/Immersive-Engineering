@@ -14,6 +14,14 @@ public class TeslaCoilPrototypeTest {
  }
  static void check(boolean b){if(!b)throw new AssertionError();}
  public static void main(String[] args){
+  // Idle visuals require an owned powered coil and a permitted, loaded endpoint.
+  World idleWorld=new World();TileEntityTeslaCoil idle=new TileEntityTeslaCoil();idle.worldObj=idleWorld;idle.xCoord=16;idle.yCoord=64;idle.zCoord=16;idleWorld.tile=idle;
+  idle.setOwner(new EntityPlayer());idle.receiveEnergy(ForgeDirection.UP,100,false);idle.updateEntity();
+  NBTTagCompound spark=new NBTTagCompound();idle.writeCustomNBT(spark,true);check(spark.hasKey("teslaArcSequence"));
+  check(Math.abs(spark.getInteger("teslaArcX"))+Math.abs(spark.getInteger("teslaArcZ"))==1024 && idle.getEnergyStored(ForgeDirection.UP)==100);
+  World deniedWorld=new World();TileEntityTeslaCoil denied=new TileEntityTeslaCoil();denied.worldObj=deniedWorld;denied.xCoord=16;denied.yCoord=64;denied.zCoord=16;deniedWorld.tile=denied;
+  denied.setOwner(new EntityPlayer());denied.receiveEnergy(ForgeDirection.UP,100,false);Protection.denyX=20;Protection.denyY=64;Protection.denyZ=16;
+  denied.updateEntity();NBTTagCompound noSpark=new NBTTagCompound();denied.writeCustomNBT(noSpark,true);check(!noSpark.hasKey("teslaArcSequence"));Protection.denyX=Integer.MAX_VALUE;
   // A full scan window must not permanently starve later tubes.
   World largeWorld=new World();TileEntityTeslaCoil large=new TileEntityTeslaCoil();large.worldObj=largeWorld;large.xCoord=16;large.yCoord=64;large.zCoord=16;largeWorld.tile=large;large.setOwner(new EntityPlayer());large.receiveEnergy(ForgeDirection.UP,256,false);
   EntityFluorescentTube last=null;for(int i=0;i<65;i++){last=new EntityFluorescentTube();last.worldObj=largeWorld;last.posX=17;last.posY=64;last.posZ=16;largeWorld.entities.add(last);}
@@ -35,7 +43,7 @@ public class TeslaCoilPrototypeTest {
   check(!c.canActivate(t,false) && checks[0]==1);Protection.interactHook=null;t.posX=17;
   Protection.interactHook=new Runnable(){public void run(){w.isRemote=true;}};
   check(!c.canActivate(t,false));Protection.interactHook=null;w.isRemote=false;
-  t.recursive=true;c.updateEntity();check(t.pulses==1 && w.queries==3 && c.getEnergyStored(ForgeDirection.UP)==255);
+  t.recursive=true;c.updateEntity();check(t.pulses==1 && w.queries==4 && c.getEnergyStored(ForgeDirection.UP)==255);
   w.isRemote=true;c.updateEntity();check(t.pulses==1 && c.receiveEnergy(ForgeDirection.UP,1,false)==0);w.isRemote=false;
   NBTTagCompound saved=new NBTTagCompound();c.writeCustomNBT(saved,false);
   TileEntityTeslaCoil restored=new TileEntityTeslaCoil();restored.worldObj=w;restored.xCoord=16;restored.yCoord=64;restored.zCoord=16;restored.readCustomNBT(saved,false);w.tile=restored;

@@ -31,7 +31,7 @@ public class ArcRecyclingRecipe extends ArcFurnaceRecipe
 			double scaledOut = mod*e.getValue();
 			//Noone likes nuggets anyway >_>
 			if(scaledOut>=1)
-				outs.add(Utils.copyStackWithAmount(e.getKey(),(int)scaledOut));
+				outs.add(blusunrize.immersiveengineering.common.util.compat.haswellnexus.NexusRecyclingSync.output(Utils.copyStackWithAmount(e.getKey(),(int)scaledOut)));
 			int nuggetOut = (int)((scaledOut-(int)scaledOut)*9);
 			if(nuggetOut>0)
 			{

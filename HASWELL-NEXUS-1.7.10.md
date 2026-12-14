@@ -1,3 +1,9 @@
+# Update: IE arc recycling in 0.8.254
+
+After successful per-metal furnace preflight, the dynamically calculated full-ingot outputs of IE's own `ArcRecyclingRecipe` are mapped to the corresponding Nexus copper or lead ingot. The original count and fractional nugget calculation are retained; tagged, oversized and other metadata are left unchanged. Without Nexus or for a metal that failed preflight the original stack is returned. This does not alter custom recycling subclasses or Nexus's recipe managers and does not prove all dynamic or late recipes are synchronized; legacy items stay visible in NEI. Tests use stubs, not a real modpack.
+
+---
+
 # Update: additional synchronization in 0.8.252
 
 When Nexus is detected and the per-metal furnace preflight succeeds, standard crusher, coke oven, blast furnace, bottling, squeezer and fermenter recipes are adapted in their existing order. Secondary outputs, chances, energy, time and fluids are retained. Standard blueprint outputs and single-unit direct ingredients, exact cloche outputs, and exact vanilla shapeless recipes are also adapted. Direct ingredient stacks larger than one are not broadened where lists consume one. Tagged conversions, unsupported mappings and custom subclasses are skipped. Vanilla shaped recipes are skipped because they can copy input NBT into the output, unlike ordinary Forge ore recipes.

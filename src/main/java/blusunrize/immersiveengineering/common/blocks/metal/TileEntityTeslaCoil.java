@@ -327,6 +327,20 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 			return; // At most one attempted strike per pulse.
 		}
 	}
+    /** Cosmetic idle discharge; no blocks or entities are altered. */
+    private void idleArc(net.minecraft.world.World world,int x,int y,int z,boolean power,int radius)
+    {
+        if(arcLifetime>0 || (world.getTotalWorldTime()&127)!=((x^z)&127) || !pulseStateValid(world,x,y,z,power,radius))return;
+        int direction=(int)((world.getTotalWorldTime()>>>7) ^ (x*31L) ^ z)&3;
+        int distance=power?2:4, dx=direction==0?distance:direction==1?-distance:0, dz=direction==2?distance:direction==3?-distance:0;
+        long px=(long)x+dx,pz=(long)z+dz;
+        if(px<Integer.MIN_VALUE || px>Integer.MAX_VALUE || pz<Integer.MIN_VALUE || pz>Integer.MAX_VALUE || y<0 || y>=world.getActualHeight())return;
+        if(!world.blockExists((int)px,y,(int)pz) || !owner.canInteract(null,(int)px,y,(int)pz,1)
+                || !pulseStateValid(world,x,y,z,power,radius) || !world.blockExists((int)px,y,(int)pz))return;
+        arcX=dx*256;arcY=0;arcZ=dz*256;
+        if(++arcSequence==0)arcSequence=1;
+        arcLifetime=6;world.markBlockForUpdate(x,y,z);
+    }
 	private boolean pulseStateValid(net.minecraft.world.World world,int x,int y,int z,boolean power,int radius)
 	{
 		return worldObj==world && !world.isRemote && xCoord==x && yCoord==y && zCoord==z
@@ -373,6 +387,12 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 				if(target instanceof EntityFluorescentTube && canActivate((EntityFluorescentTube)target,lowPower))
 					((EntityFluorescentTube)target).onHit(this,lowPower);
 			}
+            if(targets.isEmpty() && !hostileMode && arcLifetime==0 && (world.getTotalWorldTime()&127)==((x^z)&127)
+                    && pulseStateValid(world,x,y,z,power,radius))
+            {
+                List<?> living=world.getEntitiesWithinAABB(EntityLivingBase.class,shockBox);
+                if(living!=null && living.isEmpty())idleArc(world,x,y,z,power,radius);
+            }
 		}
 		finally { emitting=false; }
 	}

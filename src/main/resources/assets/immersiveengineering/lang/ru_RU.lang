@@ -1202,3 +1202,6 @@ item.ImmersiveEngineering.material.wire_aluminum.name=Алюминиевая п�
 item.ImmersiveEngineering.material.wire_steel.name=Стальная проволока
 
 desc.ImmersiveEngineering.info.cutterDurability=Прочность кусачек: %s / %s
+gui.ImmersiveEngineering.gunTurretPrototype.animals=Атаковать неприручённых животных
+gui.ImmersiveEngineering.gunTurretPrototype.animalsOn=Включено: животные могут быть целью
+gui.ImmersiveEngineering.gunTurretPrototype.animalsOff=Выключено: животные защищены

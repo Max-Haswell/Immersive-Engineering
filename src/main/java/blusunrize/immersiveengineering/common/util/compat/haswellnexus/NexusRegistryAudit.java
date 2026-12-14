@@ -33,6 +33,7 @@ public final class NexusRegistryAudit {
         return false;
     }
     public static void run() {
+        NexusRecyclingSync.configure(null);
         if(!Loader.isModLoaded("haswellnexus"))return;
         Item copper=blockItem(GameRegistry.findBlock("haswellnexus","ore_copper"));
         Item lead=blockItem(GameRegistry.findBlock("haswellnexus","ore_lead"));
@@ -71,6 +72,7 @@ public final class NexusRegistryAudit {
         int copperDone=NexusFurnaceSync.syncMetal(mapping,copper,0);
         int leadDone=NexusFurnaceSync.syncMetal(mapping,lead,2);
         NexusStackMapping enabled=mapping.restrict(copperDone==1,leadDone==1);
+        NexusRecyclingSync.configure(enabled);
         int preferences=NexusPreferenceSync.synchronize(enabled);
         int arcs=NexusArcSync.synchronize(enabled);
         int presses=NexusPressSync.synchronize(enabled);
@@ -81,6 +83,6 @@ public final class NexusRegistryAudit {
         int cloche=NexusClocheSync.synchronize(enabled);
         IELogger.info("Haswell Nexus preferred legacy ore/ingot stacks updated: "+preferences+"; standard arc recipes synchronized: "+arcs+", fixed press recipes synchronized: "+presses+", Forge crafting recipes synchronized: "+crafts+", vanilla crafting recipes synchronized: "+vanilla+", other standard machine recipes synchronized: "+machines+", blueprints: "+blueprints+", cloche outputs: "+cloche+". Dynamic and custom recipes are not changed.");
         IELogger.info("Haswell Nexus furnace synchronization: copper="+(copperDone==1?"done":"skipped")+", lead="+(leadDone==1?"done":"skipped")+"; other managers are not synchronized.");
-        IELogger.warn("Haswell Nexus integration is incomplete: crafting, other machines, dynamic recycling and NEI are not fully synchronized.");
+        IELogger.warn("Haswell Nexus integration is incomplete: crafting, other machines, custom dynamic recipes and NEI are not fully synchronized.");
     }
 }

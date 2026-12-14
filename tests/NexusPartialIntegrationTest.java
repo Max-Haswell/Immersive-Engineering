@@ -1,3 +1,4 @@
+import blusunrize.immersiveengineering.common.util.compat.haswellnexus.NexusRecyclingSync;
 import blusunrize.immersiveengineering.common.util.compat.haswellnexus.NexusRegistryAudit;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.api.IEApi;
@@ -25,6 +26,7 @@ public class NexusPartialIntegrationTest {
   GardenClocheRecipe crop=new GardenClocheRecipe();crop.outputs=new ItemStack[]{new ItemStack(IEContent.itemMetal,2,2)};GardenClocheRecipe.recipes.add(crop);
   BlueprintCraftingRecipe blueprint=new BlueprintCraftingRecipe(new ItemStack(IEContent.itemMetal,1,0),new Object[]{new ItemStack(new Item(),1,0)});BlueprintCraftingRecipe.recipeList.put("components",blueprint);
   CokeOvenRecipe coke=new CokeOvenRecipe(new ItemStack(IEContent.itemMetal,1,2),new ItemStack(new Item(),1,0),200,42);CokeOvenRecipe.recipeList.add(coke);
+  ItemStack beforeNexus=new ItemStack(IEContent.itemMetal,1,0);check(NexusRecyclingSync.output(beforeNexus)==beforeNexus);
   Loader.loaded=false;NexusRegistryAudit.run();check(f.getSmeltingResult(new ItemStack(IEContent.blockOres,1,0)).item==IEContent.itemMetal && ArcFurnaceRecipe.recipeList.get(0)==arc && craft.getRecipeOutput().item==IEContent.itemMetal && MetalPressRecipe.recipeList.get(key).get(0)==press);
   Loader.loaded=true;NexusRegistryAudit.run();
   check(f.getSmeltingResult(new ItemStack(IEContent.blockOres,1,0)).item==GameRegistry.ingot && f.getSmeltingResult(new ItemStack(IEContent.itemMetal,1,12)).meta==2);
@@ -32,7 +34,11 @@ public class NexusPartialIntegrationTest {
   check(ArcFurnaceRecipe.recipeList.get(0).output.item==GameRegistry.ingot && ArcFurnaceRecipe.recipeList.get(0).output.stackSize==2);
   check(craft.getRecipeOutput().item==GameRegistry.ingot && craft.getRecipeOutput().meta==2 && MetalPressRecipe.recipeList.get(key).get(0).output.item==GameRegistry.ingot);
   check(IEApi.oreOutputPreference.get("oreCopper").item==GameRegistry.copper.item && ExcavatorHandler.recalculations==1);
+  ItemStack recycle=NexusRecyclingSync.output(new ItemStack(IEContent.itemMetal,2,0));check(recycle.item==GameRegistry.ingot && recycle.stackSize==2 && recycle.meta==0);
+  ItemStack nonTarget=new ItemStack(IEContent.itemMetal,1,1);check(NexusRecyclingSync.output(nonTarget)==nonTarget);
+  ItemStack taggedRecycle=new ItemStack(IEContent.itemMetal,1,2);taggedRecycle.tagged=true;check(NexusRecyclingSync.output(taggedRecycle)==taggedRecycle);
   check(crop.outputs[0].item==GameRegistry.ingot && crop.outputs[0].meta==2 && crop.outputs[0].stackSize==2);
   check(BlueprintCraftingRecipe.recipeList.get("components").get(0).output.item==GameRegistry.ingot && CokeOvenRecipe.recipeList.get(0).output.item==GameRegistry.ingot);
+  Loader.loaded=false;NexusRegistryAudit.run();ItemStack afterUnload=new ItemStack(IEContent.itemMetal,1,0);check(NexusRecyclingSync.output(afterUnload)==afterUnload);
  }
 }

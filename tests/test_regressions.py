@@ -1555,7 +1555,7 @@ class RegressionChecks(unittest.TestCase):
     def test_nexus_partial_sync_and_optional_audit(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/haswellnexus'
         stubs=list((ROOT/'tests/nexus_audit_stubs').rglob('*.java'))
-        sources=[base/'NexusStackMapping.java',base/'NexusAuditCounts.java',base/'NexusFurnaceSync.java',base/'NexusArcSync.java',base/'NexusPreferenceSync.java',base/'NexusPressSync.java',base/'NexusCraftingSync.java',base/'NexusVanillaCraftingSync.java',base/'NexusMachineSync.java',base/'NexusBlueprintSync.java',base/'NexusClocheSync.java',base/'NexusRegistryAudit.java',ROOT/'tests/NexusRegistryAuditTest.java',ROOT/'tests/NexusFurnaceSyncTest.java',ROOT/'tests/NexusArcSyncTest.java',ROOT/'tests/NexusPreferenceSyncTest.java',ROOT/'tests/NexusPressSyncTest.java',ROOT/'tests/NexusCraftingSyncTest.java',ROOT/'tests/NexusPartialIntegrationTest.java',ROOT/'tests/NexusMachineSyncTest.java',ROOT/'tests/NexusVanillaCraftingSyncTest.java',ROOT/'tests/NexusBlueprintSyncTest.java']
+        sources=[base/'NexusStackMapping.java',base/'NexusAuditCounts.java',base/'NexusFurnaceSync.java',base/'NexusArcSync.java',base/'NexusPreferenceSync.java',base/'NexusPressSync.java',base/'NexusCraftingSync.java',base/'NexusVanillaCraftingSync.java',base/'NexusMachineSync.java',base/'NexusRecyclingSync.java',base/'NexusBlueprintSync.java',base/'NexusClocheSync.java',base/'NexusRegistryAudit.java',ROOT/'tests/NexusRegistryAuditTest.java',ROOT/'tests/NexusFurnaceSyncTest.java',ROOT/'tests/NexusArcSyncTest.java',ROOT/'tests/NexusPreferenceSyncTest.java',ROOT/'tests/NexusPressSyncTest.java',ROOT/'tests/NexusCraftingSyncTest.java',ROOT/'tests/NexusPartialIntegrationTest.java',ROOT/'tests/NexusMachineSyncTest.java',ROOT/'tests/NexusRecyclingMappingTest.java',ROOT/'tests/NexusVanillaCraftingSyncTest.java',ROOT/'tests/NexusBlueprintSyncTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'NexusRegistryAuditTest'],check=True)
@@ -1566,6 +1566,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java','-cp',output,'NexusCraftingSyncTest'],check=True)
             subprocess.run(['java','-cp',output,'NexusPartialIntegrationTest'],check=True)
             subprocess.run(['java','-cp',output,'NexusMachineSyncTest'],check=True)
+            subprocess.run(['java','-cp',output,'blusunrize.immersiveengineering.common.util.compat.haswellnexus.NexusRecyclingMappingTest'],check=True)
             subprocess.run(['java','-cp',output,'NexusVanillaCraftingSyncTest'],check=True)
             subprocess.run(['java','-cp',output,'NexusBlueprintSyncTest'],check=True)
         source=(ROOT/'src/main/java/blusunrize/immersiveengineering/ImmersiveEngineering.java').read_text()

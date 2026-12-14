@@ -15,6 +15,7 @@ public class TileEntityGunTurretPrototype {
  public boolean toggleRedstoneInverted(EntityPlayer p){if(!canAccessGui(p) || enabled)return false;inverted=!inverted;return true;}
  public final java.util.List<String> names=new java.util.ArrayList<String>(); public boolean whitelist;
  public String[] getTargetNames(){return names.toArray(new String[names.size()]);}
+ public boolean toggleAttackAnimals(EntityPlayer p,Object container){return canAccessGui(p)&&!enabled&&p.openContainer==container;}
  public boolean toggleWhitelist(EntityPlayer p,Object container){if(!canAccessGui(p)||enabled||p.openContainer!=container)return false;whitelist=!whitelist;return true;}
  public boolean editTargetName(EntityPlayer p,String name,boolean add,Object container){if(!canAccessGui(p)||enabled||p.openContainer!=container||name.length()==0)return false;if(add){names.add(name);return true;}return names.remove(name);}
  public boolean toggleAutoOutput(EntityPlayer p){return canAccessGui(p);}

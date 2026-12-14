@@ -26,7 +26,7 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.common.util.ForgeDirection;
 
-/** Creative-only, opt-in, stationary test turret. Never targets players or neutral mobs. */
+/** Creative-only, opt-in, stationary test turret. Never targets players or tamed animals; animal targeting is opt-in. */
 public final class TileEntityGunTurretPrototype extends TileEntityIEBase implements ISidedInventory, IEnergyHandler, TwoBlockMachinePart
 {
     private final TwoBlockMachineLinkStorage linkStorage=new TwoBlockMachineLinkStorage();
@@ -42,7 +42,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private final EnergyStorage energy=new EnergyStorage(16000,256,16000);
     private final Protection.TileOwner owner=new Protection.TileOwner(this);
     private ItemStack[] inventory=new ItemStack[2];
-    private boolean enabled,export,firing,shortRange,redstoneInverted,whitelist,autoOutput;
+    private boolean enabled,export,firing,shortRange,redstoneInverted,whitelist,autoOutput,attackAnimals;
     private final List<String> targetNames=new ArrayList<String>();
     private final List<Boolean> targetIds=new ArrayList<Boolean>();
     public static final int MAX_TARGET_NAMES=16, MAX_TARGET_NAME_LENGTH=32;
@@ -143,9 +143,9 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     public void setClientGuiEnergy(int value){if(worldObj!=null && worldObj.isRemote)energy.setEnergyStored(Math.max(0,Math.min(16000,value)));}
     public void setClientGuiFlags(int flags)
     {
-        if(worldObj!=null && worldObj.isRemote){enabled=(flags&1)!=0;export=(flags&2)!=0;shortRange=(flags&4)!=0;redstoneInverted=(flags&8)!=0;whitelist=(flags&16)!=0;autoOutput=(flags&32)!=0;}
+        if(worldObj!=null && worldObj.isRemote){enabled=(flags&1)!=0;export=(flags&2)!=0;shortRange=(flags&4)!=0;redstoneInverted=(flags&8)!=0;whitelist=(flags&16)!=0;autoOutput=(flags&32)!=0;attackAnimals=(flags&64)!=0;}
     }
-    public int getGuiFlags(){return (enabled?1:0)|(export?2:0)|(shortRange?4:0)|(redstoneInverted?8:0)|(whitelist?16:0)|(autoOutput?32:0);}
+    public int getGuiFlags(){return (enabled?1:0)|(export?2:0)|(shortRange?4:0)|(redstoneInverted?8:0)|(whitelist?16:0)|(autoOutput?32:0)|(attackAnimals?64:0);}
     public boolean isAutoOutput(){return autoOutput;}
     public boolean toggleAutoOutput(EntityPlayer player) { return toggleAutoOutput(player,null); }
     public boolean toggleAutoOutput(EntityPlayer player,Object container)
@@ -153,6 +153,19 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(firing)return false;firing=true;
         try{if(!canManage(player) || (container!=null && player.openContainer!=container))return false;autoOutput=!autoOutput;markDirty();return true;}
         catch(RuntimeException failure){return false;}finally{firing=false;}
+    }
+    public boolean isAttackAnimals(){return attackAnimals;}
+    /** Disabled by default, changed only through an authorized, open GUI while stopped. */
+    public boolean toggleAttackAnimals(EntityPlayer player,Object container)
+    {
+        if(firing || enabled || player==null || container==null || player.openContainer!=container)return false;firing=true;
+        try{if(!canManage(player) || enabled || player.openContainer!=container)return false;attackAnimals=!attackAnimals;markDirty();return true;}
+        catch(RuntimeException failure){return false;}finally{firing=false;}
+    }
+    private boolean targetCategoryAllowed(EntityLivingBase target)
+    {
+        return target!=null && !(target instanceof EntityPlayer) && !isTamed(target)
+                && (target instanceof IMob || (attackAnimals && target instanceof net.minecraft.entity.passive.EntityAnimal && !(target instanceof net.minecraft.entity.IEntityOwnable)));
     }
     public boolean isWhitelist(){return whitelist;}
     public String[] getTargetNames(){return targetNames.toArray(new String[targetNames.size()]);}
@@ -404,7 +417,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     private boolean validTarget(EntityLivingBase target)
     {
         if(worldObj==null || worldObj.isRemote || !enabled || export || !owner.hasOwner() || target==null
-                || !(target instanceof IMob) || target instanceof EntityPlayer || isTamed(target) || target.isDead || target.getHealth()<=0 || target.worldObj!=worldObj || worldObj.getEntityByID(target.getEntityId())!=target || !nameAllowed(target)
+                || !targetCategoryAllowed(target) || target.isDead || target.getHealth()<=0 || target.worldObj!=worldObj || worldObj.getEntityByID(target.getEntityId())!=target || !nameAllowed(target)
                 || !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
                 || !isPowered()) return false;
         net.minecraft.world.World shotWorld=worldObj;
@@ -443,7 +456,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
                 && target.worldObj==worldObj && !target.isDead && target.getHealth()>0 && worldObj.getEntityByID(target.getEntityId())==target
                 && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz
                 && worldObj.blockExists(xCoord,yCoord,zCoord) && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && enabled && !export && isPowered()
-                && !isTamed(target) && worldObj==shotWorld && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz
+                && targetCategoryAllowed(target) && worldObj==shotWorld && xCoord+.5==ox && yCoord+.5==oy && zCoord+.5==oz
                 && target.worldObj==worldObj && !target.isDead && target.getHealth()>0 && worldObj.getEntityByID(target.getEntityId())==target
                 && target.posX==tx && target.posY+target.height*.5==ty && target.posZ==tz && enabled && !export && owner.hasOwner() && worldObj.blockExists(xCoord,yCoord,zCoord)
                 && worldObj.getTileEntity(xCoord,yCoord,zCoord)==this && isPowered() && range()==checkedRange;
@@ -681,7 +694,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
         if(firing) throw new IllegalStateException("Gun turret is busy");
         linkStorage.read(nbt);
         energy.readFromNBT(nbt);energy.setEnergyStored(energy.getEnergyStored());
-        if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");targetNames.clear();targetIds.clear();
+        if(!desc){projectileEpoch++;owner.readFromNBT(nbt.getCompoundTag("gunTurretOwner"));inventory=Utils.readInventory(nbt.getTagList("inventory",10),2);shortRange=nbt.getBoolean("gunShortRange");redstoneInverted=nbt.getBoolean("gunRedstoneInverted");whitelist=nbt.getBoolean("gunWhitelist");autoOutput=nbt.getBoolean("gunAutoOutput");attackAnimals=nbt.getBoolean("gunAttackAnimals");targetNames.clear();targetIds.clear();
             int count=Math.max(0,Math.min(MAX_TARGET_NAMES,nbt.getInteger("gunTargetCount")));
             for(int i=0;i<count;i++){String name=nbt.getString("gunTarget"+i);boolean duplicate=false;for(String existing:targetNames)if(existing.equalsIgnoreCase(name))duplicate=true;if(!duplicate && validTargetName(name)){targetNames.add(name);targetIds.add(name.length()>1 && name.charAt(0)=='@' && nbt.getBoolean("gunTargetId"+i));}}
             enabled=false;export=false;scanCursor=0;traceLifetime=0;clientTraceTicks=0;clientTraceSequence=0;shotLifetime=0;clientRecoilTicks=0;clientShotSequence=0;chargingTarget=null;chargingAmmo=null;chargingCasings=null;chargeTicks=0;chargingCost=0;chargingRange=0;cooldownTicks=0;aimActive=false;clientAimActive=false;visualYaw=previousVisualYaw=visualPitch=previousVisualPitch=0;}
@@ -703,7 +716,7 @@ public final class TileEntityGunTurretPrototype extends TileEntityIEBase impleme
     {
         linkStorage.write(nbt);
         energy.writeToNBT(nbt);
-        if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));nbt.setBoolean("gunShortRange",shortRange);nbt.setBoolean("gunRedstoneInverted",redstoneInverted);nbt.setBoolean("gunWhitelist",whitelist);nbt.setBoolean("gunAutoOutput",autoOutput);nbt.setInteger("gunTargetCount",targetNames.size());for(int i=0;i<targetNames.size();i++){nbt.setString("gunTarget"+i,targetNames.get(i));nbt.setBoolean("gunTargetId"+i,targetIds.get(i));}}
+        if(!desc){NBTTagCompound tag=new NBTTagCompound();owner.writeToNBT(tag);nbt.setTag("gunTurretOwner",tag);nbt.setTag("inventory",Utils.writeInventory(inventory));nbt.setBoolean("gunShortRange",shortRange);nbt.setBoolean("gunRedstoneInverted",redstoneInverted);nbt.setBoolean("gunWhitelist",whitelist);nbt.setBoolean("gunAutoOutput",autoOutput);nbt.setBoolean("gunAttackAnimals",attackAnimals);nbt.setInteger("gunTargetCount",targetNames.size());for(int i=0;i<targetNames.size();i++){nbt.setString("gunTarget"+i,targetNames.get(i));nbt.setBoolean("gunTargetId"+i,targetIds.get(i));}}
         else {
             nbt.setBoolean("gunAimActive",aimActive);
             if(shotLifetime>0){nbt.setInteger("gunShotSequence",shotSequence);nbt.setInteger("gunShotTicks",shotLifetime);}

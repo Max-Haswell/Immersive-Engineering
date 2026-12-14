@@ -165,6 +165,19 @@ public class GunTurretPrototypeTest {
   outputGun.updateEntity();Protection.interactHook=null;Protection.deny=false;
   check(outputGun.getStackInSlot(1)==null && sink.stored.stackSize==20); // debit-before-write, no unsafe refund
   NBTTagCompound outSave=new NBTTagCompound();outputGun.writeCustomNBT(outSave,false);TileEntityGunTurretPrototype outLoaded=new TileEntityGunTurretPrototype();outLoaded.readCustomNBT(outSave,false);check(outLoaded.isAutoOutput());
+  // Animal targeting is explicitly armed in the GUI; players and tamed animals remain excluded.
+  World aw=new World();TileEntityGunTurretPrototype ag=new TileEntityGunTurretPrototype();ag.worldObj=aw;aw.tile=ag;
+  EntityPlayer animalOperator=new EntityPlayer();animalOperator.worldObj=aw;Object animalGui=new Object();animalOperator.openContainer=animalGui;ag.setOwner(animalOperator);
+  net.minecraft.entity.passive.EntityAnimal cow=new net.minecraft.entity.passive.EntityAnimal();cow.worldObj=aw;cow.posX=5;aw.entities.add(cow);
+  ag.setInventorySlotContents(0,new ItemStack(IEContent.itemBullet,2,2));ag.receiveEnergy(ForgeDirection.UP,256,false);
+  check(!ag.isAttackAnimals() && ag.toggleEnabled(animalOperator));cycle(ag);check(cow.attacks==0 && !ag.toggleAttackAnimals(animalOperator,animalGui));
+  check(ag.toggleEnabled(animalOperator));Protection.deny=true;check(!ag.toggleAttackAnimals(animalOperator,animalGui));Protection.deny=false;
+  check(!ag.toggleAttackAnimals(animalOperator,new Object()) && ag.toggleAttackAnimals(animalOperator,animalGui) && ag.isAttackAnimals());
+  NBTTagCompound animalSave=new NBTTagCompound();ag.writeCustomNBT(animalSave,false);TileEntityGunTurretPrototype ar=new TileEntityGunTurretPrototype();ar.worldObj=aw;aw.tile=ar;ar.readCustomNBT(animalSave,false);
+  check(ar.isAttackAnimals() && !ar.isEnabled() && ar.toggleEnabled(animalOperator));cycle(ar);check(cow.attacks==1);
+  aw.entities.clear();net.minecraft.entity.passive.EntityTameable pet=new net.minecraft.entity.passive.EntityTameable();pet.tamed=true;pet.worldObj=aw;pet.posX=5;aw.entities.add(pet);
+  cycle(ar);check(pet.attacks==0);
+  EntityPlayer animalPlayer=new HostilePlayer();animalPlayer.worldObj=aw;animalPlayer.posX=5;aw.entities.clear();aw.entities.add(animalPlayer);cycle(ar);check(animalPlayer.attacks==0);
   // Named filtering is persistent, bounded and only changes through an authorized open GUI.
   final World fw=new World();final TileEntityGunTurretPrototype filtered=new TileEntityGunTurretPrototype();filtered.worldObj=fw;fw.tile=filtered;
   final EntityPlayer fp=new EntityPlayer();fp.worldObj=fw;final Object gui=new Object();fp.openContainer=gui;filtered.setOwner(fp);

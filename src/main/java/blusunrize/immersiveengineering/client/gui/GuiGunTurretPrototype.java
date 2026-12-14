@@ -16,7 +16,7 @@ import org.lwjgl.input.Keyboard;
 public final class GuiGunTurretPrototype extends GuiContainer
 {
     private final TileEntityGunTurretPrototype tile;
-    private GuiButton power,energy,range,redstone,filter,output,pageButton,addName,removeName;
+    private GuiButton power,energy,range,redstone,filter,output,animals,pageButton,addName,removeName;
     private int page;
     private GuiTextField targetName;
     public GuiGunTurretPrototype(InventoryPlayer player,TileEntityGunTurretPrototype tile)
@@ -29,8 +29,9 @@ public final class GuiGunTurretPrototype extends GuiContainer
         range=new GuiButton(2,guiLeft+84,guiTop+6,35,18,"");redstone=new GuiButton(3,guiLeft+122,guiTop+6,35,18,"");
         filter=new GuiButton(4,guiLeft+122,guiTop+57,45,18,"");
         output=new GuiButton(7,guiLeft+8,guiTop+31,30,18,"");
+        animals=new GuiButton(9,guiLeft+122,guiTop+31,45,18,"");
         pageButton=new GuiButton(8,guiLeft+88,guiTop+57,30,18,"");
-        buttonList.add(power);buttonList.add(energy);buttonList.add(range);buttonList.add(redstone);buttonList.add(filter);buttonList.add(output);buttonList.add(pageButton);
+        buttonList.add(power);buttonList.add(energy);buttonList.add(range);buttonList.add(redstone);buttonList.add(filter);buttonList.add(output);buttonList.add(animals);buttonList.add(pageButton);
         addName=new GuiButton(5,guiLeft+122,guiTop+78,21,18,"+");removeName=new GuiButton(6,guiLeft+146,guiTop+78,21,18,"-");
         buttonList.add(addName);buttonList.add(removeName);
         targetName=new GuiTextField(fontRendererObj,guiLeft+8,guiTop+80,108,14);targetName.setMaxStringLength(32);
@@ -41,7 +42,7 @@ public final class GuiGunTurretPrototype extends GuiContainer
     @Override protected void actionPerformed(GuiButton button)
     {
         if(button.id==8){page=1-page;return;}
-        if((button.id>=0 && button.id<=4) || button.id==7){send(button.id);return;}
+        if((button.id>=0 && button.id<=4) || button.id==7 || button.id==9){send(button.id);return;}
         if(button.id==5 || button.id==6)
         {
             if(tile.isEnabled())return;
@@ -84,7 +85,7 @@ public final class GuiGunTurretPrototype extends GuiContainer
     }
     @Override protected void drawGuiContainerForegroundLayer(int x,int y)
     {
-        fontRendererObj.drawString(tile.getGuiEnergy()+" / 16000 RF",98,39,0xffffff);
+        fontRendererObj.drawString(tile.getGuiEnergy()+" / 16000 RF",98,132,0xffffff);
         fontRendererObj.drawString(StatCollector.translateToLocal("gui.ImmersiveEngineering.gunTurretPrototype.targets"),8,62,0xffffff);
         ContainerGunTurretPrototype c=(ContainerGunTurretPrototype)inventorySlots;
         for(int i=0;i<8;i++){String name=c.getDisplayTargetName(page*8+i);if(!name.isEmpty())fontRendererObj.drawString(fontRendererObj.trimStringToWidth(name,77),8+(i%2)*80,98+(i/2)*8,0xffffff);}
@@ -92,7 +93,7 @@ public final class GuiGunTurretPrototype extends GuiContainer
     @Override public void drawScreen(int x,int y,float partial)
     {
         if(power!=null){power.displayString=label(tile.isEnabled()?"powerOn":"powerOff");energy.displayString=tile.isExport()?"RF>":"RF<";
-            range.displayString=Integer.toString(tile.getGuiRange());redstone.displayString=tile.isRedstoneInverted()?"RS-":"RS+";filter.displayString=label(tile.isWhitelist()?"filterAllow":"filterDeny");output.displayString=tile.isAutoOutput()?"O+":"O-";pageButton.displayString=(page+1)+"/2";
+            range.displayString=Integer.toString(tile.getGuiRange());redstone.displayString=tile.isRedstoneInverted()?"RS-":"RS+";filter.displayString=label(tile.isWhitelist()?"filterAllow":"filterDeny");output.displayString=tile.isAutoOutput()?"O+":"O-";pageButton.displayString=(page+1)+"/2";animals.displayString=tile.isAttackAnimals()?"A+":"A-";animals.enabled=!tile.isEnabled();
             redstone.enabled=!tile.isEnabled();filter.enabled=!tile.isEnabled();addName.enabled=!tile.isEnabled();removeName.enabled=!tile.isEnabled();}
         super.drawScreen(x,y,partial);if(targetName!=null)targetName.drawTextBox();
         ArrayList<String> tip=new ArrayList<String>();
@@ -115,6 +116,7 @@ public final class GuiGunTurretPrototype extends GuiContainer
             if(x>=guiLeft+80 && x<guiLeft+96 && tile.getStackInSlot(1)==null)tip.add(label("casingSlot"));
         }
         if(y>=guiTop+57 && y<guiTop+75 && x>=guiLeft+122 && x<guiLeft+167){tip.add(label("filter"));tip.add(label(tile.isWhitelist()?"filterStateAllow":"filterStateDeny"));if(tile.isEnabled())tip.add(label("filterLocked"));}
+        if(y>=guiTop+31 && y<guiTop+49 && x>=guiLeft+122 && x<guiLeft+167){tip.add(label("animals"));tip.add(label(tile.isAttackAnimals()?"animalsOn":"animalsOff"));if(tile.isEnabled())tip.add(label("filterLocked"));}
         if(y>=guiTop+31 && y<guiTop+49 && x>=guiLeft+8 && x<guiLeft+38){tip.add(label("output"));tip.add(label(tile.isAutoOutput()?"outputStateOn":"outputStateOff"));}
         if(y>=guiTop+53 && y<guiTop+57 && x>=guiLeft+8 && x<guiLeft+108)
         {
