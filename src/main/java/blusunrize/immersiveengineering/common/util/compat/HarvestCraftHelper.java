@@ -24,5 +24,6 @@ public class HarvestCraftHelper extends IECompatModule
 	public void postInit()
 	{
 		GardenClocheHarvestCraft.registerCrops();
+		GardenClocheHarvestCraft.registerFruitTrees();
 	}
 }

@@ -1963,6 +1963,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java', '-cp', output, 'GardenClocheHarvestCraftTest'], check=True)
         helper = (base / 'common/util/compat/HarvestCraftHelper.java').read_text()
         self.assertIn('GardenClocheHarvestCraft.registerCrops()', helper)
+        self.assertIn('GardenClocheHarvestCraft.registerFruitTrees()', helper)
 
     def test_cloche_nei_recipe_discovery(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'

@@ -24,6 +24,32 @@ public final class GardenClocheHarvestCraft
         "spinach", "strawberry", "sweetpotato", "tomato", "turnip", "wintersquash",
         "zucchini"
     };
+    // 1.7.10g fruit-bearing saplings. The sapling is retained; this is an
+    // intentionally simplified cloche recipe, not simulation of a full tree.
+    private static final String[] FRUIT_TREES={
+        "almond", "apple", "apricot", "avocado", "banana", "cashew", "cherry",
+        "chestnut", "cinnamon", "coconut", "date", "dragonfruit", "durian", "fig",
+        "grapefruit", "lemon", "lime", "mango", "maple", "nutmeg", "olive", "orange",
+        "papaya", "paperbark", "peach", "pear", "pecan", "peppercorn", "persimmon",
+        "pistachio", "plum", "pomegranate", "starfruit", "vanillabean", "walnut"
+    };
+    public static int registerFruitTrees()
+    {
+        int registered=0;
+        for(String name:FRUIT_TREES)
+        {
+            Block sapling=GameRegistry.findBlock("harvestcraft","pam"+name+"Sapling");
+            if(sapling==null || sapling==Blocks.air) continue;
+            ItemStack seed=new ItemStack(sapling);
+            ItemStack product="apple".equals(name)?new ItemStack(Items.apple,2):
+                    "paperbark".equals(name)?new ItemStack(Items.paper,2):
+                    GameRegistry.findItemStack("harvestcraft",("maple".equals(name)?"maplesyrup":name)+"Item",2);
+            if(seed.getItem()==null || product==null || product.getItem()==null || product.stackSize!=2 || product.getMaxStackSize()<2) continue;
+            GardenClocheRecipe recipe=GardenClocheRecipe.createGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},sapling,0,100,0);
+            if(GardenClocheRecipe.registerRecipe(recipe)) registered++;
+        }
+        return registered;
+    }
     public static int registerCrops()
     {
         int registered=0;

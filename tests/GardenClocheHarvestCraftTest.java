@@ -16,6 +16,27 @@ public class GardenClocheHarvestCraftTest {
  }
  public static void main(String[] args){
   check(GardenClocheHarvestCraft.registerCrops()==0);
+  check(GardenClocheHarvestCraft.registerFruitTrees()==0);
+  GameRegistry.blocks.put("harvestcraft:pamalmondSapling",new Block());
+  check(GardenClocheHarvestCraft.registerFruitTrees()==0); // missing product
+  GameRegistry.blocks.clear();
+  String[] trees={"almond","apple","apricot","avocado","banana","cashew","cherry","chestnut","cinnamon","coconut","date","dragonfruit","durian","fig","grapefruit","lemon","lime","mango","maple","nutmeg","olive","orange","papaya","paperbark","peach","pear","pecan","peppercorn","persimmon","pistachio","plum","pomegranate","starfruit","vanillabean","walnut"};
+  for(String name:trees) {
+   GameRegistry.blocks.put("harvestcraft:pam"+name+"Sapling",new Block());
+   if(!name.equals("apple") && !name.equals("paperbark")) GameRegistry.items.put("harvestcraft:"+(name.equals("maple")?"maplesyrup":name)+"Item",new Object());
+  }
+  check(GardenClocheHarvestCraft.registerFruitTrees()==35);
+  for(String name:trees) {
+   Block sapling=GameRegistry.blocks.get("harvestcraft:pam"+name+"Sapling");
+   GardenClocheRecipe tree=GardenClocheRecipe.find(new ItemStack(sapling),new ItemStack(Blocks.dirt));
+   Object expected=name.equals("apple")?Items.apple:name.equals("paperbark")?Items.paper:GameRegistry.items.get("harvestcraft:"+(name.equals("maple")?"maplesyrup":name)+"Item");
+   check(tree!=null && tree.getRenderBlock()==sapling && tree.getOutputs().length==1 && tree.getOutputs()[0].getItem()==expected && tree.getOutputs()[0].stackSize==2);
+   check(GardenClocheRecipe.find(new ItemStack(sapling),new ItemStack(Items.water_bucket))==null);
+  }
+  NEIGardenClocheHandler treeNei=new NEIGardenClocheHandler();
+  treeNei.loadCraftingRecipes(new ItemStack(Items.paper));check(treeNei.arecipes.size()==1);
+  treeNei.arecipes.clear();treeNei.loadUsageRecipes(new ItemStack(GameRegistry.blocks.get("harvestcraft:pammapleSapling")));check(treeNei.arecipes.size()==1);
+
   Object berrySeed=new Object(),berryFood=new Object(),teaSeed=new Object(),teaFood=new Object();
   Object coffeeSeed=new Object(),coffeeFood=new Object(),mustardSeed=new Object(),mustardFood=new Object();
   Block berry=new Block(),tea=new Block(),coffee=new Block(),mustard=new Block();
