@@ -639,8 +639,8 @@ public class IEContent
 
 		DieselHandler.addSqueezerRecipe(new ItemStack(itemMetal,8,17), 240, null, new ItemStack(itemMetal,1,19));
 		DieselHandler.addSqueezerRecipe(Items.wheat_seeds, 80, new FluidStack(fluidPlantoil, 80), null);
-		DieselHandler.addSqueezerRecipe(Items.pumpkin_seeds, 80, new FluidStack(fluidPlantoil, 80), null);
-		DieselHandler.addSqueezerRecipe(Items.melon_seeds, 80, new FluidStack(fluidPlantoil, 80), null);
+		DieselHandler.addSqueezerRecipe(Items.pumpkin_seeds, 80, new FluidStack(fluidPlantoil, 40), null);
+		DieselHandler.addSqueezerRecipe(Items.melon_seeds, 80, new FluidStack(fluidPlantoil, 20), null);
 		DieselHandler.addSqueezerRecipe(itemSeeds, 80, new FluidStack(fluidPlantoil, 120), null);
 
 		DieselHandler.addFermenterRecipe(Items.reeds, 80, new FluidStack(fluidEthanol,80), null);

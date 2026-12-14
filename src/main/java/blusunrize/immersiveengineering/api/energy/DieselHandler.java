@@ -110,10 +110,10 @@ public class DieselHandler
 	{
 		HashMap<String, Integer> map = new HashMap<String, Integer>();
 		for(SqueezerRecipe recipe : squeezerList)
-			if(recipe.fluid!=null && recipe.fluid.getFluid()==IEContent.fluidPlantoil)
+			if(recipe!=null && recipe.fluid!=null && recipe.fluid.getFluid()==IEContent.fluidPlantoil)
 			{
-				ItemStack is = (ItemStack)(recipe.input instanceof ArrayList?((ArrayList)recipe.input).get(0): recipe.input instanceof ItemStack?recipe.input: null);
-				map.put(is.getDisplayName(), recipe.fluid.amount);
+				ItemStack is = displayInput(recipe.input);
+				if(is!=null) map.put(is.getDisplayName(), recipe.fluid.amount);
 			}
 		return ApiUtils.sortMap(map, inverse);
 	}
@@ -165,13 +165,29 @@ public class DieselHandler
 	{
 		HashMap<String, Integer> map = new HashMap<String, Integer>();
 		for(FermenterRecipe recipe : fermenterList)
-			if(recipe.fluid!=null && recipe.fluid.getFluid()==IEContent.fluidEthanol)
+			if(recipe!=null && recipe.fluid!=null && recipe.fluid.getFluid()==IEContent.fluidEthanol)
 			{
-				ItemStack is = (ItemStack)(recipe.input instanceof ArrayList?((ArrayList)recipe.input).get(0): recipe.input instanceof ItemStack?recipe.input: null);
-				if(is!=null)
-					map.put(is.getDisplayName(), recipe.fluid.amount);
+				ItemStack is = displayInput(recipe.input);
+				if(is!=null) map.put(is.getDisplayName(), recipe.fluid.amount);
 			}
 		return ApiUtils.sortMap(map, inverse);
+	}
+	/** Pick a valid representative for the manual; optional ore lists can be empty. */
+	private static ItemStack displayInput(Object input)
+	{
+		if(input instanceof ItemStack)
+		{
+			ItemStack stack=(ItemStack)input;
+			return stack.getItem()!=null && stack.stackSize>0?stack:null;
+		}
+		if(input instanceof List)
+			for(Object candidate:(List)input)
+				if(candidate instanceof ItemStack)
+				{
+					ItemStack stack=(ItemStack)candidate;
+					if(stack.getItem()!=null && stack.stackSize>0)return stack;
+				}
+		return null;
 	}
 	//	static HashMap<String, Integer> ethanolOutput = new HashMap<String, Integer>();
 	//	/**

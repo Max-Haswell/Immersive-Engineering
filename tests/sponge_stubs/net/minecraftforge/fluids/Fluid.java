@@ -1,1 +1,1 @@
-package net.minecraftforge.fluids; public class Fluid {}
+package net.minecraftforge.fluids; public class Fluid { public String getName(){return toString();} }

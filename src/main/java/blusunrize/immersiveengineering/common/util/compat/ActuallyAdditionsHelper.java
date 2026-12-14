@@ -5,5 +5,5 @@ public class ActuallyAdditionsHelper extends IECompatModule
 {
     @Override public void preInit() {}
     @Override public void init() {}
-    @Override public void postInit() { GardenClocheActuallyAdditions.register(); }
+    @Override public void postInit() { GardenClocheActuallyAdditions.register(); OptionalSqueezerRecipes.registerCanola(); }
 }

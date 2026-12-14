@@ -1457,6 +1457,32 @@ class RegressionChecks(unittest.TestCase):
         for value in ('ChemthrowerImpactGuard.canImpactBlock(impactWorld,mop,this.fake', 'this.getShooter() instanceof EntityPlayer', 'nbt.setString("ieFluid", this.fluid.getName())', 'FluidRegistry.getFluid(nbt.getString("ieFluid"))'):
             self.assertIn(value, shot)
 
+    def test_diesel_recipe_manual_empty_inputs(self):
+        root=ROOT/'src/main/java/blusunrize/immersiveengineering/api/energy/DieselHandler.java'
+        stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))
+        stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java', ROOT/'tests/optional_squeezer_stubs/blusunrize/immersiveengineering/common/IEContent.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[root,ROOT/'tests/DieselRecipeManualTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'DieselRecipeManualTest'],check=True)
+
+    def test_squeezer_vanilla_seed_yields(self):
+        content=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text()
+        for seed, amount in [('wheat_seeds',80),('pumpkin_seeds',40),('melon_seeds',20)]:
+            self.assertIn('DieselHandler.addSqueezerRecipe(Items.%s, 80, new FluidStack(fluidPlantoil, %d), null)' % (seed, amount), content)
+        self.assertIn('DieselHandler.addSqueezerRecipe(itemSeeds, 80, new FluidStack(fluidPlantoil, 120), null)',content)
+
+    def test_optional_squeezer_recipes(self):
+        source=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/OptionalSqueezerRecipes.java'
+        stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))
+        stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java', ROOT/'tests/optional_squeezer_stubs/blusunrize/immersiveengineering/common/IEContent.java']
+        diesel=ROOT/'src/main/java/blusunrize/immersiveengineering/api/energy/DieselHandler.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[diesel,source,ROOT/'tests/OptionalSqueezerRecipesTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'OptionalSqueezerRecipesTest'],check=True)
+        compat=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat'
+        self.assertIn('OptionalSqueezerRecipes.registerCanola()', (compat/'ActuallyAdditionsHelper.java').read_text())
+        self.assertIn('OptionalSqueezerRecipes.registerBeetroot()', (compat/'EtFuturumHelper.java').read_text())
+
     def test_thermal_chemthrower_effects(self):
         source=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/ThermalChemthrowerEffects.java'
         stubs=list((ROOT/'tests/thermal_chem_stubs').rglob('*.java'))
