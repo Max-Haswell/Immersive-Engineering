@@ -9,18 +9,21 @@ public class PortedMetalPressTest {
  public static void main(String[] args){
   MetalPressRecipe.recipeList.clear();OreDictionary.ores.clear();
   check(!PortedMetalPressRecipes.registerBullet() && PortedMetalPressRecipes.registerWires().isEmpty());
-  ItemStack copper=ore("ingotCopper"),wireCopper=ore("wireCopper"),steel=ore("ingotSteel"),wireSteel=ore("wireSteel");ore("wireUnmatched");
+  ItemStack copper=ore("ingotCopper"),wireCopper=ore("wireCopper"),steel=ore("ingotSteel"),wireSteel=ore("wireSteel"),electrum=ore("ingotElectrum"),wireElectrum=ore("wireElectrum"),aluminum=ore("ingotAluminum"),wireAluminum=ore("wireAluminum");ore("wireUnmatched");
   check(PortedMetalPressRecipes.registerBullet());ItemStack bulletMold=new ItemStack(IEContent.itemMold,1,3);
   MetalPressRecipe bullet=MetalPressRecipe.findRecipe(bulletMold,copper,true);
   check(bullet!=null && bullet.output.item==IEContent.itemBullet && bullet.output.damage==0 && bullet.output.stackSize==2 && bullet.energy==2400 && bullet.inputSize==1);
   check(!PortedMetalPressRecipes.registerBullet());
-  List<ItemStack> centers=PortedMetalPressRecipes.registerWires();check(centers.size()==2);
+  List<ItemStack> centers=PortedMetalPressRecipes.registerWires();check(centers.size()==4);
   ItemStack mold=new ItemStack(IEContent.itemMold,1,4);MetalPressRecipe a=MetalPressRecipe.findRecipe(mold,copper,true),b=MetalPressRecipe.findRecipe(mold,steel,true);
   check(a!=null && a.output.item==wireCopper.item && a.output.stackSize==2 && a.energy==2400);
   check(b!=null && b.output.item==wireSteel.item && b.output.stackSize==2 && b.inputSize==1);
+  MetalPressRecipe e=MetalPressRecipe.findRecipe(mold,electrum,true),al=MetalPressRecipe.findRecipe(mold,aluminum,true);
+  check(e!=null && e.output.item==wireElectrum.item && e.output.stackSize==2 && e.energy==2400);
+  check(al!=null && al.output.item==wireAluminum.item && al.output.stackSize==2 && al.energy==2400);
   check(wireCopper.stackSize==1 && wireSteel.stackSize==1 && centers.get(0)!=wireCopper);
-  check(PortedMetalPressRecipes.registerWires().isEmpty());
+  check(PortedMetalPressRecipes.registerWires().size()==4);
   MetalPressRecipe.recipeList.clear();MetalPressRecipe prior=MetalPressRecipe.addRecipe(new ItemStack(new Object()),copper,mold,50);
-  check(PortedMetalPressRecipes.registerWires().size()==1 && MetalPressRecipe.findRecipe(mold,copper,true)==prior);
+  check(PortedMetalPressRecipes.registerWires().size()==4 && MetalPressRecipe.findRecipe(mold,copper,true)==prior);
  }
 }

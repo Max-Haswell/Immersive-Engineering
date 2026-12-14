@@ -31,7 +31,7 @@ public final class PortedMetalPressRecipes {
         MetalPressRecipe.addRecipe(new ItemStack(IEContent.itemBullet,2,0),"ingotCopper",mold,2400);
         return true;
     }
-    /** Returns existing wire items usable as the crafting mold's center; does not mutate ore entries. */
+    /** Returns wire mold centers even when another press recipe already has priority. */
     public static List<ItemStack> registerWires() {
         ArrayList<ItemStack> centers=new ArrayList<ItemStack>();
         if(IEContent.itemMold==null)return centers;
@@ -40,12 +40,14 @@ public final class PortedMetalPressRecipes {
             if(wireName==null || !wireName.startsWith("wire") || wireName.length()==4)continue;
             String inputName="ingot"+wireName.substring(4);
             List<ItemStack> wires=choices(wireName),inputs=choices(inputName);
-            if(wires==null || inputs==null || !available(mold,inputs))continue;
+            if(wires==null || inputs==null)continue;
+            // A mod-provided press recipe must not suppress the mold's crafting centers.
+            for(ItemStack wire:wires){ItemStack center=wire.copy();center.stackSize=1;centers.add(center);}
+            if(!available(mold,inputs))continue;
             ItemStack output=IEApi.getPreferredOreStack(wireName);
             if(!valid(output) || output.getMaxStackSize()<2)continue;
             output=output.copy();output.stackSize=2;
             MetalPressRecipe.addRecipe(output,inputName,mold,2400);
-            for(ItemStack wire:wires){ItemStack center=wire.copy();center.stackSize=1;centers.add(center);}
         }
         return centers;
     }

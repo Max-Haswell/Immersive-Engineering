@@ -8,14 +8,15 @@ public class PortedBlueprintRecipesTest {
  static void check(boolean value){if(!value)throw new AssertionError();}
  static ItemStack ore(String name){ItemStack stack=new ItemStack(new Item());OreDictionary.getOres(name).add(stack);return stack;}
  public static void main(String[] args) {
-  Item mold=new Item(),cutter=new Item(),tube=new Item(),board=new Item(),coil=new Item(),glass=new Item();
-  ItemStack steel=ore("plateSteel"),nickel=ore("plateNickel"),copper=ore("plateCopper"),glassBlock=ore("blockGlass"),red=ore("dustRedstone");
+  Item mold=new Item(),cutter=new Item(),tube=new Item(),board=new Item(),glass=new Item();
+  ItemStack steel=ore("plateSteel"),nickel=ore("plateNickel"),copper=ore("plateCopper"),glassBlock=ore("blockGlass"),red=ore("dustRedstone"),wire=ore("wireCopper");
   ItemStack tubeStack=new ItemStack(tube,1,17);OreDictionary.getOres("electronTube").add(tubeStack);
-  PortedBlueprintRecipes.registerElectronics(new ItemStack(tube,3,17),new ItemStack(board,1,18),new ItemStack(coil),new ItemStack(glass,1,4));
+  PortedBlueprintRecipes.registerElectronics(new ItemStack(tube,3,17),new ItemStack(board,1,18),new ItemStack(glass,1,4));
   BlueprintCraftingRecipe[] components=BlueprintCraftingRecipe.findRecipes("components");
   check(components.length==2 && components[0].output.stackSize==3 && components[0].output.getItemDamage()==17);
-  ItemStack[] tubeInputs={glassBlock.copy(),nickel.copy(),new ItemStack(coil),red.copy()};
+  ItemStack[] tubeInputs={glassBlock.copy(),nickel.copy(),wire.copy(),red.copy()};
   check(components[0].getMaxCrafted(tubeInputs)==1);
+  check(components[0].getMaxCrafted(new ItemStack[]{glassBlock.copy(),nickel.copy(),new ItemStack(new Item()),red.copy()})==0);
   components[0].consumeInputs(tubeInputs,1);for(ItemStack i:tubeInputs)check(i==null);
   ItemStack[] boardInputs={new ItemStack(glass,1,4),copper.copy(),new ItemStack(tube,2,17)};
   check(components[1].getMaxCrafted(boardInputs)==1 && components[1].output.getItem()==board);

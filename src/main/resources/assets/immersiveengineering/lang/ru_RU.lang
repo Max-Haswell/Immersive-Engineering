@@ -1195,3 +1195,8 @@ desc.ImmersiveEngineering.info.blueprint.components=Компоненты
 item.ImmersiveEngineering.material.electron_tube.name=Электронная лампа
 item.ImmersiveEngineering.material.circuit_board.name=Усовершенствованная печатная плата
 desc.ImmersiveEngineering.info.blueprint.molds=Формы металлического пресса
+
+item.ImmersiveEngineering.material.wire_copper.name=Медная проволока
+item.ImmersiveEngineering.material.wire_electrum.name=Электрумовая проволока
+item.ImmersiveEngineering.material.wire_aluminum.name=Алюминиевая проволока
+item.ImmersiveEngineering.material.wire_steel.name=Стальная проволока

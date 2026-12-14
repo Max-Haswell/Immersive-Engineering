@@ -1195,3 +1195,8 @@ desc.ImmersiveEngineering.info.blueprint.components=Components
 item.ImmersiveEngineering.material.electron_tube.name=Electron Tube
 item.ImmersiveEngineering.material.circuit_board.name=Advanced Circuit Board
 desc.ImmersiveEngineering.info.blueprint.molds=Metal Press Molds
+
+item.ImmersiveEngineering.material.wire_copper.name=Copper Wire
+item.ImmersiveEngineering.material.wire_electrum.name=Electrum Wire
+item.ImmersiveEngineering.material.wire_aluminum.name=Aluminium Wire
+item.ImmersiveEngineering.material.wire_steel.name=Steel Wire
