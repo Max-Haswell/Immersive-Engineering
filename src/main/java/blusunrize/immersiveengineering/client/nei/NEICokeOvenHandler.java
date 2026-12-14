@@ -37,9 +37,7 @@ public class NEICokeOvenHandler extends TemplateRecipeHandler
 		public int time;
 		public CachedCokeOvenRecipe(CokeOvenRecipe recipe)
 		{
-			Object in = recipe.input;
-			if(in instanceof String)
-				in = OreDictionary.getOres((String)in);
+			Object in = FluidProducerNEI.input(recipe.input);
 			input = new PositionedStack(in, 25,27);
 			output = new PositionedStack(recipe.output, 80,27);
 			creosote = recipe.creosoteOutput;
@@ -62,23 +60,24 @@ public class NEICokeOvenHandler extends TemplateRecipeHandler
 	{
 		transferRects.add(new RecipeTransferRect(new Rectangle(48,21, 21,28), "ieCokeOven"));
 	}
+	private static boolean displayable(CokeOvenRecipe recipe)
+	{return recipe!=null && recipe.output!=null && recipe.output.getItem()!=null && recipe.output.stackSize>0
+			&& recipe.time>0 && recipe.creosoteOutput>=0 && FluidProducerNEI.input(recipe.input)!=null;}
+	private static boolean creosote(FluidStack fluid)
+	{return fluid!=null && fluid.amount>0 && IEContent.fluidCreosote!=null && fluid.isFluidEqual(new FluidStack(IEContent.fluidCreosote,1));}
 	@Override
 	public void loadCraftingRecipes(String outputId, Object... results)
 	{
-		boolean b = false;
-		if(outputId == "liquid" && results!=null && results.length>0 && results[0] instanceof FluidStack)
-			b = ((FluidStack)results[0]).getFluid().equals(IEContent.fluidCreosote);
-		if(outputId == "item" && results!=null && results.length>0 && results[0] instanceof ItemStack && FluidContainerRegistry.isFilledContainer((ItemStack) results[0]))
-			b = FluidContainerRegistry.getFluidForFilledItem((ItemStack) results[0]).getFluid().equals(IEContent.fluidCreosote);
-
-		if(b || outputId == getOverlayIdentifier())
+		if("item".equals(outputId))
 		{
-			for(CokeOvenRecipe r : CokeOvenRecipe.recipeList)
-				if(r!=null)
-					this.arecipes.add(new CachedCokeOvenRecipe(r));
+			if(results!=null && results.length>0 && results[0] instanceof ItemStack)loadCraftingRecipes((ItemStack)results[0]);
+			return;
 		}
-		else
-			super.loadCraftingRecipes(outputId, results);
+		FluidStack fluid="liquid".equals(outputId) && results!=null && results.length>0 && results[0] instanceof FluidStack?(FluidStack)results[0]:null;
+		if(getOverlayIdentifier().equals(outputId) || creosote(fluid))
+			for(CokeOvenRecipe r:CokeOvenRecipe.recipeList)
+				if(displayable(r) && (fluid==null || r.creosoteOutput>0))arecipes.add(new CachedCokeOvenRecipe(r));
+		if(!getOverlayIdentifier().equals(outputId) && !"liquid".equals(outputId))super.loadCraftingRecipes(outputId,results);
 	}
 	@Override
 	public String getRecipeName()
@@ -103,32 +102,32 @@ public class NEICokeOvenHandler extends TemplateRecipeHandler
 	@Override
 	public void loadCraftingRecipes(ItemStack result)
 	{
-		if(result!=null)
-			for(CokeOvenRecipe r : CokeOvenRecipe.recipeList)
-				if(r!=null && Utils.stackMatchesObject(result, r.output))
-					this.arecipes.add(new CachedCokeOvenRecipe(r));
+		if(result==null)return;
+		boolean fluid=creosote(FluidContainerNEILookup.fluid(result));
+		for(CokeOvenRecipe r:CokeOvenRecipe.recipeList)
+			if(displayable(r) && (Utils.stackMatchesObject(result,r.output) || (fluid && r.creosoteOutput>0)))
+				arecipes.add(new CachedCokeOvenRecipe(r));
 	}
 	@Override
 	public void loadUsageRecipes(ItemStack ingredient)
 	{
-		if(ingredient!=null)
-		{
-			CokeOvenRecipe r = CokeOvenRecipe.findRecipe(ingredient);
-			if(r!=null)
-				this.arecipes.add(new CachedCokeOvenRecipe(r));
-		}
+		if(ingredient==null)return;
+		for(CokeOvenRecipe r:CokeOvenRecipe.recipeList)
+			if(displayable(r) && Utils.stackMatchesObject(ingredient,r.input))
+			{arecipes.add(new CachedCokeOvenRecipe(r));break;}
 	}
 
 	@Override
 	public boolean keyTyped(GuiRecipe<?> gui, char keyChar, int keyCode, int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return super.keyTyped(gui,keyChar,keyCode,recipe);
 		CachedCokeOvenRecipe r = (CachedCokeOvenRecipe) this.arecipes.get(recipe%arecipes.size());
-		if(r!=null)
+		if(r!=null && r.creosote>0 && IEContent.fluidCreosote!=null)
 		{
 			Point localPoint = GuiDraw.getMousePosition();
 			int gl = (gui.width-176)/2;
-			int gt = (gui.height-176)/2;
-			if(localPoint.x>gl+124 && localPoint.x<=gl+124+16  &&  localPoint.y>gt+12 && localPoint.y<=gt+12+47)
+			int gt = (gui.height-134)/2;
+			if(localPoint.x>gl+124 && localPoint.x<=gl+124+16  &&  localPoint.y>gt+(64*(recipe%2))+12 && localPoint.y<=gt+(64*(recipe%2))+12+47)
 			{
 				FluidStack fs = new FluidStack(IEContent.fluidCreosote,r.creosote);
 				if(keyCode==NEIClientConfig.getKeyBinding("gui.recipe"))
@@ -148,13 +147,14 @@ public class NEICokeOvenHandler extends TemplateRecipeHandler
 	@Override
 	public boolean mouseClicked(GuiRecipe<?> gui, int button, int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return super.mouseClicked(gui,button,recipe);
 		CachedCokeOvenRecipe r = (CachedCokeOvenRecipe) this.arecipes.get(recipe%arecipes.size());
-		if(r!=null)
+		if(r!=null && r.creosote>0 && IEContent.fluidCreosote!=null)
 		{
 			Point localPoint = GuiDraw.getMousePosition();
 			int gl = (gui.width-176)/2;
-			int gt = (gui.height-176)/2;
-			if(localPoint.x>gl+124 && localPoint.x<=gl+124+16  &&  localPoint.y>gt+12 && localPoint.y<=gt+12+47)
+			int gt = (gui.height-134)/2;
+			if(localPoint.x>gl+124 && localPoint.x<=gl+124+16  &&  localPoint.y>gt+(64*(recipe%2))+12 && localPoint.y<=gt+(64*(recipe%2))+12+47)
 			{
 				FluidStack fs = new FluidStack(IEContent.fluidCreosote,r.creosote);
 				if(button==0)
@@ -175,8 +175,9 @@ public class NEICokeOvenHandler extends TemplateRecipeHandler
 	@Override
 	public List<String> handleTooltip(GuiRecipe<?> gui, List<String> list, int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return super.handleTooltip(gui,list,recipe);
 		CachedCokeOvenRecipe r = (CachedCokeOvenRecipe) this.arecipes.get(recipe%arecipes.size());
-		if(r!=null)
+		if(r!=null && r.creosote>0 && IEContent.fluidCreosote!=null)
 		{
 			Point localPoint = GuiDraw.getMousePosition();
 			int gl = (gui.width-176)/2;
@@ -194,6 +195,7 @@ public class NEICokeOvenHandler extends TemplateRecipeHandler
 	@Override
 	public void drawBackground(int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return;
 		GL11.glColor4f(1, 1, 1, 1);
 		changeTexture(getGuiTexture());
 		drawTexturedModalRect(-5,0, 0,8, 176, 68);
@@ -204,8 +206,8 @@ public class NEICokeOvenHandler extends TemplateRecipeHandler
 			ClientUtils.font().drawString(s, 50-ClientUtils.font().getStringWidth(s)/2,53, 0xaaaaaa, true);
 			GL11.glColor4f(1, 1, 1, 1);
 
-			int h = (int)Math.max(1,47*(r.creosote/(float)12000));
-			ClientUtils.drawRepeatedFluidIcon(IEContent.fluidCreosote, 124,12+47-h, 16, h);
+			int h = r.creosote<=0?0:Math.min(47,(int)Math.max(1,47*(r.creosote/(float)12000)));
+			if(h>0 && IEContent.fluidCreosote!=null)ClientUtils.drawRepeatedFluidIcon(IEContent.fluidCreosote, 124,12+47-h, 16, h);
 			ClientUtils.bindTexture("immersiveengineering:textures/gui/cokeOven.png");
 		}
 		drawTexturedModalRect(122,10, 175,31, 20,51);

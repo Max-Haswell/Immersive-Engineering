@@ -32,9 +32,7 @@ public class NEIBlastFurnaceHandler extends TemplateRecipeHandler
 		List<PositionedStack> fuels = new ArrayList();
 		public CachedBlastFurnaceRecipe(BlastFurnaceRecipe recipe)
 		{
-			Object in = recipe.input;
-			if(in instanceof String)
-				in = OreDictionary.getOres((String)in);
+			Object in = FluidProducerNEI.input(recipe.input);
 			input = new PositionedStack(in, 47, 9);
 			output = new PositionedStack(recipe.output, 107,9);
 			if (recipe.slag!=null)
@@ -42,17 +40,27 @@ public class NEIBlastFurnaceHandler extends TemplateRecipeHandler
 			time = recipe.time;
 
 			for(Object fuel : BlastFurnaceRecipe.blastFuels.keySet())
-				fuels.add( new PositionedStack(fuel, 47,45) );
+			{
+				Object choices=FluidProducerNEI.input(fuel);
+				if(choices!=null && BlastFurnaceRecipe.blastFuels.get(fuel)!=null && BlastFurnaceRecipe.blastFuels.get(fuel)>0)
+					fuels.add(new PositionedStack(choices,47,45));
+			}
 		}
 		@Override
 		public List<PositionedStack> getOtherStacks()
 		{
-			if (slag!=null)
-				return Arrays.asList(fuels.get((NEIBlastFurnaceHandler.this.cycleticks/20)%fuels.size()),
-						slag);
-			else
-				return Arrays.asList(fuels.get((NEIBlastFurnaceHandler.this.cycleticks/20)%fuels.size()));
+			List<PositionedStack> result=new ArrayList<PositionedStack>();
+			if(!fuels.isEmpty())
+			{
+				int index=(NEIBlastFurnaceHandler.this.cycleticks/20)%fuels.size();
+				if(index<0)index+=fuels.size();
+				result.add(fuels.get(index));
+			}
+			if(slag!=null)result.add(slag);
+			return result;
 		}
+		@Override public List<PositionedStack> getIngredients()
+		{return getCycledIngredients(cycleticks/20,Arrays.asList(input));}
 		@Override
 		public PositionedStack getIngredient()
 		{
@@ -73,15 +81,18 @@ public class NEIBlastFurnaceHandler extends TemplateRecipeHandler
 	@Override
 	public void loadCraftingRecipes(String outputId, Object... results)
 	{
-		if(outputId == getOverlayIdentifier())
+		if(getOverlayIdentifier().equals(outputId))
 		{
 			for(BlastFurnaceRecipe r : BlastFurnaceRecipe.recipeList)
-				if(r!=null)
+				if(displayable(r))
 					this.arecipes.add(new CachedBlastFurnaceRecipe(r));
 		}
 		else
 			super.loadCraftingRecipes(outputId, results);
 	}
+	private static boolean displayable(BlastFurnaceRecipe r)
+	{return r!=null && r.time>0 && r.output!=null && r.output.getItem()!=null && r.output.stackSize>0
+			&& (r.slag==null || (r.slag.getItem()!=null && r.slag.stackSize>0)) && FluidProducerNEI.input(r.input)!=null;}
 	@Override
 	public String getRecipeName()
 	{
@@ -107,36 +118,32 @@ public class NEIBlastFurnaceHandler extends TemplateRecipeHandler
 	{
 		if(result!=null)
 			for(BlastFurnaceRecipe r : BlastFurnaceRecipe.recipeList)
-				if(r!=null && Utils.stackMatchesObject(result, r.output))
+				if(displayable(r) && (Utils.stackMatchesObject(result, r.output) || (r.slag!=null && Utils.stackMatchesObject(result,r.slag))))
 					this.arecipes.add(new CachedBlastFurnaceRecipe(r));
 	}
 	@Override
 	public void loadUsageRecipes(ItemStack ingredient)
 	{
-		if(ingredient!=null)
-		{
-			BlastFurnaceRecipe r = BlastFurnaceRecipe.findRecipe(ingredient);
-			if(r!=null)
-				this.arecipes.add(new CachedBlastFurnaceRecipe(r));
-			else if(BlastFurnaceRecipe.isValidBlastFuel(ingredient))
-			{
-				for(BlastFurnaceRecipe r1 : BlastFurnaceRecipe.recipeList)
-					if(r1!=null)
-						this.arecipes.add(new CachedBlastFurnaceRecipe(r1));
-			}
-		}
+		if(ingredient==null)return;
+		for(BlastFurnaceRecipe r:BlastFurnaceRecipe.recipeList)
+			if(displayable(r) && Utils.stackMatchesObject(ingredient,r.input))
+			{arecipes.add(new CachedBlastFurnaceRecipe(r));return;}
+		if(BlastFurnaceRecipe.isValidBlastFuel(ingredient))
+			for(BlastFurnaceRecipe r:BlastFurnaceRecipe.recipeList)
+				if(displayable(r))arecipes.add(new CachedBlastFurnaceRecipe(r));
 	}
 
 	@Override
 	public List<String> handleItemTooltip(GuiRecipe<?> gui, ItemStack stack, List<String> currenttip, int recipe)
 	{
-		if(recipe%2==0 && BlastFurnaceRecipe.isValidBlastFuel(stack))
+		if(stack!=null && BlastFurnaceRecipe.isValidBlastFuel(stack))
 			currenttip.add(EnumChatFormatting.GRAY+StatCollector.translateToLocalFormatted("desc.ImmersiveEngineering.info.blastFuelTime", BlastFurnaceRecipe.getBlastFuelTime(stack)));
 		return currenttip;
 	}
 	@Override
 	public void drawBackground(int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return;
 		GL11.glColor4f(1, 1, 1, 1);
 		changeTexture(getGuiTexture());
 		drawTexturedModalRect(-5,0, 0,8, 176, 68);

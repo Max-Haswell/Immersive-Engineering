@@ -254,12 +254,20 @@ public class DieselHandler
 	{
 		refineryList.add(new RefineryRecipe(input0, input1, output));
 	}
+	/** A machine cannot safely process an incomplete or non-positive public recipe entry. */
+	public static boolean isUsableRefineryRecipe(RefineryRecipe recipe)
+	{
+		return recipe!=null && usableFluid(recipe.input0) && usableFluid(recipe.input1) && usableFluid(recipe.output);
+	}
+	private static boolean usableFluid(FluidStack fluid)
+	{return fluid!=null && fluid.amount>0 && fluid.getFluid()!=null;}
 	public static RefineryRecipe findIncompleteRefineryRecipe(FluidStack input0, FluidStack input1)
 	{
 		if(input0==null && input1==null)
 			return null;
 		for(RefineryRecipe recipe : refineryList)
 		{
+			if(!isUsableRefineryRecipe(recipe))continue;
 			if(input0!=null && input1==null)
 			{
 				if(input0.isFluidEqual(recipe.input0) || input0.isFluidEqual(recipe.input1))
@@ -281,6 +289,7 @@ public class DieselHandler
 			return null;
 		for(RefineryRecipe recipe : refineryList)
 		{
+			if(!isUsableRefineryRecipe(recipe))continue;
 			if( (input0.isFluidEqual(recipe.input0)&&input1.isFluidEqual(recipe.input1)) || (input0.isFluidEqual(recipe.input1)&&input1.isFluidEqual(recipe.input0)) )
 				return recipe;
 		}

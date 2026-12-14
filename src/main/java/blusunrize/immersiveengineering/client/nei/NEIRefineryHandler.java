@@ -54,40 +54,43 @@ public class NEIRefineryHandler extends TemplateRecipeHandler
 	{
 		transferRects.add(new RecipeTransferRect(new Rectangle(72,26, 30,18), "ieRefinery"));
 	}
+	private static boolean validFluid(FluidStack fluid)
+	{return fluid!=null && fluid.amount>0 && fluid.getFluid()!=null;}
+	private static boolean displayable(RefineryRecipe recipe)
+	{return DieselHandler.isUsableRefineryRecipe(recipe);}
+	private static FluidStack query(String id,Object... args)
+	{
+		if(args==null || args.length==0)return null;
+		if("liquid".equals(id) && args[0] instanceof FluidStack)
+			return validFluid((FluidStack)args[0])?(FluidStack)args[0]:null;
+		if("item".equals(id) && args[0] instanceof ItemStack)
+			return FluidContainerNEILookup.fluid((ItemStack)args[0]);
+		return null;
+	}
 	@Override
 	public void loadCraftingRecipes(String outputId, Object... results)
 	{
-		if(outputId==getOverlayIdentifier())
-			for(RefineryRecipe r : DieselHandler.refineryList)
-				if(r!=null)
-					this.arecipes.add(new CachedRefineryRecipe(r));
-
-		FluidStack fs = null;
-		if(outputId == "liquid" && results!=null && results.length>0 && results[0] instanceof FluidStack)
-			fs = (FluidStack)results[0];
-		if(outputId == "item" && results!=null && results.length>0 && results[0] instanceof ItemStack && FluidContainerRegistry.isFilledContainer((ItemStack) results[0]))
-			fs = FluidContainerRegistry.getFluidForFilledItem((ItemStack)results[0]);
-
-		if(fs!=null)
-			for(RefineryRecipe r : DieselHandler.refineryList)
-				if(r!=null && r.output.isFluidEqual(fs))
-					this.arecipes.add(new CachedRefineryRecipe(r));
-
+		FluidStack fluid=query(outputId,results);
+		for(RefineryRecipe r:DieselHandler.refineryList)
+			if(displayable(r) && (getOverlayIdentifier().equals(outputId) || (fluid!=null && r.output.isFluidEqual(fluid))))
+				arecipes.add(new CachedRefineryRecipe(r));
+		if(!getOverlayIdentifier().equals(outputId) && !"liquid".equals(outputId) && !"item".equals(outputId))
+			super.loadCraftingRecipes(outputId,results);
 	}
 	@Override
 	public void loadUsageRecipes(String inputId, Object... ingredients)
 	{
-		FluidStack fs = null;
-		if(inputId == "liquid" && ingredients!=null && ingredients.length>0 && ingredients[0] instanceof FluidStack)
-			fs = (FluidStack)ingredients[0];
-		if(inputId == "item" && ingredients!=null && ingredients.length>0 && ingredients[0] instanceof ItemStack && FluidContainerRegistry.isFilledContainer((ItemStack) ingredients[0]))
-			fs = FluidContainerRegistry.getFluidForFilledItem((ItemStack)ingredients[0]);
-
-		if(fs!=null)
-			for(RefineryRecipe r : DieselHandler.refineryList)
-				if(r!=null && (r.input0.isFluidEqual(fs)||r.input1.isFluidEqual(fs)))
-					this.arecipes.add(new CachedRefineryRecipe(r));
+		FluidStack fluid=query(inputId,ingredients);
+		if(fluid!=null)
+			for(RefineryRecipe r:DieselHandler.refineryList)
+				if(displayable(r) && (r.input0.isFluidEqual(fluid) || r.input1.isFluidEqual(fluid)))
+					arecipes.add(new CachedRefineryRecipe(r));
+		if(!"liquid".equals(inputId) && !"item".equals(inputId))super.loadUsageRecipes(inputId,ingredients);
 	}
+	@Override public void loadCraftingRecipes(ItemStack result)
+	{loadCraftingRecipes("item",result);}
+	@Override public void loadUsageRecipes(ItemStack ingredient)
+	{loadUsageRecipes("item",ingredient);}
 	@Override
 	public String getRecipeName()
 	{
@@ -112,18 +115,19 @@ public class NEIRefineryHandler extends TemplateRecipeHandler
 	@Override
 	public boolean keyTyped(GuiRecipe<?> gui, char keyChar, int keyCode, int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return super.keyTyped(gui,keyChar,keyCode,recipe);
 		CachedRefineryRecipe r = (CachedRefineryRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)
 		{
 			Point localPoint = GuiDraw.getMousePosition();
 			int gl = (gui.width-176)/2;
-			int gt = (gui.height-176)/2;
+			int gt = (gui.height-134)/2;
 			FluidStack fs = null;
 			if(localPoint.x>gl+12 && localPoint.x<=gl+12+16  &&  localPoint.y>gt+(64*(recipe%2))+11 && localPoint.y<=gt+(64*(recipe%2))+11+47)
 				fs = r.fluid0;
 			else if(localPoint.x>gl+60 && localPoint.x<=gl+60+16  &&  localPoint.y>gt+(64*(recipe%2))+11 && localPoint.y<=gt+(64*(recipe%2))+11+47)
 				fs = r.fluid1;
-			else if(localPoint.x>gl+108 && localPoint.x<=gl+108+16  &&  localPoint.y>gt+(64*(recipe%2))+11 && localPoint.y<=gt+(64*(recipe%2))+1+47)
+			else if(localPoint.x>gl+108 && localPoint.x<=gl+108+16  &&  localPoint.y>gt+(64*(recipe%2))+11 && localPoint.y<=gt+(64*(recipe%2))+11+47)
 				fs = r.fluidOut;
 
 			if(fs!=null)
@@ -143,18 +147,19 @@ public class NEIRefineryHandler extends TemplateRecipeHandler
 	@Override
 	public boolean mouseClicked(GuiRecipe<?> gui, int button, int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return super.mouseClicked(gui,button,recipe);
 		CachedRefineryRecipe r = (CachedRefineryRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)
 		{
 			Point localPoint = GuiDraw.getMousePosition();
 			int gl = (gui.width-176)/2;
-			int gt = (gui.height-176)/2;
+			int gt = (gui.height-134)/2;
 			FluidStack fs = null;
 			if(localPoint.x>gl+12 && localPoint.x<=gl+12+16  &&  localPoint.y>gt+(64*(recipe%2))+11 && localPoint.y<=gt+(64*(recipe%2))+11+47)
 				fs = r.fluid0;
 			else if(localPoint.x>gl+60 && localPoint.x<=gl+60+16  &&  localPoint.y>gt+(64*(recipe%2))+11 && localPoint.y<=gt+(64*(recipe%2))+11+47)
 				fs = r.fluid1;
-			else if(localPoint.x>gl+108 && localPoint.x<=gl+108+16  &&  localPoint.y>gt+(64*(recipe%2))+11 && localPoint.y<=gt+(64*(recipe%2))+1+47)
+			else if(localPoint.x>gl+108 && localPoint.x<=gl+108+16  &&  localPoint.y>gt+(64*(recipe%2))+11 && localPoint.y<=gt+(64*(recipe%2))+11+47)
 				fs = r.fluidOut;
 
 			if(fs!=null)
@@ -175,6 +180,7 @@ public class NEIRefineryHandler extends TemplateRecipeHandler
 	@Override
 	public List<String> handleTooltip(GuiRecipe<?> gui, List<String> list, int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return super.handleTooltip(gui,list,recipe);
 		CachedRefineryRecipe r = (CachedRefineryRecipe) this.arecipes.get(recipe%arecipes.size());
 		if(r!=null)
 		{
@@ -204,6 +210,7 @@ public class NEIRefineryHandler extends TemplateRecipeHandler
 	@Override
 	public void drawBackground(int recipe)
 	{
+		if(arecipes.isEmpty() || recipe<0)return;
 		GL11.glColor4f(1, 1, 1, 1);
 		changeTexture(getGuiTexture());
 		drawTexturedModalRect(-5,0, 0,8, 176, 68);
@@ -212,17 +219,17 @@ public class NEIRefineryHandler extends TemplateRecipeHandler
 		{
 			if(r.fluid0!=null)
 			{
-				int h = (int)Math.max(1,47*(r.fluid0.amount/(float)12000));
+				int h = Math.min(47,(int)Math.max(1,47*(r.fluid0.amount/(float)12000)));
 				ClientUtils.drawRepeatedFluidIcon(r.fluid0.getFluid(), 8,12+47-h, 16, h);
 			}
 			if(r.fluid1!=null)
 			{
-				int h = (int)Math.max(1,47*(r.fluid1.amount/(float)12000));
+				int h = Math.min(47,(int)Math.max(1,47*(r.fluid1.amount/(float)12000)));
 				ClientUtils.drawRepeatedFluidIcon(r.fluid1.getFluid(), 56,12+47-h, 16, h);
 			}
 			if(r.fluidOut!=null)
 			{
-				int h = (int)Math.max(1,47*(r.fluidOut.amount/(float)12000));
+				int h = Math.min(47,(int)Math.max(1,47*(r.fluidOut.amount/(float)12000)));
 				ClientUtils.drawRepeatedFluidIcon(r.fluidOut.getFluid(), 104,12+47-h, 16, h);
 			}
 		}

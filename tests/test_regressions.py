@@ -1478,10 +1478,13 @@ class RegressionChecks(unittest.TestCase):
         stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))
         stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java', ROOT/'tests/optional_squeezer_stubs/blusunrize/immersiveengineering/common/IEContent.java']
         stubs += list((ROOT/'tests/fluid_producer_nei_stubs').rglob('*.java'))
-        sources=[base/'api/energy/DieselHandler.java']+[base/('client/nei/'+n+'.java') for n in ['FluidProducerNEI','FluidContainerNEILookup','NEISqueezerHandler','NEIFermenterHandler']]+[ROOT/'tests/FluidProducerNEITest.java']
+        sources=[base/'api/energy/DieselHandler.java']+[base/('client/nei/'+n+'.java') for n in ['FluidProducerNEI','FluidContainerNEILookup','NEISqueezerHandler','NEIFermenterHandler','NEIRefineryHandler','NEICokeOvenHandler','NEIBlastFurnaceHandler']]+[base/'api/crafting/BlastFurnaceRecipe.java',base/'api/crafting/CokeOvenRecipe.java',ROOT/'tests/FluidProducerNEITest.java',ROOT/'tests/RefineryNEITest.java',ROOT/'tests/CokeOvenNEITest.java',ROOT/'tests/BlastFurnaceNEITest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'FluidProducerNEITest'],check=True)
+            subprocess.run(['java','-cp',output,'RefineryNEITest'],check=True)
+            subprocess.run(['java','-cp',output,'CokeOvenNEITest'],check=True)
+            subprocess.run(['java','-cp',output,'BlastFurnaceNEITest'],check=True)
 
     def test_diesel_recipe_manual_empty_inputs(self):
         root=ROOT/'src/main/java/blusunrize/immersiveengineering/api/energy/DieselHandler.java'
