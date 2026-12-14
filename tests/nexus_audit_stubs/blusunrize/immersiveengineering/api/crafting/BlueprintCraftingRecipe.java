@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api.crafting;import java.util.*;import net.minecraft.item.ItemStack;public class BlueprintCraftingRecipe {public ItemStack output;public static Map<Integer,BlueprintCraftingRecipe> recipeList=new HashMap<Integer,BlueprintCraftingRecipe>();}

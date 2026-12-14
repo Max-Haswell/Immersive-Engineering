@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api.crafting;import java.util.*;import net.minecraft.item.ItemStack;public class CokeOvenRecipe {public ItemStack output;public static List<CokeOvenRecipe> recipeList=new ArrayList<CokeOvenRecipe>();}

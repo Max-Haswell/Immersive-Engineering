@@ -1,0 +1,1 @@
+package net.minecraft.item.crafting;import java.util.*;public class FurnaceRecipes {private static final FurnaceRecipes INSTANCE=new FurnaceRecipes();public final Map<Object,Object> list=new HashMap<Object,Object>();public static FurnaceRecipes smelting(){return INSTANCE;}public Map<Object,Object> getSmeltingList(){return list;}}

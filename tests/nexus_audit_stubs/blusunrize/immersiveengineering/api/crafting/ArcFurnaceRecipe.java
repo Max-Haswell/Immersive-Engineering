@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api.crafting;import java.util.*;import net.minecraft.item.ItemStack;public class ArcFurnaceRecipe {public ItemStack output,slag;public static List<ArcFurnaceRecipe> recipeList=new ArrayList<ArcFurnaceRecipe>();}

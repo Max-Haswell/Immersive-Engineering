@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api.crafting;import java.util.*;import net.minecraft.item.ItemStack;public class BlastFurnaceRecipe {public ItemStack output,slag;public static List<BlastFurnaceRecipe> recipeList=new ArrayList<BlastFurnaceRecipe>();}

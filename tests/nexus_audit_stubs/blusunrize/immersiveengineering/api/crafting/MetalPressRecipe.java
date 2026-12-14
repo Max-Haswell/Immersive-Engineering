@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api.crafting;import java.util.*;import net.minecraft.item.ItemStack;public class MetalPressRecipe {public ItemStack output;public static Map<Integer,MetalPressRecipe> recipeList=new HashMap<Integer,MetalPressRecipe>();}

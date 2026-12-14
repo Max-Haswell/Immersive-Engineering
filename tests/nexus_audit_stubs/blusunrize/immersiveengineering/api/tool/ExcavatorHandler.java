@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api.tool;import java.util.*;import net.minecraft.item.ItemStack;public class ExcavatorHandler {public static class MineralMix{public ItemStack[] oreOutput;}public static Map<MineralMix,Integer> mineralList=new HashMap<MineralMix,Integer>();}

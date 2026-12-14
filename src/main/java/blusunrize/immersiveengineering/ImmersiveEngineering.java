@@ -139,6 +139,7 @@ public class ImmersiveEngineering
 	public void loadComplete(FMLLoadCompleteEvent event)
 	{
 		IECompatModule.doModulesLoadComplete();
+		blusunrize.immersiveengineering.common.util.compat.haswellnexus.NexusRegistryAudit.run();
 		ShaderRegistry.compileWeight();
 	}
 

@@ -1,0 +1,1 @@
+package cpw.mods.fml.common;public class Loader {public static boolean loaded;public static boolean isModLoaded(String name){if(!name.equals("haswellnexus"))throw new AssertionError();return loaded;}}

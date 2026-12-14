@@ -1545,6 +1545,23 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('DynamicPressNEI.usages(', (root/'client/nei/NEIMetalPressHandler.java').read_text())
         self.assertIn('this.curRecipes[slot] = null;',machine)
 
+    def test_nexus_exact_stack_mapping(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/haswellnexus'
+        stubs=list((ROOT/'tests/nexus_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'NexusStackMapping.java',base/'NexusAuditCounts.java',ROOT/'tests/NexusStackMappingTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'NexusStackMappingTest'],check=True)
+
+    def test_nexus_registry_audit_is_optional_and_read_only(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/haswellnexus'
+        stubs=list((ROOT/'tests/nexus_audit_stubs').rglob('*.java'))
+        sources=[base/'NexusStackMapping.java',base/'NexusAuditCounts.java',base/'NexusRegistryAudit.java',ROOT/'tests/NexusRegistryAuditTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'NexusRegistryAuditTest'],check=True)
+        source=(ROOT/'src/main/java/blusunrize/immersiveengineering/ImmersiveEngineering.java').read_text()
+        self.assertIn('NexusRegistryAudit.run()',source)
+
     def test_wirecutter_crafting_remainder(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/items'
         stubs=list((ROOT/'tests/wirecutter_stubs').rglob('*.java'))
