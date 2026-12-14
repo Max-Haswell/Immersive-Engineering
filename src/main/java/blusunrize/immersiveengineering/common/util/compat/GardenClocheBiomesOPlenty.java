@@ -4,9 +4,10 @@ import blusunrize.immersiveengineering.api.crafting.GardenClocheRecipe;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 
-/** Optional turnip crop in Biomes O' Plenty 1.7.10. */
+/** Optional Biomes O' Plenty 1.7.10 crops. */
 public final class GardenClocheBiomesOPlenty
 {
     private GardenClocheBiomesOPlenty() {}
@@ -30,6 +31,39 @@ public final class GardenClocheBiomesOPlenty
     }
     private static boolean mushroom(int meta,ItemStack soil)
     { return GardenClocheMushroomCompat.register("BiomesOPlenty","mushrooms",meta,soil); }
+    /** Approximate renewable bamboo and fruit harvests, without placing blocks in the world. */
+    public static int registerExtras()
+    {
+        String mod="BiomesOPlenty";
+        int count=0;
+        Block bamboo=GameRegistry.findBlock(mod,"bamboo");
+        ItemStack stalk=GameRegistry.findItemStack(mod,"bamboo",1);
+        ItemStack harvest=GameRegistry.findItemStack(mod,"bamboo",2);
+        if(bamboo!=null && bamboo!=Blocks.air && valid(stalk,1) && valid(harvest,2))
+        {
+            GardenClocheRecipe recipe=GardenClocheRecipe.createStackedGrowthRecipe(stalk,new ItemStack(Blocks.dirt),new ItemStack[]{harvest},bamboo,bamboo,100,66);
+            if(GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStyle(recipe,GardenClocheRecipe.RenderStyle.THIN_STACK))) count++;
+        }
+        Block saplings=GameRegistry.findBlock(mod,"saplings");
+        ItemStack seed=GameRegistry.findItemStack(mod,"saplings",1);
+        if(saplings!=null && saplings!=Blocks.air && valid(seed,1))
+        {
+            ItemStack appleSeed=seed.copy(); appleSeed.setItemDamage(0);
+            GardenClocheRecipe apple=GardenClocheRecipe.createGrowthRecipe(appleSeed,new ItemStack(Blocks.dirt),new ItemStack[]{new ItemStack(Items.apple,2)},saplings,0,100,0);
+            if(GardenClocheRecipe.registerRecipe(apple)) count++;
+            ItemStack fruit=GameRegistry.findItemStack(mod,"food",2);
+            if(valid(fruit,2))
+            {
+                ItemStack persimmonSeed=seed.copy(); persimmonSeed.setItemDamage(15);
+                fruit=fruit.copy(); fruit.setItemDamage(8);
+                GardenClocheRecipe persimmon=GardenClocheRecipe.createGrowthRecipe(persimmonSeed,new ItemStack(Blocks.dirt),new ItemStack[]{fruit},saplings,15,100,0);
+                if(GardenClocheRecipe.registerRecipe(persimmon)) count++;
+            }
+        }
+        return count;
+    }
+    private static boolean valid(ItemStack stack,int count)
+    { return stack!=null && stack.getItem()!=null && stack.stackSize==count && stack.getMaxStackSize()>=count; }
     public static boolean register()
     {
         ItemStack seed=GameRegistry.findItemStack("BiomesOPlenty","turnipSeeds",1);

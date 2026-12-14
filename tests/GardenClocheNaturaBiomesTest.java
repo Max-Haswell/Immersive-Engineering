@@ -5,6 +5,7 @@ import blusunrize.immersiveengineering.client.nei.NEIGardenClocheHandler;
 import cpw.mods.fml.common.registry.GameRegistry;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 
 public class GardenClocheNaturaBiomesTest {
@@ -73,6 +74,20 @@ public class GardenClocheNaturaBiomesTest {
   GardenClocheRecipe copy=GardenClocheRecipe.withFertilizerEffect(GardenClocheRecipe.withGrowthDivisor(cotton,5),false);
   check(copy.getRenderStage(.5f)==6 && copy.getGrowthDivisor()==5 && !copy.isFertilizerEffective());
   boolean rejected=false;try{GardenClocheRecipe.withRenderStages(cotton,4,9,2);}catch(IllegalArgumentException ok){rejected=true;}check(rejected);
+  check(GardenClocheBiomesOPlenty.registerExtras()==0);
+  Object bambooItem=new Object(),saplingItem=new Object(),fruitItem=new Object(); Block bamboo=new Block(),saplings=new Block();
+  item("BiomesOPlenty","bamboo",bambooItem); block("BiomesOPlenty","bamboo",bamboo);
+  item("BiomesOPlenty","saplings",saplingItem); block("BiomesOPlenty","saplings",saplings);
+  item("BiomesOPlenty","food",fruitItem);
+  check(GardenClocheBiomesOPlenty.registerExtras()==3);
+  GardenClocheRecipe br=GardenClocheRecipe.find(new ItemStack(bambooItem),dirt);
+  check(br!=null && br.getOutputs()[0].getItem()==bambooItem && br.getOutputs()[0].stackSize==2 && br.getResetPercent()==66);
+  GardenClocheRecipe ar=GardenClocheRecipe.find(new ItemStack(saplingItem,1,0),dirt);
+  GardenClocheRecipe pr=GardenClocheRecipe.find(new ItemStack(saplingItem,1,15),dirt);
+  check(ar!=null && ar.getOutputs()[0].getItem()==Items.apple && ar.getRenderBlock()==saplings);
+  check(pr!=null && pr.getOutputs()[0].getItem()==fruitItem && pr.getOutputs()[0].getItemDamage()==8 && pr.getRenderStage(1)==15);
+  check(GardenClocheRecipe.find(new ItemStack(saplingItem,1,1),dirt)==null);
+  check(GardenClocheRecipe.find(new ItemStack(bambooItem),nether)==null);
   Object bopSeed=new Object(),bopFood=new Object();Block turnip=new Block();
   item("BiomesOPlenty","turnipSeeds",bopSeed);item("BiomesOPlenty","food",bopFood);block("BiomesOPlenty","turnip",turnip);
   check(GardenClocheBiomesOPlenty.register());

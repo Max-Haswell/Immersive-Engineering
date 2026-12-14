@@ -32,6 +32,19 @@ public class GardenClocheNaturaTileTest {
   GameRegistry.items.put("Natura:Glowshroom",naturaMushroom);GameRegistry.blocks.put("Natura:Glowshroom",new Block());
   GameRegistry.items.put("BiomesOPlenty:mushrooms",bopMushroom);GameRegistry.blocks.put("BiomesOPlenty:mushrooms",new Block());
   check(GardenClocheNatura.register()==12 && GardenClocheBiomesOPlenty.register() && GardenClocheBiomesOPlenty.registerMushrooms()==34);
+  Item bopBamboo=new Item(),bopSapling=new Item(); Block bambooBlock=new Block(),bopSaplingBlock=new Block();
+  GameRegistry.items.put("BiomesOPlenty:bamboo",bopBamboo);GameRegistry.blocks.put("BiomesOPlenty:bamboo",bambooBlock);
+  GameRegistry.items.put("BiomesOPlenty:saplings",bopSapling);GameRegistry.blocks.put("BiomesOPlenty:saplings",bopSaplingBlock);
+  check(GardenClocheBiomesOPlenty.registerExtras()==3);
+  for(int meta:new int[]{0,15}) {
+   TileEntityGardenCloche tree=machine(); tree.setInventorySlotContents(0,new ItemStack(Blocks.dirt)); tree.setInventorySlotContents(1,new ItemStack(bopSapling,1,meta));
+   for(int i=0;i<320;i++)tree.updateEntity();
+   check(tree.getStackInSlot(3)!=null && tree.getStackInSlot(3).getItem()==(meta==0?Items.apple:food));
+   check(tree.getStackInSlot(3).getItemDamage()==(meta==0?0:8) && tree.getStackInSlot(1).getItemDamage()==meta);
+  }
+  TileEntityGardenCloche bamboo=machine(); bamboo.setInventorySlotContents(0,new ItemStack(Blocks.dirt)); bamboo.setInventorySlotContents(1,new ItemStack(bopBamboo));
+  for(int i=0;i<320;i++)bamboo.updateEntity();
+  check(bamboo.getStackInSlot(3)!=null && bamboo.getStackInSlot(3).getItem()==bopBamboo && bamboo.getStackInSlot(3).stackSize==2 && bamboo.getProgress()==1689);
   // Real tile execution on world stubs, including an unload/reload mid-cycle.
   Block appleTree=new Block(),mapleTree=new Block(),paperTree=new Block();Item syrup=new Item();
   GameRegistry.blocks.put("harvestcraft:pamappleSapling",appleTree);
