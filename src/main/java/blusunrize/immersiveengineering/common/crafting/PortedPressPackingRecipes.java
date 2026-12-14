@@ -50,6 +50,12 @@ public final class PortedPressPackingRecipes {
         if(add(new ItemStack(Items.netherbrick),new ItemStack(Blocks.nether_brick),PACK_FOUR,4))n++;
         if(add(new ItemStack(Items.quartz),new ItemStack(Blocks.quartz_block),PACK_FOUR,4))n++;
         if(add(new ItemStack(Blocks.sand),new ItemStack(Blocks.sandstone),PACK_FOUR,4))n++;
+        // Homogeneous 2x2 vanilla crafting patterns supported by the packing mold.
+        for(int wood=0;wood<6;wood++)
+            if(add(new ItemStack(Blocks.planks,1,wood),new ItemStack(Blocks.crafting_table),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Items.string),new ItemStack(Blocks.wool),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Blocks.stone),new ItemStack(Blocks.stonebrick,4,0),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Blocks.sandstone),new ItemStack(Blocks.sandstone,4,2),PACK_FOUR,4))n++;
         if(add(new ItemStack(Blocks.melon_block),new ItemStack(Items.melon,9,0),UNPACK,1))n++;
         return n;
     }

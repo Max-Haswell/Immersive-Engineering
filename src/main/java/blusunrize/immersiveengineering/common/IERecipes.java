@@ -142,6 +142,12 @@ public class IERecipes
 		if(Config.getBoolean("arcfurnace_electrodeCrafting"))
 			addOredictRecipe(new ItemStack(IEContent.itemBlueprint,1,blueprint), "GGG","GDG","GPG", 'G',"ingotHOPGraphite", 'D',"dyeBlue",'P',Items.paper);
 
+		// Append new categories after legacy ones: existing blueprint metadata must not move.
+		BlueprintCraftingRecipe.addRecipe("components", new ItemStack(IEContent.itemMaterial,1,11), "plateIron", "plateIron", "ingotCopper");
+		BlueprintCraftingRecipe.addRecipe("components", new ItemStack(IEContent.itemMaterial,1,12), "plateSteel", "plateSteel", "ingotCopper");
+		blueprint = BlueprintCraftingRecipe.blueprintCategories.indexOf("components");
+		addOredictRecipe(new ItemStack(IEContent.itemBlueprint,1,blueprint), "ICI", "DDD", "PPP", 'I',"ingotIron", 'C',"ingotCopper", 'D',"dyeBlue", 'P',Items.paper);
+
 		addOredictRecipe(new ItemStack(IEContent.itemSkyhook,1,0), "II ","IC "," GG", 'C',componentIron,'I',"ingotSteel", 'G',new ItemStack(IEContent.itemMaterial,1,9));
 
 		addOredictRecipe(new ItemStack(IEContent.itemDrill,1,0), "  G"," EG","C  ", 'C',componentSteel,'E',new ItemStack(IEContent.blockMetalDecoration,1,BlockMetalDecoration.META_heavyEngineering), 'G',new ItemStack(IEContent.itemMaterial,1,9));

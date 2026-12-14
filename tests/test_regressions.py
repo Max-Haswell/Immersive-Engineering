@@ -1537,6 +1537,19 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('TConstructAlloys.register()', (base/'common/util/compat/TConstructHelper.java').read_text())
         self.assertIn('TConstructAluminumBrass.register()', (base/'common/util/compat/TConstructHelper.java').read_text())
 
+    def test_ported_component_blueprint_registration(self):
+        recipes=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/IERecipes.java').read_text()
+        existing=recipes.index('BlueprintCraftingRecipe.addRecipe("electrode"')
+        iron=recipes.index('BlueprintCraftingRecipe.addRecipe("components", new ItemStack(IEContent.itemMaterial,1,11)')
+        steel=recipes.index('BlueprintCraftingRecipe.addRecipe("components", new ItemStack(IEContent.itemMaterial,1,12)')
+        self.assertLess(existing,iron)
+        self.assertLess(iron,steel)
+        self.assertIn('"plateIron", "plateIron", "ingotCopper"',recipes[iron:steel])
+        self.assertIn('"plateSteel", "plateSteel", "ingotCopper"',recipes[steel:steel+250])
+        self.assertIn('blueprintCategories.indexOf("components")',recipes[steel:steel+400])
+        for lang in ('en_US','ru_RU'):
+            self.assertIn('desc.ImmersiveEngineering.info.blueprint.components=',(ROOT/('src/main/resources/assets/immersiveengineering/lang/'+lang+'.lang')).read_text())
+
     def test_fluid_producer_nei(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering'
         stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))
