@@ -1,0 +1,28 @@
+import blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes;
+import blusunrize.immersiveengineering.common.IERecipes;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.OreDictionary;
+public class PortedEngineeringRecipesTest {
+ static void check(boolean v){if(!v)throw new AssertionError();}
+ static void recipe(int i,Object item,int count,int meta){ItemStack s=IERecipes.outputs.get(i);check(s.item==item && s.stackSize==count && s.damage==meta);}
+ public static void main(String[] args){
+  Object material=new Object(),deco=new Object(),upgrade=new Object();
+  ItemStack base=new ItemStack(deco,5,7);PortedEngineeringRecipes.registerScaffoldingOres(base);
+  check(base.stackSize==5 && base.damage==7);
+  check(OreDictionary.getOres("scaffoldingSteel").size()==2 && OreDictionary.getOres("scaffoldingAluminum").size()==2);
+  check(OreDictionary.getOres("scaffoldingSteel").get(1).damage==11 && OreDictionary.getOres("scaffoldingAluminum").get(1).damage==14);
+  PortedEngineeringRecipes.register(new ItemStack(material),base,new ItemStack(upgrade));
+  check(IERecipes.outputs.size()==10);
+  recipe(0,material,1,11);recipe(1,material,1,12);recipe(2,deco,3,0);recipe(3,deco,6,1);recipe(4,deco,4,3);
+  recipe(5,deco,3,12);recipe(6,deco,6,13);recipe(7,deco,4,15);recipe(8,upgrade,1,6);recipe(9,Items.gunpowder,4,0);
+  check(IERecipes.inputs.get(0)[4].equals("plateIron") && IERecipes.inputs.get(1)[4].equals("plateSteel"));
+  check(IERecipes.inputs.get(4)[4].equals("scaffoldingSteel") && IERecipes.inputs.get(7)[4].equals("scaffoldingAluminum"));
+  check(IERecipes.inputs.get(8)[3].equals("electronTube") && IERecipes.inputs.get(8)[7].equals("wireCopper"));
+  check(IERecipes.inputs.get(9).length==6 && IERecipes.inputs.get(9)[5].equals("charcoal"));
+  IERecipes.outputs.clear();IERecipes.inputs.clear();
+  OreDictionary.registerOre("dustCharcoal",new ItemStack(new Object()));
+  PortedEngineeringRecipes.register(new ItemStack(material),base,new ItemStack(upgrade));
+  check(IERecipes.outputs.size()==11 && IERecipes.inputs.get(10)[5].equals("dustCharcoal"));
+ }
+}

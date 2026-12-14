@@ -362,6 +362,8 @@ public class IERecipes
 		addOredictRecipe(new ItemStack(IEContent.blockMetalDecoration2, 4,BlockMetalDecoration2.META_sheetMetalSteel), " I ","I I"," I ", 'I',"plateSteel");
 		addShapelessOredictRecipe(new ItemStack(IEContent.itemMetal,1,38), new ItemStack(IEContent.blockMetalDecoration2, 1,BlockMetalDecoration2.META_sheetMetalSteel));
 
+		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.register(new ItemStack(IEContent.itemMaterial),new ItemStack(IEContent.blockMetalDecoration),new ItemStack(IEContent.itemToolUpgrades));
+
 		addOredictRecipe(new ItemStack(IEContent.blockClothDevice, 2,0), " F ","FTF"," S ", 'F',"fabricHemp", 'T',Blocks.torch, 'S',"slabTreatedWood");
 
 		addOredictRecipe(new ItemStack(IEContent.blockMetalMultiblocks, 2,BlockMetalMultiblocks.META_squeezer), "IPI","GDG","IPI", 'I',"ingotIron",'D',"dyeGreen",'G',componentIron,'P',Blocks.piston);
