@@ -57,8 +57,11 @@ public final class AutoWorkbenchItemPath
                 }
                 else
                 {
-                    p[2]=-.5f+oz-(24-sub)/5f*oz;
-                    p[1]=.15625f+(24-sub)/5f*.25f;
+                    // Join the slide to the normal grouped path without the
+                    // quarter-block jump at 19 or the origin mismatch at 24.
+                    float blend=(sub-19)/5f;
+                    p[2]=-.25f+blend*(-.1875f+oz);
+                    p[1]=.15625f+(1-blend)*.25f;
                 }
             }
         }

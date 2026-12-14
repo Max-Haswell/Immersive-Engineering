@@ -34,6 +34,14 @@ public class MixerPotionRecipeTest {
   tag.setInteger("IEPotionMeta",-1);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
   tag.setInteger("IEPotionMeta",16);check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
   tag.setInteger("IEPotionMeta",101);check(potion.getLocalizedName(new FluidStack(new Fluid("other"),1,tag)).equals("generic"));
+  net.minecraft.item.Item originalPotion=Items.potionitem;
+  Items.potionitem=new net.minecraft.item.ItemPotion(){public java.util.List<?> getEffects(int meta){throw new IllegalArgumentException();}};
+  check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
+  Items.potionitem=new net.minecraft.item.ItemPotion(){public java.util.List<?> getEffects(int meta){return java.util.Collections.nCopies(33,new net.minecraft.potion.PotionEffect(1,10,0));}};
+  check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
+  Items.potionitem=new net.minecraft.item.ItemPotion(){public java.util.List<?> getEffects(int meta){return java.util.Collections.singletonList("invalid");}};
+  check(potion.getColor(new FluidStack(potion,1,tag))==0xffffff);
+  Items.potionitem=originalPotion;
   check(MixerRecipe.getRecipes().size()>69 && BottlingMachineRecipe.recipes.size()>70);
   for(int i=1;i<=8;i++) {
    MixerRecipe r=output(100+i); BottlingMachineRecipe b=bottle(100+i);

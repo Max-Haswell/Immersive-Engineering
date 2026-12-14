@@ -31,14 +31,18 @@ public final class MixerPotionFluid extends Fluid
     {
         int meta=metadata(stack);
         if (meta<0 || !(Items.potionitem instanceof ItemPotion)) return super.getColor(stack);
-        List<?> effects=((ItemPotion)Items.potionitem).getEffects(meta);
-        if (effects==null || effects.isEmpty()) return super.getColor(stack);
-        List<PotionEffect> safe=new ArrayList<PotionEffect>(effects.size());
-        for (Object effect:effects)
+        try
         {
-            if (!(effect instanceof PotionEffect)) return super.getColor(stack);
-            safe.add((PotionEffect)effect);
+            List<?> effects=((ItemPotion)Items.potionitem).getEffects(meta);
+            if (effects==null || effects.isEmpty() || effects.size()>32) return super.getColor(stack);
+            List<PotionEffect> safe=new ArrayList<PotionEffect>(effects.size());
+            for (Object effect:effects)
+            {
+                if (!(effect instanceof PotionEffect)) return super.getColor(stack);
+                safe.add((PotionEffect)effect);
+            }
+            return PotionHelper.calcPotionLiquidColor(safe);
         }
-        return PotionHelper.calcPotionLiquidColor(safe);
+        catch (RuntimeException invalid) { return super.getColor(stack); }
     }
 }

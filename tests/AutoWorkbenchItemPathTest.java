@@ -18,6 +18,14 @@ public class AutoWorkbenchItemPathTest {
    near(normal[0]+mirror[0],1);near(normal[1],mirror[1]);near(normal[2],mirror[2]);near(normal[3],mirror[3]);
    for(float value:normal)check(!Float.isNaN(value) && !Float.isInfinite(value));
   }
+  for(int count=2;count<=6;count++)for(int index=0;index<count;index++) {
+   int row=index/2;
+   for(float boundary:new float[]{19+row*4,24+row*4}) {
+    float[] before=AutoWorkbenchItemPath.position(boundary-.0001f,false,index,count);
+    float[] after=AutoWorkbenchItemPath.position(boundary+.0001f,false,index,count);
+    for(int axis=0;axis<3;axis++)check(Math.abs(before[axis]-after[axis])<.001f);
+   }
+  }
   float[] earlyFirst=AutoWorkbenchItemPath.position(18,false,0,4),earlySecondRow=AutoWorkbenchItemPath.position(18,false,2,4);
   check(earlySecondRow[1]>earlyFirst[1] && earlySecondRow[2]>earlyFirst[2]);
   float[] single=AutoWorkbenchItemPath.position(50,false,0,1),base=AutoWorkbenchItemPath.position(50,false);
