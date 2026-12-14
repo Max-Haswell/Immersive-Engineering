@@ -61,6 +61,12 @@ public class IERecipes
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemEarmuffs.instance), " S ", "S S", "W W", 'S', "stickIron", 'W', new ItemStack(Blocks.wool, 1, OreDictionary.WILDCARD_VALUE));
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemPowerpack.instance), "LBL", "WCW", 'L', Items.leather, 'B', new ItemStack(IEContent.blockMetalDevice, 1, BlockMetalDevices.META_capacitorLV), 'C', new ItemStack(IEContent.blockMetalDevice, 1, BlockMetalDevices.META_connectorLV), 'W', new ItemStack(IEContent.itemWireCoil, 1, 0));
 
+		// Opt-in experimental machines; recipes adapt missing 1.12 turntable and redstone engineering parts.
+		if(Config.getBoolean("prototype_survival_recipes"))
+		{
+			addOredictRecipe(new ItemStack(IEContent.blockTeslaCoilPrototype), "III", " C ", "MCM", 'I',"ingotAluminum", 'C',copperCoil, 'M',new ItemStack(IEContent.blockMetalDevice,1,BlockMetalDevices.META_connectorMV));
+			addOredictRecipe(new ItemStack(IEContent.blockGunTurretPrototype), " S ", " GC", "XBR", 'S',new ItemStack(IEContent.itemToolUpgrades,1,8), 'G',new ItemStack(IEContent.itemRevolver), 'C',new ItemStack(IEContent.itemMaterial,1,18), 'X',new ItemStack(IEContent.itemToolUpgrades,1,5), 'B',Blocks.piston, 'R',Blocks.redstone_block);
+		}
 		// Faraday suit: aluminium plates in standard armor shapes.
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemFaradaySuit.helmet), "AAA", "A A", 'A', "plateAluminum");
 		addOredictRecipe(new ItemStack(blusunrize.immersiveengineering.common.items.ItemFaradaySuit.chestplate), "A A", "AAA", "AAA", 'A', "plateAluminum");
@@ -175,6 +181,7 @@ public class IERecipes
 		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,9), "WWW","HHH", 'W',new ItemStack(IEContent.itemWireCoil,1,2), 'H',new ItemStack(IEContent.blockMetalDevice,1,BlockMetalDevices.META_capacitorHV));
 		// The 1.12 electron tube has no 1.7.10 equivalent; use an iron component.
 		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,10), "AGA", "GTG", 'A', "plateAluminum", 'G', "paneGlass", 'T', componentIron);
+		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,10), "AGA", "GTG", 'A', "plateAluminum", 'G', "paneGlass", 'T', "electronTube");
 		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,11), "CRC", "CRC", "CRC", 'C', new ItemStack(IEContent.blockMetalDevice,1,BlockMetalDevices.META_connectorLV), 'R', "stickIron");
 		addOredictRecipe(new ItemStack(IEContent.itemToolUpgrades,1,12), "  L", "LC ", "LIL", 'L', "leather", 'C', copperCoil, 'I', "ingotIron");
 
@@ -198,6 +205,7 @@ public class IERecipes
 		addOredictRecipe(new ItemStack(IEContent.itemMaterial,4,16), "I","I", 'I',"ingotAluminum");
 
 		blusunrize.immersiveengineering.common.crafting.PortedWireRecipes.registerCoils(new ItemStack(IEContent.itemWireCoil));
+		blusunrize.immersiveengineering.common.crafting.PortedWireRecipes.registerCutting(new ItemStack(IEContent.itemMaterial));
 		addOredictRecipe(new ItemStack(IEContent.itemWireCoil,4,0), " I ","ISI"," I ", 'I',"ingotCopper", 'S',"stickWood");
 		addOredictRecipe(new ItemStack(IEContent.itemWireCoil,4,1), " I ","ISI"," I ", 'I',"ingotElectrum", 'S',"stickWood");
 		addOredictRecipe(new ItemStack(IEContent.itemWireCoil,4,2), " I ","ASA"," I ", 'I',"ingotSteel", 'A',"ingotAluminum", 'S',"stickWood");

@@ -416,6 +416,7 @@ public class IEContent
 		OreDictionary.registerOre("stickAluminum", new ItemStack(itemMaterial,1,16));
 		OreDictionary.registerOre("electronTube", new ItemStack(itemMaterial,1,17));
 		blusunrize.immersiveengineering.common.crafting.PortedWireRecipes.registerOres(new ItemStack(itemMaterial));
+		OreDictionary.registerOre("listCutters", new ItemStack(itemTool,1,1));
 		//Vanilla OreDict
 		OreDictionary.registerOre("bricksStone", new ItemStack(Blocks.stonebrick));
 		OreDictionary.registerOre("blockIce", new ItemStack(Blocks.ice));

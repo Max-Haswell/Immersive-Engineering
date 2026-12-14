@@ -16,6 +16,13 @@ public final class PortedWireRecipes {
         OreDictionary.registerOre("wireAluminum",stack(material,1,21));
         OreDictionary.registerOre("wireSteel",stack(material,1,22));
     }
+    /** Plate cutting uses Forge container remainders for registered cutters. */
+    public static void registerCutting(ItemStack material) {
+        IERecipes.addShapelessOredictRecipe(stack(material,1,19),"plateCopper","listCutters");
+        IERecipes.addShapelessOredictRecipe(stack(material,1,20),"plateElectrum","listCutters");
+        IERecipes.addShapelessOredictRecipe(stack(material,1,21),"plateAluminum","listCutters");
+        IERecipes.addShapelessOredictRecipe(stack(material,1,22),"plateSteel","listCutters");
+    }
     public static void registerCoils(ItemStack coil) {
         IERecipes.addOredictRecipe(stack(coil,4,0), " I ","ISI"," I ", 'I',"wireCopper", 'S',"stickWood");
         IERecipes.addOredictRecipe(stack(coil,4,1), " I ","ISI"," I ", 'I',"wireElectrum", 'S',"stickWood");

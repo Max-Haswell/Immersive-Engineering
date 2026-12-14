@@ -1200,3 +1200,5 @@ item.ImmersiveEngineering.material.wire_copper.name=Copper Wire
 item.ImmersiveEngineering.material.wire_electrum.name=Electrum Wire
 item.ImmersiveEngineering.material.wire_aluminum.name=Aluminium Wire
 item.ImmersiveEngineering.material.wire_steel.name=Steel Wire
+
+desc.ImmersiveEngineering.info.cutterDurability=Wirecutter durability: %s / %s

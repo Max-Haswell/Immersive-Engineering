@@ -1545,6 +1545,18 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('DynamicPressNEI.usages(', (root/'client/nei/NEIMetalPressHandler.java').read_text())
         self.assertIn('this.curRecipes[slot] = null;',machine)
 
+    def test_wirecutter_crafting_remainder(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/items'
+        stubs=list((ROOT/'tests/wirecutter_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'WirecutterCrafting.java',ROOT/'tests/WirecutterCraftingTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'WirecutterCraftingTest'],check=True)
+        item=(base/'ItemIETool.java').read_text()
+        self.assertIn('WirecutterCrafting.remainder(stack,Config.getInt("cutterDurability"))',item)
+        recipes=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/IERecipes.java').read_text()
+        self.assertIn('if(Config.getBoolean("prototype_survival_recipes"))',recipes)
+        self.assertIn('PortedWireRecipes.registerCutting',recipes)
+
     def test_ported_processing_recipes(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering'
         stubs=[p for p in (ROOT/'tests/sponge_stubs').rglob('*.java') if p.name!='Blocks.java']

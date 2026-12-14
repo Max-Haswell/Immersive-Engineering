@@ -268,3 +268,6 @@ Forge-события размещения. Используется общая �
 турели и Tesla, а не полную клетку. Общие границы singleton-блока не меняются;
 старые и некорректные данные по-прежнему используют полную клетку. Проверены
 все направления на заглушках, проверка в игре не проводилась.
+
+### Experimental opt-in survival recipes (0.8.248)
+`machines/Enable experimental turret and Tesla recipes` defaults to false. Enabling it adds the 1.12 Tesla layout using the 1.7.10 copper coil and MV connector, and an adapted gun turret layout using a piston and redstone block in place of the absent turntable and redstone engineering block. These craft the existing two-block prototypes, not completed 1.12 machines. They remain experimental; GUI, targeting, protection integrations and gameplay have not been verified in a real game. Back up worlds first. Existing worlds and disabled-by-default behavior are unchanged.

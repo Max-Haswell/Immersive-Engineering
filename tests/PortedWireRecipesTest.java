@@ -17,5 +17,8 @@ public class PortedWireRecipesTest {
   check(IERecipes.inputs.get(2)[0].equals(" I ") && IERecipes.inputs.get(2)[1].equals("ASA") && IERecipes.inputs.get(2)[4].equals("wireSteel") && IERecipes.inputs.get(2)[6].equals("wireAluminum"));
   check(IERecipes.inputs.get(3)[0].equals(" A ") && IERecipes.inputs.get(3)[1].equals("ISI"));
   check(IERecipes.inputs.get(4)[4].equals("wireSteel"));
+  PortedWireRecipes.registerCutting(new ItemStack(material));
+  String[] plates={"plateCopper","plateElectrum","plateAluminum","plateSteel"};
+  for(int i=0;i<4;i++){check(IERecipes.outputs.get(i+5).damage==19+i && IERecipes.outputs.get(i+5).stackSize==1);check(IERecipes.inputs.get(i+5)[0].equals(plates[i]) && IERecipes.inputs.get(i+5)[1].equals("listCutters"));}
  }
 }

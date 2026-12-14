@@ -1200,3 +1200,5 @@ item.ImmersiveEngineering.material.wire_copper.name=Медная проволо�
 item.ImmersiveEngineering.material.wire_electrum.name=Электрумовая проволока
 item.ImmersiveEngineering.material.wire_aluminum.name=Алюминиевая проволока
 item.ImmersiveEngineering.material.wire_steel.name=Стальная проволока
+
+desc.ImmersiveEngineering.info.cutterDurability=Прочность кусачек: %s / %s

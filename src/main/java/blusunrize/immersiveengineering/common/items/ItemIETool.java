@@ -57,6 +57,12 @@ public class ItemIETool extends ItemIEBase implements IToolHammer, ITool
 			int nbtDamage = ItemNBTHelper.getInt(stack, "hammerDmg");
 			list.add("Durability: " + (hammerMaxDamage - nbtDamage) + " / " + hammerMaxDamage);
 		}
+		if (adv && stack.getItemDamage() == 1)
+		{
+			int max=Math.max(1,Math.min(1000000,Config.getInt("cutterDurability")));
+			int used=Math.max(0,Math.min(max,ItemNBTHelper.getInt(stack,"cutterDmg")));
+			list.add(net.minecraft.util.StatCollector.translateToLocalFormatted("desc.ImmersiveEngineering.info.cutterDurability",max-used,max));
+		}
 		if (ItemNBTHelper.hasKey(stack, "linkingPos"))
 		{
 			int[] link = ItemNBTHelper.getIntArray(stack, "linkingPos");
@@ -68,12 +74,14 @@ public class ItemIETool extends ItemIEBase implements IToolHammer, ITool
 	@Override
 	public boolean hasContainerItem(ItemStack stack)
 	{
-		return stack.getItemDamage() == 0;
+		return stack!=null && (stack.getItemDamage() == 0 || stack.getItemDamage() == 1);
 	}
 
 	@Override
 	public ItemStack getContainerItem(ItemStack stack)
 	{
+		if(stack==null)return null;
+		if(stack.getItemDamage()==1)return WirecutterCrafting.remainder(stack,Config.getInt("cutterDurability"));
 		if (stack.getItemDamage() == 0)
 		{
 			int nbtDamage = ItemNBTHelper.getInt(stack, "hammerDmg") + 1;
@@ -90,7 +98,7 @@ public class ItemIETool extends ItemIEBase implements IToolHammer, ITool
 	@Override
 	public boolean doesContainerItemLeaveCraftingGrid(ItemStack stack)
 	{
-		return stack.getItemDamage() != 0;
+		return stack==null || (stack.getItemDamage() != 0 && stack.getItemDamage() != 1);
 	}
 
 	@Override
