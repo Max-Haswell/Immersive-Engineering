@@ -1516,12 +1516,13 @@ class RegressionChecks(unittest.TestCase):
     def test_dynamic_press_packing(self):
         root=ROOT/'src/main/java/blusunrize/immersiveengineering'
         stubs=list((ROOT/'tests/dynamic_press_stubs').rglob('*.java'))
-        sources=[root/'common/crafting/DynamicPressPacking.java',ROOT/'tests/DynamicPressPackingTest.java']
+        sources=[root/'common/crafting/DynamicPressPacking.java',root/'client/nei/DynamicPressNEI.java',ROOT/'tests/DynamicPressPackingTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'DynamicPressPackingTest'],check=True)
         machine=(root/'common/blocks/metal/TileEntityMetalPress.java').read_text()
         self.assertEqual(machine.count('DynamicPressPacking.findAfterRegistered('),4)
+        self.assertIn('DynamicPressNEI.usages(', (root/'client/nei/NEIMetalPressHandler.java').read_text())
         self.assertIn('this.curRecipes[slot] = null;',machine)
 
     def test_ported_processing_recipes(self):

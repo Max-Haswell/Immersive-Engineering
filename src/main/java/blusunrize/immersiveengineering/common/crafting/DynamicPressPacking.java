@@ -23,6 +23,10 @@ public final class DynamicPressPacking {
     private static boolean valid(ItemStack stack) {
         return stack!=null && stack.getItem()!=null && stack.stackSize>0 && stack.stackSize<=stack.getMaxStackSize();
     }
+    private static boolean same(ItemStack a,ItemStack b) {
+        return a!=null && b!=null && a.getItem()==b.getItem() && a.stackSize==b.stackSize
+                && a.getItemDamage()==b.getItemDamage() && ItemStack.areItemStackTagsEqual(a,b);
+    }
     private static boolean plainIngredient(ItemStack stack) {
         if(!valid(stack))return false;
         ItemStack probe=stack.copy();probe.stackSize=1;
@@ -36,14 +40,21 @@ public final class DynamicPressPacking {
         if(world==null)return null;
         try {
             if(!plainIngredient(stack))return null;
+            ItemStack snapshot=stack.copy();
+            ItemStack expected=stack.copy();expected.stackSize=1;
             InventoryCrafting inventory=new InventoryCrafting(new DummyContainer(),size,size);
-            for(int i=0;i<size*size;i++) { ItemStack one=stack.copy();one.stackSize=1;inventory.setInventorySlotContents(i,one); }
+            for(int i=0;i<size*size;i++)inventory.setInventorySlotContents(i,expected.copy());
             for(Object entry:CraftingManager.getInstance().getRecipeList()) {
                 if(!(entry instanceof IRecipe))return null;
                 IRecipe recipe=(IRecipe)entry;
-                if(recipe.matches(inventory,world)) {
+                boolean matches=recipe.matches(inventory,world);
+                // Unknown recipes can alter the probe or live input even when returning false.
+                if(!same(stack,snapshot))return null;
+                for(int i=0;i<size*size;i++)if(!same(inventory.getStackInSlot(i),expected))return null;
+                if(matches) {
                     if(!supported(recipe))return null;
                     ItemStack output=recipe.getCraftingResult(inventory);
+                    if(!same(stack,snapshot))return null;
                     return valid(output)?output.copy():null;
                 }
             }
@@ -56,6 +67,7 @@ public final class DynamicPressPacking {
         if(meta<PortedPressPackingRecipes.PACK_FOUR || meta>PortedPressPackingRecipes.UNPACK)return null;
         int needed=meta==PortedPressPackingRecipes.PACK_FOUR?4:meta==PortedPressPackingRecipes.PACK_NINE?9:1;
         if(input.getMaxStackSize()<needed || (checkSize && input.stackSize<needed))return null;
+        ItemStack moldSnapshot=mold.copy(),inputSnapshot=input.copy();
         ItemStack result=craft(world,input,needed==4?2:needed==9?3:1);
         if(result==null)return null;
         if(meta==PortedPressPackingRecipes.UNPACK) {
@@ -64,6 +76,7 @@ public final class DynamicPressPacking {
             if(reverse==null || reverse.stackSize!=1 || reverse.getItem()!=input.getItem()
                     || reverse.getItemDamage()!=input.getItemDamage() || !ItemStack.areItemStackTagsEqual(reverse,input))return null;
         }
+        if(!same(mold,moldSnapshot) || !same(input,inputSnapshot))return null;
         ItemStack sample=input.copy();sample.stackSize=needed;
         return new MetalPressRecipe(result,sample,mold.copy(),3200).setInputSize(needed);
     }

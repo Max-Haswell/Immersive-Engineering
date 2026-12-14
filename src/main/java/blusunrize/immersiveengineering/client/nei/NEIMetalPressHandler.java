@@ -14,6 +14,7 @@ import blusunrize.immersiveengineering.common.blocks.metal.TileEntityMetalPress;
 import blusunrize.immersiveengineering.common.util.Utils;
 import codechicken.nei.PositionedStack;
 import codechicken.nei.recipe.TemplateRecipeHandler;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.tileentity.TileEntityRendererDispatcher;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
@@ -109,9 +110,13 @@ public class NEIMetalPressHandler extends TemplateRecipeHandler
 	public void loadUsageRecipes(ItemStack ingredient)
 	{
 		if(ingredient!=null)
+		{
 			for(MetalPressRecipe r : MetalPressRecipe.recipeList.values())
 				if(displayable(r) && (Utils.stackMatchesObject(ingredient, r.input) || r.mold.equals(ApiUtils.createComparableItemStack(ingredient))))
 					this.arecipes.add(new CachedMetalPressRecipe(r));
+			for(MetalPressRecipe r : DynamicPressNEI.usages(Minecraft.getMinecraft().theWorld,ingredient))
+				if(displayable(r))this.arecipes.add(new CachedMetalPressRecipe(r));
+		}
 	}
 
 	@Override
