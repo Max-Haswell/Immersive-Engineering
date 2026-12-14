@@ -22,10 +22,10 @@ public class NexusRegistryAuditTest {
   CraftingManager.getInstance().list.add(new IRecipe(){public ItemStack getRecipeOutput(){return stack;}});
   CraftingManager.getInstance().list.add(new IRecipe(){public ItemStack getRecipeOutput(){throw new IllegalStateException();}});
   CrusherRecipe crusher=new CrusherRecipe();crusher.output=new ItemStack(IEContent.blockOres.item,1,2);crusher.secondaryOutput=new ItemStack[]{new ItemStack(IEContent.itemMetal,1,1)};CrusherRecipe.recipeList.add(crusher);
-  MetalPressRecipe press=new MetalPressRecipe();press.output=new ItemStack(IEContent.itemMetal,9,2);press.output.tagged=true;MetalPressRecipe.recipeList.put(1,press);
-  FurnaceRecipes.smelting().list.put(new Object(),new ItemStack(IEContent.itemMetal,1,2));
+  MetalPressRecipe press=new MetalPressRecipe();press.output=new ItemStack(IEContent.itemMetal,9,2);press.output.tagged=true;MetalPressRecipe.recipeList.put(new blusunrize.immersiveengineering.api.ComparableItemStack(new ItemStack(new Item(),1,0)),press);
+  FurnaceRecipes.smelting().list.put(new ItemStack(new Item(),1,0),new ItemStack(IEContent.itemMetal,1,2));
   ExcavatorHandler.MineralMix mix=new ExcavatorHandler.MineralMix();mix.oreOutput=new ItemStack[]{new ItemStack(IEContent.blockOres.item,1,0)};ExcavatorHandler.mineralList.put(mix,1);
   NexusRegistryAudit.run();check(IELogger.info.contains("5 legacy output(s), 1 unsafe stack(s), 1 unreadable"));
-  check(IELogger.warn.contains("not implemented") && stack.item==IEContent.itemMetal && stack.stackSize==3 && crusher.output.item==IEContent.blockOres.item && press.output.tagged);
+  check(IELogger.warn.contains("incomplete") && stack.item==IEContent.itemMetal && stack.stackSize==3 && crusher.output.item==IEContent.blockOres.item && press.output.tagged);
  }
 }

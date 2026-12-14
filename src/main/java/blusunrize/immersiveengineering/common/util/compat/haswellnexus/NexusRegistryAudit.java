@@ -22,7 +22,7 @@ import net.minecraft.item.crafting.FurnaceRecipes;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
 
-/** Read-only preliminary audit, never modifies recipes, preferences, worldgen or NEI. */
+/** Optional audit followed by conservative, partial recipe synchronization. */
 public final class NexusRegistryAudit {
     private NexusRegistryAudit() {}
     private static Item blockItem(Block block){return block==null?null:Item.getItemFromBlock(block);}
@@ -68,6 +68,15 @@ public final class NexusRegistryAudit {
         for(DieselHandler.FermenterRecipe r:DieselHandler.fermenterList)if(r!=null)count.inspect(r.output);
         for(GardenClocheRecipe r:GardenClocheRecipe.getRecipes())if(r!=null)for(net.minecraft.item.ItemStack s:r.getOutputs())count.inspect(s);
         IELogger.info("Haswell Nexus preliminary read-only audit: "+count.matches()+" legacy output(s), "+count.unsafe()+" unsafe stack(s), "+errors+" unreadable crafting recipe(s). Dynamically generated recycling, worldgen and other dynamic outputs are not covered.");
-        IELogger.warn("Haswell Nexus recipe synchronization is not implemented; no recipes or NEI entries changed.");
+        int copperDone=NexusFurnaceSync.syncMetal(mapping,copper,0);
+        int leadDone=NexusFurnaceSync.syncMetal(mapping,lead,2);
+        NexusStackMapping enabled=mapping.restrict(copperDone==1,leadDone==1);
+        int preferences=NexusPreferenceSync.synchronize(enabled);
+        int arcs=NexusArcSync.synchronize(enabled);
+        int presses=NexusPressSync.synchronize(enabled);
+        int crafts=NexusCraftingSync.synchronize(enabled);
+        IELogger.info("Haswell Nexus preferred legacy ore/ingot stacks updated: "+preferences+"; standard arc recipes synchronized: "+arcs+", fixed press recipes synchronized: "+presses+", Forge crafting recipes synchronized: "+crafts+". Dynamic, vanilla and custom recipes are not changed.");
+        IELogger.info("Haswell Nexus furnace synchronization: copper="+(copperDone==1?"done":"skipped")+", lead="+(leadDone==1?"done":"skipped")+"; other managers are not synchronized.");
+        IELogger.warn("Haswell Nexus integration is incomplete: crafting, other machines, dynamic recycling and NEI are not fully synchronized.");
     }
 }

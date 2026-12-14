@@ -1,3 +1,18 @@
+# Update: partial synchronization in 0.8.251
+
+With `haswellnexus` detected and the required Nexus copper/lead ore and ingot Ore Dictionary entries validated, the existing load-complete audit now attempts actual synchronization. This is a **partial integration**, not completion of the original task:
+
+- The vanilla furnace is migrated per metal only after preflight. Old IE ore and dust inputs keep their existing counts and XP; a Nexus ore input is added with the same result/count/XP when no conflicting recipe exists. Existing Nexus smelting results or XP conflicts, tagged target outputs and unsupported metadata cause that metal's migration to be skipped. Other Nexus or third-party machine recipe managers are not edited.
+- Only for a metal whose furnace migration succeeds, exact `ShapedOreRecipe` and `ShapelessOreRecipe` instances have target outputs replaced in place; direct IE ore/ingot inputs gain exact Nexus alternatives while retaining old inputs. Forge ore recipe class/priority is preserved. Vanilla, custom and subclassed recipes remain unchanged.
+- Standard `ArcFurnaceRecipe` outputs and slag are mapped, and direct single-item source inputs/additives accept Nexus alternatives. Counts, energy, time, special type and other inputs are retained. Custom subclasses, multi-count direct inputs and dynamic recycling are not fully migrated.
+- Fixed `MetalPressRecipe` outputs and exact source inputs are adapted without changing mold keys, priority, energy or input size. Dynamic press fallback still depends on the underlying crafting registry and is not exhaustively synchronized.
+- IE's cached preference for the four mapped Ore Dictionary keys is redirected only if the previous preference is an exact legacy IE stack; other mod preferences are not overridden. Excavator mineral chances are recalculated. No global Ore Dictionary registration is removed.
+- Old items remain visible in NEI: there is no proof that every vanilla/custom/dynamic crafting or machine handler has been synchronized. The original requirement that no legacy recipe outputs remain is therefore **not yet met**.
+
+Tests cover optional detection and these adapters with stubs, including conflicting furnace XP, preserved counts, energy/slag, exact metadata and unmodified non-target items. Real Forge/Nexus interaction, recipes registered after IE's load-complete callback and actual gameplay are unverified. Back up worlds. Startup audit counts are captured before synchronization, so they are not a post-sync completeness check.
+
+---
+
 # Haswell Nexus integration: preliminary audit, not active
 
 Version 0.8.250 does **not** replace recipes, synchronize machine outputs, change Ore Dictionary priorities, hide NEI entries or change world generation. It only adds exact stack mapping and a read-only startup audit. Full integration requested by the user remains unfinished. No Nexus API, jar or mandatory dependency is linked.

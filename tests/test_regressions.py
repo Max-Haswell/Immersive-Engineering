@@ -1552,13 +1552,19 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'NexusStackMapping.java',base/'NexusAuditCounts.java',ROOT/'tests/NexusStackMappingTest.java'])),check=True)
             subprocess.run(['java','-cp',output,'NexusStackMappingTest'],check=True)
 
-    def test_nexus_registry_audit_is_optional_and_read_only(self):
+    def test_nexus_partial_sync_and_optional_audit(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/haswellnexus'
         stubs=list((ROOT/'tests/nexus_audit_stubs').rglob('*.java'))
-        sources=[base/'NexusStackMapping.java',base/'NexusAuditCounts.java',base/'NexusRegistryAudit.java',ROOT/'tests/NexusRegistryAuditTest.java']
+        sources=[base/'NexusStackMapping.java',base/'NexusAuditCounts.java',base/'NexusFurnaceSync.java',base/'NexusArcSync.java',base/'NexusPreferenceSync.java',base/'NexusPressSync.java',base/'NexusCraftingSync.java',base/'NexusRegistryAudit.java',ROOT/'tests/NexusRegistryAuditTest.java',ROOT/'tests/NexusFurnaceSyncTest.java',ROOT/'tests/NexusArcSyncTest.java',ROOT/'tests/NexusPreferenceSyncTest.java',ROOT/'tests/NexusPressSyncTest.java',ROOT/'tests/NexusCraftingSyncTest.java',ROOT/'tests/NexusPartialIntegrationTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'NexusRegistryAuditTest'],check=True)
+            subprocess.run(['java','-cp',output,'NexusFurnaceSyncTest'],check=True)
+            subprocess.run(['java','-cp',output,'NexusArcSyncTest'],check=True)
+            subprocess.run(['java','-cp',output,'NexusPreferenceSyncTest'],check=True)
+            subprocess.run(['java','-cp',output,'NexusPressSyncTest'],check=True)
+            subprocess.run(['java','-cp',output,'NexusCraftingSyncTest'],check=True)
+            subprocess.run(['java','-cp',output,'NexusPartialIntegrationTest'],check=True)
         source=(ROOT/'src/main/java/blusunrize/immersiveengineering/ImmersiveEngineering.java').read_text()
         self.assertIn('NexusRegistryAudit.run()',source)
 

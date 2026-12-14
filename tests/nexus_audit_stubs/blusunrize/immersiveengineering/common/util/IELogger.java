@@ -1,1 +1,1 @@
-package blusunrize.immersiveengineering.common.util;public class IELogger {public static String info="",warn="";public static void info(Object o){info=String.valueOf(o);}public static void warn(Object o){warn=String.valueOf(o);}}
+package blusunrize.immersiveengineering.common.util;public class IELogger {public static String info="",warn="";public static void info(Object o){info+=String.valueOf(o);}public static void warn(Object o){warn=String.valueOf(o);}}

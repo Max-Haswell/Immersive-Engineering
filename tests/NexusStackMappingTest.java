@@ -12,6 +12,8 @@ public class NexusStackMappingTest {
   ItemStack[] sources={new ItemStack(oldOre,3,0),new ItemStack(oldOre,4,2),new ItemStack(oldIngot,9,0),new ItemStack(oldIngot,5,2)};
   Item[] expected={cu,pb,ingot,ingot};int[] metas={0,0,0,2};
   for(int i=0;i<sources.length;i++){ItemStack r=m.replacement(sources[i]);check(r!=null && r!=sources[i] && r.item==expected[i] && r.meta==metas[i] && r.stackSize==sources[i].stackSize);}
+  NexusStackMapping limited=m.restrict(true,false);check(limited.isSource(sources[0]) && !limited.isSource(sources[1]) && limited.replacement(sources[3])==null);
+  check(!limited.restrict(false,true).isSource(sources[0]));
   for(int meta:new int[]{1,3,4,32767}){check(!m.isSource(new ItemStack(oldOre,1,meta)));check(!m.isSource(new ItemStack(oldIngot,1,meta)));}
   check(m.replacement(null)==null && m.replacement(new ItemStack(new Item(),1,0))==null);
   ItemStack tagged=new ItemStack(oldIngot,1,0);tagged.tagged=true;check(m.isSource(tagged) && m.replacement(tagged)==null);

@@ -1,0 +1,1 @@
+package net.minecraftforge.oredict;import net.minecraft.item.ItemStack;import net.minecraft.item.crafting.IRecipe;public class ShapedOreRecipe implements IRecipe {private ItemStack output;private Object[] input;public ShapedOreRecipe(ItemStack o,Object... in){output=o;input=in;}public ItemStack getRecipeOutput(){return output;}public Object[] getInput(){return input;}}

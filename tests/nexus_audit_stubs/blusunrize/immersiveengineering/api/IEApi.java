@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api;import java.util.*;import net.minecraft.item.ItemStack;public class IEApi {public static Map<String,ItemStack> oreOutputPreference=new HashMap<String,ItemStack>();public static ItemStack getPreferredOreStack(String name){return oreOutputPreference.get(name);}}

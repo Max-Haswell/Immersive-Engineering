@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api;import net.minecraft.item.ItemStack;public class ComparableItemStack {public ItemStack stack;public boolean useNBT,ignoreOreDict;public int oreID=-1;public ComparableItemStack(ItemStack s){stack=s;}}
