@@ -40,5 +40,6 @@ public class EnderIOHelper extends IECompatModule
 	public void postInit()
 	{
 		EnderIOArcRecipes.register();
+		EnderIOLateAlloys.register();
 	}
 }

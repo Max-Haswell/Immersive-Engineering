@@ -6,6 +6,7 @@ import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.util.compat.TConstructAlloys;
 import blusunrize.immersiveengineering.common.util.compat.TConstructAluminumBrass;
 import blusunrize.immersiveengineering.common.util.compat.EnderIOArcRecipes;
+import blusunrize.immersiveengineering.common.util.compat.EnderIOLateAlloys;
 import net.minecraft.init.*;import net.minecraft.item.ItemStack;import net.minecraftforge.fluids.*;import net.minecraftforge.oredict.OreDictionary;
 public class PortedProcessingRecipesTest {
  static void check(boolean value){if(!value)throw new AssertionError();}
@@ -68,6 +69,44 @@ public class PortedProcessingRecipesTest {
   ArcFurnaceRecipe blocked=ArcFurnaceRecipe.addRecipe(new ItemStack(new Object()),iron.copy(),null,10,10,new ItemStack(Items.ender_pearl));
   check(EnderIOArcRecipes.register()==5);
   check(ArcFurnaceRecipe.findRecipe(iron.copy(),new ItemStack[]{new ItemStack(Items.ender_pearl)})==blocked);
+  // Late Ender IO variants resolve their ore groups after optional mods register.
+  ArcFurnaceRecipe.recipeList.clear();
+  ItemStack electrical=ore("ingotElectricalSteel"),conductive=ore("ingotConductiveIron"),soul=ore("ingotSoularium");
+  ItemStack gold=ore("ingotGold"),goldDust=ore("dustGold"),silicon=ore("itemSilicon"),red=ore("dustRedstone"),glow=ore("dustGlowstone");
+  check(EnderIOLateAlloys.register()==8 && EnderIOLateAlloys.register()==0);
+  for(ItemStack base:new ItemStack[]{iron,ironDust}) {
+   ArcFurnaceRecipe e=ArcFurnaceRecipe.findRecipe(base.copy(),new ItemStack[]{coal.copy(),silicon.copy()});
+   ArcFurnaceRecipe c=ArcFurnaceRecipe.findRecipe(base.copy(),new ItemStack[]{red.copy()});
+   check(e!=null && e.output.item==electrical.item && e.time==400 && e.energyPerTick==512);
+   check(c!=null && c.output.item==conductive.item && c.time==100);
+  }
+  for(ItemStack base:new ItemStack[]{gold,goldDust}) {
+   ArcFurnaceRecipe e=ArcFurnaceRecipe.findRecipe(base.copy(),new ItemStack[]{red.copy(),glow.copy()});
+   ArcFurnaceRecipe so=ArcFurnaceRecipe.findRecipe(base.copy(),new ItemStack[]{new ItemStack(Blocks.soul_sand)});
+   check(e!=null && e.output.item==energetic.item && e.time==200);
+   check(so!=null && so.output.item==soul.item && so.time==200);
+  }
+  check(coal.stackSize==1 && silicon.stackSize==1 && gold.stackSize==1);
+  ArcFurnaceRecipe.recipeList.clear();
+  ArcFurnaceRecipe priority=ArcFurnaceRecipe.addRecipe(new ItemStack(new Object()),iron.copy(),null,10,10,coal.copy(),silicon.copy());
+  check(EnderIOLateAlloys.register()==7 && ArcFurnaceRecipe.findRecipe(iron.copy(),new ItemStack[]{coal.copy(),silicon.copy()})==priority);
+  ArcFurnaceRecipe.recipeList.clear();
+  OreDictionary.getOres("itemSilicon").add(null);
+  check(EnderIOLateAlloys.register()==6);
+  OreDictionary.getOres("itemSilicon").remove(null);
+  ArcFurnaceRecipe.recipeList.clear();ItemStack pearlDust=ore("dustEnderPearl");
+  check(EnderIOLateAlloys.register()==12 && EnderIOLateAlloys.register()==0);
+  for(ItemStack base:new ItemStack[]{energetic,energeticDust,iron,ironDust}) {
+   ArcFurnaceRecipe e=ArcFurnaceRecipe.findRecipe(base.copy(),new ItemStack[]{pearlDust.copy()});
+   check(e!=null && e.output.item==(base==energetic || base==energeticDust?phasedGold:phasedIron).item && e.time==200);
+  }
+  check(pearlDust.stackSize==1);
+  ArcFurnaceRecipe.recipeList.clear();
+  for(int i=0;i<8;i++)OreDictionary.getOres("itemSilicon").add(new ItemStack(new Object()));
+  check(EnderIOLateAlloys.register()==10); // More than eight silicon alternatives fail closed.
+  while(OreDictionary.getOres("itemSilicon").size()>1)OreDictionary.getOres("itemSilicon").remove(1);
+
+
   // Conflicting recipes are never shadowed, including another variant in the same ore group.
   CrusherRecipe.recipeList.clear();DieselHandler.squeezerList.clear();MetalPressRecipe.recipeList.clear();
   ItemStack other=new ItemStack(new Object());OreDictionary.getOres("itemSlag").add(other);CrusherRecipe.addRecipe(new ItemStack(new Object()),other,10);

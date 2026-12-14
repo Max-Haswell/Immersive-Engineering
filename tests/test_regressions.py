@@ -1518,7 +1518,7 @@ class RegressionChecks(unittest.TestCase):
         stubs=[p for p in (ROOT/'tests/sponge_stubs').rglob('*.java') if p.name!='Blocks.java']
         stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java']
         stubs += list((ROOT/'tests/ported_processing_stubs').rglob('*.java'))
-        sources=[base/'api/crafting/CrusherRecipe.java',base/'api/crafting/ArcFurnaceRecipe.java',base/'common/util/compat/TConstructAlloys.java',base/'common/util/compat/TConstructAluminumBrass.java',base/'common/util/compat/EnderIOArcRecipes.java',base/'api/crafting/MetalPressRecipe.java',base/'api/energy/DieselHandler.java',base/'common/crafting/PortedProcessingRecipes.java',base/'common/crafting/PortedMetalPressRecipes.java',base/'common/crafting/PortedPressPackingRecipes.java',ROOT/'tests/PressPackingRecipesTest.java',ROOT/'tests/PortedProcessingRecipesTest.java',ROOT/'tests/PortedMetalPressTest.java',ROOT/'tests/ArcRecipeMatchingTest.java']
+        sources=[base/'api/crafting/CrusherRecipe.java',base/'api/crafting/ArcFurnaceRecipe.java',base/'common/util/compat/TConstructAlloys.java',base/'common/util/compat/TConstructAluminumBrass.java',base/'common/util/compat/EnderIOArcRecipes.java',base/'common/util/compat/EnderIOLateAlloys.java',base/'api/crafting/MetalPressRecipe.java',base/'api/energy/DieselHandler.java',base/'common/crafting/PortedProcessingRecipes.java',base/'common/crafting/PortedMetalPressRecipes.java',base/'common/crafting/PortedPressPackingRecipes.java',ROOT/'tests/PressPackingRecipesTest.java',ROOT/'tests/PortedProcessingRecipesTest.java',ROOT/'tests/PortedMetalPressTest.java',ROOT/'tests/ArcRecipeMatchingTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'PortedProcessingRecipesTest'],check=True)
@@ -1536,6 +1536,7 @@ class RegressionChecks(unittest.TestCase):
             self.assertIn('addOreDictAlloyingRecipe(new ItemStack(IEContent.itemMetal,2,%d), "%s", 100,512, "dust%s")' % (metal,base_name,additive),recipes)
         self.assertIn('TConstructAlloys.register()', (base/'common/util/compat/TConstructHelper.java').read_text())
         self.assertIn('TConstructAluminumBrass.register()', (base/'common/util/compat/TConstructHelper.java').read_text())
+        self.assertIn('EnderIOLateAlloys.register()', (base/'common/util/compat/EnderIOHelper.java').read_text())
 
     def test_ported_component_blueprint_registration(self):
         recipes=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/IERecipes.java').read_text()
