@@ -1456,6 +1456,38 @@ class RegressionChecks(unittest.TestCase):
         for value in ('ChemthrowerImpactGuard.canImpactBlock(impactWorld,mop,this.fake', 'this.getShooter() instanceof EntityPlayer', 'nbt.setString("ieFluid", this.fluid.getName())', 'FluidRegistry.getFluid(nbt.getString("ieFluid"))'):
             self.assertIn(value, shot)
 
+    def test_et_futurum_sponge_recipe(self):
+        source=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/EtFuturumSpongeRecipe.java'
+        stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[source,ROOT/'tests/EtFuturumSpongeRecipeTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'EtFuturumSpongeRecipeTest'],check=True)
+        helper=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/EtFuturumHelper.java').read_text()
+        self.assertIn('EtFuturumSpongeRecipe.register()',helper)
+
+    def test_turret_pose_clearance(self):
+        root=ROOT/'src/main/java/blusunrize/immersiveengineering/common/blocks/turret'
+        sources=[root/'TurretMotionEnvelope.java',root/'TurretPoseClearance.java',ROOT/'tests/TurretPoseClearanceTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,sources)),check=True)
+            subprocess.run(['java','-cp',output,'TurretPoseClearanceTest'],check=True)
+        text=(ROOT/'src/main/resources/assets/immersiveengineering/models/gun_turret/gun_turret_fullsize.obj').read_text()
+        vertices=[]; moving=set(); action=set(); group=None
+        for line in text.splitlines():
+            p=line.split()
+            if not p: continue
+            if p[0]=='v': vertices.append(tuple(map(float,p[1:])))
+            elif p[0]=='o': group=p[1]
+            elif p[0]=='f' and group in ('gun','action'):
+                ids={int(ref.split('/')[0])-1 for ref in p[1:]}
+                moving.update(ids)
+                if group=='action': action.update(ids)
+        self.assertTrue(moving and action)
+        for i in moving:
+            x,y,z=vertices[i]
+            self.assertTrue(-.08525<=x<=.75 and .8125<=y<=1.9375 and -.75<=z<=1.)
+            if i in action: self.assertLessEqual(z+.3125,1.)
+
     def test_turret_motion_envelope(self):
         source = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretMotionEnvelope.java'
         with tempfile.TemporaryDirectory() as output:
@@ -1464,7 +1496,7 @@ class RegressionChecks(unittest.TestCase):
         stubs=list((ROOT / 'tests/turret_clearance_stubs').rglob('*.java'))
         adapter=ROOT / 'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretMotionWorldClearance.java'
         with tempfile.TemporaryDirectory() as output:
-            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[source,adapter,ROOT/'tests/TurretMotionWorldClearanceTest.java'])),check=True)
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[source,ROOT/'src/main/java/blusunrize/immersiveengineering/common/blocks/turret/TurretPoseClearance.java',adapter,ROOT/'tests/TurretMotionWorldClearanceTest.java'])),check=True)
             subprocess.run(['java','-cp',output,'TurretMotionWorldClearanceTest'],check=True)
         text=(ROOT / 'src/main/resources/assets/immersiveengineering/models/gun_turret/gun_turret_fullsize.obj').read_text()
         vertices=[]; moving=set(); group=None

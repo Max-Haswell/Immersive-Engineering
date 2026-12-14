@@ -10,15 +10,23 @@ public final class TurretMotionWorldClearance
     public static boolean clear(final World world,int x,int y,int z)
     {
         if(world==null)return false;
-        try
-        {
-            return TurretMotionEnvelope.clear(new TurretMotionEnvelope.Space()
-            {
-                public boolean loaded(int x,int y,int z){return world.blockExists(x,y,z);}
-                public boolean empty(int x,int y,int z)
-                {return world.blockExists(x,y,z) && world.getBlock(x,y,z)==Blocks.air && world.getBlockMetadata(x,y,z)==0 && world.getTileEntity(x,y,z)==null;}
-            },x,y,z,world.getActualHeight());
-        }
+        try {return TurretMotionEnvelope.clear(space(world),x,y,z,world.getActualHeight());}
         catch(RuntimeException failure){return false;}
+    }
+    /** Snapshot for one pose only: never sufficient for a moving or newly placed turret. */
+    public static boolean clearPose(final World world,int x,int y,int z,double yaw,double pitch)
+    {
+        if(world==null)return false;
+        try {return TurretPoseClearance.clear(space(world),x,y,z,world.getActualHeight(),yaw,pitch);}
+        catch(RuntimeException failure){return false;}
+    }
+    private static TurretMotionEnvelope.Space space(final World world)
+    {
+        return new TurretMotionEnvelope.Space()
+        {
+            public boolean loaded(int x,int y,int z){return world.blockExists(x,y,z);}
+            public boolean empty(int x,int y,int z)
+            {return world.blockExists(x,y,z) && world.getBlock(x,y,z)==Blocks.air && world.getBlockMetadata(x,y,z)==0 && world.getTileEntity(x,y,z)==null;}
+        };
     }
 }
