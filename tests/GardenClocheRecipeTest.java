@@ -19,6 +19,11 @@ public final class GardenClocheRecipeTest {
         check(recipe != null && recipe.getRenderBlock() == plant && recipe.getMaxStage() == 7);
         fruit.stackSize=50; check(recipe.getOutputs()[0].stackSize==3);
         ItemStack[] result = recipe.getOutputs(); result[0].stackSize=1; check(recipe.getOutputs()[0].stackSize==3);
+        Object replacementType=new Object();
+        ItemStack from=new ItemStack(fruitType,1,0,null), to=new ItemStack(replacementType,1,4,null);
+        check(GardenClocheRecipe.replaceOutputsExact(from,new ItemStack(replacementType,1,4,"tag"))==0);
+        check(GardenClocheRecipe.replaceOutputsExact(from,to)==1 && recipe.getOutputs()[0].getItem()==replacementType && recipe.getOutputs()[0].getItemDamage()==4 && recipe.getOutputs()[0].stackSize==3);
+        check(GardenClocheRecipe.replaceOutputsExact(to,from)==1 && recipe.getOutputs()[0].stackSize==3);
         check(GardenClocheRecipe.find(seed, new ItemStack(soilType,1,2,"wrong")) == null);
         ItemStack emptySeed=new ItemStack(seedType,0,4,null), emptySoil=new ItemStack(soilType,0,2,"soil");
         check(!GardenClocheRecipe.isSeed(emptySeed) && !GardenClocheRecipe.isSoil(emptySoil));

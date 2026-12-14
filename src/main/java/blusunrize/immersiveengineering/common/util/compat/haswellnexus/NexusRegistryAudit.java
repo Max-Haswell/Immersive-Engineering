@@ -75,7 +75,11 @@ public final class NexusRegistryAudit {
         int arcs=NexusArcSync.synchronize(enabled);
         int presses=NexusPressSync.synchronize(enabled);
         int crafts=NexusCraftingSync.synchronize(enabled);
-        IELogger.info("Haswell Nexus preferred legacy ore/ingot stacks updated: "+preferences+"; standard arc recipes synchronized: "+arcs+", fixed press recipes synchronized: "+presses+", Forge crafting recipes synchronized: "+crafts+". Dynamic, vanilla and custom recipes are not changed.");
+        int vanilla=NexusVanillaCraftingSync.synchronize(enabled);
+        int machines=NexusMachineSync.synchronize(enabled);
+        int blueprints=NexusBlueprintSync.synchronize(enabled);
+        int cloche=NexusClocheSync.synchronize(enabled);
+        IELogger.info("Haswell Nexus preferred legacy ore/ingot stacks updated: "+preferences+"; standard arc recipes synchronized: "+arcs+", fixed press recipes synchronized: "+presses+", Forge crafting recipes synchronized: "+crafts+", vanilla crafting recipes synchronized: "+vanilla+", other standard machine recipes synchronized: "+machines+", blueprints: "+blueprints+", cloche outputs: "+cloche+". Dynamic and custom recipes are not changed.");
         IELogger.info("Haswell Nexus furnace synchronization: copper="+(copperDone==1?"done":"skipped")+", lead="+(leadDone==1?"done":"skipped")+"; other managers are not synchronized.");
         IELogger.warn("Haswell Nexus integration is incomplete: crafting, other machines, dynamic recycling and NEI are not fully synchronized.");
     }

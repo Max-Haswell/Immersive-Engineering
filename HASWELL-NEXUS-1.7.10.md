@@ -1,3 +1,11 @@
+# Update: additional synchronization in 0.8.252
+
+When Nexus is detected and the per-metal furnace preflight succeeds, standard crusher, coke oven, blast furnace, bottling, squeezer and fermenter recipes are adapted in their existing order. Secondary outputs, chances, energy, time and fluids are retained. Standard blueprint outputs and single-unit direct ingredients, exact cloche outputs, and exact vanilla shapeless recipes are also adapted. Direct ingredient stacks larger than one are not broadened where lists consume one. Tagged conversions, unsupported mappings and custom subclasses are skipped. Vanilla shaped recipes are skipped because they can copy input NBT into the output, unlike ordinary Forge ore recipes.
+
+This remains **partial**: dynamic recycling, custom and late-registered recipes, several multi-count inputs, world generation and other acquisition paths are not fully synchronized. NEI items remain visible. Tests use stubs, not a real Forge/Nexus game. The next section describes the previous release.
+
+---
+
 # Update: partial synchronization in 0.8.251
 
 With `haswellnexus` detected and the required Nexus copper/lead ore and ingot Ore Dictionary entries validated, the existing load-complete audit now attempts actual synchronization. This is a **partial integration**, not completion of the original task:

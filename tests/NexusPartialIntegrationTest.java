@@ -22,6 +22,9 @@ public class NexusPartialIntegrationTest {
   Item mold=new Item();ComparableItemStack key=new ComparableItemStack(new ItemStack(mold,1,7));
   MetalPressRecipe press=new MetalPressRecipe(new ItemStack(IEContent.itemMetal,9,0),new ItemStack(new Item(),1,0),key.stack,3200);MetalPressRecipe.recipeList.put(key,press);
   IEApi.oreOutputPreference.put("oreCopper",new ItemStack(IEContent.blockOres,1,0));
+  GardenClocheRecipe crop=new GardenClocheRecipe();crop.outputs=new ItemStack[]{new ItemStack(IEContent.itemMetal,2,2)};GardenClocheRecipe.recipes.add(crop);
+  BlueprintCraftingRecipe blueprint=new BlueprintCraftingRecipe(new ItemStack(IEContent.itemMetal,1,0),new Object[]{new ItemStack(new Item(),1,0)});BlueprintCraftingRecipe.recipeList.put("components",blueprint);
+  CokeOvenRecipe coke=new CokeOvenRecipe(new ItemStack(IEContent.itemMetal,1,2),new ItemStack(new Item(),1,0),200,42);CokeOvenRecipe.recipeList.add(coke);
   Loader.loaded=false;NexusRegistryAudit.run();check(f.getSmeltingResult(new ItemStack(IEContent.blockOres,1,0)).item==IEContent.itemMetal && ArcFurnaceRecipe.recipeList.get(0)==arc && craft.getRecipeOutput().item==IEContent.itemMetal && MetalPressRecipe.recipeList.get(key).get(0)==press);
   Loader.loaded=true;NexusRegistryAudit.run();
   check(f.getSmeltingResult(new ItemStack(IEContent.blockOres,1,0)).item==GameRegistry.ingot && f.getSmeltingResult(new ItemStack(IEContent.itemMetal,1,12)).meta==2);
@@ -29,5 +32,7 @@ public class NexusPartialIntegrationTest {
   check(ArcFurnaceRecipe.recipeList.get(0).output.item==GameRegistry.ingot && ArcFurnaceRecipe.recipeList.get(0).output.stackSize==2);
   check(craft.getRecipeOutput().item==GameRegistry.ingot && craft.getRecipeOutput().meta==2 && MetalPressRecipe.recipeList.get(key).get(0).output.item==GameRegistry.ingot);
   check(IEApi.oreOutputPreference.get("oreCopper").item==GameRegistry.copper.item && ExcavatorHandler.recalculations==1);
+  check(crop.outputs[0].item==GameRegistry.ingot && crop.outputs[0].meta==2 && crop.outputs[0].stackSize==2);
+  check(BlueprintCraftingRecipe.recipeList.get("components").get(0).output.item==GameRegistry.ingot && CokeOvenRecipe.recipeList.get(0).output.item==GameRegistry.ingot);
  }
 }

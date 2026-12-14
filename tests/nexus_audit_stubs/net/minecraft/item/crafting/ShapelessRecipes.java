@@ -1,0 +1,1 @@
+package net.minecraft.item.crafting;import java.util.*;import net.minecraft.item.ItemStack;public class ShapelessRecipes implements IRecipe {public List<ItemStack> recipeItems;private ItemStack output;public ShapelessRecipes(ItemStack out,List<ItemStack> in){output=out;recipeItems=in;}public ItemStack getRecipeOutput(){return output;}}

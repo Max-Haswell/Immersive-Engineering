@@ -201,6 +201,23 @@ public final class GardenClocheRecipe
 		return null;
 	}
 	/** Snapshot for recipe viewers. Returned inputs and outputs are defensive copies. */
+	/** Change exact registered outputs without changing the seed, soil, growth or priority. */
+	public static synchronized int replaceOutputsExact(ItemStack source,ItemStack replacement)
+	{
+		if(!concrete(source) || !concrete(replacement) || !ItemStack.areItemStackTagsEqual(source,replacement))return 0;
+		int count=0;
+		for(GardenClocheRecipe recipe:RECIPES)if(recipe!=null)
+			for(int i=0;i<recipe.outputs.length;i++)
+			{
+				ItemStack old=recipe.outputs[i];
+				if(old!=null && old.getItem()==source.getItem() && old.getItemDamage()==source.getItemDamage()
+						&& ItemStack.areItemStackTagsEqual(old,source) && old.stackSize>0 && old.stackSize<=replacement.getMaxStackSize())
+				{
+					ItemStack copy=replacement.copy();copy.stackSize=old.stackSize;recipe.outputs[i]=copy;count++;
+				}
+			}
+		return count;
+	}
 	public static synchronized List<GardenClocheRecipe> getRecipes() { return new ArrayList<GardenClocheRecipe>(RECIPES); }
 	public ItemStack getSeed() { return seed.copy(); }
 	/** Null when this recipe uses an ore name instead of a specific stack. */
