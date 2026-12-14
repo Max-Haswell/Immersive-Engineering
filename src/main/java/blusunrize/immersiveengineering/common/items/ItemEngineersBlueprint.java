@@ -131,8 +131,9 @@ public class ItemEngineersBlueprint extends ItemUpgradeableTool
 				{
 					stored[i] = null;
 					int craftable = recipes[i-6].getMaxCrafted(query);
-					if(craftable>0)
-						stored[i] = Utils.copyStackWithAmount(recipes[i-6].output, Math.min(recipes[i-6].output.stackSize*craftable, 64));
+					int amount = BlueprintOutputAmount.preview(recipes[i-6].output,craftable);
+					if(amount>0)
+						stored[i] = Utils.copyStackWithAmount(recipes[i-6].output,amount);
 				}
 			this.setContainedItems(stack, stored);
 		}

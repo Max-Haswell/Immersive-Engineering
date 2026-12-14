@@ -60,6 +60,7 @@ public class EtFuturumHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		EtFuturumThermoelectric.register();
 		GardenClocheEtFuturum.register();
 		EtFuturumSpongeRecipe.register();
 		OptionalSqueezerRecipes.registerBeetroot();

@@ -15,6 +15,46 @@ public class BlueprintMineTweakerTest {
  static class Ore implements IOreDictEntry {String n;Ore(String s){n=s;}public String getName(){return n;}public int getAmount(){return 1;}}
  static Stack stack(Item item,int n){return new Stack(new ItemStack(item,n));}
  public static void main(String[] args){
+  Item x=new Item(), y=new Item(), product0=new Item();
+  check(blusunrize.immersiveengineering.common.items.BlueprintOutputAmount.preview(new ItemStack(product0,3),100)==63);
+  check(blusunrize.immersiveengineering.common.items.BlueprintOutputAmount.preview(new ItemStack(product0,65),100)==0);
+  check(blusunrize.immersiveengineering.common.items.BlueprintOutputAmount.preview(new ItemStack(product0,3),Integer.MAX_VALUE)==63);
+  check(blusunrize.immersiveengineering.common.items.BlueprintOutputAmount.preview(new ItemStack(product0,0),1)==0);
+  Item limited=new Item(){public int getItemStackLimit(ItemStack s){return 16;}};
+  check(blusunrize.immersiveengineering.common.items.BlueprintOutputAmount.preview(new ItemStack(limited,3),100)==15);
+  check(blusunrize.immersiveengineering.common.items.BlueprintOutputAmount.preview(new ItemStack(limited,17),100)==0);
+  java.util.ArrayList<ItemStack> either=new java.util.ArrayList<ItemStack>();either.add(new ItemStack(x));either.add(new ItemStack(y));
+  BlueprintCraftingRecipe overlap=new BlueprintCraftingRecipe(new ItemStack(product0),new Object[]{either,new ItemStack(x)});
+  ItemStack[] guardInv={new ItemStack(x,2),new ItemStack(y,2),null,null,null,null};
+  check(blusunrize.immersiveengineering.common.items.BlueprintOutputGuard.valid(overlap,new ItemStack(product0,2),guardInv,guardInv));
+  check(!blusunrize.immersiveengineering.common.items.BlueprintOutputGuard.valid(overlap,new ItemStack(product0,3),guardInv,guardInv));
+  check(!blusunrize.immersiveengineering.common.items.BlueprintOutputGuard.valid(overlap,new ItemStack(x,1),guardInv,guardInv));
+  ItemStack[] stale=guardInv.clone();stale[0]=new ItemStack(x,1);
+  check(!blusunrize.immersiveengineering.common.items.BlueprintOutputGuard.valid(overlap,new ItemStack(product0,2),guardInv,stale));
+  check(!blusunrize.immersiveengineering.common.items.BlueprintOutputGuard.valid(overlap,new ItemStack(product0,0),guardInv,guardInv));
+  BlueprintCraftingRecipe triple=new BlueprintCraftingRecipe(new ItemStack(product0,3),new Object[]{new ItemStack(x)});
+  check(!blusunrize.immersiveengineering.common.items.BlueprintOutputGuard.valid(triple,new ItemStack(product0,2),guardInv,guardInv));
+  check(blusunrize.immersiveengineering.common.items.BlueprintOutputGuard.valid(triple,new ItemStack(product0,6),guardInv,guardInv));
+  check(!blusunrize.immersiveengineering.common.items.BlueprintOutputGuard.valid(triple,new ItemStack(product0,9),guardInv,guardInv));
+  ItemStack[] input={new ItemStack(x,2),new ItemStack(y,2)};
+  check(overlap.getMaxCrafted(input)==2 && input[0].stackSize==2 && input[1].stackSize==2);
+  overlap.consumeInputs(input,3);check(input[0].stackSize==2 && input[1].stackSize==2);
+  overlap.consumeInputs(input,2);check(input[0]==null && input[1]==null);
+  check(overlap.getMaxCrafted(input)==0);
+  BlueprintCraftingRecipe split=new BlueprintCraftingRecipe(new ItemStack(product0),new Object[]{new ItemStack(x,3)});
+  ItemStack[] splitSlots={new ItemStack(x,2),new ItemStack(x,4)};check(split.getMaxCrafted(splitSlots)==2);
+  split.consumeInputs(splitSlots,2);check(splitSlots[0]==null && splitSlots[1]==null);
+  BlueprintCraftingRecipe empty=new BlueprintCraftingRecipe(new ItemStack(product0),new Object[]{new java.util.ArrayList<ItemStack>()});
+  check(empty.getMaxCrafted(new ItemStack[]{new ItemStack(x)})==0 && empty.getFormattedInputs().size()==1);
+  java.util.ArrayList<Object> invalidList=new java.util.ArrayList<Object>();invalidList.add(null);invalidList.add("bad");
+  BlueprintCraftingRecipe invalidChoices=new BlueprintCraftingRecipe(new ItemStack(product0),new Object[]{invalidList});
+  check(invalidChoices.getMaxCrafted(new ItemStack[]{new ItemStack(x)})==0 && ((java.util.List<?>)invalidChoices.getFormattedInputs().get(0)).isEmpty());
+  BlueprintCraftingRecipe malformed=new BlueprintCraftingRecipe(new ItemStack(product0),new Object[]{null});
+  check(malformed.getMaxCrafted(new ItemStack[]{new ItemStack(x)})==0);
+  ItemStack bad=new ItemStack(x,0);check(overlap.getMaxCrafted(new ItemStack[]{bad})==0);
+  ItemStack[] big={new ItemStack(x,Integer.MAX_VALUE),new ItemStack(y,Integer.MAX_VALUE)};
+  check(overlap.getMaxCrafted(big)==Integer.MAX_VALUE/2); // allocator bounds total required to integer range
+  overlap.consumeInputs(big,Integer.MAX_VALUE);check(big[0].stackSize==Integer.MAX_VALUE && big[1].stackSize==Integer.MAX_VALUE);
   Item iron=new Item(),copper=new Item(),product=new Item(),other=new Item();OreDictionary.getOres("copper").add(new ItemStack(copper));
   BlueprintCraftingRecipe.addRecipe("bullet",new ItemStack(product),new ItemStack(iron));
   BlueprintCraftingRecipe.addRecipe("bullet",new ItemStack(other),new ItemStack(copper));

@@ -1,0 +1,1 @@
+package net.minecraftforge.oredict;import net.minecraft.item.ItemStack;public class OreDictionary {public static int[] getOreIDs(ItemStack s){return new int[0];}public static String getOreName(int n){return "";}}

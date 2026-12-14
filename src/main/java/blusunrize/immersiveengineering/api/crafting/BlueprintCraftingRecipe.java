@@ -102,83 +102,19 @@ public class BlueprintCraftingRecipe
 	}
 	public int getMaxCrafted(ItemStack[] query)
 	{
-		HashMap<ItemStack, Integer> queryAmount = new HashMap<ItemStack, Integer>();
-		for(ItemStack q : query)
-			if(q!=null)
-			{
-				boolean inc = false;
-				for(ItemStack key : queryAmount.keySet())
-					if(OreDictionary.itemMatches(q, key, true))
-					{
-						queryAmount.put(key, queryAmount.get(key)+q.stackSize);
-						inc = true;
-					}
-				if(!inc)
-					queryAmount.put(q, q.stackSize);
-			}
-
-		int maxCrafted = 0;
-		ArrayList<Object> formattedInputList = getFormattedInputs();
-		Iterator formInputIt = formattedInputList.iterator();
-		while(formInputIt.hasNext())
-		{
-			Object o = formInputIt.next();
-			int supplied = 0;
-			int req = o instanceof ItemStack?((ItemStack)o).stackSize: o instanceof ArrayList?((ItemStack)((ArrayList)o).get(0)).stackSize: 0;
-			Iterator<Entry<ItemStack, Integer>> queryIt = queryAmount.entrySet().iterator();
-			while(queryIt.hasNext())
-			{
-				Entry<ItemStack, Integer> e = queryIt.next();
-				ItemStack compStack = e.getKey();
-				if(ApiUtils.stackMatchesObject(compStack, o))
-				{
-					int taken = e.getValue()/req;
-					if(taken>0)
-					{
-						e.setValue(e.getValue()-taken*req);
-						if(e.getValue()<=0)
-							queryIt.remove();
-						supplied += taken;
-					}
-				}
-			}
-			if(supplied<=0)
-				return 0;
-			else
-				maxCrafted = maxCrafted==0?supplied:Math.min(maxCrafted, supplied);
-		}
-		return maxCrafted;
+		return BlueprintIngredientAllocation.maxCrafts(inputs, query);
 	}
 
 	public void consumeInputs(ItemStack[] query, int crafted)
 	{
-		ArrayList<Object> inputList = new ArrayList();
-		for(Object i : inputs)
-			if(i!=null)
-				inputList.add(i instanceof ItemStack? ((ItemStack)i).copy(): i);
-
-		Iterator inputIt = inputList.iterator();
-		while(inputIt.hasNext())
-		{
-			Object o = inputIt.next();
-			int inputSize = (o instanceof ItemStack?((ItemStack)o).stackSize:1)*crafted;
-
-			for(int i=0; i<query.length; i++)
-				if(query[i]!=null)
-					if(ApiUtils.stackMatchesObject(query[i], o))
-					{
-						int taken = Math.min(query[i].stackSize, inputSize);
-						query[i].stackSize-=taken;
-						if(query[i].stackSize<=0)
-							query[i] = null;
-						inputSize-=taken;
-						if(inputSize<=0)
-						{
-							inputIt.remove();
-							break;
-						}
-					}
-		}
+		int[] plan = BlueprintIngredientAllocation.plan(inputs, query, crafted);
+		if(plan==null)return;
+		for(int i=0; i<plan.length; i++)
+			if(plan[i]>0)
+			{
+				query[i].stackSize -= plan[i];
+				if(query[i].stackSize==0)query[i]=null;
+			}
 	}
 	public ArrayList<Object> getFormattedInputs()
 	{
@@ -213,8 +149,8 @@ public class BlueprintCraftingRecipe
 			else if(ss instanceof ArrayList)
 			{
 				ArrayList<ItemStack> oreListCopy = new ArrayList<ItemStack>();
-				for(ItemStack oreStack : (ArrayList<ItemStack>)ss)
-					oreListCopy.add(Utils.copyStackWithAmount(oreStack, e.getValue()));
+				for(Object choice : (ArrayList<?>)ss)
+					if(choice instanceof ItemStack && ((ItemStack)choice).getItem()!=null)oreListCopy.add(Utils.copyStackWithAmount((ItemStack)choice, e.getValue()));
 				formattedInputs.add(oreListCopy);
 			}
 		}

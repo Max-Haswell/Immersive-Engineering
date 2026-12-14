@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api;import java.util.Map;import net.minecraft.item.ItemStack;public class ApiUtils {public static String nameFromStack(ItemStack s){return s.block.name;}public static Map<String,Integer> sortMap(Map<String,Integer> m,boolean b){return m;}}

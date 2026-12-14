@@ -103,11 +103,42 @@ public class ContainerModWorkbench extends Container
 		return this.tile.isUseableByPlayer(p_75145_1_);
 	}
 
+	private IESlot.BlueprintOutput permittedBlueprintOutput;
+
+	boolean mayTakeBlueprint(IESlot.BlueprintOutput slot)
+	{
+		return slot!=null && slot==permittedBlueprintOutput;
+	}
+
+	/** Only whole, prevalidated blueprint outputs may leave through an empty cursor. */
+	@Override
+	public ItemStack slotClick(int slotId, int button, int mode, EntityPlayer player)
+	{
+		IESlot.BlueprintOutput allowed=null;
+		if(slotId>=0 && slotId<this.inventorySlots.size())
+		{
+			Slot slot=(Slot)this.inventorySlots.get(slotId);
+			if(slot instanceof IESlot.BlueprintOutput)
+			{
+				allowed=(IESlot.BlueprintOutput)slot;
+				if(player==null || mode!=0 || button!=0 || player.inventory.getItemStack()!=null || toolInv==null
+						|| allowed.upgradeableTool==null || !(allowed.upgradeableTool.getItem() instanceof ItemEngineersBlueprint))return null;
+				ItemStack[] stored=((ItemEngineersBlueprint)allowed.upgradeableTool.getItem()).getContainedItems(allowed.upgradeableTool);
+				if(!blusunrize.immersiveengineering.common.items.BlueprintOutputGuard.valid(allowed.recipe,slot.getStack(),toolInv.stackList,stored))return null;
+			}
+		}
+		IESlot.BlueprintOutput previous=permittedBlueprintOutput;
+		permittedBlueprintOutput=allowed;
+		try { return super.slotClick(slotId,button,mode,player); }
+		finally { permittedBlueprintOutput=previous; }
+	}
+
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int slot)
 	{
 		ItemStack stack = null;
 		Slot slotObject = (Slot) this.inventorySlots.get(slot);
+		if(slotObject instanceof IESlot.BlueprintOutput)return null;
 
 		if (slotObject != null && slotObject.getHasStack())
 		{

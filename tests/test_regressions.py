@@ -1484,6 +1484,15 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('if(displayable(r)',handler)
         self.assertIn('if(arecipes.isEmpty())return;',handler)
 
+    def test_etfuturum_magma_thermoelectric(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT/'tests/thermo_stubs').rglob('*.java'))
+        sources=[base/'api/energy/ThermoelectricHandler.java',base/'common/util/compat/EtFuturumThermoelectric.java',ROOT/'tests/EtFuturumThermoelectricTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'EtFuturumThermoelectricTest'],check=True)
+        self.assertIn('EtFuturumThermoelectric.register()', (base/'common/util/compat/EtFuturumHelper.java').read_text())
+
     def test_ported_mineral_deposits(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering'
         stubs=list((ROOT/'tests/mineral_stubs').rglob('*.java'))
@@ -1880,10 +1889,16 @@ class RegressionChecks(unittest.TestCase):
         stubs += [mc / ('net/minecraft/nbt/'+name+'.java') for name in ('NBTBase','NBTTagCompound','NBTTagList')]
         stubs += [mc/'net/minecraft/block/Block.java',mc/'net/minecraftforge/oredict/OreDictionary.java']
         stubs += list(mt.rglob('*.java')) + list((mc/'net/minecraftforge/fluids').rglob('*.java'))
-        sources=[root/'blusunrize/immersiveengineering/api/crafting/BlueprintCraftingRecipe.java',root/'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java',METAL/'AutoWorkbenchIngredientPlan.java',root/'blusunrize/immersiveengineering/common/util/compat/minetweaker/Blueprint.java',ROOT/'tests/BlueprintMineTweakerTest.java']
+        sources=[root/'blusunrize/immersiveengineering/api/crafting/BlueprintCraftingRecipe.java',root/'blusunrize/immersiveengineering/api/crafting/BlueprintIngredientAllocation.java',root/'blusunrize/immersiveengineering/common/items/BlueprintOutputAmount.java',root/'blusunrize/immersiveengineering/common/items/BlueprintOutputGuard.java',root/'blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java',METAL/'AutoWorkbenchIngredientPlan.java',root/'blusunrize/immersiveengineering/common/util/compat/minetweaker/Blueprint.java',ROOT/'tests/BlueprintMineTweakerTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'BlueprintMineTweakerTest'],check=True)
+        container=(root/'blusunrize/immersiveengineering/common/gui/ContainerModWorkbench.java').read_text()
+        slot=(root/'blusunrize/immersiveengineering/common/gui/IESlot.java').read_text()
+        self.assertIn('mode!=0 || button!=0 || player.inventory.getItemStack()!=null',container)
+        self.assertIn('if(slotObject instanceof IESlot.BlueprintOutput)return null;',container)
+        self.assertIn('finally { permittedBlueprintOutput=previous; }',container)
+        self.assertIn('((ContainerModWorkbench)container).mayTakeBlueprint(this)',slot)
         self.assertIn('MineTweakerAPI.registerClass(Blueprint.class)',(root/'blusunrize/immersiveengineering/common/util/compat/minetweaker/MTHelper.java').read_text())
 
     def test_garden_cloche_integrity(self):

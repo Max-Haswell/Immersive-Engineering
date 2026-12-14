@@ -1,0 +1,1 @@
+package cpw.mods.fml.common.registry;import net.minecraft.block.Block;public class GameRegistry {public static Block magma;public static Block findBlock(String mod,String name){return mod.equals("etfuturum") && name.equals("magma")?magma:null;}}

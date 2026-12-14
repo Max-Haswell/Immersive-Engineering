@@ -295,6 +295,12 @@ public abstract class IESlot extends Slot
 			this.recipe = recipe;
 		}
 		@Override
+		public boolean canTakeStack(EntityPlayer player)
+		{
+			return container instanceof ContainerModWorkbench && ((ContainerModWorkbench)container).mayTakeBlueprint(this);
+		}
+
+		@Override
 		public boolean isItemValid(ItemStack itemStack)
 		{
 			return false;
