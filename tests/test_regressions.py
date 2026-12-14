@@ -1558,6 +1558,19 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[root,ROOT/'tests/DieselRecipeManualTest.java'])),check=True)
             subprocess.run(['java','-cp',output,'DieselRecipeManualTest'],check=True)
 
+    def test_diesel_processing_safety(self):
+        root=ROOT/'src/main/java/blusunrize/immersiveengineering/api/energy/DieselHandler.java'
+        stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))
+        stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java', ROOT/'tests/optional_squeezer_stubs/blusunrize/immersiveengineering/common/IEContent.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[root,ROOT/'tests/DieselProcessingSafetyTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'DieselProcessingSafetyTest'],check=True)
+        for name in ('TileEntitySqueezer','TileEntityFermenter'):
+            machine=(ROOT/('src/main/java/blusunrize/immersiveengineering/common/blocks/metal/'+name+'.java')).read_text()
+            self.assertIn('DieselHandler.canFitProcessingOutputs(',machine)
+            self.assertIn('input.stackSize>=required',machine)
+            self.assertIn('recipe.output.getMaxStackSize()',machine)
+
     def test_squeezer_vanilla_seed_yields(self):
         content=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text()
         for seed, amount in [('wheat_seeds',80),('pumpkin_seeds',40),('melon_seeds',20)]:

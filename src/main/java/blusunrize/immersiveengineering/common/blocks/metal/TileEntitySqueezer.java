@@ -99,7 +99,7 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 							if (recipe != null)
 							{
 								int recipeInputSize = recipe.input instanceof ItemStack ? ((ItemStack) recipe.input).stackSize : 1;
-								int outLimit = recipe.output == null ? 9 : (64 - (this.inventory[11] != null ? this.inventory[11].stackSize : 0)) / recipe.output.stackSize;
+								int outLimit = recipe.output == null ? 9 : (Math.min(64, Math.min(recipe.output.getMaxStackSize(), this.inventory[11] != null ? this.inventory[11].getMaxStackSize() : 64)) - (this.inventory[11] != null ? this.inventory[11].stackSize : 0)) / recipe.output.stackSize;
 								int fluidLimit = recipe.fluid == null ? 9 : (this.tank.getCapacity() - this.tank.getFluidAmount()) / recipe.fluid.amount;
 								int taken = Math.min(Math.min(inputs, stack.stackSize / recipeInputSize), Math.min(outLimit, fluidLimit));
 								//
@@ -118,7 +118,7 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 								}
 							}
 
-							if (inputs <= 0 || this.tank.getFluidAmount() >= this.tank.getCapacity())
+							if (inputs <= 0)
 								break;
 						}
 					}
@@ -187,9 +187,8 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 		if (recipe == null)
 			return null;
 
-		if (this.inventory[11] == null || recipe.output == null || OreDictionary.itemMatches(this.inventory[11], recipe.output, false) && this.inventory[11].stackSize + recipe.output.stackSize <= recipe.output.getMaxStackSize())
-			if (this.tank.getFluid() == null || recipe.fluid == null || this.tank.getFluid().isFluidEqual(recipe.fluid) && this.tank.getFluidAmount() + recipe.fluid.amount <= this.tank.getCapacity())
-				return recipe;
+		int required=recipe.input instanceof ItemStack ? ((ItemStack)recipe.input).stackSize : 1;
+		if(input.stackSize>=required && DieselHandler.canFitProcessingOutputs(this.inventory[11],recipe.output,this.tank.getFluid(),recipe.fluid,this.tank.getCapacity()))return recipe;
 		return null;
 	}
 

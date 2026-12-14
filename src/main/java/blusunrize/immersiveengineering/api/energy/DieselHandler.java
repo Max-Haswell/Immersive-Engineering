@@ -63,6 +63,47 @@ public class DieselHandler
 		return fuel!=null && drillFuel.contains(fuel);
 	}
 
+	/** A recipe must never divide by zero, consume nothing, or produce invalid outputs. */
+	public static boolean validProcessingRecipe(Object input, int time, FluidStack fluid, ItemStack output)
+	{
+		if(time<=0 || (fluid==null && output==null))return false;
+		if(output!=null && (output.getItem()==null || output.stackSize<=0 || output.stackSize>Math.min(64,output.getMaxStackSize())))return false;
+		if(fluid!=null && (fluid.getFluid()==null || fluid.amount<=0))return false;
+		if(input instanceof ItemStack)
+		{
+			ItemStack stack=(ItemStack)input;
+			return stack.getItem()!=null && stack.stackSize>0;
+		}
+		if(input instanceof List)
+			for(Object candidate:(List<?>)input)
+				if(candidate instanceof ItemStack && ((ItemStack)candidate).getItem()!=null && ((ItemStack)candidate).stackSize>0)return true;
+		return false;
+	}
+
+	/** Output compatibility includes NBT, exact metadata, and both item and tank capacity. */
+	public static boolean canFitProcessingOutputs(ItemStack existing,ItemStack output,FluidStack stored,FluidStack fluid,int capacity)
+	{
+		if(capacity<0)return false;
+		if(output!=null)
+		{
+			if(output.getItem()==null || output.stackSize<=0)return false;
+			int limit=Math.min(64,output.getMaxStackSize());
+			if(existing!=null)
+			{
+				if(existing.getItem()==null || existing.stackSize<=0 || existing.getItem()!=output.getItem()
+						|| existing.getItemDamage()!=output.getItemDamage() || !ItemStack.areItemStackTagsEqual(existing,output))return false;
+				limit=Math.min(limit,existing.getMaxStackSize());
+			}
+			if((long)(existing==null?0:existing.stackSize)+output.stackSize>limit)return false;
+		}
+		if(fluid!=null)
+		{
+			if(fluid.getFluid()==null || fluid.amount<=0 || (stored!=null && (stored.getFluid()==null || stored.amount<0 || !stored.isFluidEqual(fluid))))return false;
+			if((long)(stored==null?0:stored.amount)+fluid.amount>capacity)return false;
+		}
+		return true;
+	}
+
 	public static class SqueezerRecipe
 	{
 		public final Object input;
@@ -86,8 +127,9 @@ public class DieselHandler
 	}
 	public static SqueezerRecipe findSqueezerRecipe(ItemStack input)
 	{
+		if(input==null || input.getItem()==null || input.stackSize<=0)return null;
 		for(SqueezerRecipe recipe : squeezerList)
-			if(ApiUtils.stackMatchesObject(input, recipe.input))
+			if(recipe!=null && validProcessingRecipe(recipe.input,recipe.time,recipe.fluid,recipe.output) && ApiUtils.stackMatchesObject(input, recipe.input))
 				return recipe;
 		return null;
 	}
@@ -98,7 +140,7 @@ public class DieselHandler
 		while(it.hasNext())
 		{
 			SqueezerRecipe ir = it.next();
-			if(OreDictionary.itemMatches(ir.output, stack, true))
+			if(ir!=null && ir.output!=null && stack!=null && OreDictionary.itemMatches(ir.output, stack, true))
 			{
 				list.add(ir);
 				it.remove();
@@ -141,8 +183,9 @@ public class DieselHandler
 	}
 	public static FermenterRecipe findFermenterRecipe(ItemStack input)
 	{
+		if(input==null || input.getItem()==null || input.stackSize<=0)return null;
 		for(FermenterRecipe recipe : fermenterList)
-			if(ApiUtils.stackMatchesObject(input, recipe.input))
+			if(recipe!=null && validProcessingRecipe(recipe.input,recipe.time,recipe.fluid,recipe.output) && ApiUtils.stackMatchesObject(input, recipe.input))
 				return recipe;
 		return null;
 	}
@@ -153,7 +196,7 @@ public class DieselHandler
 		while(it.hasNext())
 		{
 			FermenterRecipe ir = it.next();
-			if(OreDictionary.itemMatches(ir.output, stack, true))
+			if(ir!=null && ir.output!=null && stack!=null && OreDictionary.itemMatches(ir.output, stack, true))
 			{
 				list.add(ir);
 				it.remove();
@@ -302,7 +345,7 @@ public class DieselHandler
 	//		while(it.hasNext())
 	//		{
 	//			RefineryRecipe ir = it.next();
-	//			if(OreDictionary.itemMatches(ir.output, stack, true))
+	//			if(ir!=null && ir.output!=null && stack!=null && OreDictionary.itemMatches(ir.output, stack, true))
 	//			{
 	//				list.add(ir);
 	//				it.remove();
