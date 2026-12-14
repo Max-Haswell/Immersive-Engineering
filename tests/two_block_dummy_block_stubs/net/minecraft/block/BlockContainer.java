@@ -10,5 +10,6 @@ public abstract class BlockContainer extends Block {
  public ItemStack getPickBlock(net.minecraft.util.MovingObjectPosition target,World w,int x,int y,int z,EntityPlayer p){return null;}
  public boolean removedByPlayer(World w,EntityPlayer p,int x,int y,int z,boolean h){return true;}public void onBlockExploded(World w,int x,int y,int z,Explosion e){}
  public ArrayList<ItemStack> getDrops(World w,int x,int y,int z,int m,int f){return new ArrayList<ItemStack>();}
+ public net.minecraft.util.MovingObjectPosition collisionRayTrace(World w,int x,int y,int z,net.minecraft.util.Vec3 a,net.minecraft.util.Vec3 b){return null;}
  public AxisAlignedBB getCollisionBoundingBoxFromPool(World w,int x,int y,int z){return null;}public AxisAlignedBB getSelectedBoundingBoxFromPool(World w,int x,int y,int z){return null;}
 }

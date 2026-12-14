@@ -11,6 +11,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.Vec3;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
@@ -100,4 +101,11 @@ public final class BlockTwoBlockMachineDummy extends BlockContainer
     {return bounds(world,x,y,z);}
     @Override public AxisAlignedBB getSelectedBoundingBoxFromPool(World world,int x,int y,int z)
     {return bounds(world,x,y,z);}
+    /** Ray selection follows the same per-part box as collision, without mutating shared block bounds. */
+    @Override public MovingObjectPosition collisionRayTrace(World world,int x,int y,int z,Vec3 start,Vec3 end)
+    {
+        if(start==null || end==null)return null;
+        MovingObjectPosition hit=bounds(world,x,y,z).calculateIntercept(start,end);
+        return hit==null || hit.hitVec==null?null:new MovingObjectPosition(x,y,z,hit.sideHit,hit.hitVec);
+    }
 }

@@ -8,6 +8,8 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
+import net.minecraft.util.Vec3;
+import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.Explosion;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -103,6 +105,12 @@ public final class TwoBlockDummyBlockTest {
    check(hit.minX==at.x+(double)expected[0] && hit.minY==at.y+(double)expected[1] && hit.minZ==at.z+(double)expected[2]);
    check(hit.maxX==at.x+(double)expected[3] && hit.maxY==at.y+(double)expected[4] && hit.maxZ==at.z+(double)expected[5]);
    check(select.minX==hit.minX && select.minY==hit.minY && select.minZ==hit.minZ && select.maxX==hit.maxX && select.maxY==hit.maxY && select.maxZ==hit.maxZ);
+   // Ray tracing must hit the box face, not the old full-cube boundary.
+   double yy=(hit.minY+hit.maxY)/2,zz=(hit.minZ+hit.maxZ)/2;
+   MovingObjectPosition ray=block.collisionRayTrace(world,at.x,at.y,at.z,Vec3.createVectorHelper(at.x-1,yy,zz),Vec3.createVectorHelper(at.x+2,yy,zz));
+   check(ray!=null && ray.blockX==at.x && ray.blockY==at.y && ray.blockZ==at.z && ray.sideHit==4 && ray.hitVec.xCoord==hit.minX);
+   // A ray crossing an empty edge of the cell must not hit the auxiliary part.
+   if(hit.minY>at.y)check(block.collisionRayTrace(world,at.x,at.y,at.z,Vec3.createVectorHelper(at.x-1,at.y+.01,zz),Vec3.createVectorHelper(at.x+2,at.y+.01,zz))==null);
    part.readCustomNBT(new NBTTagCompound(),false);bounds(block.getCollisionBoundingBoxFromPool(world,at.x,at.y,at.z),at.x,at.y,at.z);
    world.unloaded.add(World.key(at.x,at.y,at.z));int reads=world.unloadedReads;
    bounds(block.getSelectedBoundingBoxFromPool(world,at.x,at.y,at.z),at.x,at.y,at.z);check(world.unloadedReads==reads);world.unloaded.clear();
