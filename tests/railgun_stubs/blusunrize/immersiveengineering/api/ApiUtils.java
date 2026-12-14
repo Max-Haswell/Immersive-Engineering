@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.api;import net.minecraft.item.ItemStack;public class ApiUtils {public static ComparableItemStack createComparableItemStack(ItemStack s){return new ComparableItemStack(s);}}

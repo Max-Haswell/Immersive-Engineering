@@ -4,6 +4,7 @@ import blusunrize.immersiveengineering.api.energy.DieselHandler;
 import blusunrize.immersiveengineering.common.crafting.PortedProcessingRecipes;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.util.compat.TConstructAlloys;
+import blusunrize.immersiveengineering.common.util.compat.TConstructAluminumBrass;
 import blusunrize.immersiveengineering.common.util.compat.EnderIOArcRecipes;
 import net.minecraft.init.*;import net.minecraft.item.ItemStack;import net.minecraftforge.fluids.*;import net.minecraftforge.oredict.OreDictionary;
 public class PortedProcessingRecipesTest {
@@ -36,6 +37,19 @@ public class PortedProcessingRecipesTest {
   ArcFurnaceRecipe prior=ArcFurnaceRecipe.addRecipe(new ItemStack(new Object()),cobalt.copy(),null,10,10,ardite.copy());
   check(TConstructAlloys.register()==3 && cobalt.stackSize==1 && ardite.stackSize==1);
   check(ArcFurnaceRecipe.findRecipe(cobalt.copy(),new ItemStack[]{ardite.copy()})==prior);
+  ArcFurnaceRecipe.recipeList.clear();
+  check(TConstructAluminumBrass.register()==0);
+  ItemStack aluBrass=ore("ingotAluminumBrass"),copperIn=ore("ingotCopper"),copperDust=ore("dustCopper");
+  ItemStack aluminium=ore("dustAluminum"),aluminiumAlt=ore("dustAluminium");
+  check(TConstructAluminumBrass.register()==4 && TConstructAluminumBrass.register()==0);
+  for(ItemStack base:new ItemStack[]{copperIn,copperDust})for(ItemStack dust:new ItemStack[]{aluminium,aluminiumAlt}) {
+   ArcFurnaceRecipe brass=ArcFurnaceRecipe.findRecipe(base.copy(),new ItemStack[]{dust.copy(),dust.copy(),dust.copy()});
+   check(brass!=null && brass.output.item==aluBrass.item && brass.output.stackSize==4 && brass.time==100 && brass.energyPerTick==512);
+  }
+  check(aluminium.stackSize==1 && copperIn.stackSize==1);
+  ArcFurnaceRecipe.recipeList.clear();
+  ArcFurnaceRecipe oldBrass=ArcFurnaceRecipe.addRecipe(new ItemStack(new Object()),copperIn.copy(),null,10,10,aluminium.copy(),aluminium.copy(),aluminium.copy());
+  check(TConstructAluminumBrass.register()==3 && ArcFurnaceRecipe.findRecipe(copperIn.copy(),new ItemStack[]{aluminium.copy(),aluminium.copy(),aluminium.copy()})==oldBrass);
   ArcFurnaceRecipe.recipeList.clear();
   ItemStack energetic=ore("ingotEnergeticAlloy"),energeticDust=ore("dustEnergeticAlloy"),iron=ore("ingotIron"),ironDust=ore("dustIron"),coal=ore("dustCoal");
   ItemStack phasedGold=ore("ingotPhasedGold"),phasedIron=ore("ingotPhasedIron"),dark=ore("ingotDarkSteel");

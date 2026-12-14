@@ -34,6 +34,15 @@ public final class PortedPressPackingRecipes {
         n+=pair(new ItemStack(Items.redstone),new ItemStack(Blocks.redstone_block));
         n+=pair(new ItemStack(Items.dye,1,4),new ItemStack(Blocks.lapis_block));
         n+=pair(new ItemStack(Items.coal),new ItemStack(Blocks.coal_block));
+        n+=pair(new ItemStack(Items.wheat),new ItemStack(Blocks.hay_block));
+        n+=pair(new ItemStack(Items.gold_nugget),new ItemStack(Items.gold_ingot));
+        // IE's own two-way storage recipes have the same ingot and block metadata.
+        if(IEContent.itemMetal!=null && IEContent.blockStorage!=null)
+            for(int meta=0;meta<8;meta++)
+                n+=pair(new ItemStack(IEContent.itemMetal,1,meta),new ItemStack(IEContent.blockStorage,1,meta));
+        if(IEContent.itemMaterial!=null && IEContent.blockStoneDecoration!=null)
+            n+=pair(new ItemStack(IEContent.itemMaterial,1,6),new ItemStack(IEContent.blockStoneDecoration,1,3));
+        if(add(new ItemStack(Items.melon),new ItemStack(Blocks.melon_block),PACK_NINE,9))n++;
         if(add(new ItemStack(Items.glowstone_dust),new ItemStack(Blocks.glowstone),PACK_FOUR,4))n++;
         if(add(new ItemStack(Items.clay_ball),new ItemStack(Blocks.clay),PACK_FOUR,4))n++;
         if(add(new ItemStack(Items.snowball),new ItemStack(Blocks.snow),PACK_FOUR,4))n++;

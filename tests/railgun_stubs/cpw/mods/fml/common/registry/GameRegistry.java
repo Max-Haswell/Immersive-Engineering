@@ -1,0 +1,1 @@
+package cpw.mods.fml.common.registry;import net.minecraft.item.Item;public class GameRegistry {public static Item rail,rebar;public static Item findItem(String mod,String name){if(!mod.equals("Railcraft"))return null;return name.equals("part.rail")?rail:name.equals("part.rebar")?rebar:null;}}
