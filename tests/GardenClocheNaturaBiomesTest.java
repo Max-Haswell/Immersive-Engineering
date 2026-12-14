@@ -85,7 +85,7 @@ public class GardenClocheNaturaBiomesTest {
   GardenClocheRecipe ar=GardenClocheRecipe.find(new ItemStack(saplingItem,1,0),dirt);
   GardenClocheRecipe pr=GardenClocheRecipe.find(new ItemStack(saplingItem,1,15),dirt);
   check(ar!=null && ar.getOutputs()[0].getItem()==Items.apple && ar.getRenderBlock()==saplings);
-  check(pr!=null && pr.getOutputs()[0].getItem()==fruitItem && pr.getOutputs()[0].getItemDamage()==8 && pr.getRenderStage(1)==15);
+  check(pr!=null && pr.getOutputs()[0].getItem()==fruitItem && pr.getOutputs()[0].getItemDamage()==8 && pr.getRenderStage(0)==15 && pr.getRenderStage(.5f)==15 && pr.getRenderStage(1)==15);
   check(GardenClocheRecipe.find(new ItemStack(saplingItem,1,1),dirt)==null);
   check(GardenClocheRecipe.find(new ItemStack(bambooItem),nether)==null);
   Object bopSeed=new Object(),bopFood=new Object();Block turnip=new Block();

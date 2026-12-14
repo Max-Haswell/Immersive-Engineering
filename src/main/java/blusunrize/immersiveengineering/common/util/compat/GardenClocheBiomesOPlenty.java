@@ -57,7 +57,7 @@ public final class GardenClocheBiomesOPlenty
                 ItemStack persimmonSeed=seed.copy(); persimmonSeed.setItemDamage(15);
                 fruit=fruit.copy(); fruit.setItemDamage(8);
                 GardenClocheRecipe persimmon=GardenClocheRecipe.createGrowthRecipe(persimmonSeed,new ItemStack(Blocks.dirt),new ItemStack[]{fruit},saplings,15,100,0);
-                if(GardenClocheRecipe.registerRecipe(persimmon)) count++;
+                if(GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStages(persimmon,15,15,1))) count++;
             }
         }
         return count;

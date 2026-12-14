@@ -1969,6 +1969,28 @@ class RegressionChecks(unittest.TestCase):
             for test in ('FeedthroughWorldCheckTest', 'FluidPlacementTransactionTest'):
                 subprocess.run(['java', '-cp', output, test], check=True)
 
+    def test_ported_blueprint_electronics_and_molds(self):
+        root=ROOT / 'src/main/java'
+        mt=ROOT / 'tests/mixer_mt_stubs'
+        mc=ROOT / 'tests/mixer_stubs'
+        stubs=list((ROOT / 'tests/blueprint_mt_stubs').rglob('*.java'))
+        stubs += [mc / ('net/minecraft/item/'+name+'.java') for name in ('Item','ItemStack')]
+        stubs += [mc / ('net/minecraft/nbt/'+name+'.java') for name in ('NBTBase','NBTTagCompound','NBTTagList')]
+        stubs += [mc/'net/minecraft/block/Block.java',mc/'net/minecraftforge/oredict/OreDictionary.java']
+        stubs += list(mt.rglob('*.java')) + list((mc/'net/minecraftforge/fluids').rglob('*.java'))
+        base=root/'blusunrize/immersiveengineering'
+        sources=[base/'api/crafting/BlueprintCraftingRecipe.java',base/'api/crafting/BlueprintIngredientAllocation.java',base/'api/crafting/MixerIngredientAllocation.java',base/'common/crafting/PortedBlueprintRecipes.java',ROOT/'tests/PortedBlueprintRecipesTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'PortedBlueprintRecipesTest'],check=True)
+        recipes=(base/'common/IERecipes.java').read_text()
+        self.assertIn('PortedBlueprintRecipes.registerElectronics(',recipes)
+        self.assertIn('PortedBlueprintRecipes.registerMolds(',recipes)
+        self.assertIn('blueprintCategories.indexOf("molds")',recipes)
+        self.assertIn('registerOre("electronTube", new ItemStack(itemMaterial,1,17))',(base/'common/IEContent.java').read_text())
+        for name in ('electron_tube','circuit_board'):
+            self.assertTrue((ROOT / ('src/main/resources/assets/immersiveengineering/textures/items/material_'+name+'.png')).read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
+
     def test_blueprint_minetweaker_port(self):
         root=ROOT / 'src/main/java'
         mt=ROOT / 'tests/mixer_mt_stubs'

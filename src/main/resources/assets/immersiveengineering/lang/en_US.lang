@@ -1190,4 +1190,8 @@ item.ImmersiveEngineering.mold.packing4.name=Metal Press Mold: 2x2 Packing
 item.ImmersiveEngineering.mold.packing9.name=Metal Press Mold: 3x3 Packing
 item.ImmersiveEngineering.mold.unpacking.name=Metal Press Mold: Unpacking
 
-desc.ImmersiveEngineering.info.blueprint.components=Mechanical Components
+desc.ImmersiveEngineering.info.blueprint.components=Components
+
+item.ImmersiveEngineering.material.electron_tube.name=Electron Tube
+item.ImmersiveEngineering.material.circuit_board.name=Advanced Circuit Board
+desc.ImmersiveEngineering.info.blueprint.molds=Metal Press Molds

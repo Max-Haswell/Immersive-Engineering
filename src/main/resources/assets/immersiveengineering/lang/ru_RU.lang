@@ -1190,4 +1190,8 @@ item.ImmersiveEngineering.mold.packing4.name=Форма металлическо
 item.ImmersiveEngineering.mold.packing9.name=Форма металлического пресса: упаковка 3x3
 item.ImmersiveEngineering.mold.unpacking.name=Форма металлического пресса: распаковка
 
-desc.ImmersiveEngineering.info.blueprint.components=Механические компоненты
+desc.ImmersiveEngineering.info.blueprint.components=Компоненты
+
+item.ImmersiveEngineering.material.electron_tube.name=Электронная лампа
+item.ImmersiveEngineering.material.circuit_board.name=Усовершенствованная печатная плата
+desc.ImmersiveEngineering.info.blueprint.molds=Формы металлического пресса

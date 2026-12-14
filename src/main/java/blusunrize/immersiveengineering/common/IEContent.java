@@ -286,7 +286,7 @@ public class IEContent
 				"treatedStick","waterwheelSegment","windmillBlade","hempFiber","fabric","windmillBladeAdvanced",
 				"coalCoke",
 				"gunpartBarrel","gunpartDrum","gunpartGrip","gunpartHammer",
-				"componentIron","componentSteel","slag", "stickIron","stickSteel","stickAluminum");
+				"componentIron","componentSteel","slag", "stickIron","stickSteel","stickAluminum","electron_tube","circuit_board");
 
 		itemSeeds = new ItemIESeed(blockCrop,"hemp");
 		MinecraftForge.addGrassSeed(new ItemStack(itemSeeds), 5);
@@ -413,6 +413,7 @@ public class IEContent
 		OreDictionary.registerOre("stickIron", new ItemStack(itemMaterial,1,14));
 		OreDictionary.registerOre("stickSteel", new ItemStack(itemMaterial,1,15));
 		OreDictionary.registerOre("stickAluminum", new ItemStack(itemMaterial,1,16));
+		OreDictionary.registerOre("electronTube", new ItemStack(itemMaterial,1,17));
 		//Vanilla OreDict
 		OreDictionary.registerOre("bricksStone", new ItemStack(Blocks.stonebrick));
 		OreDictionary.registerOre("blockIce", new ItemStack(Blocks.ice));

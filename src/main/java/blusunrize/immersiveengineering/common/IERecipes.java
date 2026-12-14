@@ -147,6 +147,10 @@ public class IERecipes
 		BlueprintCraftingRecipe.addRecipe("components", new ItemStack(IEContent.itemMaterial,1,12), "plateSteel", "plateSteel", "ingotCopper");
 		blueprint = BlueprintCraftingRecipe.blueprintCategories.indexOf("components");
 		addOredictRecipe(new ItemStack(IEContent.itemBlueprint,1,blueprint), "ICI", "DDD", "PPP", 'I',"ingotIron", 'C',"ingotCopper", 'D',"dyeBlue", 'P',Items.paper);
+		blusunrize.immersiveengineering.common.crafting.PortedBlueprintRecipes.registerElectronics(new ItemStack(IEContent.itemMaterial,3,17), new ItemStack(IEContent.itemMaterial,1,18), new ItemStack(IEContent.itemWireCoil,1,0), new ItemStack(IEContent.blockStoneDevice,1,4));
+		blusunrize.immersiveengineering.common.crafting.PortedBlueprintRecipes.registerMolds(new ItemStack(IEContent.itemMold), new ItemStack(IEContent.itemTool,1,1));
+		blueprint = BlueprintCraftingRecipe.blueprintCategories.indexOf("molds");
+		addOredictRecipe(new ItemStack(IEContent.itemBlueprint,1,blueprint), " K ", "DDD", "PPP", 'K',"plateSteel", 'D',"dyeBlue", 'P',Items.paper);
 
 		addOredictRecipe(new ItemStack(IEContent.itemSkyhook,1,0), "II ","IC "," GG", 'C',componentIron,'I',"ingotSteel", 'G',new ItemStack(IEContent.itemMaterial,1,9));
 
