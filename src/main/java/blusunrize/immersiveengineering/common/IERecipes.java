@@ -564,6 +564,9 @@ public class IERecipes
 		if(!wireMoldCenters.isEmpty()) IEContent.itemMold.setMetaUnhidden(4);
 		// Adapted to the existing 1.7.10 mold crafting pattern.
 		addOredictRecipe(new ItemStack(IEContent.itemMold,1,3), " P ","PCP"," P ", 'P',"plateSteel",'C',new ItemStack(IEContent.itemBullet,1,0));
+		addOredictRecipe(new ItemStack(IEContent.itemMold,1,5), " P ","PCP"," P ", 'P',"plateSteel",'C',new ItemStack(Blocks.glowstone));
+		addOredictRecipe(new ItemStack(IEContent.itemMold,1,6), " P ","PCP"," P ", 'P',"plateSteel",'C',new ItemStack(Blocks.iron_block));
+		addOredictRecipe(new ItemStack(IEContent.itemMold,1,7), " P ","PCP"," P ", 'P',"plateSteel",'C',new ItemStack(Blocks.piston));
 		boolean addedAny = false;
 		if(registeredMoldBases.containsKey("plate"))
 		{

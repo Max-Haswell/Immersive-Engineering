@@ -1,0 +1,47 @@
+package blusunrize.immersiveengineering.common.crafting;
+
+import blusunrize.immersiveengineering.api.crafting.MetalPressRecipe;
+import blusunrize.immersiveengineering.common.IEContent;
+import net.minecraft.init.Blocks;
+import net.minecraft.init.Items;
+import net.minecraft.item.ItemStack;
+
+/** Fixed vanilla subset of the later press's dynamic packing and unpacking molds. */
+public final class PortedPressPackingRecipes {
+    public static final int PACK_FOUR=5, PACK_NINE=6, UNPACK=7;
+    private PortedPressPackingRecipes() {}
+    private static boolean add(ItemStack input,ItemStack output,int moldMeta,int count) {
+        if(input==null || input.getItem()==null || output==null || output.getItem()==null || IEContent.itemMold==null)return false;
+        ItemStack mold=new ItemStack(IEContent.itemMold,1,moldMeta);
+        if(MetalPressRecipe.findRecipe(mold,input,false)!=null)return false;
+        MetalPressRecipe.addRecipe(output,input,mold,3200).setInputSize(count);
+        return true;
+    }
+    private static int pair(ItemStack input,ItemStack block) {
+        int count=0;
+        if(add(input.copy(),block.copy(),PACK_NINE,9))count++;
+        ItemStack output=input.copy();output.stackSize=9;
+        if(add(block.copy(),output,UNPACK,1))count++;
+        return count;
+    }
+    public static int register() {
+        if(IEContent.itemMold==null)return 0;
+        int n=0;
+        n+=pair(new ItemStack(Items.iron_ingot),new ItemStack(Blocks.iron_block));
+        n+=pair(new ItemStack(Items.gold_ingot),new ItemStack(Blocks.gold_block));
+        n+=pair(new ItemStack(Items.diamond),new ItemStack(Blocks.diamond_block));
+        n+=pair(new ItemStack(Items.emerald),new ItemStack(Blocks.emerald_block));
+        n+=pair(new ItemStack(Items.redstone),new ItemStack(Blocks.redstone_block));
+        n+=pair(new ItemStack(Items.dye,1,4),new ItemStack(Blocks.lapis_block));
+        n+=pair(new ItemStack(Items.coal),new ItemStack(Blocks.coal_block));
+        if(add(new ItemStack(Items.glowstone_dust),new ItemStack(Blocks.glowstone),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Items.clay_ball),new ItemStack(Blocks.clay),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Items.snowball),new ItemStack(Blocks.snow),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Items.brick),new ItemStack(Blocks.brick_block),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Items.netherbrick),new ItemStack(Blocks.nether_brick),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Items.quartz),new ItemStack(Blocks.quartz_block),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Blocks.sand),new ItemStack(Blocks.sandstone),PACK_FOUR,4))n++;
+        if(add(new ItemStack(Blocks.melon_block),new ItemStack(Items.melon,9,0),UNPACK,1))n++;
+        return n;
+    }
+}

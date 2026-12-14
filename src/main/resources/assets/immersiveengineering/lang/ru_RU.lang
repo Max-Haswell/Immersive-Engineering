@@ -1185,3 +1185,7 @@ item.ImmersiveEngineering.mold.wire.name=Форма металлического
 
 desc.ImmersiveEngineering.info.mineral.Cinnabar=Киноварь
 desc.ImmersiveEngineering.info.mineral.Silt=Ил
+
+item.ImmersiveEngineering.mold.packing4.name=Форма металлического пресса: упаковка 2x2
+item.ImmersiveEngineering.mold.packing9.name=Форма металлического пресса: упаковка 3x3
+item.ImmersiveEngineering.mold.unpacking.name=Форма металлического пресса: распаковка

@@ -346,7 +346,7 @@ public class IEContent
 		itemJerrycan = new ItemJerrycan();
 		itemChemthrower = new ItemChemthrower();
 		itemRailgun= new ItemRailgun();
-		itemMold = new ItemIEBase("mold", 1, "plate","gear","rod","bullet_casing","wire").setMetaHidden(1,4);
+		itemMold = new ItemIEBase("mold", 1, "plate","gear","rod","bullet_casing","wire","packing4","packing9","unpacking").setMetaHidden(1,4);
 
 		fluidCreosote = FluidRegistry.getFluid("creosote");
 		if(fluidCreosote==null)
@@ -733,6 +733,7 @@ public class IEContent
 		blusunrize.immersiveengineering.common.crafting.PortedProcessingRecipes.registerBlood();
 		blusunrize.immersiveengineering.common.crafting.PortedProcessingRecipes.registerElectrode();
 		blusunrize.immersiveengineering.common.crafting.PortedMetalPressRecipes.registerBullet();
+		blusunrize.immersiveengineering.common.crafting.PortedPressPackingRecipes.register();
 		IERecipes.postInitCrusherAndArcRecipes();
 		//Villager Trades
 		//These are done so late to account for Blueprints added by addons
