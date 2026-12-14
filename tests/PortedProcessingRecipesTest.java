@@ -4,6 +4,7 @@ import blusunrize.immersiveengineering.api.energy.DieselHandler;
 import blusunrize.immersiveengineering.common.crafting.PortedProcessingRecipes;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.util.compat.TConstructAlloys;
+import blusunrize.immersiveengineering.common.util.compat.EnderIOArcRecipes;
 import net.minecraft.init.*;import net.minecraft.item.ItemStack;import net.minecraftforge.fluids.*;import net.minecraftforge.oredict.OreDictionary;
 public class PortedProcessingRecipesTest {
  static void check(boolean value){if(!value)throw new AssertionError();}
@@ -35,6 +36,24 @@ public class PortedProcessingRecipesTest {
   ArcFurnaceRecipe prior=ArcFurnaceRecipe.addRecipe(new ItemStack(new Object()),cobalt.copy(),null,10,10,ardite.copy());
   check(TConstructAlloys.register()==3 && cobalt.stackSize==1 && ardite.stackSize==1);
   check(ArcFurnaceRecipe.findRecipe(cobalt.copy(),new ItemStack[]{ardite.copy()})==prior);
+  ArcFurnaceRecipe.recipeList.clear();
+  ItemStack energetic=ore("ingotEnergeticAlloy"),energeticDust=ore("dustEnergeticAlloy"),iron=ore("ingotIron"),ironDust=ore("dustIron"),coal=ore("dustCoal");
+  ItemStack phasedGold=ore("ingotPhasedGold"),phasedIron=ore("ingotPhasedIron"),dark=ore("ingotDarkSteel");
+  check(EnderIOArcRecipes.register()==6 && EnderIOArcRecipes.register()==0);
+  ItemStack[] bases={energetic,energeticDust,iron,ironDust};
+  for(int i=0;i<bases.length;i++){
+   ArcFurnaceRecipe arc=ArcFurnaceRecipe.findRecipe(bases[i].copy(),new ItemStack[]{new ItemStack(Items.ender_pearl)});
+   check(arc!=null && arc.output.item==(i<2?phasedGold:phasedIron).item && arc.time==200 && arc.energyPerTick==512);
+  }
+  for(ItemStack ironBase:new ItemStack[]{iron,ironDust}){
+   ArcFurnaceRecipe arc=ArcFurnaceRecipe.findRecipe(ironBase.copy(),new ItemStack[]{coal.copy(),new ItemStack(Blocks.obsidian)});
+   check(arc!=null && arc.output.item==dark.item && arc.time==400 && arc.energyPerTick==512);
+  }
+  check(coal.stackSize==1 && iron.stackSize==1);
+  ArcFurnaceRecipe.recipeList.clear();
+  ArcFurnaceRecipe blocked=ArcFurnaceRecipe.addRecipe(new ItemStack(new Object()),iron.copy(),null,10,10,new ItemStack(Items.ender_pearl));
+  check(EnderIOArcRecipes.register()==5);
+  check(ArcFurnaceRecipe.findRecipe(iron.copy(),new ItemStack[]{new ItemStack(Items.ender_pearl)})==blocked);
   // Conflicting recipes are never shadowed, including another variant in the same ore group.
   CrusherRecipe.recipeList.clear();DieselHandler.squeezerList.clear();MetalPressRecipe.recipeList.clear();
   ItemStack other=new ItemStack(new Object());OreDictionary.getOres("itemSlag").add(other);CrusherRecipe.addRecipe(new ItemStack(new Object()),other,10);

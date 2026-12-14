@@ -7,7 +7,7 @@ import net.minecraft.item.Item;
 public class EnderIOCompatTest {
  static void check(boolean v){if(!v)throw new AssertionError();}
  public static void main(String[] args){
-  EnderIOHelper h=new EnderIOHelper();h.init();
+  EnderIOHelper h=new EnderIOHelper();h.postInit();check(blusunrize.immersiveengineering.common.util.compat.EnderIOArcRecipes.calls==1);h.init();
   check(!IERecipes.names.contains("ingotPhasedGold") && !IERecipes.names.contains("ingotPhasedIron"));
   int i=IERecipes.names.indexOf("ingotSoularium");check(i>=0);Object[] r=IERecipes.args.get(i);
   check(r[1].equals("Gold") && (Integer)r[2]==200 && (Integer)r[3]==512 && ((Object[])r[4])[0]==Blocks.soul_sand);

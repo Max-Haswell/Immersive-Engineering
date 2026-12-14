@@ -39,5 +39,6 @@ public class EnderIOHelper extends IECompatModule
 	@Override
 	public void postInit()
 	{
+		EnderIOArcRecipes.register();
 	}
 }

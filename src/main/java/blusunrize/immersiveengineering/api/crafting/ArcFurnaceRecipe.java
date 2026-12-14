@@ -50,16 +50,19 @@ public class ArcFurnaceRecipe
 	}
 	public boolean matches(ItemStack input, ItemStack[] additives)
 	{
-		if(ApiUtils.stackMatchesObject(input, this.input))
+		if(input!=null && input.getItem()!=null && input.stackSize>0 && additives!=null && ApiUtils.stackMatchesObject(input, this.input))
 		{
 			ArrayList<ItemStack> qAdd = new ArrayList<ItemStack>(additives.length);
 			for(ItemStack s : additives)
-				qAdd.add(s);
+				qAdd.add(s==null?null:s.copy());
 
 			for(Object add : this.additives)
-				if(add!=null)
+				if(add==null)
+					return false;
+				else
 				{
 					int addAmount = add instanceof ItemStack?((ItemStack)add).stackSize:1;
+					if(addAmount<=0 || (add instanceof ItemStack && ((ItemStack)add).getItem()==null))return false;
 					Iterator<ItemStack> it = qAdd.iterator();
 					while(it.hasNext())
 					{

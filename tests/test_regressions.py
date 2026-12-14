@@ -1478,14 +1478,17 @@ class RegressionChecks(unittest.TestCase):
         stubs=[p for p in (ROOT/'tests/sponge_stubs').rglob('*.java') if p.name!='Blocks.java']
         stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java']
         stubs += list((ROOT/'tests/ported_processing_stubs').rglob('*.java'))
-        sources=[base/'api/crafting/CrusherRecipe.java',base/'api/crafting/ArcFurnaceRecipe.java',base/'common/util/compat/TConstructAlloys.java',base/'api/crafting/MetalPressRecipe.java',base/'api/energy/DieselHandler.java',base/'common/crafting/PortedProcessingRecipes.java',ROOT/'tests/PortedProcessingRecipesTest.java']
+        sources=[base/'api/crafting/CrusherRecipe.java',base/'api/crafting/ArcFurnaceRecipe.java',base/'common/util/compat/TConstructAlloys.java',base/'common/util/compat/EnderIOArcRecipes.java',base/'api/crafting/MetalPressRecipe.java',base/'api/energy/DieselHandler.java',base/'common/crafting/PortedProcessingRecipes.java',ROOT/'tests/PortedProcessingRecipesTest.java',ROOT/'tests/ArcRecipeMatchingTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'PortedProcessingRecipesTest'],check=True)
+            subprocess.run(['java','-cp',output,'ArcRecipeMatchingTest'],check=True)
         recipes=(base/'common/IERecipes.java').read_text()
         self.assertIn('oreOutputSecondaries.put("Lapis", new Object[]{"dustSulfur",.15f})',recipes)
         self.assertIn('new Object[]{"dustPlatinum",.1f}',recipes)
         self.assertNotIn('"dustPlatium"',recipes)
+        for metal,base_name,additive in ((5,'Copper','Nickel'),(5,'Nickel','Copper'),(6,'Gold','Silver'),(6,'Silver','Gold')):
+            self.assertIn('addOreDictAlloyingRecipe(new ItemStack(IEContent.itemMetal,2,%d), "%s", 100,512, "dust%s")' % (metal,base_name,additive),recipes)
         self.assertIn('TConstructAlloys.register()', (base/'common/util/compat/TConstructHelper.java').read_text())
 
     def test_fluid_producer_nei(self):
