@@ -127,7 +127,7 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 			}
 			else if (this.tick > 0)
 				this.tick = 0;
-			if (this.tank.getFluidAmount() > 0 && this.tank.getFluid() != null && (this.inventory[10] == null || this.inventory[10].stackSize + 1 < this.inventory[10].getMaxStackSize()))
+			if (this.tank.getFluidAmount() > 0 && this.tank.getFluid() != null && (this.inventory[10] == null || this.inventory[10].stackSize < this.inventory[10].getMaxStackSize()))
 			{
 				ItemStack filledContainer = Utils.fillFluidContainer(this.tank, this.inventory[9], this.inventory[10]);
 				if (filledContainer != null)

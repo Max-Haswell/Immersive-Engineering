@@ -2493,6 +2493,16 @@ class RegressionChecks(unittest.TestCase):
         for style in ('BUSH','HANGING','THIN_STACK'):
             self.assertIn('RenderStyle.'+style,renderer)
 
+    def test_safe_machine_fluid_container_fill(self):
+        stubs=list((ROOT/'tests/cloche_tile_stubs').rglob('*.java'))
+        sources=[METAL/'MixerDynamicFluidContainer.java',METAL/'MixerRegisteredFluidContainer.java',
+                 ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/SafeFluidContainerFill.java',ROOT/'tests/SafeFluidContainerFillTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'SafeFluidContainerFillTest'],check=True)
+        util=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/Utils.java').read_text()
+        self.assertIn('SafeFluidContainerFill.fill(tank, containerIn, containerOut)',util)
+
     def test_cloche_recipe_extension(self):
         stubs = ROOT / 'tests/cloche_recipe_stubs/net'
         with tempfile.TemporaryDirectory() as output:

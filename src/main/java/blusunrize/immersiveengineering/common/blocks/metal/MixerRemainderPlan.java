@@ -32,7 +32,11 @@ public final class MixerRemainderPlan
             {
                 int limit=Math.min(64,stack.getMaxStackSize());
                 if (stack.getItem()==null || limit<=0 || stack.stackSize<=0 || stack.stackSize>limit || count>stack.stackSize) return null;
-                if (stack.stackSize>count) { result[i]=stack.copy(); result[i].stackSize-=count; }
+                if (stack.stackSize>count) {
+                    ItemStack remaining=stack.copy(); remaining.stackSize-=count;
+                    if(remaining.stackSize>Math.min(64,remaining.getMaxStackSize())) return null;
+                    result[i]=remaining;
+                }
             }
             if (remainders[i]==null || remainders[i].length!=count) return null;
         }
@@ -46,7 +50,11 @@ public final class MixerRemainderPlan
                 ItemStack existing=result[slot];
                 if (existing!=null && existing.isItemEqual(remainder) && ItemStack.areItemStackTagsEqual(existing,remainder)
                         && existing.stackSize<Math.min(64,Math.min(existing.getMaxStackSize(),remainder.getMaxStackSize())))
-                { existing.stackSize++; inserted=true; break; }
+                {
+                    ItemStack merged=existing.copy();merged.stackSize++;
+                    if(merged.stackSize>Math.min(64,merged.getMaxStackSize())) continue;
+                    result[slot]=merged;inserted=true;break;
+                }
             }
             if (!inserted) for (int slot=0;slot<result.length;slot++)
                 if (result[slot]==null) { result[slot]=remainder.copy(); inserted=true; break; }

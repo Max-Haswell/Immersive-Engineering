@@ -39,6 +39,18 @@ public class AutoWorkbenchRemainderPlanTest {
   check(AutoWorkbenchRemainderPlan.plan(dynamic,taken,residual)==null && dynamic[1].stackSize==2);
   dynamic[2]=null;ItemStack[] dynamicResult=AutoWorkbenchRemainderPlan.plan(dynamic,taken,residual);
   check(dynamicResult!=null && dynamicResult[1].stackSize==2 && dynamicResult[2].stackSize==1);
+  // The resulting stack limit can depend on its count, not just the old stack.
+  Item changing=new Item(){public int getItemStackLimit(ItemStack s){return s.stackSize>=2?1:64;}};
+  ItemStack[] changingSlots=new ItemStack[16];int[] changingUse=new int[16];
+  for(int i=0;i<16;i++)changingSlots[i]=stack(other,64,null);
+  changingSlots[0]=stack(ingredient,2,null);changingUse[0]=1;changingSlots[1]=stack(changing,1,null);
+  ItemStack[][] changingRemainders=empty(changingUse);changingRemainders[0][0]=stack(changing,1,null);
+  check(AutoWorkbenchRemainderPlan.plan(changingSlots,changingUse,changingRemainders)==null);
+  changingSlots[2]=null;ItemStack[] changingResult=AutoWorkbenchRemainderPlan.plan(changingSlots,changingUse,changingRemainders);
+  check(changingResult!=null && changingResult[1].stackSize==1 && changingResult[2].stackSize==1);
+  Item shrinking=new Item(){public int getItemStackLimit(ItemStack s){return s.stackSize==2?1:64;}};
+  changingSlots[0]=stack(shrinking,3,null);changingUse[0]=1;changingRemainders=empty(changingUse);
+  check(AutoWorkbenchRemainderPlan.plan(changingSlots,changingUse,changingRemainders)==null);
   check(AutoWorkbenchRemainderPlan.plan(null,used,leftovers)==null);
  }
 }

@@ -579,72 +579,16 @@ public class Utils
 
 	public static ItemStack fillFluidContainer(FluidTank tank, ItemStack containerIn, ItemStack containerOut)
 	{
-		if(tank.getFluidAmount()>0 && containerIn!=null)
-		{
-			if(FluidContainerRegistry.isEmptyContainer(containerIn))
-			{
-				ItemStack filledContainer = FluidContainerRegistry.fillFluidContainer(tank.getFluid(), containerIn);
-				if(filledContainer!=null)
-				{
-					FluidStack fs = FluidContainerRegistry.getFluidForFilledItem(filledContainer);
-					if(fs.amount<=tank.getFluidAmount() && (containerOut==null || (OreDictionary.itemMatches(containerOut, filledContainer, true)&&ItemStack.areItemStackTagsEqual(containerOut, filledContainer))))
-					{
-						tank.drain(fs.amount, true);
-						return filledContainer;
-					}
-				}
-			}
-			else if(containerIn.getItem() instanceof IFluidContainerItem)
-			{
-				IFluidContainerItem iContainer = (IFluidContainerItem)containerIn.getItem();
-				int available = tank.getFluidAmount();
-				int space = iContainer.getCapacity(containerIn)-(iContainer.getFluid(containerIn)==null?0:iContainer.getFluid(containerIn).amount);
-				if(available>=space && iContainer.fill(containerIn, tank.getFluid(), false)==space)//Fill in one go
-				{
-					ItemStack filledContainer = copyStackWithAmount(containerIn,1);
-					int filled = iContainer.fill(filledContainer, tank.getFluid(), true);
-					if(containerOut==null || (OreDictionary.itemMatches(containerOut, filledContainer, true) && ItemStack.areItemStackTagsEqual(filledContainer, containerOut) ))
-					{
-						tank.drain(filled, true);
-						return filledContainer;
-					}
-				}
-				else
-				{
-					if(containerIn.stackSize==1)
-					{
-						int filled = iContainer.fill(containerIn, tank.getFluid(), true);
-						tank.drain(filled, true);
-					}
-					else
-					{
-						ItemStack filledContainer = copyStackWithAmount(containerIn,1);
-						int filled = iContainer.fill(filledContainer, tank.getFluid(), true);
-						if(containerOut==null || (OreDictionary.itemMatches(containerOut, filledContainer, true) && ItemStack.areItemStackTagsEqual(filledContainer, containerOut) && containerOut.stackSize+1<containerOut.getMaxStackSize() ))
-						{
-							tank.drain(filled, true);
-							return filledContainer;
-						}
-					}
-				}
-			}
-		}
-		return null;
+		return SafeFluidContainerFill.fill(tank, containerIn, containerOut);
 	}
+	/** Compatibility overload for callers without a separate output slot. */
 	public static ItemStack drainFluidContainer(FluidTank tank, ItemStack containerIn)
 	{
-		if(containerIn!=null)
-			if(FluidContainerRegistry.isFilledContainer(containerIn))
-			{
-				FluidStack fs = FluidContainerRegistry.getFluidForFilledItem(containerIn);
-				if(fs!=null && tank.getFluidAmount()+fs.amount <= tank.getCapacity())
-				{
-					ItemStack emptyContainer = FluidContainerRegistry.drainFluidContainer(containerIn);
-					if(emptyContainer!=null && tank.fill(fs, true)==fs.amount)
-						return emptyContainer;
-				}
-			}
-		return null;
+		return drainFluidContainer(tank, containerIn, null);
+	}
+	public static ItemStack drainFluidContainer(FluidTank tank, ItemStack containerIn, ItemStack containerOut)
+	{
+		return SafeFluidContainerFill.drain(tank, containerIn, containerOut);
 	}
 
 	public static FluidStack getFluidFromItemStack(ItemStack stack)

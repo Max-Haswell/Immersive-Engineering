@@ -168,7 +168,7 @@ public class TileEntityRefinery extends TileEntityMultiblockPart
 			if (this.tank2.getFluidAmount() != prevAmount)
 				update = true;
 
-			ItemStack emptyContainer = Utils.drainFluidContainer(this.tank0, this.inventory[0]);
+			ItemStack emptyContainer = Utils.drainFluidContainer(this.tank0, this.inventory[0], this.inventory[1]);
 			if (emptyContainer != null)
 			{
 				if (this.inventory[1] != null && OreDictionary.itemMatches(this.inventory[1], emptyContainer, true))
@@ -178,7 +178,7 @@ public class TileEntityRefinery extends TileEntityMultiblockPart
 				this.decrStackSize(0, emptyContainer.stackSize);
 				update = true;
 			}
-			emptyContainer = Utils.drainFluidContainer(this.tank1, this.inventory[2]);
+			emptyContainer = Utils.drainFluidContainer(this.tank1, this.inventory[2], this.inventory[3]);
 			if (emptyContainer != null)
 			{
 				if (this.inventory[3] != null && OreDictionary.itemMatches(this.inventory[3], emptyContainer, true))
