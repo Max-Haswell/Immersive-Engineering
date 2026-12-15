@@ -53,6 +53,12 @@ public class MixerActiveFluidOutputTest {
         final MultiFluidTank mutationOnCommit=new MultiFluidTank(100);mutationOnCommit.fill(new FluidStack("a",30,""),true);
         MixerActiveFluidOutput.Receiver callback=new MixerActiveFluidOutput.Receiver(){public int fill(FluidStack f,boolean execute){if(execute){mutationOnCommit.fill(new FluidStack("b",5,""),true);return 0;}return f.amount;}};
         check(MixerActiveFluidOutput.transfer(mutationOnCommit,callback,20)==0 && mutationOnCommit.getFluidAmount()==15);
+        // A malformed negative result may follow a real insert; never refund it.
+        final MultiFluidTank invalidTank=new MultiFluidTank(100);invalidTank.fill(new FluidStack("a",20,""),true);invalidTank.fill(new FluidStack("b",20,""),true);
+        final int[] invalidCommits={0};
+        MixerActiveFluidOutput.Receiver invalidReport=new MixerActiveFluidOutput.Receiver(){public int fill(FluidStack f,boolean execute){if(execute){invalidCommits[0]++;return -1;}return f.amount;}};
+        check(MixerActiveFluidOutput.transfer(invalidTank,invalidReport,40)==20 && invalidTank.getFluidAmount()==20 && invalidCommits[0]==1);
+        check(invalidTank.getFluid().isFluidEqual(new FluidStack("b",1,"")));
         MultiFluidTank ordered=new MultiFluidTank(100);
         ordered.fill(new FluidStack("a",10,""),true); ordered.fill(new FluidStack("b",10,""),true);
         MixerActiveFluidOutput.Receiver rejectCommit=new MixerActiveFluidOutput.Receiver() {

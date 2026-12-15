@@ -163,7 +163,7 @@ public class GunTurretPrototypeTest {
   outputGun.updateEntity();check(sink.side==1 && sink.stored.stackSize==16 && outputGun.getStackInSlot(1).stackSize==4);
   sink.callback=null;outputGun.updateEntity();check(sink.stored.stackSize==20 && outputGun.getStackInSlot(1)==null);
   outputGun.setInventorySlotContents(1,new ItemStack(IEContent.itemBullet,8,0));final int[] accessCalls={0};
-  Protection.interactHook=new Runnable(){public void run(){if(++accessCalls[0]==7)Protection.deny=true;}};
+  Protection.interactHook=new Runnable(){public void run(){if(++accessCalls[0]==9)Protection.deny=true;}};
   outputGun.updateEntity();Protection.interactHook=null;Protection.deny=false;
   check(outputGun.getStackInSlot(1)==null && sink.stored.stackSize==20); // debit-before-write, no unsafe refund
   NBTTagCompound outSave=new NBTTagCompound();outputGun.writeCustomNBT(outSave,false);TileEntityGunTurretPrototype outLoaded=new TileEntityGunTurretPrototype();outLoaded.readCustomNBT(outSave,false);check(outLoaded.isAutoOutput());

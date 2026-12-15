@@ -152,15 +152,20 @@ public class TileEntityBottlingMachine extends TileEntityMultiblockPart
 
 		ItemStack filled = FluidContainerRegistry.fillFluidContainer(new FluidStack(this.tank.getFluid(), Integer.MAX_VALUE), empty);
 		FluidStack fs = FluidContainerRegistry.getFluidForFilledItem(filled);
-		if (filled != null && fs != null && fs.amount > 0 && fs.amount <= this.tank.getFluidAmount())
+		if (filled != null && fs != null && fs.amount > 0 && this.tank.getFluid()!=null && fs.isFluidEqual(this.tank.getFluid()) && fs.amount <= this.tank.getFluidAmount())
 		{
 			if (drainTank)
 				this.tank.drain(fs.amount, true);
 			return filled;
 		}
 
+		FluidTank originalTank=this.tank;
+		FluidStack originalFluid=originalTank.getFluid()==null?null:originalTank.getFluid().copy();
+		ItemStack originalItem=empty.copy();
 		BottlingContainerFill.Result prepared = BottlingContainerFill.prepare(empty, this.tank.getFluid());
-		if (prepared != null)
+		if (prepared != null && this.tank==originalTank && originalFluid!=null && originalTank.getFluid()!=null
+				&& originalTank.getFluidAmount()==originalFluid.amount && originalFluid.isFluidEqual(originalTank.getFluid())
+				&& ItemStack.areItemStacksEqual(empty,originalItem))
 		{
 			if (drainTank) this.tank.drain(prepared.amount, true);
 			return prepared.stack;

@@ -47,6 +47,14 @@ public class AutoWorkbenchItemOutputTest {
    public boolean isItemValidForSlot(int slot,ItemStack value){exposedSlots[1]=1;return slot==1;}
   };target.source=source;
   check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==20 && target.slots[1]==null);
+  // A lying source must never duplicate its stack into the target.
+  source=new Source(){public boolean reserve(ItemStack expected,int n){return true;}};target=new Target();target.source=source;
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==20 && target.slots[0]==null);
+  // The recipient must be asked about the exact count, not a larger preliminary offer.
+  source=new Source();target=new Target(){public boolean isItemValidForSlot(int i,ItemStack s){return s.stackSize==4;}};target.source=source;target.slots[0]=stack(60,"a");
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,16)==4 && source.stack.stackSize==16 && target.slots[0].stackSize==64);
+  source=new Source();target=new Target(){public boolean isItemValidForSlot(int i,ItemStack s){return s.stackSize>4;}};target.source=source;target.slots[0]=stack(60,"a");target.slots[1]=stack(64,"b");
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,16)==0 && source.stack.stackSize==20 && target.slots[0].stackSize==60);
   source=new Source();target=new Target();target.source=source;target.fail=true;
   try {AutoWorkbenchItemOutput.transfer(source,target,2,8);throw new AssertionError();} catch(RuntimeException expected){}
   check(source.stack.stackSize==12 && target.slots[0].stackSize==8);

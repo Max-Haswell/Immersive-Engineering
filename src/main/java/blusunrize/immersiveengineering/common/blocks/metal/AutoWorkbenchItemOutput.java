@@ -42,24 +42,30 @@ public final class AutoWorkbenchItemOutput
 			if(existing!=null && (!existing.isItemEqual(snapshot) || !ItemStack.areItemStackTagsEqual(existing,snapshot) || existing.stackSize<=0 || existing.stackSize>existing.getMaxStackSize())) continue;
 			ItemStack old=existing==null ? null : existing.copy();
 			ItemStack probe=snapshot.copy(); probe.stackSize=Math.min(limit,Math.min(snapshot.stackSize,probe.getMaxStackSize()));
-			if(probe.stackSize<=0 || !target.isItemValidForSlot(slot,probe.copy()) || (sided!=null && !sided.canInsertItem(slot,probe.copy(),side))) continue;
+			if(probe.stackSize<=0) continue;
 			int max=Math.min(target.getInventoryStackLimit(),snapshot.getMaxStackSize());
 			if(old!=null) max=Math.min(max,old.getMaxStackSize());
 			int count=Math.min(probe.stackSize,Math.max(0,max-(old==null ? 0 : old.stackSize)));
-			if(count<=0 || !source.allowed(snapshot.copy()) || !same(old,target.getStackInSlot(slot))) continue;
+			if(count<=0) continue;
+			// Test the exact amount that would be inserted, not the larger initial offer.
+			probe.stackSize=count;
+			if(!target.isItemValidForSlot(slot,probe.copy()) || (sided!=null && !sided.canInsertItem(slot,probe.copy(),side))
+					|| !source.allowed(snapshot.copy()) || !same(old,target.getStackInSlot(slot))) continue;
 			ItemStack replacement=old==null ? snapshot.copy() : old.copy(); replacement.stackSize=(old==null ? 0 : old.stackSize)+count;
 			// Limits may depend on the resulting stack size, not just the original.
-			if(replacement.stackSize>replacement.getMaxStackSize()) continue;
+			if(replacement.stackSize>replacement.getMaxStackSize() || replacement.stackSize>target.getInventoryStackLimit()) continue;
+			ItemStack remaining=null;
 			if(snapshot.stackSize>count)
 			{
-				ItemStack remaining=snapshot.copy(); remaining.stackSize-=count;
+				remaining=snapshot.copy(); remaining.stackSize-=count;
 				if(remaining.stackSize>remaining.getMaxStackSize()) continue;
 			}
+			if(!source.allowed(snapshot.copy()) || !same(snapshot,source.peek()) || !same(old,target.getStackInSlot(slot))) continue;
 			// Debit first. If a target writes and then throws, refunding would duplicate items.
 			if(!source.reserve(snapshot,count)) return 0;
 			// Reservation invokes permission hooks that may revoke access or replace the target slot.
 			// Never overwrite the new state or refund a transfer whose effects are uncertain.
-			if(!source.allowed(snapshot.copy()) || !same(old,target.getStackInSlot(slot))) return 0;
+			if(!source.allowed(snapshot.copy()) || !same(remaining,source.peek()) || !same(old,target.getStackInSlot(slot))) return 0;
 			target.setInventorySlotContents(slot,replacement);
 			target.markDirty(); return count;
 		}

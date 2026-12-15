@@ -1437,6 +1437,8 @@ class RegressionChecks(unittest.TestCase):
         tile = (METAL / 'TileEntityBottlingMachine.java').read_text()
         self.assertIn('filled != null && fs != null && fs.amount > 0', tile)
         self.assertIn('BottlingContainerFill.prepare(empty, this.tank.getFluid())', tile)
+        self.assertIn('fs.isFluidEqual(this.tank.getFluid())', tile)
+        self.assertIn('this.tank==originalTank', tile)
         self.assertIn('if (committed != null) this.inventory[i] = committed.copy()', tile)
 
     def test_chemthrower_shot(self):

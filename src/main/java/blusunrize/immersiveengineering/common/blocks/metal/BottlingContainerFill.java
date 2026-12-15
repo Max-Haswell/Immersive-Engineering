@@ -16,15 +16,29 @@ public final class BottlingContainerFill
     private BottlingContainerFill() {}
     public static Result prepare(ItemStack source, FluidStack fluid)
     {
-        if (source == null || source.stackSize != 1 || fluid == null || fluid.amount <= 0
+        if (source == null || source.stackSize != 1 || fluid == null || fluid.getFluid()==null || fluid.amount <= 0
                 || !(source.getItem() instanceof IFluidContainerItem)) return null;
-        IFluidContainerItem container = (IFluidContainerItem)source.getItem();
-        int simulated = container.fill(source.copy(), fluid.copy(), false);
-        if (simulated <= 0 || simulated > fluid.amount) return null;
-        ItemStack result = source.copy();
-        FluidStack offered = fluid.copy(); offered.amount = simulated;
-        int actual = container.fill(result, offered, true);
-        if (actual <= 0 || actual > simulated) return null;
-        return new Result(result, actual);
+        try
+        {
+            IFluidContainerItem container = (IFluidContainerItem)source.getItem();
+            ItemStack snapshot=source.copy(); FluidStack fluidSnapshot=fluid.copy();
+            FluidStack before=container.getFluid(snapshot.copy());
+            if(before!=null) before=before.copy();
+            if(before!=null && (before.amount<=0 || !before.isFluidEqual(fluidSnapshot)))return null;
+            int simulated = container.fill(snapshot.copy(), fluidSnapshot.copy(), false);
+            if (simulated <= 0 || simulated > fluidSnapshot.amount || !ItemStack.areItemStacksEqual(source,snapshot)
+                    || fluid.amount!=fluidSnapshot.amount || !fluid.isFluidEqual(fluidSnapshot)) return null;
+            ItemStack result = snapshot.copy();
+            FluidStack offered = fluidSnapshot.copy(); offered.amount = simulated;
+            int actual = container.fill(result, offered, true);
+            if (actual <= 0 || actual > simulated || result.stackSize!=1 || result.getItem()!=snapshot.getItem()) return null;
+            FluidStack after=container.getFluid(result.copy());
+            long expected=(before==null?0L:before.amount)+(long)actual;
+            if(after==null || after.amount!=expected || !after.isFluidEqual(fluidSnapshot)
+                    || result.getMaxStackSize()<1 || !ItemStack.areItemStacksEqual(source,snapshot)
+                    || fluid.amount!=fluidSnapshot.amount || !fluid.isFluidEqual(fluidSnapshot))return null;
+            return new Result(result, actual);
+        }
+        catch(RuntimeException failure) { return null; }
     }
 }

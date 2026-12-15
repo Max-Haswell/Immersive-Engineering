@@ -46,8 +46,14 @@ public final class MixerActiveFluidOutput
 			// an uncertain transfer, which could duplicate contents across machines.
 			int accepted = removed.amount;
 			java.util.List<FluidStack> afterDrain=tank.getFluids();
-			boolean unchanged;
-			try { accepted = Math.max(0, Math.min(removed.amount, receiver.fill(removed.copy(), true))); }
+			boolean unchanged; boolean invalidReport=false;
+			try {
+				int reported=receiver.fill(removed.copy(), true);
+				// An out-of-range report is not evidence that nothing was inserted.
+				// Keep the debit and stop rather than refunding an uncertain transfer.
+				if(reported<0 || reported>removed.amount) invalidReport=true;
+				else accepted=reported;
+			}
 			finally
 			{
 				unchanged=sameLayers(afterDrain,tank.getFluids());
@@ -57,7 +63,7 @@ public final class MixerActiveFluidOutput
 				}
 			}
 			total += accepted;
-			if(!unchanged) break;
+			if(!unchanged || invalidReport) break;
 		}
 		return total;
 	}
