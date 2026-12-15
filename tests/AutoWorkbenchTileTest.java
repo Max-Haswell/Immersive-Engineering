@@ -458,6 +458,25 @@ check(rm.canModifyInventoryForPlayer(ru));
             for(int i=1;i<180;i++)reload.updateEntity();
             check(reload.getStackInSlot(1).stackSize==2 && reload.getStackInSlot(2).stackSize==1 && reload.getStackInSlot(3).stackSize==64 && reload.getStackInSlot(17).getItem()==product);
         }
+        // Two blocked alternatives require excluding both slots; the paid plan survives reload.
+        {
+            World w=new World();TileEntityAutoWorkbench[] parts=create(w,2,false);TileEntityAutoWorkbench m=parts[13];
+            EntityPlayer player=new EntityPlayer();player.worldObj=w;final Item good=new Item(),bad=new Item();
+            Item first=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(bad);}};
+            Item second=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){return new ItemStack(good);}};
+            java.util.ArrayList<ItemStack> options=new java.util.ArrayList<ItemStack>();options.add(new ItemStack(first));options.add(new ItemStack(second));
+            BlueprintCraftingRecipe r=new BlueprintCraftingRecipe();r.inputs=new Object[]{options};r.output=new ItemStack(product);
+            BlueprintCraftingRecipe.recipes=new BlueprintCraftingRecipe[]{r};m.setInventorySlotContents(0,new ItemStack(IEContent.itemBlueprint));
+            m.setInventorySlotContents(1,new ItemStack(first,2));m.setInventorySlotContents(2,new ItemStack(first,2));
+            m.setInventorySlotContents(3,new ItemStack(second,2));m.setInventorySlotContents(4,new ItemStack(good,63));
+            for(int i=5;i<=16;i++)m.setInventorySlotContents(i,new ItemStack(new Item(),64));
+            check(m.selectRecipe(player,0));for(int i=0;i<90;i++)parts[9].receiveEnergy(ForgeDirection.NORTH,256,false);
+            m.updateEntity();check(m.getProgress()==1 && m.getVisualItem().getItem()==second);
+            NBTTagCompound saved=new NBTTagCompound();m.writeCustomNBT(saved,false);
+            World reloadWorld=new World();TileEntityAutoWorkbench[] reloadParts=create(reloadWorld,2,false);TileEntityAutoWorkbench reload=reloadParts[13];reload.readCustomNBT(saved,false);
+            for(int i=1;i<180;i++)reload.updateEntity();
+            check(reload.getStackInSlot(1).stackSize==2 && reload.getStackInSlot(2).stackSize==2 && reload.getStackInSlot(3).stackSize==1 && reload.getStackInSlot(4).stackSize==64 && reload.getStackInSlot(17).getItem()==product);
+        }
         // Full operation including Forge callbacks and the real controller commit.
         for(int scenario=0;scenario<4;scenario++) {
             final int mode=scenario; World rw=new World();final TileEntityAutoWorkbench[] rp=create(rw,2,false);

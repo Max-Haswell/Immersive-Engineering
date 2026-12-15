@@ -129,9 +129,13 @@ public final class MixerRecipe
 	public int[] planWithRemainders(FluidStack fluid, ItemStack[] slots) { return plan(fluid,slots,true); }
 	/** Bounded alternative: omit one input slot while retaining compact allocation. */
 	public int[] planExcludingSlot(FluidStack fluid, ItemStack[] slots, int excluded)
+	{ return planExcludingSlots(fluid,slots,excluded,-1); }
+	/** As above, optionally exclude a second slot; does not modify the inventory. */
+	public int[] planExcludingSlots(FluidStack fluid, ItemStack[] slots, int first, int second)
 	{
-		if(slots==null || excluded<0 || excluded>=slots.length) return null;
-		ItemStack[] copy=slots.clone(); copy[excluded]=null;
+		if(slots==null || first<0 || first>=slots.length || second < -1 || second>=slots.length || second==first) return null;
+		ItemStack[] copy=slots.clone(); copy[first]=null;
+		if(second>=0)copy[second]=null;
 		return plan(fluid,copy,true,true);
 	}
 	/** Prefer an allocation without containers; retain the same recipe priority. */

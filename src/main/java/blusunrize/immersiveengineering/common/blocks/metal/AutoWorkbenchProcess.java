@@ -223,6 +223,20 @@ public final class AutoWorkbenchProcess
 				if(candidate!=null && Arrays.equals(candidate,fingerprint.getIntArray("plan"))) { plan=candidate;excluded=mask;break; }
 			}
 		}
+		// Recover a bounded two-slot fallback selected before saving.
+		if(hasContainer && context!=null && compact && progress>0 && fingerprint!=null
+				&& !Arrays.equals(plan,fingerprint.getIntArray("plan")))
+		{
+			int attempted=0;
+			for(int a=0;a<inputs.length && attempted<8 && excluded==null;a++) if(container[a] && inputs[a]!=null)
+				for(int b=a+1;b<inputs.length && attempted<8;b++) if(container[b] && inputs[b]!=null)
+				{
+					attempted++;boolean[] mask=new boolean[inputs.length];mask[a]=true;mask[b]=true;
+					int[] candidate=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,mask,true);
+					if(!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+					if(candidate!=null && Arrays.equals(candidate,fingerprint.getIntArray("plan"))) { plan=candidate;excluded=mask;break; }
+				}
+		}
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 		if (hasContainer && context==null) return reset() ? Result.RESET : Result.IDLE;
 		if (hasContainer && progress==0)
@@ -252,6 +266,24 @@ public final class AutoWorkbenchProcess
 					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 					if(result!=null){plan=candidate;excluded=mask;initialRemaindersFit=true;break;}
 				}
+			}
+			if(!initialRemaindersFit && compact)
+			{
+				// Avoid unbounded combinatorial work in a sixteen-slot machine.
+				int attempted=0;
+				for(int a=0;a<inputs.length && attempted<8 && !initialRemaindersFit;a++) if(container[a] && inputs[a]!=null)
+					for(int b=a+1;b<inputs.length && attempted<8;b++) if(container[b] && inputs[b]!=null)
+					{
+						attempted++;boolean[] mask=new boolean[inputs.length];mask[a]=true;mask[b]=true;
+						int[] candidate=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,mask,true);
+						if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+						if(candidate==null || Arrays.equals(candidate,plan))continue;
+						ItemStack[][] remains=AutoWorkbenchRemainderResolver.resolve(inputs,candidate);
+						if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+						ItemStack[] result=remains==null?null:AutoWorkbenchRemainderPlan.plan(inputs,candidate,remains);
+						if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+						if(result!=null){plan=candidate;excluded=mask;initialRemaindersFit=true;break;}
+					}
 			}
 			if(!initialRemaindersFit) { reset(); return Result.PAUSED; }
 		}

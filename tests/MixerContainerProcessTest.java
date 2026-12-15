@@ -63,6 +63,20 @@ public class MixerContainerProcessTest {
   check(skipReload.tick(skipTank,skipEnergy,skipItems,true)==Result.COMPLETED);
   check(skipItems[0].stackSize==2 && skipItems[1].stackSize==1 && skipItems[2].stackSize==64 && skipEnergy.value==2);
   MixerRecipe.removeRecipe(skipRecipe);
+  // Two blocked container slots must both be excluded before a valid choice is found.
+  net.minecraftforge.oredict.OreDictionary.getOres("pairFallback").add(new ItemStack(small));
+  net.minecraftforge.oredict.OreDictionary.getOres("pairFallback").add(new ItemStack(large));
+  MixerRecipe pairRecipe=MixerRecipe.addRecipe(fluid("pairOut",4),fluid("pairIn",1),new Object[]{"pairFallback"},8);
+  MultiFluidTank pairTank=new MultiFluidTank(10);pairTank.fill(fluid("pairIn",1),true);Energy pairEnergy=new Energy();
+  ItemStack[] pairItems={new ItemStack(small,2),new ItemStack(small,2),new ItemStack(large,2),new ItemStack(reusableRemainder,63)};
+  MixerProcess pairProcess=new MixerProcess();check(pairProcess.tick(pairTank,pairEnergy,pairItems,true)==Result.PROGRESSED);
+  int[] pairPlan=pairProcess.writeToNBT().getIntArray("plan");check(pairPlan[0]==0 && pairPlan[1]==0 && pairPlan[2]==1);
+  MixerProcess pairReload=new MixerProcess();pairReload.readFromNBT(pairProcess.writeToNBT());
+  check(pairReload.tick(pairTank,pairEnergy,pairItems,true)==Result.PROGRESSED);
+  check(pairReload.tick(pairTank,pairEnergy,pairItems,true)==Result.PROGRESSED);
+  check(pairReload.tick(pairTank,pairEnergy,pairItems,true)==Result.COMPLETED);
+  check(pairItems[0].stackSize==2 && pairItems[1].stackSize==2 && pairItems[2].stackSize==1 && pairItems[3].stackSize==64 && pairEnergy.value==2);
+  MixerRecipe.removeRecipe(pairRecipe);
   // A callback in the newly tried allocation must not bypass ore-dictionary revalidation.
   final java.util.ArrayList<ItemStack> volatileSkip=net.minecraftforge.oredict.OreDictionary.getOres("volatileSkip");
   Item hostileSkip=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){volatileSkip.clear();return new ItemStack(reusableRemainder);}};
