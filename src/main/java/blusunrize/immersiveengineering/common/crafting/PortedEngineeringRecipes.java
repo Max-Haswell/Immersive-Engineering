@@ -2,6 +2,7 @@ package blusunrize.immersiveengineering.common.crafting;
 
 import blusunrize.immersiveengineering.common.IERecipes;
 import net.minecraft.init.Items;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.oredict.OreDictionary;
 
@@ -10,6 +11,31 @@ public final class PortedEngineeringRecipes {
     private PortedEngineeringRecipes() {}
     private static ItemStack stack(ItemStack base,int amount,int meta) {
         ItemStack result=base.copy();result.stackSize=amount;result.setItemDamage(meta);return result;
+    }
+    /** Add 1.12 names without removing legacy names or changing existing stacks. */
+    public static void registerMaterialOres(ItemStack material) {
+        OreDictionary.registerOre("stickTreatedWood",stack(material,1,0));
+        OreDictionary.registerOre("fiberHemp",stack(material,1,3));
+        OreDictionary.registerOre("woodenGrip",stack(material,1,9));
+        OreDictionary.registerOre("componentIron",stack(material,1,11));
+        OreDictionary.registerOre("componentSteel",stack(material,1,12));
+    }
+    /** Add 1.12 ingredient alternatives; the original 1.7 recipes remain available. */
+    public static void registerMaterialAlternatives(ItemStack material) {
+        IERecipes.addShapelessOredictRecipe(new ItemStack(Items.string),"fiberHemp","fiberHemp","fiberHemp");
+        IERecipes.addOredictRecipe(stack(material,1,4),"HHH","HSH","HHH",'H',"fiberHemp",'S',"stickWood");
+        IERecipes.addOredictRecipe(stack(material,1,1)," S ","SBS","BSB",'B',"plankTreatedWood",'S',"stickTreatedWood");
+        IERecipes.addOredictRecipe(stack(material,1,2),"BB ","SSB","SS ",'B',"plankTreatedWood",'S',"stickTreatedWood");
+        IERecipes.addOredictRecipe(stack(material,1,9),"SS","IS","SS",'I',"ingotCopper",'S',"stickTreatedWood");
+        IERecipes.addOredictRecipe(stack(material,1,7),"II",'I',"stickSteel");
+        IERecipes.addOredictRecipe(stack(material,1,8)," I ","ICI"," I ",'I',"ingotSteel",'C',"componentIron");
+    }
+    /** Machine blocks and skyhook use equivalent 1.7 metadata, not the 1.12 block ids. */
+    public static void registerComponentAlternatives(ItemStack decoration,ItemStack skyhook) {
+        IERecipes.addOredictRecipe(stack(decoration,2,7),"IGI","CCC","IGI",'I',"ingotIron",'C',"ingotCopper",'G',"componentIron");
+        IERecipes.addOredictRecipe(stack(decoration,2,5),"IGI","PEP","IGI",'I',"ingotSteel",'E',"ingotElectrum",'G',"componentSteel",'P',Blocks.piston);
+        IERecipes.addOredictRecipe(stack(decoration,3,2)," I ","PGP"," I ",'G',"glowstone",'I',"plateIron",'P',"paneGlass");
+        IERecipes.addOredictRecipe(stack(skyhook,1,0),"II ","IC "," GG",'C',"componentIron",'I',"ingotSteel",'G',"woodenGrip");
     }
     public static void registerScaffoldingOres(ItemStack decoration) {
         OreDictionary.registerOre("scaffoldingSteel",stack(decoration,1,1));

@@ -46,7 +46,7 @@ public final class GardenClocheHarvestCraft
                     GameRegistry.findItemStack("harvestcraft",("maple".equals(name)?"maplesyrup":name)+"Item",2);
             if(seed.getItem()==null || product==null || product.getItem()==null || product.stackSize!=2 || product.getMaxStackSize()<2) continue;
             GardenClocheRecipe recipe=GardenClocheRecipe.createGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},sapling,0,100,0);
-            if(GardenClocheRecipe.registerRecipe(recipe)) registered++;
+            if(registerIfUnmatched(seed,new ItemStack(Blocks.dirt),recipe)) registered++;
         }
         return registered;
     }
@@ -75,13 +75,11 @@ public final class GardenClocheHarvestCraft
         ItemStack food=GameRegistry.findItemStack("harvestcraft",cropName+"Item",3);
         Block plant=GameRegistry.findBlock("harvestcraft","pam"+cropName+"Crop");
         if(food==null || food.getItem()==null || food.stackSize!=3 || food.getMaxStackSize()<3 || plant==null || plant==Blocks.air) return false;
+        boolean added=false;
         if(seed!=null && seed.getItem()!=null && seed.stackSize==1)
-        {
-            GardenClocheRecipe.register(seed,soil,new ItemStack[]{food,seed},plant,7);
-        }
+            added=registerIfUnmatched(seed,soil,GardenClocheRecipe.createRecipe(seed,soil,new ItemStack[]{food,seed},plant,7));
         ItemStack planted=food.copy(); planted.stackSize=1;
-        GardenClocheRecipe.register(planted,soil,new ItemStack[]{food},plant,7);
-        return true;
+        return registerIfUnmatched(planted,soil,GardenClocheRecipe.createRecipe(planted,soil,new ItemStack[]{food},plant,7)) || added;
     }
     private static boolean registerPlantable(String itemName,String cropName,ItemStack soil)
     {
@@ -90,7 +88,14 @@ public final class GardenClocheHarvestCraft
         Block plant=GameRegistry.findBlock("harvestcraft","pam"+cropName+"Crop");
         if(seed==null || seed.getItem()==null || seed.stackSize!=1 || food==null || food.getItem()==null
                 || food.stackSize!=3 || food.getMaxStackSize()<3 || plant==null || plant==Blocks.air) return false;
-        GardenClocheRecipe.register(seed,soil,new ItemStack[]{food},plant,7);
-        return true;
+        return registerIfUnmatched(seed,soil,GardenClocheRecipe.createRecipe(seed,soil,new ItemStack[]{food},plant,7));
+    }
+    /** Existing entries take priority; repeated compatibility initialization is harmless. */
+    private static boolean registerIfUnmatched(ItemStack seed,ItemStack soil,GardenClocheRecipe recipe)
+    {
+        synchronized(GardenClocheRecipe.class)
+        {
+            return GardenClocheRecipe.find(seed,soil)==null && GardenClocheRecipe.registerRecipe(recipe);
+        }
     }
 }

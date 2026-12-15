@@ -56,6 +56,7 @@ public class GardenClocheHarvestCraftTest {
   register("cactusfruit","cactusfruit",cactusSeed,new Object(),new Block());
   register("whitemushroom","whitemushroom",mushroomSeed,new Object(),new Block());
   check(GardenClocheHarvestCraft.registerCrops()==12);
+  check(GardenClocheHarvestCraft.registerCrops()==0 && GardenClocheHarvestCraft.registerFruitTrees()==0);
   check(GardenClocheRecipe.find(new ItemStack(cactusSeed),new ItemStack(Blocks.sand,1,1,null))!=null);
   check(GardenClocheRecipe.find(new ItemStack(cactusSeed),new ItemStack(Blocks.dirt))==null);
   check(GardenClocheRecipe.find(new ItemStack(mushroomSeed),new ItemStack(Blocks.log,1,3,null))!=null);

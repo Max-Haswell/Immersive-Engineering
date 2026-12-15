@@ -296,7 +296,7 @@ check(rs.canModifyInventoryForPlayer(rsPlayer));
   cpw.mods.fml.common.registry.GameRegistry.items.put("harvestcraft:riceseedItem",riceSeed);
   cpw.mods.fml.common.registry.GameRegistry.items.put("harvestcraft:riceItem",riceFood);
   cpw.mods.fml.common.registry.GameRegistry.blocks.put("harvestcraft:pamriceCrop",ricePlant);
-  check(blusunrize.immersiveengineering.common.util.compat.GardenClocheHarvestCraft.registerCrops()==2);
+  check(blusunrize.immersiveengineering.common.util.compat.GardenClocheHarvestCraft.registerCrops()==1);
   World riceWorld=new World();TileEntityGardenCloche riceFarm=create(riceWorld)[0];
   riceFarm.setInventorySlotContents(0,new ItemStack(Items.water_bucket));riceFarm.setInventorySlotContents(1,new ItemStack(riceFood));
   riceFarm.fill(ForgeDirection.UP,new FluidStack(FluidRegistry.WATER,1000),true);riceFarm.setClientEnergy(5000);

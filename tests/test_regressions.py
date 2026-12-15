@@ -1605,6 +1605,9 @@ class RegressionChecks(unittest.TestCase):
         recipes=(base/'common/IERecipes.java').read_text()
         self.assertIn('PortedWireRecipes.registerCoils(new ItemStack(IEContent.itemWireCoil))',recipes)
         self.assertIn('PortedEngineeringRecipes.register(',recipes)
+        self.assertIn('PortedEngineeringRecipes.registerMaterialAlternatives(',recipes)
+        self.assertIn('PortedEngineeringRecipes.registerComponentAlternatives(',recipes)
+        self.assertIn('PortedEngineeringRecipes.registerMaterialOres(', (base/'common/IEContent.java').read_text())
         self.assertIn('PortedEngineeringRecipes.registerScaffoldingOres(', (base/'common/IEContent.java').read_text())
         self.assertIn('PortedWireRecipes.registerOres(new ItemStack(itemMaterial))',(base/'common/IEContent.java').read_text())
         for name in ('copper','electrum','aluminum','steel'):
