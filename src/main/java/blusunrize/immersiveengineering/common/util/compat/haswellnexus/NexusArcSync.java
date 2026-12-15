@@ -9,7 +9,7 @@ public final class NexusArcSync {
     private NexusArcSync() {}
     /** Lists consume one item in the arc furnace; never broaden a multi-count input. */
     private static Object alternative(NexusStackMapping mapping,Object input) {
-        if(!(input instanceof ItemStack))return input;
+        if(!(input instanceof ItemStack))return NexusInputAlternatives.extend(mapping,input);
         ItemStack old=(ItemStack)input;
         if(old.stackSize!=1 || !mapping.isSource(old))return input;
         ItemStack other=mapping.replacement(old);

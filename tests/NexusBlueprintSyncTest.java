@@ -14,5 +14,11 @@ public class NexusBlueprintSyncTest {
   check(((ItemStack)((ArrayList<?>)o.inputs[0]).get(0)).item==metal && ((ItemStack)((ArrayList<?>)o.inputs[0]).get(1)).item==n);
   check(o.inputs[1]==r.inputs[1] && ((ItemStack)o.inputs[1]).stackSize==2 && BlueprintCraftingRecipe.recipeList.get("components").get(1)==tagged);
   check(NexusBlueprintSync.synchronize(m)==0);
+  ArrayList<ItemStack> local=new ArrayList<ItemStack>();local.add(new ItemStack(ore,1,2));
+  BlueprintCraftingRecipe listRecipe=new BlueprintCraftingRecipe(new ItemStack(other,1,0),new Object[]{local});BlueprintCraftingRecipe.recipeList.put("components",listRecipe);
+  check(NexusBlueprintSync.synchronize(m.restrict(true,false))==0 && NexusBlueprintSync.synchronize(m)==1);
+  BlueprintCraftingRecipe result=BlueprintCraftingRecipe.recipeList.get("components").get(2);
+  check(result.inputs[0]!=local && ((ArrayList<?>)result.inputs[0]).size()==2 && ((ItemStack)((ArrayList<?>)result.inputs[0]).get(1)).item==pb && local.size()==1);
+  check(NexusBlueprintSync.synchronize(m)==0);
  }
 }

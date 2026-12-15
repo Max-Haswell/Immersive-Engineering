@@ -8,6 +8,14 @@ import blusunrize.immersiveengineering.common.crafting.DynamicPressPacking;
 import blusunrize.immersiveengineering.common.crafting.PortedPressPackingRecipes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
+import net.minecraft.item.crafting.CraftingManager;
+import net.minecraft.item.crafting.IRecipe;
+import net.minecraft.item.crafting.ShapedRecipes;
+import net.minecraft.item.crafting.ShapelessRecipes;
+import net.minecraftforge.oredict.OreDictionary;
+import net.minecraftforge.oredict.ShapedOreRecipe;
+import net.minecraftforge.oredict.ShapelessOreRecipe;
+import blusunrize.immersiveengineering.common.crafting.RecipeShapedArrayList;
 
 /** On-demand usage lookup, without adding dynamic recipes to the global registry. */
 public final class DynamicPressNEI {
@@ -40,7 +48,42 @@ public final class DynamicPressNEI {
                     && matches(previous.output,recipe.output))return;
         out.add(recipe);
     }
-    /** Bounded reverse lookup: only conversions proven reversible by the machine. */
+    /** Probe a bounded set of static crafting inputs, then verify against the actual press. */
+    private static void packingResults(World world,List<MetalPressRecipe> results,ItemStack wanted) {
+        ArrayList<ItemStack> seen=new ArrayList<ItemStack>();
+        int scanned=0;
+        try {
+            for(Object entry:CraftingManager.getInstance().getRecipeList()) {
+                if(++scanned>4096 || seen.size()>=16)break;
+                if(!(entry instanceof IRecipe))continue;
+                Class<?> type=entry.getClass();Object[] inputs;
+                if(type==ShapedRecipes.class)inputs=((ShapedRecipes)entry).recipeItems;
+                else if(type==ShapelessRecipes.class)inputs=((ShapelessRecipes)entry).recipeItems.toArray();
+                else if(type==ShapedOreRecipe.class || type==RecipeShapedArrayList.class)inputs=((ShapedOreRecipe)entry).getInput();
+                else if(type==ShapelessOreRecipe.class)inputs=((ShapelessOreRecipe)entry).getInput().toArray();
+                else continue;
+                if(!matches(((IRecipe)entry).getRecipeOutput(),wanted) || inputs==null)continue;
+                // Any successful homogeneous recipe must use an item accepted by its first nonempty slot.
+                Object first=null;for(Object slot:inputs)if(slot!=null){first=slot;break;}
+                if(first instanceof ItemStack)probePacking(world,results,wanted,(ItemStack)first,seen);
+                else if(first instanceof List) {
+                    int examined=0;
+                    for(Object option:(List<?>)first) {
+                        if(++examined>32 || seen.size()>=16)break;
+                        if(option instanceof ItemStack)probePacking(world,results,wanted,(ItemStack)option,seen);
+                    }
+                }
+            }
+        } catch(RuntimeException ignored) { /* Keep the recipes already established by actual machine probes. */ }
+    }
+    private static void probePacking(World world,List<MetalPressRecipe> results,ItemStack wanted,ItemStack input,List<ItemStack> seen) {
+        if(input==null || input.getItem()==null || input.stackSize<=0 || input.getItemDamage()<0 || input.getItemDamage()==OreDictionary.WILDCARD_VALUE || seen.size()>=16)return;
+        for(ItemStack old:seen)if(matches(old,input))return;
+        ItemStack probe=input.copy();probe.stackSize=1;seen.add(probe.copy());
+        for(int meta=PortedPressPackingRecipes.PACK_FOUR;meta<=PortedPressPackingRecipes.PACK_NINE;meta++)
+            addDynamic(world,results,new ItemStack(IEContent.itemMold,1,meta),probe,wanted);
+    }
+    /** Reversible reverse lookup plus bounded static-input probing for packing. */
     public static List<MetalPressRecipe> results(World world,ItemStack output) {
         List<MetalPressRecipe> results=new ArrayList<MetalPressRecipe>();
         if(world==null || output==null || output.getItem()==null || output.stackSize<=0 || IEContent.itemMold==null)return results;
@@ -57,6 +100,7 @@ public final class DynamicPressNEI {
             if(packed!=null && packed.output!=null && packed.output.stackSize==1)
                 addDynamic(world,results,unpackMold,packed.output,probe);
         }
+        packingResults(world,results,output);
         return results;
     }
 }

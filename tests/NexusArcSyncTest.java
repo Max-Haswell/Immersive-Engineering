@@ -23,5 +23,11 @@ public class NexusArcSyncTest {
   check(l.output.item==n && l.output.meta==2 && l.output.stackSize==1 && l.time==100);
   check(ArcFurnaceRecipe.recipeList.get(4)==custom && ArcFurnaceRecipe.recipeList.get(5)==tagged && ArcFurnaceRecipe.recipeList.get(6)==unchanged);
   check(NexusArcSync.synchronize(m)==0);
+  java.util.ArrayList<ItemStack> local=new java.util.ArrayList<ItemStack>();local.add(new ItemStack(oldIngot,1,2));
+  ArcFurnaceRecipe localRecipe=new ArcFurnaceRecipe(new ItemStack(slag,1,0),local,null,70,111,local);ArcFurnaceRecipe.recipeList.add(localRecipe);
+  check(NexusArcSync.synchronize(m)==1);
+  ArcFurnaceRecipe updated=ArcFurnaceRecipe.recipeList.get(7);
+  check(updated.input!=local && ((java.util.ArrayList<?>)updated.input).size()==2 && ((ItemStack)((java.util.ArrayList<?>)updated.additives[0]).get(1)).item==n && updated.time==70 && updated.energyPerTick==111);
+  check(local.size()==1 && NexusArcSync.synchronize(m)==0);
  }
 }

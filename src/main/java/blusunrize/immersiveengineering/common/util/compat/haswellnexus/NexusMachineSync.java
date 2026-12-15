@@ -15,7 +15,7 @@ public final class NexusMachineSync {
     private static Object input(NexusStackMapping mapping,Object original) {
         // IE machines consume one for ore-list ingredients, so multi-count stacks
         // must remain exact or a conversion would reduce the ingredient cost.
-        if(!(original instanceof ItemStack))return original;
+        if(!(original instanceof ItemStack))return NexusInputAlternatives.extend(mapping,original);
         ItemStack old=(ItemStack)original;
         if(old.stackSize!=1 || !mapping.isSource(old))return original;
         ItemStack converted=mapping.replacement(old);

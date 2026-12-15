@@ -8,7 +8,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
 import net.minecraftforge.oredict.ShapedOreRecipe;
-import net.minecraftforge.oredict.OreDictionary;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
 /** Adapts known Forge ore recipes in place; custom/vanilla recipe implementations are left alone. */
@@ -21,30 +20,6 @@ public final class NexusCraftingSync {
         ArrayList<ItemStack> alternatives=new ArrayList<ItemStack>();
         alternatives.add(old.copy());alternatives.add(converted);
         return alternatives;
-    }
-    /** IE's explicit list ingredients are copied at construction. Never detach a live OreDictionary list. */
-    private static Object ieListAlternative(NexusStackMapping mapping,Object value) {
-        if(!(value instanceof ArrayList))return value;
-        for(String name:OreDictionary.getOreNames()) if(OreDictionary.getOres(name)==value)return value;
-        ArrayList<?> list=(ArrayList<?>)value;
-        if(list.isEmpty() || list.size()>256)return value;
-        ArrayList<ItemStack> adjusted=new ArrayList<ItemStack>();
-        for(Object entry:list) {
-            if(!(entry instanceof ItemStack))return value;
-            adjusted.add((ItemStack)entry);
-        }
-        boolean changed=false;
-        for(Object entry:list) {
-            ItemStack old=(ItemStack)entry;
-            if(!mapping.isSource(old))continue;
-            ItemStack converted=mapping.replacement(old);
-            if(converted==null)continue;
-            boolean present=false;
-            for(ItemStack other:adjusted)
-                if(other.getItem()==converted.getItem() && other.getItemDamage()==converted.getItemDamage() && !other.hasTagCompound()) { present=true;break; }
-            if(!present) { adjusted.add(converted);changed=true; }
-        }
-        return changed?adjusted:value;
     }
     public static int synchronize(NexusStackMapping mapping) {
         if(mapping==null)return 0;
@@ -64,7 +39,7 @@ public final class NexusCraftingSync {
                 Object[] adjusted=input.clone();boolean changedInput=false,invalid=false;
                 for(int i=0;i<input.length;i++) {
                     Object next=alternative(mapping,input[i]);
-                    if(next==input[i] && type==RecipeShapedArrayList.class)next=ieListAlternative(mapping,input[i]);
+                    if(next==input[i] && type==RecipeShapedArrayList.class)next=NexusInputAlternatives.extend(mapping,input[i]);
                     if(next==null && input[i]!=null){invalid=true;break;}
                     if(next!=input[i]){adjusted[i]=next;changedInput=true;}
                 }

@@ -19,11 +19,12 @@ public final class NexusPressSync {
                 if(old==null || old.getClass()!=MetalPressRecipe.class || old.mold==null || old.mold.stack==null)continue;
                 boolean replaceOutput=mapping.isSource(old.output);
                 boolean extendInput=old.input instanceof ItemStack && mapping.isSource((ItemStack)old.input);
-                if(!replaceOutput && !extendInput)continue;
+                Object extendedList=NexusInputAlternatives.extend(mapping,old.input);
+                if(!replaceOutput && !extendInput && extendedList==old.input)continue;
                 ItemStack output=replaceOutput?mapping.replacement(old.output):old.output;
                 ItemStack alternative=extendInput?mapping.replacement((ItemStack)old.input):null;
                 if((replaceOutput && output==null) || (extendInput && alternative==null) || old.inputSize<=0)continue;
-                Object input=old.input;
+                Object input=extendedList;
                 if(extendInput) {
                     ArrayList<ItemStack> alternatives=new ArrayList<ItemStack>();
                     alternatives.add(((ItemStack)old.input).copy());alternatives.add(alternative);

@@ -20,7 +20,11 @@ public final class NexusBlueprintSync {
                 if(mapping.isSource(old.output) && out==null)continue;
                 Object[] inputs=old.inputs.clone();boolean updated=out!=old.output;
                 for(int j=0;j<inputs.length;j++) {
-                    if(!(inputs[j] instanceof ItemStack))continue;
+                    if(!(inputs[j] instanceof ItemStack)) {
+                        Object alternative=NexusInputAlternatives.extend(mapping,inputs[j]);
+                        if(alternative!=inputs[j]){inputs[j]=alternative;updated=true;}
+                        continue;
+                    }
                     ItemStack stack=(ItemStack)inputs[j];
                     // Lists represent one unit in blueprint allocation.
                     if(stack.stackSize!=1 || !mapping.isSource(stack))continue;

@@ -27,5 +27,14 @@ public class NexusMachineSyncTest {
   check(NexusMachineSync.synchronize(m)==0);
   ItemStack tagged=new ItemStack(metal,1,0);tagged.tagged=true;CokeOvenRecipe unsafe=new CokeOvenRecipe(tagged,new ItemStack(plain,1,0),20,20);CokeOvenRecipe.recipeList.add(unsafe);
   check(NexusMachineSync.synchronize(m)==0 && CokeOvenRecipe.recipeList.get(1)==unsafe);
+  ArrayList<ItemStack> local=new ArrayList<ItemStack>();local.add(new ItemStack(ore,1,0));local.add(new ItemStack(plain,1,0));
+  CokeOvenRecipe fromList=new CokeOvenRecipe(new ItemStack(plain,1,0),local,300,7);CokeOvenRecipe.recipeList.add(fromList);
+  net.minecraftforge.oredict.OreDictionary.registerOre("liveMachineTest",new ItemStack(ore,1,0));
+  java.util.List<ItemStack> live=net.minecraftforge.oredict.OreDictionary.getOres("liveMachineTest");
+  CokeOvenRecipe fromLive=new CokeOvenRecipe(new ItemStack(plain,1,0),live,301,7);CokeOvenRecipe.recipeList.add(fromLive);
+  check(NexusMachineSync.synchronize(m)==1);
+  CokeOvenRecipe adjusted=CokeOvenRecipe.recipeList.get(2);
+  check(adjusted.input!=local && ((ArrayList<?>)adjusted.input).size()==3 && ((ItemStack)((ArrayList<?>)adjusted.input).get(2)).item==cu && local.size()==2);
+  check(CokeOvenRecipe.recipeList.get(3)==fromLive && live.size()==1 && NexusMachineSync.synchronize(m)==0);
  }
 }

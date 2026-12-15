@@ -13,6 +13,20 @@ public class DynamicPressPackingTest {
   check(DynamicPressNEI.results(world,one).size()==1 && DynamicPressNEI.results(world,one).get(0).output.stackSize==9);
   check(DynamicPressNEI.results(null,one).isEmpty() && DynamicPressNEI.results(world,null).isEmpty());
   recipes.add(new ShapedRecipes(one,packed,4));check(DynamicPressNEI.results(world,one).size()==1);recipes.remove(recipes.size()-1);
+  // Irreversible packing is found from the crafting recipe, then verified by the actual press.
+  recipes.clear();recipes.add(new ShapedRecipes(one,packed,4));
+  check(DynamicPressNEI.results(world,packed).size()==1 && DynamicPressNEI.results(world,packed).get(0).inputSize==4);
+  check(DynamicPressNEI.results(world,one).isEmpty());
+  recipes.clear();recipes.add(new ShapelessOreRecipe(one,packed,9));
+  check(DynamicPressNEI.results(world,packed).size()==1 && DynamicPressNEI.results(world,packed).get(0).inputSize==9);
+  recipes.clear();ShapedOreRecipe oreRecipe=new ShapedOreRecipe(one,packed,4);
+  ArrayList<ItemStack> options=new ArrayList<ItemStack>();options.add(new ItemStack(unit,1,32767));options.add(one.copy());oreRecipe.ingredients[0]=options;recipes.add(oreRecipe);
+  check(DynamicPressNEI.results(world,packed).size()==1 && DynamicPressNEI.results(world,packed).get(0).inputSize==4);
+  recipes.clear();recipes.add(new ShapelessOreRecipe(one,packed,9));
+  // A fixed press recipe shadows the dynamic packing result in both the machine and NEI.
+  MetalPressRecipe shadow=new MetalPressRecipe(s(other,1),one.copy(),m(6),10).setInputSize(9);MetalPressRecipe.registered=shadow;
+  check(DynamicPressNEI.results(world,packed).isEmpty());MetalPressRecipe.registered=null;
+  recipes.clear();recipes.add(new ShapedOreRecipe(one,packed,9));recipes.add(new ShapelessRecipes(packed,s(unit,9),1));
   check(DynamicPressPacking.find(world,m(6),one,true)==null);one.stackSize=9;check(DynamicPressPacking.find(world,m(6),one,true)!=null);
   r=DynamicPressPacking.find(world,m(7),packed,true);check(r!=null && r.output.item==unit && r.output.stackSize==9 && r.inputSize==1);
   recipes.clear();check(DynamicPressNEI.results(world,one).isEmpty() && DynamicPressPacking.find(world,m(6),one,false)==null); // no stale cache

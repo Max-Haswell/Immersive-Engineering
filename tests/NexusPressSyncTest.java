@@ -18,5 +18,11 @@ public class NexusPressSyncTest {
   check(p.mold.useNBT && p.mold.ignoreOreDict && p.mold.oreID==17 && p.mold.stack.meta==6);
   check(u.output.item==n && u.output.meta==2 && u.output.stackSize==9 && u.input==unpack.input && u.energy==3200);
   check(recipes.get(2)==tagged && NexusPressSync.synchronize(mapping)==0);
+  ArrayList<ItemStack> local=new ArrayList<ItemStack>();local.add(new ItemStack(oldIngot,1,2));
+  MetalPressRecipe listRecipe=new MetalPressRecipe(new ItemStack(block,1,0),local,moldStack,1234).setInputSize(4);MetalPressRecipe.recipeList.put(key,listRecipe);
+  check(NexusPressSync.synchronize(mapping)==1);
+  MetalPressRecipe updated=recipes.get(3);
+  check(updated.input!=local && ((ArrayList<?>)updated.input).size()==2 && ((ItemStack)((ArrayList<?>)updated.input).get(1)).item==n && updated.inputSize==4 && updated.energy==1234 && local.size()==1);
+  check(NexusPressSync.synchronize(mapping)==0);
  }
 }
