@@ -50,6 +50,16 @@ public class MixerChargeItemTest {
         r=MixerChargeItem.charge(source,partial,100);
         check(r!=null && r.transferred==40 && r.stack.energy==40 && source.energy==0);
         source.energy=100;
+        ItemStack tooMuch=new ItemStack(new Battery() {
+            public int receiveEnergy(ItemStack stack,int n,boolean sim) { if(!sim) stack.energy+=n+1; return n; }
+        });
+        check(MixerChargeItem.charge(source,tooMuch,100)==null && source.energy==0 && tooMuch.energy==0);
+        source.energy=100;
+        ItemStack noEnergy=new ItemStack(new Battery() {
+            public int receiveEnergy(ItemStack stack,int n,boolean sim) { return n; }
+        });
+        check(MixerChargeItem.charge(source,noEnergy,100)==null && source.energy==0 && noEnergy.energy==0);
+        source.energy=100;
         final Storage sourceForCheck=source;
         final int[] calls={0};
         MixerChargeItem.Check revoked=new MixerChargeItem.Check() { public boolean valid() { calls[0]++; return false; } };

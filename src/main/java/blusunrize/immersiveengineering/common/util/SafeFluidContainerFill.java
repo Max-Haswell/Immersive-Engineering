@@ -21,10 +21,18 @@ public final class SafeFluidContainerFill {
         ItemStack merged=output.copy();merged.stackSize++;
         return merged.stackSize<=Math.min(64,merged.getMaxStackSize());
     }
+    /** One input is consumed by the caller; both the initial and remaining stacks must be valid. */
+    private static boolean validInput(ItemStack stack) {
+        if(stack==null || stack.getItem()==null || stack.stackSize<=0 || stack.stackSize>Math.min(64,stack.getMaxStackSize()))return false;
+        if(stack.stackSize==1)return true;
+        ItemStack remainder=stack.copy();remainder.stackSize--;
+        return remainder.stackSize<=Math.min(64,remainder.getMaxStackSize());
+    }
     /** Empty one registered or dynamic container only if its resulting item fits. */
     public static ItemStack drain(FluidTank tank,ItemStack input,ItemStack output) {
         if(tank==null || input==null || input.getItem()==null || input.stackSize<=0)return null;
         try {
+            if(!validInput(input))return null;
             FluidStack existing=tank.getFluid()==null?null:tank.getFluid().copy();
             ItemStack before=input.copy(), outBefore=output==null?null:output.copy(),single=input.copy();single.stackSize=1;
             MixerRegisteredFluidContainer.Transfer registered=MixerRegisteredFluidContainer.fromFilled(single);
@@ -41,7 +49,10 @@ public final class SafeFluidContainerFill {
             if(result.stackSize!=1 || result.getItem()==null || used.getFluid()==null || used.amount<=0
                     || (existing==null?current!=null:current==null || current.amount!=existing.amount || !current.isFluidEqual(existing))
                     || !ItemStack.areItemStacksEqual(before,input) || !ItemStack.areItemStacksEqual(outBefore,output)
-                    || !fits(outBefore,result) || tank.fill(used,false)!=used.amount)return null;
+                    || !fits(outBefore,result) || !validInput(input) || tank.fill(used,false)!=used.amount)return null;
+            current=tank.getFluid();
+            if((existing==null?current!=null:current==null || current.amount!=existing.amount || !current.isFluidEqual(existing))
+                    || !ItemStack.areItemStacksEqual(before,input) || !ItemStack.areItemStacksEqual(outBefore,output) || !validInput(input))return null;
             current=tank.getFluid();
             if((existing==null?current!=null:current==null || current.amount!=existing.amount || !current.isFluidEqual(existing))
                     || !ItemStack.areItemStacksEqual(before,input) || !ItemStack.areItemStacksEqual(outBefore,output))return null;
@@ -52,6 +63,7 @@ public final class SafeFluidContainerFill {
     public static ItemStack fill(FluidTank tank,ItemStack input,ItemStack output) {
         if(tank==null || input==null || input.getItem()==null || input.stackSize<=0 || tank.getFluid()==null || tank.getFluidAmount()<=0)return null;
         try {
+            if(!validInput(input))return null;
             FluidStack initial=tank.getFluid().copy();ItemStack before=input.copy();ItemStack outBefore=output==null?null:output.copy();
             ItemStack single=input.copy();single.stackSize=1;
             MixerRegisteredFluidContainer.Transfer registered=MixerRegisteredFluidContainer.fromEmpty(single,initial);
@@ -65,7 +77,7 @@ public final class SafeFluidContainerFill {
             if(result.stackSize!=1 || result.getItem()==null || used.amount<=0 || used.amount>initial.amount || !initial.isFluidEqual(used)
                     || !sameTank(tank,initial) || !ItemStack.areItemStacksEqual(before,input)
                     || !ItemStack.areItemStacksEqual(outBefore,output))return null;
-            if(!fits(outBefore,result) || !sameTank(tank,initial) || !ItemStack.areItemStacksEqual(before,input)
+            if(!fits(outBefore,result) || !validInput(input) || !sameTank(tank,initial) || !ItemStack.areItemStacksEqual(before,input)
                     || !ItemStack.areItemStacksEqual(outBefore,output))return null;
             FluidStack drained=tank.drain(used.amount,true);
             if(drained==null || drained.amount!=used.amount || !drained.isFluidEqual(used))return null;

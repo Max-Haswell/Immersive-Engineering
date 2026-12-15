@@ -211,9 +211,11 @@ public final class GardenClocheRecipe
 			{
 				ItemStack old=recipe.outputs[i];
 				if(old!=null && old.getItem()==source.getItem() && old.getItemDamage()==source.getItemDamage()
-						&& ItemStack.areItemStackTagsEqual(old,source) && old.stackSize>0 && old.stackSize<=replacement.getMaxStackSize())
+						&& ItemStack.areItemStackTagsEqual(old,source) && old.stackSize>0)
 				{
-					ItemStack copy=replacement.copy();copy.stackSize=old.stackSize;recipe.outputs[i]=copy;count++;
+					ItemStack copy=replacement.copy();copy.stackSize=old.stackSize;
+					if(copy.stackSize>copy.getMaxStackSize())continue;
+					recipe.outputs[i]=copy;count++;
 				}
 			}
 		return count;

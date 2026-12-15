@@ -27,6 +27,16 @@ public class SafeFluidContainerFillTest {
   t=tank(1000);ItemStack in=new ItemStack(empty,4,0);result=SafeFluidContainerFill.fill(t,in,null);
   check(result!=null && result.getItem()==full && result.stackSize==1 && in.stackSize==4 && t.getFluidAmount()==0);
   t=tank(999);check(SafeFluidContainerFill.fill(t,in,null)==null && t.getFluidAmount()==999);
+  t=tank(1000);ItemStack oversizedInput=new ItemStack(empty,65,0);
+  check(SafeFluidContainerFill.fill(t,oversizedInput,null)==null && t.getFluidAmount()==1000);
+  Item tricky=new Item(){public int getItemStackLimit(ItemStack s){return s.stackSize==1 ? 0 : 64;}};
+  FluidContainerRegistry.data=new FluidContainerRegistry.FluidContainerData[]{new FluidContainerRegistry.FluidContainerData(new FluidStack(water,1000),new ItemStack(full,1,0),new ItemStack(tricky,1,0))};
+  ItemStack oddInput=new ItemStack(tricky,2,0);
+  check(SafeFluidContainerFill.fill(t,oddInput,null)==null && t.getFluidAmount()==1000 && oddInput.stackSize==2);
+  FluidContainerRegistry.data=new FluidContainerRegistry.FluidContainerData[]{new FluidContainerRegistry.FluidContainerData(new FluidStack(water,1000),new ItemStack(tricky,1,0),new ItemStack(empty,1,0))};
+  FluidTank emptyTank=tank(0);
+  check(SafeFluidContainerFill.drain(emptyTank,oddInput,null)==null && emptyTank.getFluidAmount()==0 && oddInput.stackSize==2);
+  FluidContainerRegistry.data=new FluidContainerRegistry.FluidContainerData[]{new FluidContainerRegistry.FluidContainerData(new FluidStack(water,1000),new ItemStack(full,1,0),new ItemStack(empty,1,0))};
   t=tank(0);ItemStack filled=new ItemStack(full,1,0),wrong=new ItemStack(bottle,1,0);
   check(SafeFluidContainerFill.drain(t,filled,wrong)==null && t.getFluidAmount()==0);
   result=SafeFluidContainerFill.drain(t,filled,null);check(result!=null && result.getItem()==empty && t.getFluidAmount()==1000);

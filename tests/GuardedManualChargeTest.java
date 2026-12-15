@@ -18,7 +18,7 @@ public class GuardedManualChargeTest {
  }
  static class Battery extends Item implements IEnergyContainerItem {
   Runnable callback;
-  public int receiveEnergy(ItemStack s,int n,boolean sim){if(!sim){s.energy+=n;if(callback!=null)callback.run();}return n;}
+  public int receiveEnergy(ItemStack s,int n,boolean sim){int accepted=Math.min(n,500-s.energy);if(!sim){s.energy+=accepted;if(callback!=null)callback.run();}return accepted;}
   public int extractEnergy(ItemStack s,int n,boolean sim){return 0;} public int getEnergyStored(ItemStack s){return s.energy;} public int getMaxEnergyStored(ItemStack s){return 500;}
  }
  public static void main(String[] args) {

@@ -1,5 +1,6 @@
 package net.minecraft.item;
 public class ItemStack {
+    public static Object limitedItem;
     private final Object item;
     private int damage;
     private final String tag;
@@ -8,7 +9,7 @@ public class ItemStack {
     public Object getItem() { return item; }
     public int getItemDamage() { return damage; }
     public void setItemDamage(int value) { damage=value; }
-    public int getMaxStackSize() { return 64; }
+    public int getMaxStackSize() { return item==limitedItem && stackSize>2 ? 2 : 64; }
     public ItemStack copy() { return new ItemStack(item,stackSize,damage,tag); }
     public static boolean areItemStackTagsEqual(ItemStack a, ItemStack b) { return java.util.Objects.equals(a.tag,b.tag); }
 }

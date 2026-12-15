@@ -27,6 +27,9 @@ public final class MixerChargeItem
 		int available = Math.min(Math.min(256, maximum), source.extractEnergy(Math.min(256, maximum), true));
 		if (available <= 0) return null;
 		IEnergyContainerItem item = (IEnergyContainerItem)original.getItem();
+		int storedBefore=item.getEnergyStored(snapshot.copy());
+		int capacityBefore=item.getMaxEnergyStored(snapshot.copy());
+		if(storedBefore<0 || capacityBefore<0 || storedBefore>capacityBefore || !ItemStack.areItemStacksEqual(original,snapshot)) return null;
 		int accepted = item.receiveEnergy(snapshot.copy(), available, true);
 		if (accepted <= 0 || accepted > available || !ItemStack.areItemStacksEqual(original,snapshot)
 				|| (check!=null && !check.valid())) return null;
@@ -37,6 +40,10 @@ public final class MixerChargeItem
 		if (!ItemStack.areItemStacksEqual(original,snapshot) || (check!=null && !check.valid())) return null;
 		int inserted = item.receiveEnergy(result, accepted, false);
 		if (inserted <= 0 || inserted > accepted || result.stackSize != 1 || result.getItem() != original.getItem()) return null;
+		int storedAfter=item.getEnergyStored(result.copy());
+		int capacityAfter=item.getMaxEnergyStored(result.copy());
+		if(storedAfter<0 || capacityAfter<0 || storedAfter>capacityAfter || (long)storedAfter-storedBefore!=inserted
+				|| !ItemStack.areItemStacksEqual(original,snapshot) || (check!=null && !check.valid())) return null;
 		return new Result(result, inserted);
 	}
 }
