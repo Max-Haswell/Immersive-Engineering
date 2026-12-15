@@ -48,6 +48,51 @@ public final class DynamicPressNEI {
                     && matches(previous.output,recipe.output))return;
         out.add(recipe);
     }
+    /** Discover some dynamic recipes when viewing a packing/unpacking mold in NEI. */
+    public static List<MetalPressRecipe> moldUsages(World world,ItemStack mold) {
+        List<MetalPressRecipe> results=new ArrayList<MetalPressRecipe>();
+        if(world==null || mold==null || mold.getItem()!=IEContent.itemMold || mold.stackSize<=0 || mold.hasTagCompound()
+                || mold.getItemDamage()<PortedPressPackingRecipes.PACK_FOUR || mold.getItemDamage()>PortedPressPackingRecipes.UNPACK)return results;
+        ArrayList<ItemStack> seen=new ArrayList<ItemStack>();int scanned=0;
+        try {
+            for(Object entry:CraftingManager.getInstance().getRecipeList()) {
+                if(++scanned>4096 || seen.size()>=16)break;
+                Object[] inputs=staticInputs(entry);
+                if(inputs==null)continue;
+                int required=mold.getItemDamage()==PortedPressPackingRecipes.PACK_FOUR?4:
+                        mold.getItemDamage()==PortedPressPackingRecipes.PACK_NINE?9:1;
+                int occupied=0;Object first=null;
+                for(Object input:inputs)if(input!=null){occupied++;if(first==null)first=input;}
+                if(occupied!=required)continue;
+                if(first instanceof ItemStack)probeMold(world,results,mold,(ItemStack)first,seen);
+                else if(first instanceof List) {
+                    int examined=0;for(Object option:(List<?>)first) {
+                        if(++examined>32 || seen.size()>=16)break;
+                        if(option instanceof ItemStack)probeMold(world,results,mold,(ItemStack)option,seen);
+                    }
+                }
+            }
+        } catch(RuntimeException ignored) { /* The already verified entries are still usable. */ }
+        return results;
+    }
+    private static void probeMold(World world,List<MetalPressRecipe> results,ItemStack mold,ItemStack input,List<ItemStack> seen) {
+        if(input==null || input.getItem()==null || input.stackSize<=0 || input.getItemDamage()<0
+                || input.getItemDamage()==OreDictionary.WILDCARD_VALUE || seen.size()>=16)return;
+        for(ItemStack previous:seen)if(matches(previous,input))return;
+        ItemStack probe=input.copy();probe.stackSize=1;seen.add(probe.copy());
+        if(MetalPressRecipe.findRecipe(mold,probe,false)!=null)return;
+        MetalPressRecipe recipe=DynamicPressPacking.find(world,mold,probe,false);
+        if(recipe!=null)results.add(recipe);
+    }
+    private static Object[] staticInputs(Object entry) {
+        if(!(entry instanceof IRecipe))return null;
+        Class<?> type=entry.getClass();
+        if(type==ShapedRecipes.class)return ((ShapedRecipes)entry).recipeItems;
+        if(type==ShapelessRecipes.class)return ((ShapelessRecipes)entry).recipeItems.toArray();
+        if(type==ShapedOreRecipe.class || type==RecipeShapedArrayList.class)return ((ShapedOreRecipe)entry).getInput();
+        if(type==ShapelessOreRecipe.class)return ((ShapelessOreRecipe)entry).getInput().toArray();
+        return null;
+    }
     /** Probe a bounded set of static crafting inputs, then verify against the actual press. */
     private static void packingResults(World world,List<MetalPressRecipe> results,ItemStack wanted) {
         ArrayList<ItemStack> seen=new ArrayList<ItemStack>();
@@ -55,14 +100,8 @@ public final class DynamicPressNEI {
         try {
             for(Object entry:CraftingManager.getInstance().getRecipeList()) {
                 if(++scanned>4096 || seen.size()>=16)break;
-                if(!(entry instanceof IRecipe))continue;
-                Class<?> type=entry.getClass();Object[] inputs;
-                if(type==ShapedRecipes.class)inputs=((ShapedRecipes)entry).recipeItems;
-                else if(type==ShapelessRecipes.class)inputs=((ShapelessRecipes)entry).recipeItems.toArray();
-                else if(type==ShapedOreRecipe.class || type==RecipeShapedArrayList.class)inputs=((ShapedOreRecipe)entry).getInput();
-                else if(type==ShapelessOreRecipe.class)inputs=((ShapelessOreRecipe)entry).getInput().toArray();
-                else continue;
-                if(!matches(((IRecipe)entry).getRecipeOutput(),wanted) || inputs==null)continue;
+                Object[] inputs=staticInputs(entry);
+                if(inputs==null || !matches(((IRecipe)entry).getRecipeOutput(),wanted))continue;
                 // Any successful homogeneous recipe must use an item accepted by its first nonempty slot.
                 Object first=null;for(Object slot:inputs)if(slot!=null){first=slot;break;}
                 if(first instanceof ItemStack)probePacking(world,results,wanted,(ItemStack)first,seen);

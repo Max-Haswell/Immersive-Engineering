@@ -20,7 +20,35 @@ public final class GardenClocheEtFuturum {
         Block plant=GameRegistry.findBlock("etfuturum","bamboo");
         if(valid(seed,1) && valid(product,2) && plant!=null && plant!=Blocks.air
                 && GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.createStackedGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},plant,plant,100,66),GardenClocheRecipe.RenderStyle.THIN_STACK))) count++;
+        count+=registerFungi();
         return count;
+    }
+    /** EFR's two nether fungus variants, grown as retained mushroom-like inputs. */
+    public static int registerFungi() {
+        Block plant=GameRegistry.findBlock("etfuturum","nether_fungus");
+        ItemStack fungus=GameRegistry.findItemStack("etfuturum","nether_fungus",1);
+        if(plant==null || plant==Blocks.air || !valid(fungus,1))return 0;
+        ItemStack nylium=GameRegistry.findItemStack("etfuturum","nylium",1);
+        int count=0;
+        for(int type=0;type<2;type++) {
+            ItemStack seed=fungus.copy();seed.setItemDamage(type);
+            ItemStack output=seed.copy();output.stackSize=2;
+            if(output.getMaxStackSize()<2)continue;
+            if(fungus(seed,output,plant,new ItemStack(Blocks.netherrack),type))count++;
+            if(fungus(seed,output,plant,new ItemStack(Blocks.mycelium),type))count++;
+            if(valid(nylium,1)) {
+                ItemStack soil=nylium.copy();soil.setItemDamage(type);
+                if(fungus(seed,output,plant,soil,type))count++;
+            }
+        }
+        return count;
+    }
+    private static boolean fungus(ItemStack seed,ItemStack output,Block plant,ItemStack soil,int type) {
+        synchronized(GardenClocheRecipe.class) {
+            if(GardenClocheRecipe.find(seed,soil)!=null)return false;
+            GardenClocheRecipe recipe=GardenClocheRecipe.createRecipe(seed,soil,new ItemStack[]{output},plant,type);
+            return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStages(recipe,type,type,1));
+        }
     }
     private static boolean valid(ItemStack stack,int count) {
         return stack!=null && stack.getItem()!=null && stack.stackSize==count && stack.getMaxStackSize()>=count;

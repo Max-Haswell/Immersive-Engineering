@@ -9,6 +9,10 @@ public class DynamicPressPackingTest {
   List<MetalPressRecipe> usages=DynamicPressNEI.usages(world,one);check(usages.size()==1 && usages.get(0).inputSize==9 && usages.get(0).output.item==block && one.stackSize==1);
   check(DynamicPressNEI.usages(null,one).isEmpty() && DynamicPressNEI.usages(world,null).isEmpty());
   check(DynamicPressNEI.usages(world,packed).size()==1 && DynamicPressNEI.usages(world,packed).get(0).output.stackSize==9);
+  check(DynamicPressNEI.moldUsages(world,m(6)).size()==1 && DynamicPressNEI.moldUsages(world,m(6)).get(0).output.item==block);
+  check(DynamicPressNEI.moldUsages(world,m(7)).size()==1 && DynamicPressNEI.moldUsages(world,m(7)).get(0).output.item==unit);
+  check(DynamicPressNEI.moldUsages(world,m(5)).isEmpty() && DynamicPressNEI.moldUsages(null,m(6)).isEmpty());
+  check(DynamicPressNEI.moldUsages(world,one).isEmpty());
   check(DynamicPressNEI.results(world,packed).size()==1 && DynamicPressNEI.results(world,packed).get(0).inputSize==9);
   check(DynamicPressNEI.results(world,one).size()==1 && DynamicPressNEI.results(world,one).get(0).output.stackSize==9);
   check(DynamicPressNEI.results(null,one).isEmpty() && DynamicPressNEI.results(world,null).isEmpty());
@@ -25,7 +29,7 @@ public class DynamicPressPackingTest {
   recipes.clear();recipes.add(new ShapelessOreRecipe(one,packed,9));
   // A fixed press recipe shadows the dynamic packing result in both the machine and NEI.
   MetalPressRecipe shadow=new MetalPressRecipe(s(other,1),one.copy(),m(6),10).setInputSize(9);MetalPressRecipe.registered=shadow;
-  check(DynamicPressNEI.results(world,packed).isEmpty());MetalPressRecipe.registered=null;
+  check(DynamicPressNEI.results(world,packed).isEmpty() && DynamicPressNEI.moldUsages(world,m(6)).isEmpty());MetalPressRecipe.registered=null;
   recipes.clear();recipes.add(new ShapedOreRecipe(one,packed,9));recipes.add(new ShapelessRecipes(packed,s(unit,9),1));
   check(DynamicPressPacking.find(world,m(6),one,true)==null);one.stackSize=9;check(DynamicPressPacking.find(world,m(6),one,true)!=null);
   r=DynamicPressPacking.find(world,m(7),packed,true);check(r!=null && r.output.item==unit && r.output.stackSize==9 && r.inputSize==1);

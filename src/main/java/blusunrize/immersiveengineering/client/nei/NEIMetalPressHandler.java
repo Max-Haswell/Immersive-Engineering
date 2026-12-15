@@ -120,6 +120,8 @@ public class NEIMetalPressHandler extends TemplateRecipeHandler
 					this.arecipes.add(new CachedMetalPressRecipe(r));
 			for(MetalPressRecipe r : DynamicPressNEI.usages(Minecraft.getMinecraft().theWorld,ingredient))
 				if(displayable(r))this.arecipes.add(new CachedMetalPressRecipe(r));
+			for(MetalPressRecipe r : DynamicPressNEI.moldUsages(Minecraft.getMinecraft().theWorld,ingredient))
+				if(displayable(r))this.arecipes.add(new CachedMetalPressRecipe(r));
 		}
 	}
 

@@ -48,6 +48,16 @@ public class GardenClocheRestoredCompatTest {
   check(r!=null && r.getRenderBlock()==cave && r.getRenderStage(0)==0 && r.getRenderStage(1)==1 && r.getRenderStyle()==GardenClocheRecipe.RenderStyle.HANGING && r.getOutputs()[0].stackSize==1);
   for(Object vine:new Object[]{weeping,twisting}) {r=GardenClocheRecipe.find(new ItemStack(vine),new ItemStack(Blocks.netherrack));check(r!=null && r.getResetPercent()==66 && r.getOutputs()[0].getItem()==vine);}
   r=GardenClocheRecipe.find(new ItemStack(efBamboo),new ItemStack(Blocks.dirt));check(r!=null && r.getRenderBlock()==efStalk && r.getRenderStyle()==GardenClocheRecipe.RenderStyle.THIN_STACK && r.getOutputs()[0].stackSize==2);
+  Object fungus=new Object(),nylium=new Object();Block fungusBlock=new Block();
+  item("etfuturum","nether_fungus",fungus);block("etfuturum","nether_fungus",fungusBlock);
+  check(GardenClocheEtFuturum.registerFungi()==4 && GardenClocheEtFuturum.registerFungi()==0);
+  item("etfuturum","nylium",nylium);check(GardenClocheEtFuturum.registerFungi()==2 && GardenClocheEtFuturum.registerFungi()==0);
+  for(int type=0;type<2;type++) {
+   ItemStack seed=new ItemStack(fungus,1,type),soil=new ItemStack(nylium,1,type);
+   r=GardenClocheRecipe.find(seed,soil);check(r!=null && r.getRenderBlock()==fungusBlock && r.getRenderStage(0)==type && r.getRenderStage(1)==type && r.getOutputs()[0].getItemDamage()==type && r.getOutputs()[0].stackSize==2);
+   check(GardenClocheRecipe.find(seed,new ItemStack(Blocks.netherrack))!=null && GardenClocheRecipe.find(seed,new ItemStack(Blocks.mycelium))!=null);
+   check(GardenClocheRecipe.find(seed,new ItemStack(Blocks.dirt))==null);
+  }
   Object first=new Object(),second=new Object(),oreberries=new Object();Block bush1=new Block(),bush2=new Block();
   item("TConstruct","ore.berries.one",first);item("TConstruct","ore.berries.two",second);item("TConstruct","oreBerries",oreberries);
   block("TConstruct","ore.berries.one",bush1);check(GardenClocheTConstruct.register()==4);
