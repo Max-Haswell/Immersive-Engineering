@@ -255,7 +255,8 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	private boolean canShock(EntityLivingBase target,int cost)
 	{
 		if (worldObj==null || worldObj.isRemote || !hostileMode || energyExport || !owner.hasOwner()
-				|| !(target instanceof IMob) || target instanceof EntityPlayer || isTamed(target) || target.isDead || target.worldObj!=worldObj
+				|| !(target instanceof IMob) || target instanceof EntityPlayer || isTamed(target) || target.isDead || target.getHealth()<=0 || target.worldObj!=worldObj
+                || worldObj.getEntityByID(target.getEntityId())!=target
 				|| !worldObj.blockExists(xCoord,yCoord,zCoord) || worldObj.getTileEntity(xCoord,yCoord,zCoord)!=this
 				|| !isPowered() || energyStorage.getEnergyStored()<cost) return false;
 		double radius=lowPower ? 3.0 : 6.0;
@@ -277,7 +278,9 @@ public class TileEntityTeslaCoil extends TileEntityIEBase implements IEnergyHand
 	{
 		return worldObj==world && !world.isRemote && xCoord==cx && yCoord==cy && zCoord==cz
 				&& world.blockExists(cx,cy,cz) && world.getTileEntity(cx,cy,cz)==this
-				&& target.worldObj==world && !target.isDead && target.posX==tx && target.posY==ty && target.posZ==tz
+				&& target.worldObj==world && !target.isDead && world.getEntityByID(target.getEntityId())==target
+                && (!(target instanceof EntityLivingBase) || ((EntityLivingBase)target).getHealth()>0)
+                && target.posX==tx && target.posY==ty && target.posZ==tz
 				&& world.blockExists(MathHelper.floor_double(tx),MathHelper.floor_double(ty),MathHelper.floor_double(tz))
 				&& owner.hasOwner() && (!hostile || (hostileMode && !isTamed(target))) && !energyExport && lowPower==power
 				&& isPowered() && energyStorage.getEnergyStored()>=cost;

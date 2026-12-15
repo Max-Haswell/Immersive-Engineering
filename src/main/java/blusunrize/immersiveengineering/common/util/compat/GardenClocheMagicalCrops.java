@@ -20,7 +20,7 @@ public final class GardenClocheMagicalCrops
             "Signalum","Steel","Terrasteel"};
     private GardenClocheMagicalCrops() {}
 
-    /** Call once in postInit. Disabled or absent entries are skipped independently. */
+    /** Disabled or absent entries and already registered inputs are skipped independently. */
     public static int register()
     {
         int count=0;
@@ -32,8 +32,11 @@ public final class GardenClocheMagicalCrops
             if(!valid(seed) || !valid(essence) || crop==null || crop==Blocks.air) continue;
             // The source seed remains in the input. Output mirrors the later IE integration:
             // one essence, no additional seed, on ordinary dirt.
-            GardenClocheRecipe.register(seed,new ItemStack(Blocks.dirt),new ItemStack[]{essence},crop,7);
-            count++;
+            ItemStack soil=new ItemStack(Blocks.dirt);
+            synchronized(GardenClocheRecipe.class) {
+                if(GardenClocheRecipe.find(seed,soil)==null && GardenClocheRecipe.registerRecipe(
+                        GardenClocheRecipe.createRecipe(seed,soil,new ItemStack[]{essence},crop,7))) count++;
+            }
         }
         return count;
     }

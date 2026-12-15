@@ -18,7 +18,7 @@ public class GardenClocheMagicalCropsTest {
   GameRegistry.items.put(key("IronEssence"),ironEssence);
   GameRegistry.items.put(key("MinicioSeeds"),minicioSeed);GameRegistry.items.put(key("1MinicioEssence"),minicioEssence);GameRegistry.blocks.put(key("MinicioCrop"),minicioBlock);
   GameRegistry.items.put(key("GoldSeeds"),new Object());GameRegistry.items.put(key("GoldEssence"),new Object());GameRegistry.blocks.put(key("GoldCrop"),Blocks.air);
-  check(GardenClocheMagicalCrops.register()==2);
+  check(GardenClocheMagicalCrops.register()==2 && GardenClocheMagicalCrops.register()==0);
   GardenClocheRecipe iron=GardenClocheRecipe.find(new ItemStack(ironSeed),new ItemStack(Blocks.dirt));
   GardenClocheRecipe minicio=GardenClocheRecipe.find(new ItemStack(minicioSeed),new ItemStack(Blocks.dirt));
   check(iron!=null && iron.getRenderBlock()==ironBlock && iron.getMaxStage()==7 && iron.getGrowthDivisor()==1);
@@ -32,6 +32,7 @@ public class GardenClocheMagicalCropsTest {
   String[] types={"Air","Coal","Dye","Earth","Fire","Nature","Minicio","Water","Redstone","Glowstone","Obsidian","Nether","Iron","Gold","Lapis","Experience","Quartz","Diamond","Emerald","Blaze","Creeper","Enderman","Ghast","Skeleton","Slime","Spider","Wither","Chicken","Cow","Pig","Sheep", "Aluminium","Ardite","Cobalt","Copper","CertusQuartz","Lead","Nickel","Osmium","Peridot","Ruby","Sapphire","Platinum","Rubber","Silver","Tin","Sulfur","Yellorite","Alumite","Blizz","Bronze","Electrum","Enderium","Fluix","Invar","Lumium","Manasteel","Manyullyn","Saltpeter","Signalum","Steel","Terrasteel"};
   for(String type:types){GameRegistry.items.put(key(type+"Seeds"),new Object());GameRegistry.items.put(key((type.equals("Minicio")?"1Minicio":type)+"Essence"),new Object());GameRegistry.blocks.put(key(type+"Crop"),new Block());}
   check(GardenClocheMagicalCrops.register()==62);
+  check(GardenClocheMagicalCrops.register()==0 && GardenClocheRecipe.getRecipes().size()==62);
   for(String type:types){GardenClocheRecipe r=GardenClocheRecipe.find(new ItemStack(GameRegistry.items.get(key(type+"Seeds"))),new ItemStack(Blocks.dirt));
    check(r!=null && r.getOutputs()[0].getItem()==GameRegistry.items.get(key((type.equals("Minicio")?"1Minicio":type)+"Essence")) && r.getRenderBlock()==GameRegistry.blocks.get(key(type+"Crop")));}
  }

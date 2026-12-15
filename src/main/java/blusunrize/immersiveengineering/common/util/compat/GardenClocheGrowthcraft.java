@@ -19,7 +19,7 @@ public final class GardenClocheGrowthcraft {
         ItemStack product=GameRegistry.findItemStack(mod,"grc.bamboo",2);
         Block stalk=GameRegistry.findBlock(mod,"grc.bambooStalk");
         if(seed==null || seed.getItem()==null || seed.stackSize!=1 || product==null || product.getItem()==null || product.stackSize!=2 || product.getMaxStackSize()<2 || stalk==null || stalk==Blocks.air) return false;
-        return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.createStackedGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},stalk,stalk,100,66),GardenClocheRecipe.RenderStyle.THIN_STACK));
+        return addIfAbsent(seed,new ItemStack(Blocks.dirt),GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.createStackedGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product},stalk,stalk,100,66),GardenClocheRecipe.RenderStyle.THIN_STACK));
     }
     public static int apples() {
         String mod="Growthcraft|Apples"; int count=0;
@@ -29,7 +29,7 @@ public final class GardenClocheGrowthcraft {
             ItemStack seed=GameRegistry.findItemStack(mod,name,1);
             if(seed==null || seed.getItem()==null || seed.stackSize!=1) continue;
             GardenClocheRecipe recipe=GardenClocheRecipe.createGrowthRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{new ItemStack(Items.apple,2)},sapling,0,100,0);
-            if(GardenClocheRecipe.registerRecipe(recipe)) count++;
+            if(addIfAbsent(seed,new ItemStack(Blocks.dirt),recipe)) count++;
         }
         return count;
     }
@@ -39,6 +39,11 @@ public final class GardenClocheGrowthcraft {
         Block plant=GameRegistry.findBlock(mod,plantName);
         if(seed==null || seed.getItem()==null || seed.stackSize!=1 || product==null || product.getItem()==null || product.stackSize!=2 || product.getMaxStackSize()<2 || plant==null || plant==Blocks.air) return false;
         GardenClocheRecipe recipe=GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{product},plant,maxStage,100,reset);
-        return GardenClocheRecipe.registerRecipe(recipe);
+        return addIfAbsent(seed,soil,recipe);
+    }
+    private static boolean addIfAbsent(ItemStack seed,ItemStack soil,GardenClocheRecipe recipe) {
+        synchronized(GardenClocheRecipe.class) {
+            return GardenClocheRecipe.find(seed,soil)==null && GardenClocheRecipe.registerRecipe(recipe);
+        }
     }
 }

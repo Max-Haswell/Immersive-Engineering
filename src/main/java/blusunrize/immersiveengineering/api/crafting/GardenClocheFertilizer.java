@@ -23,6 +23,16 @@ public final class GardenClocheFertilizer
 	{
 		registerEntry(createEntry(ingredient,multiplier));
 	}
+	/** Add only if the same exact stack is not already registered; ore and wildcard entries keep their priority. */
+	public static synchronized boolean registerExactIfAbsent(ItemStack ingredient,float multiplier)
+	{
+		GardenClocheFertilizer entry=createEntry(ingredient,multiplier);
+		for(GardenClocheFertilizer existing:ENTRIES)
+			if(existing.ingredient!=null && existing.ingredient.getItem()==entry.ingredient.getItem()
+					&& existing.ingredient.getItemDamage()==entry.ingredient.getItemDamage()
+					&& ItemStack.areItemStackTagsEqual(existing.ingredient,entry.ingredient)) return false;
+		return registerEntry(entry);
+	}
 	/** Create an immutable entry without registering it, for reversible integrations. */
 	public static GardenClocheFertilizer createEntry(ItemStack ingredient, float multiplier)
 	{

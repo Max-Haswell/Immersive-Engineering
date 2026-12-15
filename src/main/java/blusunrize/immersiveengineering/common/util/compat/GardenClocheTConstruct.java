@@ -25,7 +25,9 @@ public final class GardenClocheTConstruct {
                 r=GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.withRenderStages(r,type,type+12,4),GardenClocheRecipe.RenderStyle.BUSH);
                 r=GardenClocheRecipe.withGrowthDivisor(r,2);
                 r=GardenClocheRecipe.withFertilizerEffect(r,false);
-                if(GardenClocheRecipe.registerRecipe(r)) count++;
+                synchronized(GardenClocheRecipe.class) {
+                    if(GardenClocheRecipe.find(input,new ItemStack(Blocks.dirt))==null && GardenClocheRecipe.registerRecipe(r)) count++;
+                }
             }
         }
         return count;

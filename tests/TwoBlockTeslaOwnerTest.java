@@ -19,7 +19,7 @@ public final class TwoBlockTeslaOwnerTest {
    TwoBlockMachineLayout.Position p=b.position();aux.xCoord=p.x;aux.yCoord=p.y;aux.zCoord=p.z;w.below=aux;
    IEContent.blockTeslaCoilPrototype=w.firstBlock=new Block();IEContent.blockTwoBlockMachineDummy=w.secondBlock=new Block();
    base.readCustomNBT(tag(a),false);aux.readCustomNBT(tag(b),false);EntityPlayer owner=new EntityPlayer();owner.worldObj=w;base.setOwner(owner);base.receiveEnergy(ForgeDirection.UP,10,false);
-   EntityFluorescentTube tube=new EntityFluorescentTube();tube.worldObj=w;tube.posX=18;tube.posY=70;tube.posZ=0;
+   EntityFluorescentTube tube=new EntityFluorescentTube();tube.worldObj=w;tube.posX=18;tube.posY=70;tube.posZ=0;w.entities.add(tube);
    check(base.canActivate(tube,false));Protection.denyX=p.x;Protection.denyY=p.y;Protection.denyZ=p.z;check(!base.canActivate(tube,false));
    int before=base.getEnergyStored(ForgeDirection.UP);w.time=(base.xCoord^base.zCoord)&31;base.updateEntity();check(base.getEnergyStored(ForgeDirection.UP)==before && w.queries==0);
    Protection.denyX=Integer.MAX_VALUE;

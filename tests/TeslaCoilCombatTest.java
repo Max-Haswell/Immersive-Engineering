@@ -37,6 +37,11 @@ public class TeslaCoilCombatTest {
   final int[] checks={0};Protection.interactHook=new Runnable(){public void run(){if(++checks[0]==2)w.loaded=false;}};
   c.updateEntity();check(checks[0]==2 && mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);
   Protection.interactHook=null;w.loaded=true;
+  // A protection callback can remove an entity without marking it dead or changing its world.
+  Protection.hook=new Runnable(){public void run(){w.entities.remove(mob);}};
+  c.updateEntity();Protection.hook=null;check(mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);w.entities.add(mob);
+  Protection.hook=new Runnable(){public void run(){mob.health=0;}};
+  c.updateEntity();Protection.hook=null;check(mob.attacks==0 && c.getEnergyStored(ForgeDirection.UP)==512);mob.health=20;
   c.updateEntity();check(mob.attacks==1 && mob.damage==6f && "flux".equals(mob.type) && c.getEnergyStored(ForgeDirection.UP)==0);
   check(w.sounds==1 && "immersiveengineering:tesla".equals(w.lastSound));
   check(player.attacks==0 && peaceful.attacks==0);

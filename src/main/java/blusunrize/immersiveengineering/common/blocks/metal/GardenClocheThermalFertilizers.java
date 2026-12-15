@@ -17,8 +17,8 @@ public final class GardenClocheThermalFertilizers
         ItemStack rich = material.copy();
         rich.stackSize = 1;
         rich.setItemDamage(517);
-        GardenClocheFertilizer.register(phyto, 1.5f);
-        GardenClocheFertilizer.register(rich, 1.75f);
+        GardenClocheFertilizer.registerExactIfAbsent(phyto, 1.5f);
+        GardenClocheFertilizer.registerExactIfAbsent(rich, 1.75f);
         return true;
     }
 }

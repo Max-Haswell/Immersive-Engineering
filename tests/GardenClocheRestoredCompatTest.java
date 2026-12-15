@@ -31,6 +31,7 @@ public class GardenClocheRestoredCompatTest {
   item("Growthcraft|Bamboo","grc.bambooShootFood",shoot);item("Growthcraft|Bamboo","grc.bamboo",bamboo);block("Growthcraft|Bamboo","grc.bambooStalk",stalk);
   item("Growthcraft|Apples","grc.appleSeeds",appleSeed);item("Growthcraft|Apples","grc.appleSapling",saplingItem);block("Growthcraft|Apples","grc.appleSapling",sapling);
   check(GardenClocheGrowthcraft.bamboo() && GardenClocheGrowthcraft.apples()==2);
+  check(!GardenClocheGrowthcraft.rice() && !GardenClocheGrowthcraft.hops() && !GardenClocheGrowthcraft.grapes() && !GardenClocheGrowthcraft.bamboo() && GardenClocheGrowthcraft.apples()==0);
   r=GardenClocheRecipe.find(new ItemStack(shoot),new ItemStack(Blocks.dirt));check(r!=null && r.getRenderBlock()==stalk && r.getOutputs()[0].getItem()==bamboo && r.getResetPercent()==66);
   for(Object item:new Object[]{appleSeed,saplingItem}) {r=GardenClocheRecipe.find(new ItemStack(item),new ItemStack(Blocks.dirt));check(r!=null && r.getOutputs()[0].getItem()==Items.apple && r.getOutputs()[0].stackSize==2);}
   Object berry=new Object();Block sweet=new Block();item("etfuturum","sweet_berries",berry);block("etfuturum","sweet_berry_bush",sweet);
@@ -44,6 +45,7 @@ public class GardenClocheRestoredCompatTest {
   item("etfuturum","twisting_vines",twisting);block("etfuturum","twisting_vines",twist);
   item("etfuturum","bamboo",efBamboo);block("etfuturum","bamboo",efStalk);
   check(GardenClocheEtFuturum.registerExtras()==4);
+  check(!GardenClocheEtFuturum.register() && GardenClocheEtFuturum.registerExtras()==0);
   r=GardenClocheRecipe.find(new ItemStack(glow),new ItemStack(Blocks.stone));
   check(r!=null && r.getRenderBlock()==cave && r.getRenderStage(0)==0 && r.getRenderStage(1)==1 && r.getRenderStyle()==GardenClocheRecipe.RenderStyle.HANGING && r.getOutputs()[0].stackSize==1);
   for(Object vine:new Object[]{weeping,twisting}) {r=GardenClocheRecipe.find(new ItemStack(vine),new ItemStack(Blocks.netherrack));check(r!=null && r.getResetPercent()==66 && r.getOutputs()[0].getItem()==vine);}
@@ -61,7 +63,9 @@ public class GardenClocheRestoredCompatTest {
   Object first=new Object(),second=new Object(),oreberries=new Object();Block bush1=new Block(),bush2=new Block();
   item("TConstruct","ore.berries.one",first);item("TConstruct","ore.berries.two",second);item("TConstruct","oreBerries",oreberries);
   block("TConstruct","ore.berries.one",bush1);check(GardenClocheTConstruct.register()==4);
+  check(GardenClocheTConstruct.register()==0);
   block("TConstruct","ore.berries.two",bush2);GameRegistry.items.remove("TConstruct:ore.berries.one");check(GardenClocheTConstruct.register()==2);
+  check(GardenClocheTConstruct.register()==0);
   for(int i=0;i<6;i++){
    Object seed=i<4?first:second;int type=i%4;
    r=GardenClocheRecipe.find(new ItemStack(seed,1,type),new ItemStack(Blocks.dirt));
