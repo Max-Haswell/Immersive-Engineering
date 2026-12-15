@@ -210,6 +210,19 @@ public final class AutoWorkbenchProcess
 				if(chooseOriginal) { plan=original; compact=false; }
 			}
 		}
+		// Restore a previously selected single-slot exclusion before comparing the
+		// saved fingerprint. Never replace paid progress with a different allocation.
+		if(hasContainer && context!=null && compact && progress>0 && fingerprint!=null
+				&& !Arrays.equals(plan,fingerprint.getIntArray("plan")))
+		{
+			for(int skip=0;skip<inputs.length;skip++) if(container[skip])
+			{
+				boolean[] mask=new boolean[inputs.length];mask[skip]=true;
+				int[] candidate=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,mask,true);
+				if(!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+				if(candidate!=null && Arrays.equals(candidate,fingerprint.getIntArray("plan"))) { plan=candidate;excluded=mask;break; }
+			}
+		}
 		if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 		if (hasContainer && context==null) return reset() ? Result.RESET : Result.IDLE;
 		if (hasContainer && progress==0)
@@ -221,6 +234,24 @@ public final class AutoWorkbenchProcess
 				ItemStack[] result=leftovers==null ? null : AutoWorkbenchRemainderPlan.plan(inputs,plan,leftovers);
 				if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 				initialRemaindersFit=result!=null;
+			}
+			if(!initialRemaindersFit && compact)
+			{
+				// Try up to sixteen deterministic alternatives, excluding one known
+				// container slot at a time. Every callback is followed by the same
+				// controller and recipe snapshot validation as the default plan.
+				for(int skip=0;skip<inputs.length;skip++) if(container[skip])
+				{
+					boolean[] mask=new boolean[inputs.length];mask[skip]=true;
+					int[] candidate=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,mask,true);
+					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+					if(candidate==null || Arrays.equals(candidate,plan))continue;
+					ItemStack[][] remains=AutoWorkbenchRemainderResolver.resolve(inputs,candidate);
+					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+					ItemStack[] result=remains==null?null:AutoWorkbenchRemainderPlan.plan(inputs,candidate,remains);
+					if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
+					if(result!=null){plan=candidate;excluded=mask;initialRemaindersFit=true;break;}
+				}
 			}
 			if(!initialRemaindersFit) { reset(); return Result.PAUSED; }
 		}
