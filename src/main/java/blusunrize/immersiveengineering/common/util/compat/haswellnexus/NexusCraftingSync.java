@@ -3,6 +3,7 @@ package blusunrize.immersiveengineering.common.util.compat.haswellnexus;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import blusunrize.immersiveengineering.common.crafting.RecipeShapedArrayList;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
@@ -26,14 +27,15 @@ public final class NexusCraftingSync {
         for(Object candidate:CraftingManager.getInstance().getRecipeList()) {
             if(candidate==null)continue;
             Class<?> type=candidate.getClass();
-            if(type!=ShapedOreRecipe.class && type!=ShapelessOreRecipe.class)continue;
+            boolean shaped=type==ShapedOreRecipe.class || type==RecipeShapedArrayList.class;
+            if(!shaped && type!=ShapelessOreRecipe.class)continue;
             IRecipe recipe=(IRecipe)candidate;
             try {
                 ItemStack oldOutput=recipe.getRecipeOutput();
                 boolean replaceOutput=mapping.isSource(oldOutput);
                 ItemStack newOutput=replaceOutput?mapping.replacement(oldOutput):oldOutput;
                 if(replaceOutput && newOutput==null)continue;
-                Object[] input=type==ShapedOreRecipe.class?((ShapedOreRecipe)candidate).getInput():((ShapelessOreRecipe)candidate).getInput().toArray();
+                Object[] input=shaped?((ShapedOreRecipe)candidate).getInput():((ShapelessOreRecipe)candidate).getInput().toArray();
                 Object[] adjusted=input.clone();boolean changedInput=false,invalid=false;
                 for(int i=0;i<input.length;i++) {
                     Object next=alternative(mapping,input[i]);
@@ -42,10 +44,10 @@ public final class NexusCraftingSync {
                 }
                 if(invalid || (!replaceOutput && !changedInput))continue;
                 Field outputField=null;
-                if(replaceOutput){outputField=type.getDeclaredField("output");outputField.setAccessible(true);}
+                if(replaceOutput){outputField=(shaped?ShapedOreRecipe.class:ShapelessOreRecipe.class).getDeclaredField("output");outputField.setAccessible(true);}
                 if(replaceOutput)outputField.set(candidate,newOutput);
                 if(changedInput) {
-                    if(type==ShapedOreRecipe.class)System.arraycopy(adjusted,0,((ShapedOreRecipe)candidate).getInput(),0,adjusted.length);
+                    if(shaped)System.arraycopy(adjusted,0,((ShapedOreRecipe)candidate).getInput(),0,adjusted.length);
                     else {
                         List<Object> list=((ShapelessOreRecipe)candidate).getInput();
                         for(int i=0;i<adjusted.length;i++)if(adjusted[i]!=input[i])list.set(i,adjusted[i]);

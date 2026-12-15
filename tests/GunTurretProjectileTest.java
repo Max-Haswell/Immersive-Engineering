@@ -63,7 +63,8 @@ public class GunTurretProjectileTest {
   Case invalidVelocity=new Case(2);s=invalidVelocity.fire();s.motionX=Double.NaN;invalidVelocity.finish(s);check(invalidVelocity.target.attacks==0);
   Case spawnFailure=new Case(2);spawnFailure.world.rejectSpawn=true;for(int i=0;i<5;i++){spawnFailure.turret.updateEntity();spawnFailure.world.time++;}check(spawnFailure.target.attacks==0 && spawnFailure.turret.getGuiEnergy()==176 && spawnFailure.turret.getStackInSlot(1).stackSize==1);
   Case friend=new Case(2);friend.world.entities.remove(friend.target);Pet pet=new Pet();pet.worldObj=friend.world;pet.posX=8;pet.posY=10;pet.tamed=true;friend.world.entities.add(pet);for(int i=0;i<5;i++){friend.turret.updateEntity();friend.world.time++;}check(pet.attacks==0 && friend.turret.getGuiEnergy()==256);
-  pet.tamed=false;while(friend.world.time%20!=0){friend.turret.updateEntity();friend.world.time++;}for(int i=0;i<5;i++){friend.turret.updateEntity();friend.world.time++;}EntityTurretShot petShot=null;for(Entity e:friend.world.entities)if(e instanceof EntityTurretShot)petShot=(EntityTurretShot)e;check(petShot!=null);pet.tamed=true;friend.finish(petShot);check(pet.attacks==0);
+  pet.tamed=false;while(friend.world.time%20!=0){friend.turret.updateEntity();friend.world.time++;}for(int i=0;i<5;i++){friend.turret.updateEntity();friend.world.time++;}EntityTurretShot petShot=null;for(Entity e:friend.world.entities)if(e instanceof EntityTurretShot)petShot=(EntityTurretShot)e;check(petShot==null && pet.attacks==0); // Ownable creatures are excluded even when untamed.
+
   Case missing=new Case(2);s=missing.fire();missing.world.entities.remove(missing.target);missing.finish(s);check(missing.target.attacks==0);
   Case changed=new Case(2);s=changed.fire();changed.target.posZ=4;changed.finish(s);check(changed.target.attacks==0);
   Case noChunk=new Case(2);s=noChunk.fire();noChunk.world.loaded=false;noChunk.finish(s);check(noChunk.target.attacks==0);

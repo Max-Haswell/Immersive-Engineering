@@ -33,5 +33,6 @@ public class SafeFluidContainerFillTest {
   t=tank(0);ItemStack dynamic=new ItemStack(bottle,1,0);dynamic.energy=450;
   result=SafeFluidContainerFill.drain(t,dynamic,null);check(result!=null && result.energy==0 && dynamic.energy==450 && t.getFluidAmount()==450);
   t=tank(9900);check(SafeFluidContainerFill.drain(t,filled,null)==null && t.getFluidAmount()==9900);
+  result=SafeFluidContainerFill.drain(t,dynamic,null);check(result!=null && result.energy==350 && dynamic.energy==450 && t.getFluidAmount()==10000);
  }
 }

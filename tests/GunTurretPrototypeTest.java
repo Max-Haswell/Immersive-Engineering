@@ -24,6 +24,8 @@ public class GunTurretPrototypeTest {
  static void check(boolean value){if(!value)throw new AssertionError();}
  static class Monster extends EntityLivingBase implements IMob {}
  static class HostilePlayer extends EntityPlayer implements IMob {}
+ static class HostileAnimal extends net.minecraft.entity.passive.EntityAnimal implements IMob {}
+ static class OwnedNeutral extends EntityLivingBase implements net.minecraft.entity.IEntityOwnable {}
  static class Battery extends net.minecraft.item.Item implements cofh.api.energy.IEnergyContainerItem {
   Runnable hook; public int receiveEnergy(ItemStack s,int n,boolean sim){if(!sim){s.energy+=n;if(hook!=null)hook.run();}return n;}
   public int extractEnergy(ItemStack s,int n,boolean sim){return 0;} public int getEnergyStored(ItemStack s){return s.energy;} public int getMaxEnergyStored(ItemStack s){return 1000;}
@@ -178,6 +180,20 @@ public class GunTurretPrototypeTest {
   aw.entities.clear();net.minecraft.entity.passive.EntityTameable pet=new net.minecraft.entity.passive.EntityTameable();pet.tamed=true;pet.worldObj=aw;pet.posX=5;aw.entities.add(pet);
   cycle(ar);check(pet.attacks==0);
   EntityPlayer animalPlayer=new HostilePlayer();animalPlayer.worldObj=aw;animalPlayer.posX=5;aw.entities.clear();aw.entities.add(animalPlayer);cycle(ar);check(animalPlayer.attacks==0);
+  // A separate neutral filter is locked while armed and retains name and protection checks.
+  World nw=new World();TileEntityGunTurretPrototype ng=new TileEntityGunTurretPrototype();ng.worldObj=nw;nw.tile=ng;
+  EntityPlayer no=new EntityPlayer();no.worldObj=nw;Object neutralGui=new Object();no.openContainer=neutralGui;ng.setOwner(no);
+  EntityLivingBase neutral=new EntityLivingBase();neutral.worldObj=nw;neutral.posX=5;nw.entities.add(neutral);
+  ng.setInventorySlotContents(0,new ItemStack(IEContent.itemBullet,2,2));ng.receiveEnergy(ForgeDirection.UP,256,false);
+  check(!ng.isAttackNeutrals() && ng.toggleEnabled(no));cycle(ng);check(neutral.attacks==0 && !ng.toggleAttackNeutrals(no,neutralGui));
+  check(ng.toggleEnabled(no));Protection.deny=true;check(!ng.toggleAttackNeutrals(no,neutralGui));Protection.deny=false;
+  check(ng.toggleAttackNeutrals(no,neutralGui));NBTTagCompound neutralSave=new NBTTagCompound();ng.writeCustomNBT(neutralSave,false);
+  TileEntityGunTurretPrototype nr=new TileEntityGunTurretPrototype();nr.worldObj=nw;nw.tile=nr;nr.readCustomNBT(neutralSave,false);
+  check(nr.isAttackNeutrals() && !nr.isEnabled() && nr.toggleEnabled(no));cycle(nr);check(neutral.attacks==1);
+  nw.entities.clear();net.minecraft.entity.passive.EntityAnimal protectedAnimal=new net.minecraft.entity.passive.EntityAnimal();protectedAnimal.worldObj=nw;protectedAnimal.posX=5;nw.entities.add(protectedAnimal);
+  cycle(nr);check(protectedAnimal.attacks==0);
+  nw.entities.clear();HostileAnimal hostileAnimal=new HostileAnimal();hostileAnimal.worldObj=nw;hostileAnimal.posX=5;nw.entities.add(hostileAnimal);cycle(nr);check(hostileAnimal.attacks==0);
+  nw.entities.clear();OwnedNeutral ownedNeutral=new OwnedNeutral();ownedNeutral.worldObj=nw;ownedNeutral.posX=5;nw.entities.add(ownedNeutral);cycle(nr);check(ownedNeutral.attacks==0);
   // Named filtering is persistent, bounded and only changes through an authorized open GUI.
   final World fw=new World();final TileEntityGunTurretPrototype filtered=new TileEntityGunTurretPrototype();filtered.worldObj=fw;fw.tile=filtered;
   final EntityPlayer fp=new EntityPlayer();fp.worldObj=fw;final Object gui=new Object();fp.openContainer=gui;filtered.setOwner(fp);

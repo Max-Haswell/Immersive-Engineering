@@ -10,10 +10,15 @@ public class NexusVanillaCraftingSyncTest {
   ShapelessRecipes unpack=new ShapelessRecipes(new ItemStack(oldIngot,9,2),Arrays.asList(new ItemStack(block,1,2)));
   ItemStack tagged=new ItemStack(oldIngot,1,0);tagged.tagged=true;ShapelessRecipes unsafe=new ShapelessRecipes(tagged,Arrays.asList(new ItemStack(block,1,0)));
   Custom custom=new Custom(new ItemStack(oldIngot,1,0),Arrays.asList(new ItemStack(block,1,0)));
-  list.add(pack);list.add(unpack);list.add(unsafe);list.add(custom);
-  check(NexusVanillaCraftingSync.synchronize(null)==0 && NexusVanillaCraftingSync.synchronize(m)==1);
+  ShapedRecipes nbtCopy=new ShapedRecipes(1,1,new ItemStack[]{new ItemStack(oldIngot,1,0)},new ItemStack(block,1,0)).copyNBT();
+  list.add(pack);list.add(unpack);list.add(unsafe);list.add(custom);list.add(nbtCopy);
+  check(NexusVanillaCraftingSync.synchronize(null)==0 && NexusVanillaCraftingSync.synchronize(m)==2);
   ShapelessOreRecipe u=(ShapelessOreRecipe)list.get(1);
-  check(list.get(0)==pack && u.getRecipeOutput().item==n && u.getRecipeOutput().meta==2 && u.getRecipeOutput().stackSize==9);
+  ShapedOreRecipe p=(ShapedOreRecipe)list.get(0);
+  check(p.getInput().length==4 && p.getInput()[1]==null && ((ItemStack)p.getInput()[2]).item==block);
+  check(((ItemStack)((ArrayList<?>)p.getInput()[0]).get(0)).item==oldIngot && ((ItemStack)((ArrayList<?>)p.getInput()[0]).get(1)).item==n);
+  check(((ItemStack)((ArrayList<?>)p.getInput()[3]).get(1)).meta==2 && list.get(4)==nbtCopy);
+  check(u.getRecipeOutput().item==n && u.getRecipeOutput().meta==2 && u.getRecipeOutput().stackSize==9);
   check(list.get(2)==unsafe && list.get(3)==custom && NexusVanillaCraftingSync.synchronize(m)==0);
  }
 }

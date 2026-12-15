@@ -1,3 +1,9 @@
+# Update: additional crafting handlers in 0.8.255
+
+Exact vanilla shaped recipes are adapted only when their NBT-copy flag can be inspected and is false. Shaped recipes that copy ingredient NBT, recipes where reflection is unavailable and unknown subclasses remain unchanged. The exact IE `RecipeShapedArrayList` class is also synchronized in place without changing its priority or class. Old exact ingredients remain alternatives, and dynamic press support for the known recipe classes is retained. These adapters still depend on per-metal furnace preflight; testing uses stubs, not an actual Nexus pack. Other dynamic/custom/late recipes and NEI gating remain incomplete.
+
+---
+
 # Update: IE arc recycling in 0.8.254
 
 After successful per-metal furnace preflight, the dynamically calculated full-ingot outputs of IE's own `ArcRecyclingRecipe` are mapped to the corresponding Nexus copper or lead ingot. The original count and fractional nugget calculation are retained; tagged, oversized and other metadata are left unchanged. Without Nexus or for a metal that failed preflight the original stack is returned. This does not alter custom recycling subclasses or Nexus's recipe managers and does not prove all dynamic or late recipes are synchronized; legacy items stay visible in NEI. Tests use stubs, not a real modpack.

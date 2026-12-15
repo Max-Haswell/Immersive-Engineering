@@ -1205,3 +1205,6 @@ desc.ImmersiveEngineering.info.cutterDurability=Прочность кусаче�
 gui.ImmersiveEngineering.gunTurretPrototype.animals=Атаковать неприручённых животных
 gui.ImmersiveEngineering.gunTurretPrototype.animalsOn=Включено: животные могут быть целью
 gui.ImmersiveEngineering.gunTurretPrototype.animalsOff=Выключено: животные защищены
+gui.ImmersiveEngineering.gunTurretPrototype.neutrals=Атаковать нейтральных существ
+gui.ImmersiveEngineering.gunTurretPrototype.neutralsOn=Включено: нейтральные существа могут быть целью
+gui.ImmersiveEngineering.gunTurretPrototype.neutralsOff=Выключено: нейтральные существа защищены

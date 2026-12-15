@@ -1205,3 +1205,6 @@ desc.ImmersiveEngineering.info.cutterDurability=Wirecutter durability: %s / %s
 gui.ImmersiveEngineering.gunTurretPrototype.animals=Target untamed animals
 gui.ImmersiveEngineering.gunTurretPrototype.animalsOn=Enabled: animals may be attacked
 gui.ImmersiveEngineering.gunTurretPrototype.animalsOff=Disabled: animals are protected
+gui.ImmersiveEngineering.gunTurretPrototype.neutrals=Target neutral creatures
+gui.ImmersiveEngineering.gunTurretPrototype.neutralsOn=Enabled: neutral creatures may be attacked
+gui.ImmersiveEngineering.gunTurretPrototype.neutralsOff=Disabled: neutral creatures are protected

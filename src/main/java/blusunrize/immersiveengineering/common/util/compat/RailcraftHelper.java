@@ -91,10 +91,7 @@ public class RailcraftHelper extends IECompatModule
 	}
 	public static boolean isSteelSlab(TileEntity tile)
 	{
-		try{
-			return (!(boolean)c_isDoubleSlab.invoke(tile) && c_getBottomSlab.invoke(tile).toString()=="STEEL");
-		}catch(Exception e){}
-		return false;
+		return RailcraftSlabType.isSingleSteel(tile,c_isDoubleSlab,c_getBottomSlab);
 	}
 
 	@SideOnly(Side.CLIENT)

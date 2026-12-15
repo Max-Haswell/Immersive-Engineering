@@ -2494,6 +2494,14 @@ class RegressionChecks(unittest.TestCase):
         for style in ('BUSH','HANGING','THIN_STACK'):
             self.assertIn('RenderStyle.'+style,renderer)
 
+    def test_railcraft_single_steel_slab(self):
+        helper=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/RailcraftSlabType.java'
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output,str(helper),str(ROOT/'tests/RailcraftSlabTypeTest.java')],check=True)
+            subprocess.run(['java','-cp',output,'RailcraftSlabTypeTest'],check=True)
+        compat=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/RailcraftHelper.java').read_text()
+        self.assertIn('RailcraftSlabType.isSingleSteel(tile,c_isDoubleSlab,c_getBottomSlab)',compat)
+
     def test_safe_machine_fluid_container_fill(self):
         stubs=list((ROOT/'tests/cloche_tile_stubs').rglob('*.java'))
         sources=[METAL/'MixerDynamicFluidContainer.java',METAL/'MixerRegisteredFluidContainer.java',

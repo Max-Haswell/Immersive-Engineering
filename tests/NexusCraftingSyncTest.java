@@ -9,11 +9,13 @@ public class NexusCraftingSyncTest {
   ShapelessOreRecipe unpack=new ShapelessOreRecipe(new ItemStack(oldIngot,9,2),new ItemStack(block,1,2));
   ShapelessOreRecipe tagged=new ShapelessOreRecipe(new ItemStack(oldIngot,1,0));tagged.getRecipeOutput().tagged=true;
   Custom custom=new Custom(new ItemStack(oldIngot,1,0));
-  List<Object> recipes=CraftingManager.getInstance().list;recipes.add(pack);recipes.add(unpack);recipes.add(tagged);recipes.add(custom);
-  check(NexusCraftingSync.synchronize(null)==0 && NexusCraftingSync.synchronize(m)==2);
+  blusunrize.immersiveengineering.common.crafting.RecipeShapedArrayList ie=new blusunrize.immersiveengineering.common.crafting.RecipeShapedArrayList(new ItemStack(oldIngot,2,0),new ItemStack(oldOre,1,0));
+  List<Object> recipes=CraftingManager.getInstance().list;recipes.add(pack);recipes.add(unpack);recipes.add(tagged);recipes.add(custom);recipes.add(ie);
+  check(NexusCraftingSync.synchronize(null)==0 && NexusCraftingSync.synchronize(m)==3);
   check(pack.getInput()[0] instanceof ArrayList && ((ItemStack)((ArrayList<?>)pack.getInput()[0]).get(0)).item==oldIngot && ((ItemStack)((ArrayList<?>)pack.getInput()[0]).get(1)).item==n);
   check(unpack.getRecipeOutput().item==n && unpack.getRecipeOutput().meta==2 && unpack.getRecipeOutput().stackSize==9);
   check(tagged.getRecipeOutput().item==oldIngot && custom.getRecipeOutput().item==oldIngot && recipes.get(0)==pack && recipes.get(1)==unpack);
+  check(ie.getRecipeOutput().item==n && ie.getRecipeOutput().stackSize==2 && ie.getInput()[0] instanceof ArrayList && ((ItemStack)((ArrayList<?>)ie.getInput()[0]).get(1)).item==cu);
   check(NexusCraftingSync.synchronize(m)==0);
  }
 }

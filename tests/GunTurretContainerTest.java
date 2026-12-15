@@ -7,7 +7,7 @@ public class GunTurretContainerTest {
   TileEntityGunTurretPrototype t=new TileEntityGunTurretPrototype();EntityPlayer p=new EntityPlayer();ContainerGunTurretPrototype c=new ContainerGunTurretPrototype(new InventoryPlayer(),t);p.openContainer=c;
   check(c.inventorySlots.size()==38 && c.enchantItem(p,0) && t.enabled && !c.enchantItem(p,3));
   check(c.enchantItem(p,0) && c.enchantItem(p,3) && t.inverted && c.enchantItem(p,1) && c.enchantItem(p,2));
-  check(c.enchantItem(p,9) && c.slotClick(0,0,0,p)!=null);
+  check(c.enchantItem(p,9) && c.enchantItem(p,10) && c.slotClick(0,0,0,p)!=null);
   Slot src=c.inventorySlots.get(2);src.putStack(new ItemStack());check(c.transferStackInSlot(p,2)==null && c.merges==0);
   src.item.blueprint=true;check(c.transferStackInSlot(p,2)!=null && c.merges==1);
   c.inventorySlots.get(1).putStack(new ItemStack());check(c.transferStackInSlot(p,1)!=null && c.merges==2);

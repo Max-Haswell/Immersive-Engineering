@@ -31,7 +31,9 @@ public final class SafeFluidContainerFill {
             ItemStack result;FluidStack used;
             if(registered!=null){result=registered.empty.copy();used=registered.fluid.copy();}
             else {
-                MixerDynamicFluidContainer.Transfer dynamic=MixerDynamicFluidContainer.drain(single,8000);
+                long room=(long)tank.getCapacity()-tank.getFluidAmount();
+                if(room<=0)return null;
+                MixerDynamicFluidContainer.Transfer dynamic=MixerDynamicFluidContainer.drain(single,(int)Math.min(8000L,room));
                 if(dynamic==null)return null;
                 result=dynamic.result.copy();used=dynamic.fluid.copy();
             }
