@@ -32,6 +32,10 @@ public final class MixerActiveFluidOutput
 			if (offer <= 0) break;
 			FluidStack request = layer.copy(); request.amount = offer;
 			java.util.List<FluidStack> beforeSimulation=tank.getFluids();
+			// Check before even simulating: a previous layer's callback may have
+			// invalidated the target, machine or permissions.
+			if(receiver instanceof GuardedReceiver && !((GuardedReceiver)receiver).valid()) break;
+			if(!sameLayers(beforeSimulation,tank.getFluids())) break;
 			int simulated = receiver.fill(request.copy(), false);
 			if (!sameLayers(beforeSimulation,tank.getFluids())) break;
 			// A receiver claiming an impossible amount is unreliable; don't debit

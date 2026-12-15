@@ -21,7 +21,7 @@ public final class GardenClocheActuallyAdditions
         if(crop("itemCanolaSeed","blockCanola",item("itemMisc",3,13))) count++;
         if(crop("itemFlaxSeed","blockFlax",new ItemStack(Items.string,4))) count++;
         ItemStack fertilizer=item("itemFertilizer",1,0);
-        if(valid(fertilizer)) GardenClocheFertilizer.register(fertilizer,1.25f);
+        if(valid(fertilizer)) GardenClocheFertilizer.registerExactIfAbsent(fertilizer,1.25f);
         return count;
     }
     private static ItemStack item(String name,int amount,int metadata)
@@ -38,7 +38,6 @@ public final class GardenClocheActuallyAdditions
         ItemStack seed=item(seedName,1,0);
         Block block=GameRegistry.findBlock(MOD,blockName);
         if(!valid(seed) || !valid(output) || block==null || block==Blocks.air) return false;
-        GardenClocheRecipe.register(seed,new ItemStack(Blocks.dirt),new ItemStack[]{output,seed},block,7);
-        return true;
+        return GardenClocheRecipe.registerConcreteIfAbsent(GardenClocheRecipe.createRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{output,seed},block,7));
     }
 }

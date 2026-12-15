@@ -21,6 +21,8 @@ public class GardenClocheActuallyAdditionsTest {
   crop("Coffee",coffeeSeed,coffeeBlock);crop("Rice",riceSeed,riceBlock);crop("Canola",canolaSeed,canolaBlock);crop("Flax",flaxSeed,flaxBlock);
   item("itemCoffeeBeans",coffee);item("itemFood",food);item("itemMisc",misc);item("itemFertilizer",fertilizer);
   check(GardenClocheActuallyAdditions.register()==4);
+  int fertilisers=GardenClocheFertilizer.getEntries().size();
+  check(GardenClocheActuallyAdditions.register()==0 && GardenClocheFertilizer.getEntries().size()==fertilisers);
   ItemStack dirt=new ItemStack(Blocks.dirt);
   GardenClocheRecipe c=GardenClocheRecipe.find(new ItemStack(coffeeSeed),dirt),r=GardenClocheRecipe.find(new ItemStack(riceSeed),dirt);
   GardenClocheRecipe n=GardenClocheRecipe.find(new ItemStack(canolaSeed),dirt),f=GardenClocheRecipe.find(new ItemStack(flaxSeed),dirt);

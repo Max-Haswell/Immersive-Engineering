@@ -49,8 +49,17 @@ public final class AutoWorkbenchItemOutput
 			if(count<=0) continue;
 			// Test the exact amount that would be inserted, not the larger initial offer.
 			probe.stackSize=count;
-			if(!target.isItemValidForSlot(slot,probe.copy()) || (sided!=null && !sided.canInsertItem(slot,probe.copy(),side))
-					|| !source.allowed(snapshot.copy()) || !same(old,target.getStackInSlot(slot))) continue;
+			boolean accepted=target.isItemValidForSlot(slot,probe.copy());
+			// The first callback can revoke access or mutate either inventory. Do not
+			// invoke a second external callback with an already stale snapshot.
+			if(!source.allowed(snapshot.copy()) || !same(snapshot,source.peek()) || !same(old,target.getStackInSlot(slot))) return 0;
+			if(!accepted) continue;
+			if(sided!=null)
+			{
+				accepted=sided.canInsertItem(slot,probe.copy(),side);
+				if(!source.allowed(snapshot.copy()) || !same(snapshot,source.peek()) || !same(old,target.getStackInSlot(slot))) return 0;
+				if(!accepted) continue;
+			}
 			ItemStack replacement=old==null ? snapshot.copy() : old.copy(); replacement.stackSize=(old==null ? 0 : old.stackSize)+count;
 			// Limits may depend on the resulting stack size, not just the original.
 			if(replacement.stackSize>replacement.getMaxStackSize() || replacement.stackSize>target.getInventoryStackLimit()) continue;

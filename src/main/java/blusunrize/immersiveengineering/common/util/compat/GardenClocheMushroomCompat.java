@@ -18,8 +18,9 @@ final class GardenClocheMushroomCompat
                 || mushroom.stackSize!=1 || mushroom.getMaxStackSize()<2 || metadata<0 || metadata>15 || soil==null) return false;
         mushroom=mushroom.copy(); mushroom.setItemDamage(metadata);
         ItemStack output=mushroom.copy(); output.stackSize=2;
+        if(output.getMaxStackSize()<output.stackSize)return false;
         GardenClocheRecipe recipe=GardenClocheRecipe.createRecipe(mushroom,soil,new ItemStack[]{output},plant,metadata);
         // Mushroom metadata is a variety, not an age; keep it fixed throughout growth.
-        return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStages(recipe,metadata,metadata,1));
+        return GardenClocheRecipe.registerConcreteIfAbsent(GardenClocheRecipe.withRenderStages(recipe,metadata,metadata,1));
     }
 }

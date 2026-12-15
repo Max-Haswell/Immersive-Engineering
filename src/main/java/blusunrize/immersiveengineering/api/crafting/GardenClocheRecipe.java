@@ -124,6 +124,12 @@ public final class GardenClocheRecipe
 		if (recipe == null || RECIPES.contains(recipe)) return false;
 		RECIPES.add(recipe); return true;
 	}
+	/** Register a concrete seed/soil pair only when no existing recipe already matches it. */
+	public static synchronized boolean registerConcreteIfAbsent(GardenClocheRecipe recipe)
+	{
+		if(recipe==null || recipe.soilOre!=null || !concrete(recipe.seed) || !concrete(recipe.soil)) return false;
+		return find(recipe.seed,recipe.soil)==null && registerRecipe(recipe);
+	}
 	public static synchronized boolean removeRecipe(GardenClocheRecipe recipe) { return RECIPES.remove(recipe); }
 	/** Restores a removed entry at its previous priority, bounded by the current registry size. */
 	public static synchronized boolean restoreRecipeAt(GardenClocheRecipe recipe,int index)

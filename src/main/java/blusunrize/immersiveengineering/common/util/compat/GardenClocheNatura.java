@@ -15,7 +15,8 @@ public final class GardenClocheNatura
     {
         ItemStack value=GameRegistry.findItemStack(MOD,name,count);
         if(value==null || value.getItem()==null || value.stackSize!=count || value.getMaxStackSize()<count) return null;
-        value=value.copy(); value.setItemDamage(meta); return value;
+        value=value.copy(); value.setItemDamage(meta);
+        return value.getMaxStackSize()>=count ? value : null;
     }
     public static int register()
     {
@@ -40,7 +41,7 @@ public final class GardenClocheNatura
         ItemStack seed=stack("barley.seed",1,seedMeta),product=stack("barleyFood",2,productMeta);
         if(seed==null || product==null) return false;
         GardenClocheRecipe recipe=GardenClocheRecipe.createRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{product,seed},plant,last);
-        return GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStages(recipe,first,last,1));
+        return GardenClocheRecipe.registerConcreteIfAbsent(GardenClocheRecipe.withRenderStages(recipe,first,last,1));
     }
     private static int berries(String blockName,String productName,ItemStack soil)
     {
@@ -53,7 +54,7 @@ public final class GardenClocheNatura
             if(seed==null || berry==null) continue;
             // Natura resets mature bushes from metadata 12+type to 8+type.
             GardenClocheRecipe recipe=GardenClocheRecipe.createGrowthRecipe(seed,soil,new ItemStack[]{berry},bush,meta+12,100,66);
-            if(GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.withRenderStages(recipe,meta,meta+12,4),GardenClocheRecipe.RenderStyle.BUSH))) registered++;
+            if(GardenClocheRecipe.registerConcreteIfAbsent(GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.withRenderStages(recipe,meta,meta+12,4),GardenClocheRecipe.RenderStyle.BUSH))) registered++;
         }
         return registered;
     }

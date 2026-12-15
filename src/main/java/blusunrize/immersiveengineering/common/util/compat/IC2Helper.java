@@ -85,6 +85,6 @@ public class IC2Helper extends IECompatModule
 	{
 		ItemStack fertilizer = IC2Items.getItem("fertilizer");
 		if (fertilizer != null && fertilizer.getItem() != null && fertilizer.stackSize > 0)
-			GardenClocheFertilizer.register(fertilizer, 1.25f);
+			GardenClocheFertilizer.registerExactIfAbsent(fertilizer, 1.25f);
 	}
 }

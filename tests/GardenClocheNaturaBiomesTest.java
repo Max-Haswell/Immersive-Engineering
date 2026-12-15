@@ -20,7 +20,7 @@ public class GardenClocheNaturaBiomesTest {
   item("Natura","BerryBush",bushItem);item("Natura","NetherBerryBush",netherBushItem);
   item("Natura","berry",berry);item("Natura","berry.nether",netherBerry);
   block("Natura","BerryBush",bush);block("Natura","NetherBerryBush",netherBush);
-  check(GardenClocheNatura.register()==10);
+  check(GardenClocheNatura.register()==10 && GardenClocheNatura.register()==0);
   ItemStack dirt=new ItemStack(Blocks.dirt),nether=new ItemStack(Blocks.netherrack);
   GardenClocheRecipe barley=GardenClocheRecipe.find(new ItemStack(seed,1,0),dirt);
   GardenClocheRecipe cotton=GardenClocheRecipe.find(new ItemStack(seed,1,1),dirt);
@@ -50,6 +50,7 @@ public class GardenClocheNaturaBiomesTest {
   // Natura registration is tested on a fresh subset by removing the other entries from the fake registry.
   GameRegistry.blocks.remove("Natura:N Crops");GameRegistry.blocks.remove("Natura:BerryBush");GameRegistry.blocks.remove("Natura:NetherBerryBush");
   check(GardenClocheNatura.register()==6 && GardenClocheBiomesOPlenty.registerMushrooms()==34);
+  check(GardenClocheNatura.register()==0 && GardenClocheBiomesOPlenty.registerMushrooms()==0);
   ItemStack[] bopSoils={new ItemStack(Blocks.mycelium),new ItemStack(Blocks.dirt),new ItemStack(Blocks.dirt,1,1),new ItemStack(Blocks.dirt,1,2),new ItemStack(Blocks.grass)};
   for(int meta=0;meta<3;meta++) for(ItemStack soil:new ItemStack[]{new ItemStack(Blocks.mycelium),new ItemStack(Blocks.dirt,1,2)}){
    GardenClocheRecipe r=GardenClocheRecipe.find(new ItemStack(naturashroom,1,meta),soil);
@@ -69,6 +70,11 @@ public class GardenClocheNaturaBiomesTest {
   check(GardenClocheRecipe.find(new ItemStack(bopShroom,1,3),new ItemStack(Blocks.stone))!=null);
   check(GardenClocheRecipe.find(new ItemStack(bopShroom,1,5),new ItemStack(Blocks.end_stone))!=null);
   check(GardenClocheRecipe.find(new ItemStack(bopShroom,1,4),new ItemStack(Blocks.end_stone))==null);
+  net.minecraft.item.Item limited=new net.minecraft.item.Item(){public int getItemStackLimit(ItemStack value){return value.getItemDamage()==3 ? 1 : 64;}};
+  item("BiomesOPlenty","mushrooms",limited);
+  check(GardenClocheBiomesOPlenty.registerMushrooms()==27);
+  check(GardenClocheRecipe.find(new ItemStack(limited,1,3),dirt)==null && GardenClocheRecipe.find(new ItemStack(limited,1,4),dirt)!=null);
+
   NEIGardenClocheHandler mushroomNei=new NEIGardenClocheHandler();mushroomNei.loadCraftingRecipes(new ItemStack(bopShroom,1,5));check(mushroomNei.arecipes.size()==6);
   mushroomNei.arecipes.clear();mushroomNei.loadUsageRecipes(new ItemStack(naturashroom,1,2));check(mushroomNei.arecipes.size()==2);
   GardenClocheRecipe copy=GardenClocheRecipe.withFertilizerEffect(GardenClocheRecipe.withGrowthDivisor(cotton,5),false);
@@ -79,7 +85,7 @@ public class GardenClocheNaturaBiomesTest {
   item("BiomesOPlenty","bamboo",bambooItem); block("BiomesOPlenty","bamboo",bamboo);
   item("BiomesOPlenty","saplings",saplingItem); block("BiomesOPlenty","saplings",saplings);
   item("BiomesOPlenty","food",fruitItem);
-  check(GardenClocheBiomesOPlenty.registerExtras()==3);
+  check(GardenClocheBiomesOPlenty.registerExtras()==3 && GardenClocheBiomesOPlenty.registerExtras()==0);
   GardenClocheRecipe br=GardenClocheRecipe.find(new ItemStack(bambooItem),dirt);
   check(br!=null && br.getOutputs()[0].getItem()==bambooItem && br.getOutputs()[0].stackSize==2 && br.getResetPercent()==66);
   GardenClocheRecipe ar=GardenClocheRecipe.find(new ItemStack(saplingItem,1,0),dirt);
@@ -90,7 +96,7 @@ public class GardenClocheNaturaBiomesTest {
   check(GardenClocheRecipe.find(new ItemStack(bambooItem),nether)==null);
   Object bopSeed=new Object(),bopFood=new Object();Block turnip=new Block();
   item("BiomesOPlenty","turnipSeeds",bopSeed);item("BiomesOPlenty","food",bopFood);block("BiomesOPlenty","turnip",turnip);
-  check(GardenClocheBiomesOPlenty.register());
+  check(GardenClocheBiomesOPlenty.register() && !GardenClocheBiomesOPlenty.register());
   GardenClocheRecipe t=GardenClocheRecipe.find(new ItemStack(bopSeed),dirt);
   check(t!=null && t.getRenderBlock()==turnip && t.getOutputs()[0].getItem()==bopFood && t.getOutputs()[0].getItemDamage()==11 && t.getOutputs()[0].stackSize==2);
   NEIGardenClocheHandler nei=new NEIGardenClocheHandler();nei.loadCraftingRecipes(new ItemStack(netherBerry,1,3));check(nei.arecipes.size()==1);

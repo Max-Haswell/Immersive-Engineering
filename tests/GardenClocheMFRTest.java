@@ -10,6 +10,8 @@ public class GardenClocheMFRTest {
  static void check(boolean b){if(!b)throw new AssertionError();}
  public static void main(String[] args){
   check(!GardenClocheMFR.register());Item fertilizer=new Item();GameRegistry.items.put("MineFactoryReloaded:fertilizer",fertilizer);check(GardenClocheMFR.register());
+  int registrations=blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer.getEntries().size();
+  check(GardenClocheMFR.register() && blusunrize.immersiveengineering.api.crafting.GardenClocheFertilizer.getEntries().size()==registrations);
   check(TileEntityGardenCloche.fertilizerMultiplier(new ItemStack(fertilizer))==1.25f);
   check(TileEntityGardenCloche.fertilizerMultiplier(new ItemStack(fertilizer,1,1))==0);
   ItemStack tagged=new ItemStack(fertilizer);tagged.stackTagCompound=new net.minecraft.nbt.NBTTagCompound();check(TileEntityGardenCloche.fertilizerMultiplier(tagged)==0);

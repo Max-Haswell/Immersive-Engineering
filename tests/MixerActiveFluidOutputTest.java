@@ -53,6 +53,14 @@ public class MixerActiveFluidOutputTest {
         final MultiFluidTank mutationOnCommit=new MultiFluidTank(100);mutationOnCommit.fill(new FluidStack("a",30,""),true);
         MixerActiveFluidOutput.Receiver callback=new MixerActiveFluidOutput.Receiver(){public int fill(FluidStack f,boolean execute){if(execute){mutationOnCommit.fill(new FluidStack("b",5,""),true);return 0;}return f.amount;}};
         check(MixerActiveFluidOutput.transfer(mutationOnCommit,callback,20)==0 && mutationOnCommit.getFluidAmount()==15);
+        // A rejected first layer can revoke access: do not even simulate the next one.
+        final MultiFluidTank revokeNext=new MultiFluidTank(100);revokeNext.fill(new FluidStack("a",20,""),true);revokeNext.fill(new FluidStack("b",20,""),true);
+        final boolean[] permission={true};final int[] attempts={0};
+        MixerActiveFluidOutput.GuardedReceiver rejected=new MixerActiveFluidOutput.GuardedReceiver(){
+            public boolean valid(){return permission[0];}
+            public int fill(FluidStack f,boolean execute){attempts[0]++;permission[0]=false;return 0;}
+        };
+        check(MixerActiveFluidOutput.transfer(revokeNext,rejected,40)==0 && attempts[0]==1 && revokeNext.getFluidAmount()==40);
         // Out-of-range simulations cannot justify debiting a layer or trying another.
         final MultiFluidTank invalidSimulationTank=new MultiFluidTank(100);invalidSimulationTank.fill(new FluidStack("a",20,""),true);invalidSimulationTank.fill(new FluidStack("b",20,""),true);
         final int[] simulations={0},badExecutions={0};

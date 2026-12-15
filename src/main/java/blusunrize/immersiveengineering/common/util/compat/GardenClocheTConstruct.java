@@ -21,6 +21,7 @@ public final class GardenClocheTConstruct {
             for(int type=0;type<(group==0?4:2);type++) {
                 ItemStack input=seed.copy(); input.setItemDamage(type);
                 ItemStack output=berries.copy(); output.setItemDamage(group*4+type);
+                if(output.getMaxStackSize()<output.stackSize)continue;
                 GardenClocheRecipe r=GardenClocheRecipe.createGrowthRecipe(input,new ItemStack(Blocks.dirt),new ItemStack[]{output},bush,type+12,100,66);
                 r=GardenClocheRecipe.withRenderStyle(GardenClocheRecipe.withRenderStages(r,type,type+12,4),GardenClocheRecipe.RenderStyle.BUSH);
                 r=GardenClocheRecipe.withGrowthDivisor(r,2);

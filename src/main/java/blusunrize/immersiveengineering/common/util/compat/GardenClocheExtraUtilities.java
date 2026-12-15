@@ -19,6 +19,6 @@ public final class GardenClocheExtraUtilities
         GardenClocheRecipe base=GardenClocheRecipe.createRecipe(seed,new ItemStack(Blocks.end_stone),
                 new ItemStack[]{new ItemStack(Items.ender_pearl)},plant,7);
         GardenClocheRecipe recipe=GardenClocheRecipe.withFertilizerEffect(GardenClocheRecipe.withGrowthDivisor(base,250),false);
-        return GardenClocheRecipe.registerRecipe(recipe);
+        return GardenClocheRecipe.registerConcreteIfAbsent(recipe);
     }
 }

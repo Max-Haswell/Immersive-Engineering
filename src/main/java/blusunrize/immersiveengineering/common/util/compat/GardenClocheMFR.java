@@ -13,7 +13,7 @@ public final class GardenClocheMFR
         ItemStack fertilizer=GameRegistry.findItemStack("MineFactoryReloaded","fertilizer",1);
         if(fertilizer==null || fertilizer.getItem()==null || fertilizer.stackSize!=1
                 || fertilizer.getItemDamage()!=0 || fertilizer.hasTagCompound())return false;
-        GardenClocheFertilizer.register(fertilizer,1.25f);
+        GardenClocheFertilizer.registerExactIfAbsent(fertilizer,1.25f);
         return true;
     }
 }

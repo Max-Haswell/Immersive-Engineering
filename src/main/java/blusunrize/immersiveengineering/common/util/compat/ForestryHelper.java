@@ -24,7 +24,7 @@ public class ForestryHelper extends IECompatModule
 		// Forestry 1.7.10 registers the compound fertilizer under this name.
 		ItemStack fertilizer = GameRegistry.findItemStack("Forestry", "fertilizerCompound", 1);
 		if (fertilizer != null && fertilizer.getItem() != null && fertilizer.stackSize > 0)
-			GardenClocheFertilizer.register(fertilizer, 1.5f);
+			GardenClocheFertilizer.registerExactIfAbsent(fertilizer, 1.5f);
 		ForestryHoneyRecipes.register();
 
 		if(ForestryAPI.activeMode!=null)

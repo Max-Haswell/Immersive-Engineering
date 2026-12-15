@@ -14,6 +14,7 @@ public class GardenClocheExtraUtilitiesTest {
   String key="ExtraUtilities:plant/ender_lilly";GameRegistry.items.put(key,seed);check(!GardenClocheExtraUtilities.register());
   GameRegistry.blocks.put(key,Blocks.air);check(!GardenClocheExtraUtilities.register());GameRegistry.blocks.put(key,plant);
   check(GardenClocheExtraUtilities.register());GardenClocheRecipe r=GardenClocheRecipe.find(new ItemStack(seed),new ItemStack(Blocks.end_stone));
+  check(!GardenClocheExtraUtilities.register());
   check(r!=null && r.getRenderBlock()==plant && r.getMaxStage()==7 && r.getGrowthDivisor()==250 && !r.isFertilizerEffective());
   check(r.getOutputs().length==1 && r.getOutputs()[0].getItem()==Items.ender_pearl && r.getOutputs()[0].stackSize==1);
   check(GardenClocheRecipe.find(new ItemStack(seed),new ItemStack(Blocks.dirt))==null);

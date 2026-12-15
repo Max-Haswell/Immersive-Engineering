@@ -15,11 +15,11 @@ public class AutoWorkbenchItemOutputTest {
   }
  }
  static class Target implements ISidedInventory {
-  ItemStack[] slots=new ItemStack[2]; boolean fail,deny; Source source; boolean revoke,changeSource; int side=-1,dirty;
+  ItemStack[] slots=new ItemStack[2]; boolean fail,deny; Source source; boolean revoke,changeSource; int side=-1,dirty,insertChecks;
   public int getSizeInventory(){return 2;} public ItemStack getStackInSlot(int i){return slots[i];}
   public int getInventoryStackLimit(){return 64;}
   public boolean isItemValidForSlot(int i,ItemStack s){ if(revoke)source.allowed=false; if(changeSource)source.stack.stackSize--; return !deny; }
-  public boolean canInsertItem(int i,ItemStack s,int side){this.side=side;return side==2;}
+  public boolean canInsertItem(int i,ItemStack s,int side){insertChecks++;this.side=side;return side==2;}
   public int[] getAccessibleSlotsFromSide(int side){return new int[]{-1,0,1,99};}
   public void setInventorySlotContents(int i,ItemStack s){slots[i]=s;if(fail)throw new RuntimeException("after write");}
   public void markDirty(){dirty++;}
@@ -31,9 +31,9 @@ public class AutoWorkbenchItemOutputTest {
   source=new Source();target=new Target();target.source=source;target.slots[0]=stack(1,"b");
   check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==8 && target.slots[0].stackSize==1 && target.slots[1].stackSize==8);
   source=new Source();target=new Target();target.source=source;target.revoke=true;
-  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==20 && target.slots[0]==null);
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==20 && target.slots[0]==null && target.insertChecks==0);
   source=new Source();target=new Target();target.source=source;target.changeSource=true;
-  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && target.slots[0]==null);
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && target.slots[0]==null && target.insertChecks==0);
   source=new Source();target=new Target();target.source=source;
   final Source revoked=source; source.onReserve=new Runnable(){public void run(){revoked.allowed=false;}};
   check(AutoWorkbenchItemOutput.transfer(source,target,2,8)==0 && source.stack.stackSize==12 && target.slots[0]==null);

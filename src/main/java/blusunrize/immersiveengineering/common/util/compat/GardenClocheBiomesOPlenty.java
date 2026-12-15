@@ -42,7 +42,7 @@ public final class GardenClocheBiomesOPlenty
         if(bamboo!=null && bamboo!=Blocks.air && valid(stalk,1) && valid(harvest,2))
         {
             GardenClocheRecipe recipe=GardenClocheRecipe.createStackedGrowthRecipe(stalk,new ItemStack(Blocks.dirt),new ItemStack[]{harvest},bamboo,bamboo,100,66);
-            if(GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStyle(recipe,GardenClocheRecipe.RenderStyle.THIN_STACK))) count++;
+            if(GardenClocheRecipe.registerConcreteIfAbsent(GardenClocheRecipe.withRenderStyle(recipe,GardenClocheRecipe.RenderStyle.THIN_STACK))) count++;
         }
         Block saplings=GameRegistry.findBlock(mod,"saplings");
         ItemStack seed=GameRegistry.findItemStack(mod,"saplings",1);
@@ -50,14 +50,15 @@ public final class GardenClocheBiomesOPlenty
         {
             ItemStack appleSeed=seed.copy(); appleSeed.setItemDamage(0);
             GardenClocheRecipe apple=GardenClocheRecipe.createGrowthRecipe(appleSeed,new ItemStack(Blocks.dirt),new ItemStack[]{new ItemStack(Items.apple,2)},saplings,0,100,0);
-            if(GardenClocheRecipe.registerRecipe(apple)) count++;
+            if(GardenClocheRecipe.registerConcreteIfAbsent(apple)) count++;
             ItemStack fruit=GameRegistry.findItemStack(mod,"food",2);
             if(valid(fruit,2))
             {
                 ItemStack persimmonSeed=seed.copy(); persimmonSeed.setItemDamage(15);
                 fruit=fruit.copy(); fruit.setItemDamage(8);
+                if(fruit.getMaxStackSize()<fruit.stackSize) return count;
                 GardenClocheRecipe persimmon=GardenClocheRecipe.createGrowthRecipe(persimmonSeed,new ItemStack(Blocks.dirt),new ItemStack[]{fruit},saplings,15,100,0);
-                if(GardenClocheRecipe.registerRecipe(GardenClocheRecipe.withRenderStages(persimmon,15,15,1))) count++;
+                if(GardenClocheRecipe.registerConcreteIfAbsent(GardenClocheRecipe.withRenderStages(persimmon,15,15,1))) count++;
             }
         }
         return count;
@@ -72,7 +73,7 @@ public final class GardenClocheBiomesOPlenty
         if(seed==null || seed.getItem()==null || seed.stackSize!=1 || food==null || food.getItem()==null
                 || food.stackSize!=2 || food.getMaxStackSize()<2 || plant==null || plant==Blocks.air) return false;
         food=food.copy(); food.setItemDamage(11);
-        GardenClocheRecipe.register(seed,new ItemStack(Blocks.dirt),new ItemStack[]{food,seed},plant,7);
-        return true;
+        if(food.getMaxStackSize()<food.stackSize)return false;
+        return GardenClocheRecipe.registerConcreteIfAbsent(GardenClocheRecipe.createRecipe(seed,new ItemStack(Blocks.dirt),new ItemStack[]{food,seed},plant,7));
     }
 }

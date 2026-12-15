@@ -73,5 +73,11 @@ public class GardenClocheRestoredCompatTest {
    check(r.getRenderStage(0)==type && r.getRenderStage(1)==type+12 && r.getRenderStyle()==GardenClocheRecipe.RenderStyle.BUSH && r.getGrowthDivisor()==2 && !r.isFertilizerEffective() && r.getResetPercent()==66);
   }
   check(GardenClocheRecipe.find(new ItemStack(second,1,2),new ItemStack(Blocks.dirt))==null);
+  Object otherSeed=new Object();item("TConstruct","ore.berries.one",otherSeed);
+  net.minecraft.item.Item limited=new net.minecraft.item.Item(){public int getItemStackLimit(ItemStack value){return value.getItemDamage()==3?1:64;}};
+  item("TConstruct","oreBerries",limited);
+  check(GardenClocheTConstruct.register()==3);
+  check(GardenClocheRecipe.find(new ItemStack(otherSeed,1,2),new ItemStack(Blocks.dirt))!=null && GardenClocheRecipe.find(new ItemStack(otherSeed,1,3),new ItemStack(Blocks.dirt))==null);
+
  }
 }
