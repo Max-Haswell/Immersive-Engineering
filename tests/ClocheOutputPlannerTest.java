@@ -33,6 +33,18 @@ public final class ClocheOutputPlannerTest {
         check(plan != null && plan.get(0).count==64 && plan.get(1).count==64);
         check(ClocheOutputPlanner.plan(Arrays.asList(partial,another), Arrays.asList(new Stack("a",8)), OPS)==null);
         check(partial.count==60 && another.count==61);
+        ClocheOutputPlanner.StackOps<Stack> dynamic=new ClocheOutputPlanner.StackOps<Stack>() {
+            public Stack copy(Stack s) { return new Stack(s.type,s.count); }
+            public boolean matches(Stack a,Stack b) { return a.type.equals(b.type); }
+            public int size(Stack s) { return s.count; }
+            public int limit(Stack s) { return s.count>4 ? 4 : 64; }
+            public void add(Stack s,int n) { s.count+=n; }
+            public void setSize(Stack s,int n) { s.count=n; }
+        };
+        Stack original=new Stack("a",4);
+        plan=ClocheOutputPlanner.plan(Arrays.asList(original,null),Arrays.asList(new Stack("a",1)),dynamic);
+        check(plan!=null && plan.get(0).count==4 && plan.get(1).count==1 && original.count==4);
+        check(ClocheOutputPlanner.plan(Arrays.asList((Stack)null),Arrays.asList(new Stack("a",5)),dynamic)==null);
         check(ClocheOutputPlanner.plan(Arrays.asList(new Stack("a",0)), Arrays.asList(new Stack("a",1)), OPS)==null);
     }
 }

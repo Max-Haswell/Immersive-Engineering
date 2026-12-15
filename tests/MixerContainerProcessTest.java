@@ -49,6 +49,30 @@ public class MixerContainerProcessTest {
   t=tank();e=new Energy();inv=new ItemStack[]{new ItemStack(large,3),new ItemStack(small,2),new ItemStack(reusableRemainder,63)};
   check(new MixerProcess().tick(t,e,inv,true)==Result.COMPLETED);
   check(inv[0].stackSize==2 && inv[1].stackSize==2 && inv[2].stackSize==64 && e.value==8);
+  // Compact and ordinary plans both choose the blocked first slot; a bounded exclusion finds the second.
+  net.minecraftforge.oredict.OreDictionary.getOres("skipFallback").add(new ItemStack(small));
+  net.minecraftforge.oredict.OreDictionary.getOres("skipFallback").add(new ItemStack(large));
+  MixerRecipe skipRecipe=MixerRecipe.addRecipe(fluid("skipOut",4),fluid("skipIn",1),new Object[]{"skipFallback"},8);
+  MultiFluidTank skipTank=new MultiFluidTank(10);skipTank.fill(fluid("skipIn",1),true);Energy skipEnergy=new Energy();
+  ItemStack[] skipItems={new ItemStack(small,2),new ItemStack(large,2),new ItemStack(reusableRemainder,63)};
+  MixerProcess skipProcess=new MixerProcess();check(skipProcess.tick(skipTank,skipEnergy,skipItems,true)==Result.PROGRESSED);
+  int[] skipPlan=skipProcess.writeToNBT().getIntArray("plan");check(skipPlan[0]==0 && skipPlan[1]==1);
+  MixerProcess skipReload=new MixerProcess();skipReload.readFromNBT(skipProcess.writeToNBT());
+  check(skipReload.tick(skipTank,skipEnergy,skipItems,true)==Result.PROGRESSED);
+  check(skipReload.tick(skipTank,skipEnergy,skipItems,true)==Result.PROGRESSED);
+  check(skipReload.tick(skipTank,skipEnergy,skipItems,true)==Result.COMPLETED);
+  check(skipItems[0].stackSize==2 && skipItems[1].stackSize==1 && skipItems[2].stackSize==64 && skipEnergy.value==2);
+  MixerRecipe.removeRecipe(skipRecipe);
+  // A callback in the newly tried allocation must not bypass ore-dictionary revalidation.
+  final java.util.ArrayList<ItemStack> volatileSkip=net.minecraftforge.oredict.OreDictionary.getOres("volatileSkip");
+  Item hostileSkip=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){volatileSkip.clear();return new ItemStack(reusableRemainder);}};
+  volatileSkip.add(new ItemStack(small));volatileSkip.add(new ItemStack(hostileSkip));
+  MixerRecipe hostileSkipRecipe=MixerRecipe.addRecipe(fluid("skipHostileOut",4),fluid("skipHostileIn",1),new Object[]{"volatileSkip"},8);
+  MultiFluidTank hostileSkipTank=new MultiFluidTank(10);hostileSkipTank.fill(fluid("skipHostileIn",1),true);Energy hostileSkipEnergy=new Energy();
+  ItemStack[] hostileSkipItems={new ItemStack(small,2),new ItemStack(hostileSkip,2),new ItemStack(reusableRemainder,63)};
+  check(new MixerProcess().tick(hostileSkipTank,hostileSkipEnergy,hostileSkipItems,true)==Result.RESET);
+  check(hostileSkipEnergy.value==10 && hostileSkipItems[0].stackSize==2 && hostileSkipItems[1].stackSize==2);
+  MixerRecipe.removeRecipe(hostileSkipRecipe);
   // A blocked multistep operation with one possible allocation must not spend RF.
   MixerRecipe blockedRecipe=MixerRecipe.addRecipe(fluid("blockedOut",4),fluid("blockedIn",1),new Object[]{new ItemStack(filled,1)},8);
   MultiFluidTank blockedTank=new MultiFluidTank(10);blockedTank.fill(fluid("blockedIn",1),true);Energy blockedEnergy=new Energy();

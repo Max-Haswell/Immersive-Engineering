@@ -154,6 +154,17 @@ public final class MixerProcess
 		int[] noContainer=selected.plan(selectedInput,inventory);
 		int[] original=selected.planWithRemainders(selectedInput,inventory);
 		if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+		int excludedSlot=-1;
+		int[] savedPlan=progress>0 && selected==recipe ? plan : pending!=null ? pending.getIntArray("plan") : null;
+		if(noContainer==null && savedPlan!=null && !Arrays.equals(savedPlan,selectedPlan) && !Arrays.equals(savedPlan,original))
+		{
+			for(int slot=0;slot<inventory.length;slot++) if(inventory[slot]!=null)
+			{
+				int[] alternative=selected.planExcludingSlot(selectedInput,inventory,slot);
+				if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+				if(Arrays.equals(savedPlan,alternative)) { selectedPlan=alternative;excludedSlot=slot;break; }
+			}
+		}
 		if(noContainer==null && original!=null && !Arrays.equals(original,selectedPlan))
 		{
 			boolean chooseOriginal=selected==recipe && progress>0 && Arrays.equals(plan,original);
@@ -190,6 +201,20 @@ public final class MixerProcess
 				if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 				initialRemaindersFit=result!=null;
 			}
+			if(!initialRemaindersFit)
+			{
+				for(int slot=0;slot<inventory.length;slot++) if(inventory[slot]!=null)
+				{
+					int[] alternative=selected.planExcludingSlot(selectedInput,inventory,slot);
+					if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+					if(alternative==null || Arrays.equals(alternative,selectedPlan)) continue;
+					ItemStack[][] remains=MixerRemainderResolver.resolve(inventory,alternative);
+					if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+					ItemStack[] result=remains==null ? null : MixerRemainderPlan.plan(inventory,alternative,remains);
+					if (!context.valid(inventory) || !MixerRecipe.isRegistered(selected) || !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
+					if(result!=null) { selectedPlan=alternative;excludedSlot=slot;initialRemaindersFit=true;break; }
+				}
+			}
 			if(!initialRemaindersFit) { clear(); return Result.PAUSED; }
 		}
 		boolean usedAlternate=!Arrays.equals(selectedPlan,selected.planPreferred(selectedInput,inventory));
@@ -221,12 +246,12 @@ public final class MixerProcess
 		}
 		// Recipe matching can depend on a mutable Ore Dictionary. Container and energy
 		// callbacks may change it without modifying the guarded inventory itself.
-		int[] verified=usedAlternate ? recipe.planWithRemainders(input,inventory) : recipe.planPreferred(input,inventory);
+		int[] verified=excludedSlot>=0 ? recipe.planExcludingSlot(input,inventory,excludedSlot) : usedAlternate ? recipe.planWithRemainders(input,inventory) : recipe.planPreferred(input,inventory);
 		if (!Arrays.equals(completionPlan,verified) || !context.valid(inventory) || !MixerRecipe.isRegistered(recipe)
 				|| !guard.unchanged(tank,energy,inventory)) { clear(); return Result.RESET; }
 		// If actual extraction lies or invokes a callback, do not grant unpaid output.
 		if (cost > 0 && energy.extractEnergy(cost, false) != cost) { clear(); return Result.RESET; }
-		verified=usedAlternate ? recipe.planWithRemainders(input,inventory) : recipe.planPreferred(input,inventory);
+		verified=excludedSlot>=0 ? recipe.planExcludingSlot(input,inventory,excludedSlot) : usedAlternate ? recipe.planWithRemainders(input,inventory) : recipe.planPreferred(input,inventory);
 		if (!Arrays.equals(completionPlan,verified) || !context.valid(inventory) || !MixerRecipe.isRegistered(recipe)
 				|| !guard.unchangedWithEnergy(tank,energy,inventory,initialEnergy-cost)) { clear(); return Result.RESET; }
 		progress++;

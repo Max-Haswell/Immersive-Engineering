@@ -127,6 +127,13 @@ public final class MixerRecipe
 	}
 	public static synchronized boolean isRegistered(MixerRecipe recipe) { return RECIPES.contains(recipe); }
 	public int[] planWithRemainders(FluidStack fluid, ItemStack[] slots) { return plan(fluid,slots,true); }
+	/** Bounded alternative: omit one input slot while retaining compact allocation. */
+	public int[] planExcludingSlot(FluidStack fluid, ItemStack[] slots, int excluded)
+	{
+		if(slots==null || excluded<0 || excluded>=slots.length) return null;
+		ItemStack[] copy=slots.clone(); copy[excluded]=null;
+		return plan(fluid,copy,true,true);
+	}
 	/** Prefer an allocation without containers; retain the same recipe priority. */
 	public int[] planPreferred(FluidStack fluid, ItemStack[] slots)
 	{

@@ -36,13 +36,20 @@ public final class ClocheOutputPlanner
 				if (stack == null || !ops.matches(stack,product)) continue;
 				int limit=Math.min(ops.limit(stack),ops.limit(product));
 				int count=Math.min(remaining,Math.max(0,limit-ops.size(stack)));
-				if (count>0) { ops.add(stack,count); remaining-=count; }
+				if (count>0)
+				{
+					T merged=ops.copy(stack); ops.add(merged,count);
+					if (ops.size(merged)!=ops.size(stack)+count || ops.limit(merged)<ops.size(merged)) continue;
+					result.set(i,merged); remaining-=count;
+				}
 			}
 			for (int i=0; i<result.size() && remaining>0; i++)
 				if (result.get(i)==null)
 				{
 					int count=Math.min(remaining,ops.limit(product));
-					T split=ops.copy(product); ops.setSize(split,count); result.set(i,split); remaining-=count;
+					T split=ops.copy(product); ops.setSize(split,count);
+					if (ops.size(split)!=count || ops.limit(split)<count) return null;
+					result.set(i,split); remaining-=count;
 				}
 			if (remaining>0) return null;
 		}
