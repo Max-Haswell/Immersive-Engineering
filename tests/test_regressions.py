@@ -1571,6 +1571,8 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java','-cp',output,'NexusBlueprintSyncTest'],check=True)
         source=(ROOT/'src/main/java/blusunrize/immersiveengineering/ImmersiveEngineering.java').read_text()
         self.assertIn('NexusRegistryAudit.run()',source)
+        excavator=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/blocks/metal/TileEntityExcavator.java').read_text()
+        self.assertIn('NexusRecyclingSync.output(mineral.getRandomOre(this.worldObj.rand))',excavator)
 
     def test_wirecutter_crafting_remainder(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/items'

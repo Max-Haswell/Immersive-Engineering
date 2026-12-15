@@ -39,6 +39,8 @@ public class DynamicPressPackingTest {
   recipes.clear();final ItemStack changingMold=m(5);
   recipes.add(new ShapedRecipes(one,packed,4){public boolean matches(net.minecraft.inventory.InventoryCrafting inv,World w){changingMold.damage=6;return false;}});
   recipes.add(new ShapedRecipes(one,packed,4));check(DynamicPressPacking.find(world,changingMold,one,false)==null);
+  recipes.clear();ShapedRecipes mutatingResult=new ShapedRecipes(one,packed,4);mutatingResult.mutateResult=true;recipes.add(mutatingResult);
+  check(DynamicPressPacking.find(world,m(5),one,false)==null && one.stackSize==4);
   MetalPressRecipe prior=new MetalPressRecipe(s(other,1),one.copy(),m(5),10).setInputSize(5);MetalPressRecipe.registered=prior;
   check(DynamicPressPacking.findAfterRegistered(world,m(5),one,false)==prior && DynamicPressPacking.findAfterRegistered(world,m(5),one,true)==null);
   check(DynamicPressNEI.usages(world,one).isEmpty());

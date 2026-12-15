@@ -55,6 +55,9 @@ public final class DynamicPressPacking {
                     if(!supported(recipe))return null;
                     ItemStack output=recipe.getCraftingResult(inventory);
                     if(!same(stack,snapshot))return null;
+                    // Results may be supplied through modded callbacks; never accept a
+                    // recipe that changes the simulated grid while calculating output.
+                    for(int i=0;i<size*size;i++)if(!same(inventory.getStackInSlot(i),expected))return null;
                     return valid(output)?output.copy():null;
                 }
             }

@@ -131,7 +131,7 @@ public class TileEntityExcavator extends TileEntityMultiblockPart implements IEn
 							}
 							else if (mineral != null && !this.worldObj.isAirBlock(wheel.xCoord + (this.facing == 5 ? 2 : this.facing == 4 ? -2 : 0), wheel.yCoord - 5, wheel.zCoord + (this.facing == 3 ? 2 : this.facing == 2 ? -2 : 0)) && !this.worldObj.isAirBlock(wheel.xCoord + (this.facing == 5 ? -2 : this.facing == 4 ? 2 : 0), wheel.yCoord - 5, wheel.zCoord + (this.facing == 3 ? -2 : this.facing == 2 ? 2 : 0)) && !this.worldObj.isAirBlock(wheel.xCoord + (this.facing == 5 ? 1 : this.facing == 4 ? -1 : 0), wheel.yCoord - 5, wheel.zCoord + (this.facing == 3 ? 1 : this.facing == 2 ? -1 : 0)) && !this.worldObj.isAirBlock(wheel.xCoord + (this.facing == 5 ? -1 : this.facing == 4 ? 1 : 0), wheel.yCoord - 5, wheel.zCoord + (this.facing == 3 ? -1 : this.facing == 2 ? 1 : 0)) && !this.worldObj.isAirBlock(wheel.xCoord, wheel.yCoord - 5, wheel.zCoord))
 							{
-								ItemStack ore = mineral.getRandomOre(this.worldObj.rand);
+								ItemStack ore = blusunrize.immersiveengineering.common.util.compat.haswellnexus.NexusRecyclingSync.output(mineral.getRandomOre(this.worldObj.rand));
 								float configChance = this.worldObj.rand.nextFloat();
 								float failChance = this.worldObj.rand.nextFloat();
 								if (ore != null && configChance > Config.getDouble("excavator_chance") && failChance > mineral.failChance)

@@ -2,7 +2,7 @@ package blusunrize.immersiveengineering.common.util.compat.haswellnexus;
 
 import net.minecraft.item.ItemStack;
 
-/** Adapts only IE's own computed recycling outputs after a successful furnace preflight. */
+/** Adapts IE's computed recycling and excavator outputs after a successful furnace preflight. */
 public final class NexusRecyclingSync {
     private static volatile NexusStackMapping mapping;
     private NexusRecyclingSync() {}

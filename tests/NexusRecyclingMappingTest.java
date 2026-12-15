@@ -10,6 +10,12 @@ public class NexusRecyclingMappingTest {
   NexusRecyclingSync.configure(mapping.restrict(true,false));
   ItemStack mapped=NexusRecyclingSync.output(old);check(mapped.item==ingot && mapped.meta==0 && mapped.stackSize==3 && old.item==metal);
   check(NexusRecyclingSync.output(leadOld)==leadOld);
+  ItemStack oldMineral=new ItemStack(ore,2,0),leadMineral=new ItemStack(ore,1,2),nickelMineral=new ItemStack(ore,1,4);
+  ItemStack mineral=NexusRecyclingSync.output(oldMineral);
+  check(mineral.item==copper && mineral.meta==0 && mineral.stackSize==2 && oldMineral.item==ore);
+  check(NexusRecyclingSync.output(leadMineral)==leadMineral && NexusRecyclingSync.output(nickelMineral)==nickelMineral);
+  NexusRecyclingSync.configure(mapping);check(NexusRecyclingSync.output(leadMineral).item==lead);
+  NexusRecyclingSync.configure(mapping.restrict(true,false));
   old.tagged=true;check(NexusRecyclingSync.output(old)==old);
   ItemStack outside=new ItemStack(metal,1,1);check(NexusRecyclingSync.output(outside)==outside);
   NexusRecyclingSync.configure(null);check(NexusRecyclingSync.output(leadOld)==leadOld);

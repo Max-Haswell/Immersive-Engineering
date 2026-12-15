@@ -65,3 +65,14 @@ This is explicitly **not** a complete audit: Forge and other mods may add or cha
 - Nexus's own load-complete crafting-priority logic can change its supported global crafting recipes independently; ordering and cross-mod interactions need testing without modifying Nexus's private machine handlers.
 
 Future implementation must include both no-Nexus and installed-Nexus integration tests, including old inputs, all relevant machine outputs and safe NEI gating. The current tests exercise mapping and the read-only diagnostic with stubs only; they do not establish runtime compatibility with a real Nexus modpack.
+
+### Динамическая добыча и явные списки рецептов (0.8.258)
+Экскаватор дополнительно переводит вычисленный выход жилы в Nexus только для
+безопасных точных вариантов меди и свинца, после успешной проверки печи для
+соответствующего металла. Шансы, истощение, другие металлы и добываемые на
+пути обычные блоки не меняются. Списки рецептов `RecipeShapedArrayList` с
+явными локальными вариантами дополнены Nexus-эквивалентами; живые списки
+OreDictionary не копируются и не изменяются. Неизвестные рецепты и небезопасные
+стаки пропускаются. Без Nexus поведение прежнее. NEI не скрывает старые
+варианты, полная синхронизация по-прежнему не подтверждена; проверено на
+заглушках, не в игре.

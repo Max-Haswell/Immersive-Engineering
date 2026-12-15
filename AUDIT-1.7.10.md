@@ -302,3 +302,7 @@ The prototype Tesla and gun turret recipes are opt-in and intentionally adapted 
 
 ### Engineering recipe alternatives (0.8.249)
 Added 1.12-style plate recipes for iron/steel components, ingot-and-rod recipes for steel/aluminum fences and scaffolding, Ore Dictionary scaffolding inputs for structural arms, and an electron-tube/wire electro revolver upgrade. Existing 1.7.10 recipes remain registered and may be cheaper; recipe conflicts with other mods retain the crafting manager's normal ordering. Both existing scaffolding variants are registered in Ore Dictionary, so other compatible mods may also see them. The two gunpowder recipes use four saltpeter dust, sulfur dust and either charcoal or charcoal dust; the dust variant is only registered if `dustCharcoal` is present at recipe initialization. Late Ore Dictionary registration of this specific optional ingredient will not enable that variant. This package does not change turret/Tesla behavior or claim full 1.12 parity.
+
+Динамический упаковочный пресс повторно проверяет пробную сетку после вызова
+получения результата: если callback изменил ингредиенты, рецепт отклоняется.
+Это не делает произвольные сторонние callback атомарными. Проверено на заглушках.
