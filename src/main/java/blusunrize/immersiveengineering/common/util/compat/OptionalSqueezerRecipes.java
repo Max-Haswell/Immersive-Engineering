@@ -21,10 +21,27 @@ public final class OptionalSqueezerRecipes
         if(oil==null || !OreDictionary.doesOreNameExist("cropCanola"))return false;
         List<ItemStack> crops=OreDictionary.getOres("cropCanola");
         if(crops==null || crops.isEmpty())return false;
-        for(ItemStack crop:crops)
-            if(crop==null || crop.getItem()==null || crop.stackSize<=0 || DieselHandler.findSqueezerRecipe(crop)!=null)return false;
-        DieselHandler.addSqueezerRecipe("cropCanola",80,new FluidStack(oil,80),null);
-        return true;
+        boolean conflict=false;
+        for(ItemStack crop:crops) {
+            if(crop==null || crop.getItem()==null || crop.stackSize<=0)return false;
+            if(DieselHandler.findSqueezerRecipe(crop)!=null)conflict=true;
+        }
+        if(!conflict) {
+            DieselHandler.addSqueezerRecipe("cropCanola",80,new FluidStack(oil,80),null);
+            return true;
+        }
+        // Do not shadow an existing recipe for one member of a shared ore group.
+        // Register remaining exact variants separately; unknown wildcard variants
+        // and tagged inputs are skipped rather than guessing another mod's rules.
+        boolean added=false;
+        for(ItemStack crop:crops) {
+            if(crop.hasTagCompound() || crop.getItemDamage()==OreDictionary.WILDCARD_VALUE
+                    || DieselHandler.findSqueezerRecipe(crop)!=null)continue;
+            ItemStack exact=crop.copy();exact.stackSize=1;
+            DieselHandler.addSqueezerRecipe(exact,80,new FluidStack(oil,80),null);
+            added=true;
+        }
+        return added;
     }
     /** EFR's beetroot seed replaces the vanilla 1.12 item missing in 1.7.10. */
     public static boolean registerBeetroot()

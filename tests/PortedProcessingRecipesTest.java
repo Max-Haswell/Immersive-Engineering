@@ -109,8 +109,20 @@ public class PortedProcessingRecipesTest {
 
   // Conflicting recipes are never shadowed, including another variant in the same ore group.
   CrusherRecipe.recipeList.clear();DieselHandler.squeezerList.clear();MetalPressRecipe.recipeList.clear();
-  ItemStack other=new ItemStack(new Object());OreDictionary.getOres("itemSlag").add(other);CrusherRecipe.addRecipe(new ItemStack(new Object()),other,10);
-  check(PortedProcessingRecipes.registerCrusher()==3 && CrusherRecipe.findRecipe(slag)==null);
+  ItemStack other=new ItemStack(new Object());OreDictionary.getOres("itemSlag").add(other);CrusherRecipe priorCrusher=CrusherRecipe.addRecipe(new ItemStack(new Object()),other,10);
+  check(PortedProcessingRecipes.registerCrusher()==4 && CrusherRecipe.findRecipe(other)==priorCrusher);
+  check(CrusherRecipe.findRecipe(slag)!=null && CrusherRecipe.findRecipe(slag).energy==1600 && PortedProcessingRecipes.registerCrusher()==0);
+  // A conflicted group still preserves the byproduct and probability for an unhandled member.
+  CrusherRecipe.recipeList.clear();ItemStack sandstoneOther=new ItemStack(new Object());OreDictionary.getOres("sandstone").add(sandstoneOther);
+  CrusherRecipe existing=CrusherRecipe.addRecipe(new ItemStack(new Object()),sandstoneOther,10);
+  ItemStack taggedSlag=new ItemStack(new Object());taggedSlag.tag=1;
+  ItemStack wildcardSlag=new ItemStack(new Object(),1,32767);
+  OreDictionary.getOres("itemSlag").add(taggedSlag);OreDictionary.getOres("itemSlag").add(wildcardSlag);
+  CrusherRecipe.addRecipe(new ItemStack(new Object()),other,10);
+  check(PortedProcessingRecipes.registerCrusher()==4 && CrusherRecipe.findRecipe(sandstoneOther)==existing);
+  CrusherRecipe partial=CrusherRecipe.findRecipe(sandstone);
+  check(partial!=null && partial.energy==1600 && partial.secondaryOutput[0]==salt && partial.secondaryChance[0]==.5f);
+  check(CrusherRecipe.findRecipe(taggedSlag)==null && CrusherRecipe.findRecipe(wildcardSlag)==null && PortedProcessingRecipes.registerCrusher()==0);
   DieselHandler.addSqueezerRecipe(new ItemStack(Items.rotten_flesh),80,new FluidStack(blood,7),null);check(!PortedProcessingRecipes.registerBlood());
   MetalPressRecipe.addRecipe(new ItemStack(new Object()),graphite,mold,10);check(!PortedProcessingRecipes.registerElectrode());
  }

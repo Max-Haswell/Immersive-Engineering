@@ -1,3 +1,9 @@
+# Update 0.8.273: partial ore-group registrations and compatibility
+
+When an existing crusher recipe covers only part of a ported ore group, the remaining untagged exact members now receive individual recipes rather than suppressing the entire group; output, energy, secondary product and chance remain unchanged. The optional canola squeezer uses the same conservative fallback. Existing recipes retain priority, and wildcard and NBT-bearing inputs are skipped in the partial fallback. Without conflicts the original live ore-group recipe remains in use. Late ore registrations are not automatically added to a partial fallback. Arc furnace usage lookup in NEI now adds a recipe once even if multiple additives match. Ender IO nutrient distillation and TConstruct glue/blue slime chemthrower effects retain their existing parameters but no longer overwrite an earlier effect. Tests use stubs and cannot establish arbitrary mod callback safety or in-game behavior.
+
+---
+
 # Update 0.8.271: arc furnace additive allocation and outputs
 
 Standard arc recipes use a bounded complete allocation for overlapping additive choices. Completion recomputes and consumes that same per-slot allocation instead of a greedy per-ingredient loop; this is relevant to local Nexus alternatives as well as other ore lists. Exact direct main inputs must now have a positive required count and enough input for matching, allowing a later compatible recipe to be selected when the first requires more. The furnace independently rejects nonpositive counts even for custom recipes. Output and slag planning rejects invalid stacks and mismatched NBT when merging; output arithmetic uses a wider integer. These checks do not make foreign callbacks, custom recipes, or the existing furnace transaction atomic. Isolated tests and static wiring checks are not an in-game or protection test.

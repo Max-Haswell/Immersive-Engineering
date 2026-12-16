@@ -25,10 +25,24 @@ public final class PortedProcessingRecipes {
         if(!valid(output) || !OreDictionary.doesOreNameExist(ore))return false;
         List<ItemStack> inputs=OreDictionary.getOres(ore);
         if(inputs==null || inputs.isEmpty())return false;
-        // Do not shadow an existing recipe for any member of an ore dictionary group.
-        for(ItemStack input:inputs)
-            if(!valid(input) || CrusherRecipe.findRecipe(input)!=null)return false;
-        CrusherRecipe recipe=CrusherRecipe.addRecipe(output,ore,energy);
+        boolean conflict=false;
+        for(ItemStack input:inputs) {
+            if(!valid(input))return false;
+            if(CrusherRecipe.findRecipe(input)!=null)conflict=true;
+        }
+        if(!conflict) { createCrusher(ore,output,energy,secondary,chance);return true; }
+        // Preserve earlier recipes, but do not suppress unrelated exact members.
+        boolean added=false;
+        for(ItemStack input:inputs) {
+            if(input.hasTagCompound() || input.getItemDamage()==OreDictionary.WILDCARD_VALUE
+                    || CrusherRecipe.findRecipe(input)!=null)continue;
+            ItemStack exact=input.copy();exact.stackSize=1;
+            createCrusher(exact,output.copy(),energy,secondary,chance);added=true;
+        }
+        return added;
+    }
+    private static void createCrusher(Object input,ItemStack output,int energy,String secondary,float chance) {
+        CrusherRecipe recipe=CrusherRecipe.addRecipe(output,input,energy);
         if(secondary!=null && OreDictionary.doesOreNameExist(secondary)) {
             List<ItemStack> options=OreDictionary.getOres(secondary);
             if(options!=null && !options.isEmpty()) {
@@ -37,7 +51,6 @@ public final class PortedProcessingRecipes {
                 if(allValid)recipe.addToSecondaryOutput(secondary,chance);
             }
         }
-        return true;
     }
     public static int registerCrusher() {
         if(IEContent.itemMetal==null)return 0;

@@ -22,5 +22,12 @@ public final class LegacyModChemthrowerEffects
     public static void enderIO()
     {
         add("cloud_seed_concentrated",new ChemthrowerEffect_Potion(null,0,Potion.blindness,40,0));
+        add("nutrient_distillation",new ChemthrowerEffect_Potion(null,0,Potion.confusion,80,1));
+    }
+    /** Exact 1.7.10 fluid names; never replace another mod's existing effect. */
+    public static void tConstruct()
+    {
+        add("glue",new ChemthrowerEffect_Potion(null,0,IEPotions.sticky,100,1));
+        add("slime.blue",new ChemthrowerEffect_Potion(null,0,IEPotions.sticky,100,1));
     }
 }

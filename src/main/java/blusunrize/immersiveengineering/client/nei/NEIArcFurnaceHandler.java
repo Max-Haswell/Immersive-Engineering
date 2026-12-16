@@ -212,12 +212,8 @@ public class NEIArcFurnaceHandler extends TemplateRecipeHandler
 			for(ArcFurnaceRecipe r : ArcFurnaceRecipe.recipeList)
 				if(r!=null && r.input!=null && specialTypeCompare(r))
 				{
-					if(Utils.stackMatchesObject(ingredient, r.input))
+					if(ArcRecipeUsage.matches(r,ingredient))
 						this.arecipes.add(new CachedArcFurnaceRecipe(r));
-					else
-						for(Object o : r.additives)
-							if(Utils.stackMatchesObject(ingredient, o))
-								this.arecipes.add(new CachedArcFurnaceRecipe(r));
 				}
 	}
 

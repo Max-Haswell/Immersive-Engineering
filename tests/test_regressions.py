@@ -490,15 +490,19 @@ class RegressionChecks(unittest.TestCase):
     def test_mixer_agitator_animation(self):
         base = ROOT / 'src/main/java/blusunrize/immersiveengineering'
         stubs = list((ROOT / 'tests/mixer_stubs').rglob('*.java'))
+        stubs.append(ROOT / 'tests/blueprint_nei_stubs/blusunrize/immersiveengineering/common/util/Utils.java')
         sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java',
                    base / 'common/blocks/metal/MixerProcess.java', *[base / ('common/blocks/metal/' + x + '.java') for x in ('MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan')], base / 'common/blocks/metal/MixerVisualState.java',
                    base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'src/main/java/cofh/api/energy/IEnergyStorage.java',
-                   ROOT / 'tests/MixerVisualStateTest.java', base / 'common/util/compat/haswellnexus/NexusStackMapping.java', base / 'common/util/compat/haswellnexus/NexusMixerSync.java', ROOT / 'tests/NexusMixerRealTest.java', base / 'api/crafting/ArcFurnaceRecipe.java', base / 'api/crafting/ArcAdditiveAllocation.java', base / 'common/util/compat/haswellnexus/NexusInputAlternatives.java', base / 'common/util/compat/haswellnexus/NexusArcSync.java', ROOT / 'tests/NexusArcRealTest.java']
+                   ROOT / 'tests/MixerVisualStateTest.java', base / 'common/util/compat/haswellnexus/NexusStackMapping.java', base / 'common/util/compat/haswellnexus/NexusMixerSync.java', ROOT / 'tests/NexusMixerRealTest.java', base / 'api/crafting/ArcFurnaceRecipe.java', base / 'api/crafting/ArcAdditiveAllocation.java', base / 'common/util/compat/haswellnexus/NexusInputAlternatives.java', base / 'common/util/compat/haswellnexus/NexusArcSync.java', ROOT / 'tests/NexusArcRealTest.java', base / 'client/nei/ArcRecipeUsage.java', ROOT / 'tests/ArcRecipeUsageTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerVisualStateTest'], check=True)
             subprocess.run(['java', '-cp', output, 'NexusMixerRealTest'], check=True)
             subprocess.run(['java', '-cp', output, 'NexusArcRealTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'ArcRecipeUsageTest'], check=True)
+        arc_nei=(base/'client/nei/NEIArcFurnaceHandler.java').read_text()
+        self.assertIn('if(ArcRecipeUsage.matches(r,ingredient))',arc_nei)
         tile = (base / 'common/blocks/metal/TileEntityMixer.java').read_text()
         renderer = (base / 'client/render/TileRenderMixer.java').read_text()
         self.assertIn('if (descPacket) nbt.setBoolean("mixerVisualActive", visual.isActive())', tile)
@@ -1476,6 +1480,7 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java','-cp',output,'LegacyModChemthrowerEffectsTest'],check=True)
         self.assertIn('LegacyModChemthrowerEffects.forestry()', (compat/'ForestryHelper.java').read_text())
         self.assertIn('LegacyModChemthrowerEffects.enderIO()', (compat/'EnderIOHelper.java').read_text())
+        self.assertIn('LegacyModChemthrowerEffects.tConstruct()', (compat/'TConstructHelper.java').read_text())
 
     def test_metal_press_nei_input_copies(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering'
