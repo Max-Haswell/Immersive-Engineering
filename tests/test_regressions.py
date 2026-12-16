@@ -1670,6 +1670,16 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[root,ROOT/'tests/DieselRecipeManualTest.java'])),check=True)
             subprocess.run(['java','-cp',output,'DieselRecipeManualTest'],check=True)
 
+    def test_speedloader_crafting_recipe(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT/'tests/speedloader_recipe_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'common/crafting/RecipeSpeedloaderLoad.java',ROOT/'tests/RecipeSpeedloaderLoadTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'RecipeSpeedloaderLoadTest'],check=True)
+        recipes=(base/'common/IERecipes.java').read_text()
+        self.assertIn('GameRegistry.addRecipe(new RecipeSpeedloaderLoad())',recipes)
+        self.assertIn('RecipeSpeedloaderLoad.class, RecipeSorter.Category.SHAPED',recipes)
+
     def test_processing_fluid_output(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/blocks/metal'
         stubs=[ROOT/'tests/sponge_stubs/net/minecraftforge/fluids/Fluid.java', ROOT/'tests/sponge_stubs/net/minecraftforge/fluids/FluidStack.java', ROOT/'tests/processing_fluid_stubs/net/minecraftforge/fluids/FluidTank.java']

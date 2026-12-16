@@ -162,6 +162,7 @@ public class ItemRevolver extends ItemUpgradeableTool implements IShaderEquipabl
 			if(shader!=null)
 				list.add(EnumChatFormatting.DARK_GRAY+shader.getDisplayName());
 		}
+		else list.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.speedloader.crafting"));
 	}
 	@Override
 	public String getUnlocalizedName(ItemStack stack)

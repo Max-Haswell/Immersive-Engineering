@@ -229,6 +229,7 @@ item.ImmersiveEngineering.tool.manual.name=Engineer's Manual
 
 item.ImmersiveEngineering.revolver.normal.name=Revolver
 item.ImmersiveEngineering.revolver.speedloader.name=Revolver Speedloader
+desc.ImmersiveEngineering.speedloader.crafting=Place an empty speedloader in the center of a crafting table, surrounded by 8 Casull rounds
 item.ImmersiveEngineering.revolver.dev.name=♛Royal Vanquisher♚
 item.ImmersiveEngineering.revolver.infinity.name=Catalyst
 item.ImmersiveEngineering.revolver.sns.name=Steamroller
