@@ -1638,6 +1638,8 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('PortedEngineeringRecipes.registerMaterialAlternatives(',recipes)
         self.assertIn('PortedEngineeringRecipes.registerComponentAlternatives(',recipes)
         self.assertIn('PortedEngineeringRecipes.registerWoodenAlternatives(',recipes)
+        self.assertIn('PortedEngineeringRecipes.registerMachineAlternatives(',recipes)
+        self.assertIn('PortedEngineeringRecipes.registerMachineOres(', (base/'common/IEContent.java').read_text())
         self.assertIn('PortedEngineeringRecipes.registerTreatedFenceOre(', (base/'common/IEContent.java').read_text())
         self.assertIn('PortedEngineeringRecipes.registerMaterialOres(', (base/'common/IEContent.java').read_text())
         self.assertIn('PortedEngineeringRecipes.registerScaffoldingOres(', (base/'common/IEContent.java').read_text())

@@ -45,6 +45,24 @@ public final class PortedEngineeringRecipes {
         IERecipes.addOredictRecipe(stack(device,1,1)," P ","PIP"," P ",'P',stack(material,1,1),'I',"ingotSteel");
         IERecipes.addOredictRecipe(stack(device,1,2),"PPP","PIP","PPP",'P',stack(material,1,2),'I',"ingotIron");
     }
+    /** Later Ore Dictionary names for existing 1.7 components. */
+    public static void registerMachineOres(ItemStack material,ItemStack decoration) {
+        OreDictionary.registerOre("elecTube",stack(material,1,17));
+        OreDictionary.registerOre("blockSheetmetalIron",stack(decoration,1,10));
+    }
+    /** 1.12 machine recipes adapted to the 1.7 block metadata; legacy recipes remain. */
+    public static void registerMachineAlternatives(ItemStack device,ItemStack device2,ItemStack decoration,ItemStack insulator) {
+        IERecipes.addOredictRecipe(stack(device,4,0)," I ","BIB","BIB",'I',"ingotCopper",'B',Blocks.hardened_clay);
+        IERecipes.addOredictRecipe(stack(device,4,2)," I ","BIB","BIB",'I',"ingotIron",'B',Blocks.hardened_clay);
+        IERecipes.addOredictRecipe(stack(device,4,6)," I ","BIB","BIB",'I',"ingotAluminum",'B',Blocks.hardened_clay);
+        IERecipes.addOredictRecipe(stack(device,8,5)," I ","BIB","BIB",'I',"ingotAluminum",'B',insulator.copy());
+        IERecipes.addOredictRecipe(stack(decoration,8,8),"ISI","I I",'I',"ingotSteel",'S',"stickSteel");
+        IERecipes.addOredictRecipe(stack(device2,8,5),"PPP","   ","PPP",'P',"plateIron");
+        IERecipes.addOredictRecipe(stack(device2,1,6)," I ","ICI","PPP",'I',"plateIron",'C',"componentIron",'P',stack(device2,1,5));
+        IERecipes.addOredictRecipe(stack(device2,1,11),"SSS","S S","SHS",'S',"blockSheetmetalIron",'H',stack(device,1,12));
+        IERecipes.addOredictRecipe(stack(device2,3,3)," I ","PTP","IRI",'P',"paneGlass",'I',"plateIron",'T',"elecTube",'R',"dustRedstone");
+        IERecipes.addOredictRecipe(stack(device,1,14),"SFS","SFS","BFB",'F',"fenceSteel",'S',"scaffoldingSteel",'B',stack(decoration,1,7));
+    }
     /** Machine blocks and skyhook use equivalent 1.7 metadata, not the 1.12 block ids. */
     public static void registerComponentAlternatives(ItemStack decoration,ItemStack skyhook) {
         IERecipes.addOredictRecipe(stack(decoration,2,7),"IGI","CCC","IGI",'I',"ingotIron",'C',"ingotCopper",'G',"componentIron");

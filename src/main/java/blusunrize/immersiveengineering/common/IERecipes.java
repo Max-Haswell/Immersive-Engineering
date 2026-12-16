@@ -370,6 +370,7 @@ public class IERecipes
 
 		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.register(new ItemStack(IEContent.itemMaterial),new ItemStack(IEContent.blockMetalDecoration),new ItemStack(IEContent.itemToolUpgrades));
 		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.registerMaterialAlternatives(new ItemStack(IEContent.itemMaterial));
+		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.registerMachineAlternatives(new ItemStack(IEContent.blockMetalDevice),new ItemStack(IEContent.blockMetalDevice2),new ItemStack(IEContent.blockMetalDecoration),new ItemStack(IEContent.blockStoneDevice,1,4));
 		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.registerWoodenAlternatives(new ItemStack(IEContent.itemMaterial),new ItemStack(IEContent.blockWoodenDecoration),new ItemStack(IEContent.blockWoodenDevice));
 		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.registerComponentAlternatives(new ItemStack(IEContent.blockMetalDecoration),new ItemStack(IEContent.itemSkyhook));
 
