@@ -77,6 +77,18 @@ public class MixerContainerProcessTest {
   check(pairReload.tick(pairTank,pairEnergy,pairItems,true)==Result.COMPLETED);
   check(pairItems[0].stackSize==2 && pairItems[1].stackSize==2 && pairItems[2].stackSize==1 && pairItems[3].stackSize==64 && pairEnergy.value==2);
   MixerRecipe.removeRecipe(pairRecipe);
+  // Pair 5/6 is the twenty-seventh occupied pair; preserve it on reload.
+  MixerRecipe laterPair=MixerRecipe.addRecipe(fluid("laterPairOut",4),fluid("laterPairIn",1),new Object[]{"pairFallback"},8);
+  MultiFluidTank laterTank=new MultiFluidTank(10);laterTank.fill(fluid("laterPairIn",1),true);Energy laterEnergy=new Energy();
+  Item filler=new Item();ItemStack[] laterItems={new ItemStack(reusableRemainder,63),new ItemStack(filler,64),new ItemStack(filler,64),new ItemStack(filler,64),new ItemStack(filler,64),new ItemStack(small,2),new ItemStack(small,2),new ItemStack(large,2)};
+  MixerProcess laterProcess=new MixerProcess();check(laterProcess.tick(laterTank,laterEnergy,laterItems,true)==Result.PROGRESSED);
+  int[] laterPlan=laterProcess.writeToNBT().getIntArray("plan");check(laterPlan[5]==0 && laterPlan[6]==0 && laterPlan[7]==1);
+  MixerProcess laterReload=new MixerProcess();laterReload.readFromNBT(laterProcess.writeToNBT());
+  check(laterReload.tick(laterTank,laterEnergy,laterItems,true)==Result.PROGRESSED);
+  check(laterReload.tick(laterTank,laterEnergy,laterItems,true)==Result.PROGRESSED);
+  check(laterReload.tick(laterTank,laterEnergy,laterItems,true)==Result.COMPLETED);
+  check(laterItems[5].stackSize==2 && laterItems[6].stackSize==2 && laterItems[7].stackSize==1 && laterItems[0].stackSize==64 && laterEnergy.value==2);
+  MixerRecipe.removeRecipe(laterPair);
   // A callback in the newly tried allocation must not bypass ore-dictionary revalidation.
   final java.util.ArrayList<ItemStack> volatileSkip=net.minecraftforge.oredict.OreDictionary.getOres("volatileSkip");
   Item hostileSkip=new Item(){public boolean hasContainerItem(ItemStack s){return true;}public ItemStack getContainerItem(ItemStack s){volatileSkip.clear();return new ItemStack(reusableRemainder);}};

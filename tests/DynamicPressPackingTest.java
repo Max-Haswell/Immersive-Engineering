@@ -66,6 +66,11 @@ public class DynamicPressPackingTest {
   Item limited=new Item(){public int getItemStackLimit(ItemStack stack){return stack.stackSize>=4?1:64;}};
   ItemStack small=s(limited,1);recipes.add(new ShapedRecipes(small,packed,4));
   check(DynamicPressPacking.find(world,m(5),small,false)==null && DynamicPressNEI.usages(world,small).isEmpty());
+  final ItemStack[] liveInput={null};
+  Item malicious=new Item(){public int getItemStackLimit(ItemStack stack){if(stack.stackSize==4 && liveInput[0]!=null)liveInput[0].damage=3;return 64;}};
+  ItemStack liveSmall=s(malicious,1);liveInput[0]=liveSmall;recipes.clear();recipes.add(new ShapedRecipes(liveSmall,packed,4));
+  check(DynamicPressPacking.find(world,m(5),liveSmall,false)==null && liveSmall.damage==3);
+
 
  }
 }

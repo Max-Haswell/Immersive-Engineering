@@ -169,8 +169,8 @@ public final class MixerProcess
 		if(noContainer==null && savedPlan!=null && excludedSlot<0 && !Arrays.equals(savedPlan,selectedPlan) && !Arrays.equals(savedPlan,original))
 		{
 			int attempted=0;
-			for(int a=0;a<inventory.length && excludedSlot<0 && attempted<8;a++) if(inventory[a]!=null)
-				for(int b=a+1;b<inventory.length && attempted<8;b++) if(inventory[b]!=null)
+			for(int a=0;a<inventory.length && excludedSlot<0 && attempted<28;a++) if(inventory[a]!=null)
+				for(int b=a+1;b<inventory.length && attempted<28;b++) if(inventory[b]!=null)
 				{
 					attempted++;
 					int[] alternative=selected.planExcludingSlots(selectedInput,inventory,a,b);
@@ -230,10 +230,10 @@ public final class MixerProcess
 			}
 			if(!initialRemaindersFit)
 			{
-				// Bound work per tick even when several containers have callbacks.
+				// Eight input slots have at most 28 pairs; remain bounded per tick.
 				int attempted=0;
-				for(int a=0;a<inventory.length && !initialRemaindersFit && attempted<8;a++) if(inventory[a]!=null)
-					for(int b=a+1;b<inventory.length && attempted<8;b++) if(inventory[b]!=null)
+				for(int a=0;a<inventory.length && !initialRemaindersFit && attempted<28;a++) if(inventory[a]!=null)
+					for(int b=a+1;b<inventory.length && attempted<28;b++) if(inventory[b]!=null)
 					{
 						attempted++;
 						int[] alternative=selected.planExcludingSlots(selectedInput,inventory,a,b);

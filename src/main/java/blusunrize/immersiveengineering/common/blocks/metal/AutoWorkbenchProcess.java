@@ -174,6 +174,7 @@ public final class AutoWorkbenchProcess
 				boolean matches=false;
 				for (Object ingredient:ingredients) if (blusunrize.immersiveengineering.api.ApiUtils.stackMatchesObject(inputs[i],ingredient)) { matches=true; break; }
 				if (matches) { ItemStack probe=inputs[i].copy(); probe.stackSize=1; container[i]=probe.getItem().hasContainerItem(probe); }
+				else container[i]=false; // Cannot participate in this recipe or exclusion search.
 			}
 			if (!valid(context,guard,ingredients,plan,product,inputs,output,energy,recipeIndex,initialEnergy,signature,excluded,compact)) { reset(); return Result.RESET; }
 			int[] alternative=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,container);
@@ -228,8 +229,8 @@ public final class AutoWorkbenchProcess
 				&& !Arrays.equals(plan,fingerprint.getIntArray("plan")))
 		{
 			int attempted=0;
-			for(int a=0;a<inputs.length && attempted<8 && excluded==null;a++) if(container[a] && inputs[a]!=null)
-				for(int b=a+1;b<inputs.length && attempted<8;b++) if(container[b] && inputs[b]!=null)
+			for(int a=0;a<inputs.length && attempted<28 && excluded==null;a++) if(container[a] && inputs[a]!=null)
+				for(int b=a+1;b<inputs.length && attempted<28;b++) if(container[b] && inputs[b]!=null)
 				{
 					attempted++;boolean[] mask=new boolean[inputs.length];mask[a]=true;mask[b]=true;
 					int[] candidate=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,mask,true);
@@ -271,8 +272,8 @@ public final class AutoWorkbenchProcess
 			{
 				// Avoid unbounded combinatorial work in a sixteen-slot machine.
 				int attempted=0;
-				for(int a=0;a<inputs.length && attempted<8 && !initialRemaindersFit;a++) if(container[a] && inputs[a]!=null)
-					for(int b=a+1;b<inputs.length && attempted<8;b++) if(container[b] && inputs[b]!=null)
+				for(int a=0;a<inputs.length && attempted<28 && !initialRemaindersFit;a++) if(container[a] && inputs[a]!=null)
+					for(int b=a+1;b<inputs.length && attempted<28;b++) if(container[b] && inputs[b]!=null)
 					{
 						attempted++;boolean[] mask=new boolean[inputs.length];mask[a]=true;mask[b]=true;
 						int[] candidate=AutoWorkbenchIngredientPlan.plan(ingredients,inputs,mask,true);
