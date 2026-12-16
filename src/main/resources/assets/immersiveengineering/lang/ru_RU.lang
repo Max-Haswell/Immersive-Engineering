@@ -230,6 +230,7 @@ item.ImmersiveEngineering.tool.manual.name=Руководство инженер
 item.ImmersiveEngineering.revolver.normal.name=Револьвер
 item.ImmersiveEngineering.revolver.speedloader.name=Спидлоадер для револьвера
 desc.ImmersiveEngineering.speedloader.crafting=Пустой спидлоадер в центре верстака и 8 патронов Casull вокруг него
+desc.ImmersiveEngineering.speedloader.nei=Зарядка спидлоадера
 item.ImmersiveEngineering.revolver.dev.name=♛Королевский сокрушитель♚
 item.ImmersiveEngineering.revolver.infinity.name=Катализатор
 item.ImmersiveEngineering.revolver.sns.name=Паровой каток

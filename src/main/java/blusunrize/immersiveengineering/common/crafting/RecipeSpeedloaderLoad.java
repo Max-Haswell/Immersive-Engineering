@@ -12,15 +12,18 @@ import net.minecraft.world.World;
 
 /** Eight Casull rounds surrounding an empty speedloader in a 3x3 grid. */
 public final class RecipeSpeedloaderLoad implements IRecipe {
-    private static boolean valid(InventoryCrafting grid) {
-        if(grid==null || grid.getSizeInventory()!=9 || !(IEContent.itemRevolver instanceof ItemRevolver) || IEContent.itemBullet==null)return false;
-        ItemStack loader=grid.getStackInSlot(4);
-        if(loader==null || loader.getItem()!=IEContent.itemRevolver || loader.getItemDamage()!=1 || loader.stackSize!=1)return false;
-        // Do not discard casings, hidden slots, or malformed data when replacing Inv.
+    /** Reject all stored entries, including casings and malformed or hidden data. */
+    public static boolean emptyLoader(ItemStack loader) {
+        if(!(IEContent.itemRevolver instanceof ItemRevolver) || loader==null || loader.getItem()!=IEContent.itemRevolver
+                || loader.getItemDamage()!=1 || loader.stackSize!=1)return false;
         if(loader.hasTagCompound() && loader.getTagCompound().hasKey("Inv")) {
             NBTBase stored=loader.getTagCompound().getTag("Inv");
             if(!(stored instanceof NBTTagList) || ((NBTTagList)stored).tagCount()!=0)return false;
         }
+        return true;
+    }
+    private static boolean valid(InventoryCrafting grid) {
+        if(grid==null || grid.getSizeInventory()!=9 || IEContent.itemBullet==null || !emptyLoader(grid.getStackInSlot(4)))return false;
         for(int i=0;i<9;i++)if(i!=4) {
             ItemStack round=grid.getStackInSlot(i);
             if(round==null || round.getItem()!=IEContent.itemBullet || round.getItemDamage()!=2

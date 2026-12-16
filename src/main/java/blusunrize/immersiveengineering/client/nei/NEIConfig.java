@@ -20,6 +20,7 @@ public class NEIConfig implements IConfigureNEI
 		registerDualHandler(new NEIShaderBagHandler());
 
 		registerDualHandler(new NEIBlueprintHandler());
+		registerDualHandler(new NEISpeedloaderHandler());
 		
 		registerDualHandler(new NEIAutoWorkbenchHandler());
 		registerDualHandler(new NEIGardenClocheHandler());
