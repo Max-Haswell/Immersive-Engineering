@@ -57,7 +57,15 @@ jobs:
           BRANCH: ${{ github.ref_name }}
         shell: bash
         run: |
-          set -euo pipefail
+          set -Eeuo pipefail
+          exec > >(tee "$RUNNER_TEMP/release-build.log") 2>&1
+          report_failure() {
+            status=$?
+            echo "Release build failed with status $status; recent output follows."
+            python3 -c 'import os,pathlib; s=pathlib.Path(os.environ["RUNNER_TEMP"],"release-build.log").read_text(errors="replace")[-16000:]; print("::error::"+s.replace("%","%25").replace("\r","%0D").replace("\n","%0A"))'
+            exit "$status"
+          }
+          trap report_failure ERR
           mkdir -p release-jars
           if [ "$BRANCH" = 'arena/7b85b4be-immersive-engineering' ]; then
             for distribution in client server; do
