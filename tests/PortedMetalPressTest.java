@@ -24,6 +24,19 @@ public class PortedMetalPressTest {
   check(wireCopper.stackSize==1 && wireSteel.stackSize==1 && centers.get(0)!=wireCopper);
   check(PortedMetalPressRecipes.registerWires().size()==4);
   MetalPressRecipe.recipeList.clear();MetalPressRecipe prior=MetalPressRecipe.addRecipe(new ItemStack(new Object()),copper,mold,50);
+  ItemStack copperOther=new ItemStack(new Object()), tagged=new ItemStack(new Object()), wildcard=new ItemStack(new Object(),1,32767);
+  tagged.tag=1; OreDictionary.getOres("ingotCopper").add(copperOther);OreDictionary.getOres("ingotCopper").add(tagged);OreDictionary.getOres("ingotCopper").add(wildcard);
   check(PortedMetalPressRecipes.registerWires().size()==4 && MetalPressRecipe.findRecipe(mold,copper,true)==prior);
+  MetalPressRecipe free=MetalPressRecipe.findRecipe(mold,copperOther,true);
+  check(free!=null && free.output.item==wireCopper.item && free.output.stackSize==2 && free.energy==2400);
+  check(MetalPressRecipe.findRecipe(mold,tagged,true)==null && MetalPressRecipe.findRecipe(mold,wildcard,true)==null);
+  check(PortedMetalPressRecipes.registerWires().size()==4 && MetalPressRecipe.findRecipe(mold,copperOther,true)==free);
+  MetalPressRecipe.recipeList.clear();
+  MetalPressRecipe priorBullet=MetalPressRecipe.addRecipe(new ItemStack(new Object()),copper,bulletMold,50);
+  check(PortedMetalPressRecipes.registerBullet());
+  check(MetalPressRecipe.findRecipe(bulletMold,copper,true)==priorBullet);
+  MetalPressRecipe freeBullet=MetalPressRecipe.findRecipe(bulletMold,copperOther,true);
+  check(freeBullet!=null && freeBullet.output.item==IEContent.itemBullet && freeBullet.output.stackSize==2 && freeBullet.energy==2400);
+  check(!PortedMetalPressRecipes.registerBullet());
  }
 }

@@ -2,7 +2,6 @@ package blusunrize.immersiveengineering.common.crafting;
 
 import java.util.List;
 import blusunrize.immersiveengineering.api.crafting.CrusherRecipe;
-import blusunrize.immersiveengineering.api.crafting.MetalPressRecipe;
 import blusunrize.immersiveengineering.api.energy.DieselHandler;
 import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.common.IEContent;
@@ -76,12 +75,11 @@ public final class PortedProcessingRecipes {
         if(inputs==null || inputs.isEmpty())return false;
         ItemStack mold=new ItemStack(IEContent.itemMold,1,2);
         for(ItemStack input:inputs)
-            if(!valid(input) || MetalPressRecipe.findRecipe(mold,input,false)!=null)return false;
+            if(!valid(input))return false;
         int damage=Config.getInt("arcfurnace_electrodeDamage");
         if(damage<=1)return false;
         ItemStack output=new ItemStack(IEContent.itemGraphiteElectrode);
         ItemNBTHelper.setInt(output,"graphDmg",damage/2);
-        MetalPressRecipe.addRecipe(output,"ingotHOPGraphite",mold,4800).setInputSize(4);
-        return true;
+        return PortedMetalPressRecipes.addOreRecipe("ingotHOPGraphite",inputs,mold,output,4800,4);
     }
 }

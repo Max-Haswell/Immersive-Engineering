@@ -124,6 +124,14 @@ public class PortedProcessingRecipesTest {
   check(partial!=null && partial.energy==1600 && partial.secondaryOutput[0]==salt && partial.secondaryChance[0]==.5f);
   check(CrusherRecipe.findRecipe(taggedSlag)==null && CrusherRecipe.findRecipe(wildcardSlag)==null && PortedProcessingRecipes.registerCrusher()==0);
   DieselHandler.addSqueezerRecipe(new ItemStack(Items.rotten_flesh),80,new FluidStack(blood,7),null);check(!PortedProcessingRecipes.registerBlood());
-  MetalPressRecipe.addRecipe(new ItemStack(new Object()),graphite,mold,10);check(!PortedProcessingRecipes.registerElectrode());
+  MetalPressRecipe priorGraphite=MetalPressRecipe.addRecipe(new ItemStack(new Object()),graphite,mold,10);
+  ItemStack alternative=new ItemStack(new Object()), taggedGraphite=new ItemStack(new Object());taggedGraphite.tag=1;
+  OreDictionary.getOres("ingotHOPGraphite").add(alternative);OreDictionary.getOres("ingotHOPGraphite").add(taggedGraphite);
+  check(PortedProcessingRecipes.registerElectrode());
+  check(MetalPressRecipe.findRecipe(mold,graphite,false)==priorGraphite && MetalPressRecipe.findRecipe(mold,taggedGraphite,false)==null);
+  check(MetalPressRecipe.findRecipe(mold,alternative,true)==null);alternative.stackSize=4;
+  MetalPressRecipe freeGraphite=MetalPressRecipe.findRecipe(mold,alternative,true);
+  check(freeGraphite!=null && freeGraphite.inputSize==4 && freeGraphite.energy==4800 && freeGraphite.output.tag==48000);
+  check(!PortedProcessingRecipes.registerElectrode());
  }
 }
