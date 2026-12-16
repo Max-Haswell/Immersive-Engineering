@@ -1,3 +1,9 @@
+# Update 0.8.272
+
+The auto-workbench now rejects malformed alternative ingredient lists containing non-stacks, invalid items or nonpositive counts, matching the ordinary blueprint allocator instead of crafting from only the valid part of a damaged list. Existing valid Ore Dictionary lists and Nexus alternatives remain supported. This is a fail-closed compatibility correction, not a full machine port; tests use stubs.
+
+---
+
 # Автоматический инженерный верстак в 1.7.10
 
 Экспериментально зарегистрированы блок сформированных частей, TileEntity, адаптер формирования, GUI и предварительный рендерер с анимацией. Автоверстак пока не считается полным переносом: реальная работа в игре и на сервере с HaswellCore/EventHelper не проверялась.

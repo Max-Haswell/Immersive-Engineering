@@ -22,6 +22,8 @@ public class ArcFurnaceRecipe
 	public final Object[] additives;
 	public final int time;
 	public final int energyPerTick;
+	private int alternativeInputSize=1;
+	private final int[] alternativeAdditiveSizes;
 
 	public String specialRecipeType;
 	public static ArrayList<String> specialRecipeTypes = new ArrayList<String>();
@@ -42,6 +44,32 @@ public class ArcFurnaceRecipe
 			for(int i=0; i<additives.length; i++)
 				this.additives[i]=ApiUtils.convertToValidRecipeInput(additives[i]);
 		}
+		alternativeAdditiveSizes=new int[this.additives.length];
+		java.util.Arrays.fill(alternativeAdditiveSizes,1);
+	}
+
+	/** Separate count for an alternative list; direct stack counts retain their legacy behavior. */
+	public int getInputSize()
+	{ return input instanceof ItemStack ? ((ItemStack)input).stackSize : alternativeInputSize; }
+	public ArcFurnaceRecipe setAlternativeInputSize(int size)
+	{
+		if(!(input instanceof ArrayList) || size<=0) throw new IllegalArgumentException("Invalid arc alternative input count");
+		alternativeInputSize=size; return this;
+	}
+
+	public int getAdditiveSize(int index)
+	{ return additives[index] instanceof ItemStack ? ((ItemStack)additives[index]).stackSize : alternativeAdditiveSizes[index]; }
+	public ArcFurnaceRecipe setAlternativeAdditiveSize(int index,int size)
+	{
+		if(index<0 || index>=additives.length || !(additives[index] instanceof ArrayList) || size<=0)
+			throw new IllegalArgumentException("Invalid arc alternative additive count");
+		alternativeAdditiveSizes[index]=size;return this;
+	}
+	public int[] planAdditives(ItemStack[] slots)
+	{
+		int[] counts=new int[additives.length];
+		for(int i=0;i<counts.length;i++)counts[i]=getAdditiveSize(i);
+		return ArcAdditiveAllocation.plan(additives,slots,counts);
 	}
 
 	public ItemStack[] getOutputs(ItemStack input, ItemStack[] additives)
@@ -51,8 +79,8 @@ public class ArcFurnaceRecipe
 	public boolean matches(ItemStack input, ItemStack[] additives)
 	{
 		return input!=null && input.getItem()!=null && input.stackSize>0 && additives!=null
-				&& (!(this.input instanceof ItemStack) || (((ItemStack)this.input).stackSize>0 && input.stackSize>=((ItemStack)this.input).stackSize))
-				&& ApiUtils.stackMatchesObject(input,this.input) && ArcAdditiveAllocation.plan(this.additives,additives)!=null;
+				&& getInputSize()>0 && input.stackSize>=getInputSize()
+				&& ApiUtils.stackMatchesObject(input,this.input) && planAdditives(additives)!=null;
 	}
 	public boolean isValidInput(ItemStack stack)
 	{

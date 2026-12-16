@@ -7,11 +7,11 @@ import net.minecraft.item.ItemStack;
 /** Replaces only standard registered arc recipes, preserving their inputs and process properties. */
 public final class NexusArcSync {
     private NexusArcSync() {}
-    /** Lists consume one item in the arc furnace; never broaden a multi-count input. */
+    /** Add the matching exact Nexus item; recipe quantities are stored separately. */
     private static Object alternative(NexusStackMapping mapping,Object input) {
         if(!(input instanceof ItemStack))return NexusInputAlternatives.extend(mapping,input);
         ItemStack old=(ItemStack)input;
-        if(old.stackSize!=1 || !mapping.isSource(old))return input;
+        if(!mapping.isSource(old))return input;
         ItemStack other=mapping.replacement(old);
         if(other==null)return input;
         ArrayList<ItemStack> result=new ArrayList<ItemStack>();result.add(old.copy());result.add(other);return result;
@@ -36,6 +36,9 @@ public final class NexusArcSync {
             if((out && output==null) || (slag && secondary==null))continue;
             ArcFurnaceRecipe replacement=new ArcFurnaceRecipe(output,input,secondary,old.time,old.energyPerTick,additives);
             if(replacement.input==null)continue;
+            if(replacement.input instanceof ArrayList)replacement.setAlternativeInputSize(old.getInputSize());
+            for(int j=0;j<replacement.additives.length;j++)
+                if(replacement.additives[j] instanceof ArrayList)replacement.setAlternativeAdditiveSize(j,old.getAdditiveSize(j));
             replacement.specialRecipeType=old.specialRecipeType;
             ArcFurnaceRecipe.recipeList.set(i,replacement);
             changed++;

@@ -493,11 +493,12 @@ class RegressionChecks(unittest.TestCase):
         sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java',
                    base / 'common/blocks/metal/MixerProcess.java', *[base / ('common/blocks/metal/' + x + '.java') for x in ('MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan')], base / 'common/blocks/metal/MixerVisualState.java',
                    base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'src/main/java/cofh/api/energy/IEnergyStorage.java',
-                   ROOT / 'tests/MixerVisualStateTest.java', base / 'common/util/compat/haswellnexus/NexusStackMapping.java', base / 'common/util/compat/haswellnexus/NexusMixerSync.java', ROOT / 'tests/NexusMixerRealTest.java']
+                   ROOT / 'tests/MixerVisualStateTest.java', base / 'common/util/compat/haswellnexus/NexusStackMapping.java', base / 'common/util/compat/haswellnexus/NexusMixerSync.java', ROOT / 'tests/NexusMixerRealTest.java', base / 'api/crafting/ArcFurnaceRecipe.java', base / 'api/crafting/ArcAdditiveAllocation.java', base / 'common/util/compat/haswellnexus/NexusInputAlternatives.java', base / 'common/util/compat/haswellnexus/NexusArcSync.java', ROOT / 'tests/NexusArcRealTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerVisualStateTest'], check=True)
             subprocess.run(['java', '-cp', output, 'NexusMixerRealTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'NexusArcRealTest'], check=True)
         tile = (base / 'common/blocks/metal/TileEntityMixer.java').read_text()
         renderer = (base / 'client/render/TileRenderMixer.java').read_text()
         self.assertIn('if (descPacket) nbt.setBoolean("mixerVisualActive", visual.isActive())', tile)
@@ -1605,7 +1606,8 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java','-cp',output,'ArcRecipeMatchingTest'],check=True)
             subprocess.run(['java','-cp',output,'ArcOutputSafetyTest'],check=True)
         arc=(base/'common/blocks/metal/TileEntityArcFurnace.java').read_text()
-        self.assertIn('ArcAdditiveAllocation.plan(recipe.additives,additiveSlots)',arc)
+        self.assertIn('recipe.planAdditives(additiveSlots)',arc)
+        self.assertIn('int inputSize = recipe.getInputSize();',arc)
         self.assertIn('ArcOutputSafety.fits(this.inventory[22], recipe.slag)',arc)
         recipes=(base/'common/IERecipes.java').read_text()
         self.assertIn('PortedWireRecipes.registerCoils(new ItemStack(IEContent.itemWireCoil))',recipes)

@@ -29,7 +29,12 @@ public final class AutoWorkbenchIngredientPlan
 				if (stack.getItem() == null || stack.stackSize <= 0) return null;
 				required[i] = stack.stackSize;
 			}
-			else if (input instanceof ArrayList && !((ArrayList<?>)input).isEmpty()) required[i] = 1;
+			else if (input instanceof ArrayList && !((ArrayList<?>)input).isEmpty())
+			{
+				for(Object choice:(ArrayList<?>)input)
+					if(!(choice instanceof ItemStack) || ((ItemStack)choice).getItem()==null || ((ItemStack)choice).stackSize<=0) return null;
+				required[i] = 1;
+			}
 			else return null;
 			for (int j = 0; j < slots.length; j++)
 				if ((excluded==null || !excluded[j]) && slots[j] != null && slots[j].getItem() != null && slots[j].stackSize > 0)

@@ -31,6 +31,11 @@ public class AutoWorkbenchTest {
         check(plan!=null && plan[0]==1 && plan[1]==1 && slots[0].stackSize==1);
         check(AutoWorkbenchIngredientPlan.plan(new Object[]{either,new ItemStack(a)},new ItemStack[]{new ItemStack(a)})==null);
         check(AutoWorkbenchIngredientPlan.plan(new Object[]{null},slots)==null);
+        ArrayList<Object> bad=new ArrayList<Object>();bad.add(new ItemStack(a));bad.add("invalid");
+        check(AutoWorkbenchIngredientPlan.plan(new Object[]{bad},slots)==null);
+        bad.clear();bad.add(new ItemStack(a));bad.add(new ItemStack(b,0));
+        check(AutoWorkbenchIngredientPlan.plan(new Object[]{bad},slots)==null);
+
         check(AutoWorkbenchIngredientPlan.plan(new Object[]{new ItemStack(a,2)},slots)==null);
         check(AutoWorkbenchIngredientPlan.plan(new Object[]{new ItemStack(a,2)},new ItemStack[]{new ItemStack(a,1),new ItemStack(a,1)})!=null);
     }

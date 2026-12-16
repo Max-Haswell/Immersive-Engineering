@@ -136,7 +136,7 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 					ArcFurnaceRecipe recipe = ArcFurnaceRecipe.findRecipe(this.getStackInSlot(i), additives);
 					if (recipe != null)
 					{
-						int inputSize = recipe.input instanceof ItemStack ? ((ItemStack) recipe.input).stackSize : 1;
+						int inputSize = recipe.getInputSize();
 						if (inputSize<=0 || this.getStackInSlot(i).stackSize < inputSize)
 							continue;
 						int[] outputSlots = null;
@@ -221,7 +221,7 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 								// consumption can steal an exact ingredient from a later requirement.
 								ItemStack[] additiveSlots = new ItemStack[4];
 								for (int j=0; j<4; j++) additiveSlots[j]=this.getStackInSlot(12+j);
-								int[] additivePlan = blusunrize.immersiveengineering.api.crafting.ArcAdditiveAllocation.plan(recipe.additives,additiveSlots);
+								int[] additivePlan = recipe.planAdditives(additiveSlots);
 								if (additivePlan==null) { this.process[i]=0; continue; }
 								this.decrStackSize(i, inputSize);
 								for (int j=0; j<4; j++) if(additivePlan[j]>0) this.decrStackSize(12+j,additivePlan[j]);

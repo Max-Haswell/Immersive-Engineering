@@ -17,8 +17,8 @@ public class NexusArcSyncTest {
   ArcFurnaceRecipe.recipeList.add(direct);ArcFurnaceRecipe.recipeList.add(multiple);
   ArcFurnaceRecipe.recipeList.add(copper);ArcFurnaceRecipe.recipeList.add(lead);ArcFurnaceRecipe.recipeList.add(custom);ArcFurnaceRecipe.recipeList.add(tagged);ArcFurnaceRecipe.recipeList.add(unchanged);
   check(NexusArcSync.synchronize(null)==0 && ArcFurnaceRecipe.recipeList.get(2)==copper);
-  check(NexusArcSync.synchronize(m)==3);ArcFurnaceRecipe c=ArcFurnaceRecipe.recipeList.get(2),l=ArcFurnaceRecipe.recipeList.get(3);
-  ArcFurnaceRecipe d=ArcFurnaceRecipe.recipeList.get(0);check(d.input instanceof java.util.ArrayList && d.additives[0] instanceof java.util.ArrayList && ((ItemStack)((java.util.ArrayList<?>)d.input).get(1)).item==n && ArcFurnaceRecipe.recipeList.get(1)==multiple);
+  check(NexusArcSync.synchronize(m)==4);ArcFurnaceRecipe c=ArcFurnaceRecipe.recipeList.get(2),l=ArcFurnaceRecipe.recipeList.get(3);
+  ArcFurnaceRecipe d=ArcFurnaceRecipe.recipeList.get(0);check(d.input instanceof java.util.ArrayList && d.additives[0] instanceof java.util.ArrayList && ((ItemStack)((java.util.ArrayList<?>)d.input).get(1)).item==n && ArcFurnaceRecipe.recipeList.get(1).input instanceof java.util.ArrayList && ArcFurnaceRecipe.recipeList.get(1).getInputSize()==2);
   check(c!=copper && c.output.item==n && c.output.meta==0 && c.output.stackSize==2 && c.slag==copper.slag && c.time==200 && c.energyPerTick==512 && c.specialRecipeType.equals("Ores") && c.oreInputString.equals("oreCopper") && c.additives[0]==copper.additives[0]);
   check(l.output.item==n && l.output.meta==2 && l.output.stackSize==1 && l.time==100);
   check(ArcFurnaceRecipe.recipeList.get(4)==custom && ArcFurnaceRecipe.recipeList.get(5)==tagged && ArcFurnaceRecipe.recipeList.get(6)==unchanged);

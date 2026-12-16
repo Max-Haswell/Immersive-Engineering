@@ -1,3 +1,9 @@
+# Update: multi-count arc inputs in 0.8.272
+
+After successful per-metal furnace preflight, exact untagged legacy copper and lead main inputs and additives in standard arc recipes may be replaced by local old/Nexus alternatives even when the original count is greater than one. A separate required count is retained for each alternative; main inputs must still fit in one input slot, while additive allocations may mix old and Nexus stacks. Time, RF/t, output and ordering remain unchanged. NEI sees alternatives with the original quantities. Tagged, oversized, custom and unsupported entries are skipped; no global Ore Dictionary is modified. The integration remains incomplete and old items remain visible in NEI. Tests use stubs, not an actual game.
+
+---
+
 # Update: arc furnace overlapping additives in 0.8.271
 
 Arc recipes now allocate overlapping additive choices completely rather than greedily; the furnace recomputes and consumes the per-slot plan used by the same allocation policy. This helps local old/Nexus ingredient alternatives coexist with exact requirements without losing recipe cost. Exact multi-count arc additives still are not broadened to Nexus alternatives, and synchronization and NEI hiding remain incomplete. Tests use stubs and do not establish safety of arbitrary mod callbacks.
