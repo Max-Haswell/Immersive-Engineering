@@ -1211,3 +1211,5 @@ gui.ImmersiveEngineering.gunTurretPrototype.animalsOff=Disabled: animals are pro
 gui.ImmersiveEngineering.gunTurretPrototype.neutrals=Target neutral creatures
 gui.ImmersiveEngineering.gunTurretPrototype.neutralsOn=Enabled: neutral creatures may be attacked
 gui.ImmersiveEngineering.gunTurretPrototype.neutralsOff=Disabled: neutral creatures are protected
+
+desc.ImmersiveEngineering.potionBullet.nei=Potion cartridge filling

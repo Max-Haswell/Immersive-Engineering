@@ -1211,3 +1211,5 @@ gui.ImmersiveEngineering.gunTurretPrototype.animalsOff=Выключено: жи�
 gui.ImmersiveEngineering.gunTurretPrototype.neutrals=Атаковать нейтральных существ
 gui.ImmersiveEngineering.gunTurretPrototype.neutralsOn=Включено: нейтральные существа могут быть целью
 gui.ImmersiveEngineering.gunTurretPrototype.neutralsOff=Выключено: нейтральные существа защищены
+
+desc.ImmersiveEngineering.potionBullet.nei=Зарядка патрона зельем

@@ -1692,6 +1692,17 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[root,ROOT/'tests/DieselRecipeManualTest.java'])),check=True)
             subprocess.run(['java','-cp',output,'DieselRecipeManualTest'],check=True)
 
+    def test_potion_bullet_recipe_and_nei(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT/'tests/speedloader_recipe_stubs').rglob('*.java'))+list((ROOT/'tests/speedloader_nei_stubs').rglob('*.java'))+list((ROOT/'tests/potion_bullet_stubs').rglob('*.java'))
+        stubs += [ROOT/'tests/blueprint_nei_stubs/codechicken/nei/PositionedStack.java', ROOT/'tests/blueprint_nei_stubs/codechicken/nei/recipe/GuiRecipe.java', ROOT/'tests/blueprint_nei_stubs/codechicken/nei/recipe/TemplateRecipeHandler.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'common/crafting/RecipePotionBullets.java',base/'client/nei/NEIPotionBulletHandler.java',ROOT/'tests/PotionBulletTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'PotionBulletTest'],check=True)
+        self.assertIn('registerDualHandler(new NEIPotionBulletHandler())',(base/'client/nei/NEIConfig.java').read_text())
+        for lang in ('en_US','ru_RU'):
+            self.assertIn('desc.ImmersiveEngineering.potionBullet.nei=',(ROOT/('src/main/resources/assets/immersiveengineering/lang/'+lang+'.lang')).read_text())
+
     def test_speedloader_nei_recipe(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering'
         stubs=list((ROOT/'tests/speedloader_recipe_stubs').rglob('*.java'))+list((ROOT/'tests/speedloader_nei_stubs').rglob('*.java'))
