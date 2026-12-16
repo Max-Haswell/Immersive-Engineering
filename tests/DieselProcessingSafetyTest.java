@@ -18,6 +18,12 @@ public class DieselProcessingSafetyTest {
   existing.damage=1;check(!DieselHandler.canFitProcessingOutputs(existing,out,null,fluid,100));existing.damage=0;
   existing.limit=16;existing.stackSize=16;check(!DieselHandler.canFitProcessingOutputs(existing,out,null,fluid,100));
   existing.stackSize=15;check(DieselHandler.canFitProcessingOutputs(existing,out,null,fluid,100));
+  existing.limit=64;existing.stackSize=3;existing.sizeThreshold=5;
+  check(DieselHandler.maxProcessingBatch(existing,out,9)==2);
+  existing.stackSize=5;check(!DieselHandler.canFitProcessingOutputs(existing,out,null,fluid,100));
+  out.sizeThreshold=3;out.stackSize=1;check(DieselHandler.maxProcessingBatch(null,out,9)==3);
+  out.sizeThreshold=0;check(DieselHandler.maxProcessingBatch(null,out,Integer.MAX_VALUE)==9);
+  check(DieselHandler.maxProcessingBatch(null,null,9)==9);
   check(!DieselHandler.canFitProcessingOutputs(null,out,new FluidStack(oil,1),fluid,1000));
   check(!DieselHandler.canFitProcessingOutputs(null,out,new FluidStack(water,Integer.MAX_VALUE),fluid,Integer.MAX_VALUE));
   check(DieselHandler.canFitProcessingOutputs(null,out,new FluidStack(water,100),null,100));

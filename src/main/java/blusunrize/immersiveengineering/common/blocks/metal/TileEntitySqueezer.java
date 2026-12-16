@@ -99,9 +99,8 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 							if (recipe != null)
 							{
 								int recipeInputSize = recipe.input instanceof ItemStack ? ((ItemStack) recipe.input).stackSize : 1;
-								int outLimit = recipe.output == null ? 9 : (Math.min(64, Math.min(recipe.output.getMaxStackSize(), this.inventory[11] != null ? this.inventory[11].getMaxStackSize() : 64)) - (this.inventory[11] != null ? this.inventory[11].stackSize : 0)) / recipe.output.stackSize;
 								int fluidLimit = recipe.fluid == null ? 9 : (this.tank.getCapacity() - this.tank.getFluidAmount()) / recipe.fluid.amount;
-								int taken = Math.min(Math.min(inputs, stack.stackSize / recipeInputSize), Math.min(outLimit, fluidLimit));
+								int taken = DieselHandler.maxProcessingBatch(this.inventory[11],recipe.output,Math.min(Math.min(inputs,stack.stackSize/recipeInputSize),fluidLimit));
 								//
 								if (taken > 0)
 								{

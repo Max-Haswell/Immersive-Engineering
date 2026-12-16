@@ -1681,7 +1681,7 @@ class RegressionChecks(unittest.TestCase):
             machine=(ROOT/('src/main/java/blusunrize/immersiveengineering/common/blocks/metal/'+name+'.java')).read_text()
             self.assertIn('DieselHandler.canFitProcessingOutputs(',machine)
             self.assertIn('input.stackSize>=required',machine)
-            self.assertIn('recipe.output.getMaxStackSize()',machine)
+            self.assertIn('DieselHandler.maxProcessingBatch(',machine)
 
     def test_squeezer_vanilla_seed_yields(self):
         content=(ROOT/'src/main/java/blusunrize/immersiveengineering/common/IEContent.java').read_text()

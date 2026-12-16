@@ -84,24 +84,33 @@ public class DieselHandler
 	public static boolean canFitProcessingOutputs(ItemStack existing,ItemStack output,FluidStack stored,FluidStack fluid,int capacity)
 	{
 		if(capacity<0)return false;
-		if(output!=null)
-		{
-			if(output.getItem()==null || output.stackSize<=0)return false;
-			int limit=Math.min(64,output.getMaxStackSize());
-			if(existing!=null)
-			{
-				if(existing.getItem()==null || existing.stackSize<=0 || existing.getItem()!=output.getItem()
-						|| existing.getItemDamage()!=output.getItemDamage() || !ItemStack.areItemStackTagsEqual(existing,output))return false;
-				limit=Math.min(limit,existing.getMaxStackSize());
-			}
-			if((long)(existing==null?0:existing.stackSize)+output.stackSize>limit)return false;
-		}
+		if(output!=null && maxProcessingBatch(existing,output,1)==0)return false;
 		if(fluid!=null)
 		{
 			if(fluid.getFluid()==null || fluid.amount<=0 || (stored!=null && (stored.getFluid()==null || stored.amount<0 || !stored.isFluidEqual(fluid))))return false;
 			if((long)(stored==null?0:stored.amount)+fluid.amount>capacity)return false;
 		}
 		return true;
+	}
+
+	/** Largest safe batch, checking the final stack rather than only the original item limit. */
+	public static int maxProcessingBatch(ItemStack existing,ItemStack output,int requested)
+	{
+		if(requested<=0)return 0;
+		requested=Math.min(9,requested);
+		if(output==null)return requested;
+		if(output.getItem()==null || output.stackSize<=0)return 0;
+		if(existing!=null && (existing.getItem()==null || existing.stackSize<=0 || existing.getItem()!=output.getItem()
+				|| existing.getItemDamage()!=output.getItemDamage() || !ItemStack.areItemStackTagsEqual(existing,output)))return 0;
+		for(int n=requested;n>0;n--)
+		{
+			long size=(long)(existing==null?0:existing.stackSize)+(long)output.stackSize*n;
+			if(size>64)continue;
+			ItemStack result=(existing==null?output:existing).copy();
+			result.stackSize=(int)size;
+			if(size<=result.getMaxStackSize())return n;
+		}
+		return 0;
 	}
 
 	public static class SqueezerRecipe

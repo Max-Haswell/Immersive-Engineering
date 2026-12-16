@@ -103,9 +103,8 @@ public class TileEntityFermenter extends TileEntityMultiblockPart implements IFl
 							if(recipe!=null)
 							{
 								int recipeInputSize = recipe.input instanceof ItemStack?((ItemStack)recipe.input).stackSize:1;
-								int outLimit = recipe.output==null?9: ((Math.min(64,Math.min(recipe.output.getMaxStackSize(),inventory[11]!=null?inventory[11].getMaxStackSize():64))-(inventory[11]!=null?inventory[11].stackSize:0))/recipe.output.stackSize);
 								int fluidLimit = recipe.fluid==null?9: ((tank.getCapacity()-tank.getFluidAmount())/recipe.fluid.amount);
-								int taken = Math.min(Math.min(inputs,stack.stackSize/recipeInputSize), Math.min(outLimit,fluidLimit));
+								int taken = DieselHandler.maxProcessingBatch(inventory[11],recipe.output,Math.min(Math.min(inputs,stack.stackSize/recipeInputSize),fluidLimit));
 
 								if(taken>0)
 								{

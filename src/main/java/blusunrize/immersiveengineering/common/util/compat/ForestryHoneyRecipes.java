@@ -15,10 +15,24 @@ public final class ForestryHoneyRecipes {
         if(!OreDictionary.doesOreNameExist(name))return false;
         List<ItemStack> entries=OreDictionary.getOres(name);
         if(entries==null || entries.isEmpty())return false;
-        for(ItemStack stack:entries)
-            if(stack==null || stack.getItem()==null || stack.stackSize<=0 || DieselHandler.findSqueezerRecipe(stack)!=null)return false;
-        DieselHandler.addSqueezerRecipe(name,80,new FluidStack(honey,100),null);
-        return true;
+        boolean conflict=false;
+        for(ItemStack stack:entries) {
+            if(stack==null || stack.getItem()==null || stack.stackSize<=0)return false;
+            if(DieselHandler.findSqueezerRecipe(stack)!=null)conflict=true;
+        }
+        if(!conflict) {
+            DieselHandler.addSqueezerRecipe(name,80,new FluidStack(honey,100),null);
+            return true;
+        }
+        boolean added=false;
+        for(ItemStack stack:entries) {
+            if(stack.hasTagCompound() || stack.getItemDamage()==OreDictionary.WILDCARD_VALUE
+                    || DieselHandler.findSqueezerRecipe(stack)!=null)continue;
+            ItemStack exact=stack.copy();exact.stackSize=1;
+            DieselHandler.addSqueezerRecipe(exact,80,new FluidStack(honey,100),null);
+            added=true;
+        }
+        return added;
     }
     public static int register() {
         Fluid honey=FluidRegistry.getFluid("for.honey");
