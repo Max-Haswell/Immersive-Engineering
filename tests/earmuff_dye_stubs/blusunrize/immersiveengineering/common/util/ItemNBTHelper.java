@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.util;import net.minecraft.item.ItemStack;public class ItemNBTHelper {public static boolean hasKey(ItemStack s,String k){return s.nbt.containsKey(k);}public static int getInt(ItemStack s,String k){return s.nbt.get(k);}public static void setInt(ItemStack s,String k,int n){s.nbt.put(k,n);}}

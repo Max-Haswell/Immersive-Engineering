@@ -38,17 +38,25 @@ public final class ItemEarmuffs extends ItemArmor
 	public void addInformation(ItemStack stack, EntityPlayer player, List lines, boolean advanced)
 	{
 		lines.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.earmuffs.scope"));
+		lines.add(StatCollector.translateToLocal("desc.ImmersiveEngineering.earmuffs.dye"));
 	}
 
 	@Override
 	@SideOnly(Side.CLIENT)
 	public ModelBiped getArmorModel(EntityLivingBase entity, ItemStack stack, int armorSlot)
 	{
-		ModelEarmuffs model = new ModelEarmuffs(.0625f, 0, 64, 32);
+		ModelEarmuffs model = new ModelEarmuffs(.0625f, 0, 64, 32, EarmuffColour.get(stack));
 		model.isChild = entity.isChild();
 		model.isSneak = entity.isSneaking();
 		model.isRiding = entity.isRiding();
 		return model;
+	}
+
+	@Override
+	@SideOnly(Side.CLIENT)
+	public int getColorFromItemStack(ItemStack stack, int renderPass)
+	{
+		return EarmuffColour.get(stack);
 	}
 
 	@Override

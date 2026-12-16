@@ -1,0 +1,1 @@
+package org.lwjgl.opengl; public class GL11 {public static final int GL_CURRENT_BIT=1;public static int pushes,pops;public static float r,g,b;public static void glPushAttrib(int n){pushes++;}public static void glPopAttrib(){pops++;}public static void glColor4f(float a,float c,float d,float e){r=a;g=c;b=d;}}

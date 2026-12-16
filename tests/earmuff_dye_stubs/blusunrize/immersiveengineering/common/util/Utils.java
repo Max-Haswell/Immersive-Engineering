@@ -1,0 +1,1 @@
+package blusunrize.immersiveengineering.common.util;import net.minecraft.item.ItemStack;import net.minecraft.item.Item;public class Utils {public static Item dye=new Item();public static int getDye(ItemStack s){return s.getItem()==dye?s.damage:-1;}}

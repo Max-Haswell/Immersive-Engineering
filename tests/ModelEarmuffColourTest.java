@@ -1,0 +1,2 @@
+import blusunrize.immersiveengineering.client.models.ModelEarmuffs;import org.lwjgl.opengl.GL11;
+public class ModelEarmuffColourTest {public static void main(String[] args){ModelEarmuffs model=new ModelEarmuffs(.0625f,0,64,32,0xff8040);model.colouredParts[0].render(.0625f);if(GL11.pushes!=2 || GL11.pops!=2 || GL11.r!=1f || Math.abs(GL11.g-128f/255f)>.0001 || Math.abs(GL11.b-64f/255f)>.0001)throw new AssertionError();}}

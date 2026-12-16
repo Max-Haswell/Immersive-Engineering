@@ -5,6 +5,10 @@ public class WirecutterCraftingTest {
  public static void main(String[] args){
   ItemStack s=new ItemStack();ItemStack r=WirecutterCrafting.remainder(s,250);
   check(r!=s && r.used==1 && s.used==0 && r.item==s.item && r.other.equals("preserved"));
+  s.used=125;check(WirecutterCrafting.displayWear(s,250)==.5);
+  s.used=-1;check(WirecutterCrafting.displayWear(s,250)==0);
+  s.used=Integer.MAX_VALUE;check(WirecutterCrafting.displayWear(s,250)==1);
+  check(WirecutterCrafting.displayWear(null,0)==0);
   s.used=248;check(WirecutterCrafting.remainder(s,250).used==249);
   s.used=249;check(WirecutterCrafting.remainder(s,250)==null);
   s.used=-1;check(WirecutterCrafting.remainder(s,250)==null);

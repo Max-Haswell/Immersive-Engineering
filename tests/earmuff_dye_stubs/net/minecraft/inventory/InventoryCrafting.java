@@ -1,0 +1,1 @@
+package net.minecraft.inventory;import net.minecraft.item.ItemStack;public class InventoryCrafting {public ItemStack[] items;public InventoryCrafting(int n){items=new ItemStack[n];}public int getSizeInventory(){return items.length;}public ItemStack getStackInSlot(int n){return items[n];}}

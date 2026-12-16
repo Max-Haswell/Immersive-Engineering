@@ -1384,6 +1384,24 @@ class RegressionChecks(unittest.TestCase):
             self.assertEqual(data[:8], b'\x89PNG\r\n\x1a\n')
             self.assertEqual(struct.unpack('>II', data[16:24]), size)
 
+    def test_earmuffs_dye_recipe(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT/'tests/earmuff_dye_stubs').rglob('*.java'))
+        sources=[base/'common/items/EarmuffColour.java',base/'common/crafting/RecipeEarmuffColour.java',ROOT/'tests/EarmuffColourTest.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
+            subprocess.run(['java','-cp',output,'EarmuffColourTest'],check=True)
+        self.assertIn('GameRegistry.addRecipe(new RecipeEarmuffColour())',(base/'common/IERecipes.java').read_text())
+        self.assertIn('EarmuffColour.get(stack)',(base/'common/items/ItemEarmuffs.java').read_text())
+        self.assertIn('GL11.glPopAttrib()', (base/'client/models/ModelEarmuffs.java').read_text())
+
+    def test_earmuffs_colour_model(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering'
+        stubs=list((ROOT/'tests/earmuff_model_stubs').rglob('*.java'))
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'client/models/ModelEarmuffs.java',ROOT/'tests/ModelEarmuffColourTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'ModelEarmuffColourTest'],check=True)
+
     def test_earmuffs_machine_sound_scope(self):
         import struct
         sound = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/IESound.java').read_text()

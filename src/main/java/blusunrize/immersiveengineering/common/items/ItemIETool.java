@@ -246,13 +246,16 @@ public class ItemIETool extends ItemIEBase implements IToolHammer, ITool
 	@Override
 	public boolean showDurabilityBar(ItemStack stack)
 	{
-		return stack.getItemDamage() == 0 && ItemNBTHelper.getInt(stack, "hammerDmg") > 0;
+		return stack!=null && ((stack.getItemDamage()==0 && ItemNBTHelper.getInt(stack,"hammerDmg")>0)
+				|| (stack.getItemDamage()==1 && WirecutterCrafting.displayWear(stack,Config.getInt("cutterDurability"))>0));
 	}
 
 	@Override
 	public double getDurabilityForDisplay(ItemStack stack)
 	{
-		return ItemNBTHelper.getInt(stack, "hammerDmg") / (double) hammerMaxDamage;
+		if(stack==null)return 0;
+		if(stack.getItemDamage()==1)return WirecutterCrafting.displayWear(stack,Config.getInt("cutterDurability"));
+		return ItemNBTHelper.getInt(stack, "hammerDmg") / (double)Math.max(1,hammerMaxDamage);
 	}
 
 	@Override

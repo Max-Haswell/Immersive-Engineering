@@ -1021,6 +1021,7 @@ item.ImmersiveEngineering.powerpack.name=Аккумуляторный рюкза
 
 item.ImmersiveEngineering.earmuffs.name=Защитные наушники
 desc.ImmersiveEngineering.earmuffs.scope=Уменьшают громкость механизмов Immersive Engineering
+desc.ImmersiveEngineering.earmuffs.dye=Смешайте с красителями в сетке крафта, чтобы изменить цвет
 
 # Faraday suit
 item.ImmersiveEngineering.faradayHelmet.name=Шлем Фарадея
