@@ -1557,7 +1557,7 @@ class RegressionChecks(unittest.TestCase):
     def test_nexus_partial_sync_and_optional_audit(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/haswellnexus'
         stubs=list((ROOT/'tests/nexus_audit_stubs').rglob('*.java'))
-        sources=[base/'NexusInputAlternatives.java',base/'NexusStackMapping.java',base/'NexusAuditCounts.java',base/'NexusFurnaceSync.java',base/'NexusArcSync.java',base/'NexusPreferenceSync.java',base/'NexusPressSync.java',base/'NexusCraftingSync.java',base/'NexusVanillaCraftingSync.java',base/'NexusMachineSync.java',base/'NexusRecyclingSync.java',base/'NexusBlueprintSync.java',base/'NexusClocheSync.java',base/'NexusRegistryAudit.java',ROOT/'tests/NexusRegistryAuditTest.java',ROOT/'tests/NexusFurnaceSyncTest.java',ROOT/'tests/NexusArcSyncTest.java',ROOT/'tests/NexusPreferenceSyncTest.java',ROOT/'tests/NexusPressSyncTest.java',ROOT/'tests/NexusCraftingSyncTest.java',ROOT/'tests/NexusPartialIntegrationTest.java',ROOT/'tests/NexusMachineSyncTest.java',ROOT/'tests/NexusRecyclingMappingTest.java',ROOT/'tests/NexusVanillaCraftingSyncTest.java',ROOT/'tests/NexusBlueprintSyncTest.java']
+        sources=[ROOT/'src/main/java/blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java',ROOT/'src/main/java/blusunrize/immersiveengineering/api/crafting/BlueprintIngredientAllocation.java',base/'NexusInputAlternatives.java',base/'NexusStackMapping.java',base/'NexusAuditCounts.java',base/'NexusFurnaceSync.java',base/'NexusArcSync.java',base/'NexusPreferenceSync.java',base/'NexusPressSync.java',base/'NexusCraftingSync.java',base/'NexusVanillaCraftingSync.java',base/'NexusMachineSync.java',base/'NexusRecyclingSync.java',base/'NexusBlueprintSync.java',base/'NexusClocheSync.java',base/'NexusRegistryAudit.java',ROOT/'tests/NexusRegistryAuditTest.java',ROOT/'tests/NexusFurnaceSyncTest.java',ROOT/'tests/NexusArcSyncTest.java',ROOT/'tests/NexusPreferenceSyncTest.java',ROOT/'tests/NexusPressSyncTest.java',ROOT/'tests/NexusCraftingSyncTest.java',ROOT/'tests/NexusPartialIntegrationTest.java',ROOT/'tests/NexusMachineSyncTest.java',ROOT/'tests/NexusRecyclingMappingTest.java',ROOT/'tests/NexusVanillaCraftingSyncTest.java',ROOT/'tests/NexusBlueprintSyncTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'NexusRegistryAuditTest'],check=True)
@@ -2033,10 +2033,11 @@ class RegressionChecks(unittest.TestCase):
         stubs += [mc/'net/minecraft/block/Block.java',mc/'net/minecraftforge/oredict/OreDictionary.java']
         stubs += list(mt.rglob('*.java')) + list((mc/'net/minecraftforge/fluids').rglob('*.java'))
         base=root/'blusunrize/immersiveengineering'
-        sources=[base/'api/crafting/BlueprintCraftingRecipe.java',base/'api/crafting/BlueprintIngredientAllocation.java',base/'api/crafting/MixerIngredientAllocation.java',base/'common/crafting/PortedBlueprintRecipes.java',ROOT/'tests/PortedBlueprintRecipesTest.java']
+        sources=[base/'api/crafting/BlueprintCraftingRecipe.java',base/'api/crafting/BlueprintIngredientAllocation.java',base/'api/crafting/MixerIngredientAllocation.java',base/'common/crafting/PortedBlueprintRecipes.java',base/'common/util/compat/haswellnexus/NexusStackMapping.java',base/'common/util/compat/haswellnexus/NexusInputAlternatives.java',base/'common/util/compat/haswellnexus/NexusBlueprintSync.java',ROOT/'tests/PortedBlueprintRecipesTest.java',ROOT/'tests/NexusBlueprintRealTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'PortedBlueprintRecipesTest'],check=True)
+            subprocess.run(['java','-cp',output,'NexusBlueprintRealTest'],check=True)
         recipes=(base/'common/IERecipes.java').read_text()
         self.assertIn('PortedBlueprintRecipes.registerElectronics(',recipes)
         self.assertIn('PortedBlueprintRecipes.registerMolds(',recipes)

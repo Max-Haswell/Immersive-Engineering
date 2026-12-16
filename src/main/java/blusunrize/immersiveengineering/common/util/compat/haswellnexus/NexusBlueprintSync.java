@@ -18,24 +18,31 @@ public final class NexusBlueprintSync {
                 if(old==null || old.getClass()!=BlueprintCraftingRecipe.class || old.inputs==null)continue;
                 ItemStack out=mapping.isSource(old.output)?mapping.replacement(old.output):old.output;
                 if(mapping.isSource(old.output) && out==null)continue;
-                Object[] inputs=old.inputs.clone();boolean updated=out!=old.output;
-                for(int j=0;j<inputs.length;j++) {
-                    if(!(inputs[j] instanceof ItemStack)) {
-                        Object alternative=NexusInputAlternatives.extend(mapping,inputs[j]);
-                        if(alternative!=inputs[j]){inputs[j]=alternative;updated=true;}
+                ArrayList<Object> inputs=new ArrayList<Object>();boolean updated=out!=old.output,valid=true;
+                for(int j=0;j<old.inputs.length;j++) {
+                    Object in=old.inputs[j];
+                    if(in==null){valid=false;break;}
+                    if(!(in instanceof ItemStack)) {
+                        Object alternative=NexusInputAlternatives.extend(mapping,in);
+                        inputs.add(alternative);if(alternative!=in)updated=true;
                         continue;
                     }
-                    ItemStack stack=(ItemStack)inputs[j];
-                    // Lists represent one unit in blueprint allocation.
-                    if(stack.stackSize!=1 || !mapping.isSource(stack))continue;
-                    ItemStack other=mapping.replacement(stack);if(other==null)continue;
-                    ArrayList<ItemStack> alternatives=new ArrayList<ItemStack>();alternatives.add(stack.copy());alternatives.add(other);
-                    inputs[j]=alternatives;updated=true;
+                    ItemStack stack=(ItemStack)in;
+                    // A list consumes one unit. Split a bounded exact count into repeated
+                    // alternatives so both mixed and original inputs retain the same cost.
+                    int remainingSlots=old.inputs.length-j-1;
+                    if(!mapping.isSource(stack) || stack.stackSize<=0 || stack.stackSize>64
+                            || inputs.size()+stack.stackSize+remainingSlots>64) { inputs.add(in);continue; }
+                    ItemStack unit=stack.copy();unit.stackSize=1;
+                    ItemStack other=mapping.replacement(unit);
+                    if(other==null){inputs.add(in);continue;}
+                    ArrayList<ItemStack> alternatives=new ArrayList<ItemStack>();alternatives.add(unit);alternatives.add(other);
+                    // Shared identity lets formatted blueprint displays aggregate the count.
+                    for(int amount=0;amount<stack.stackSize;amount++)inputs.add(alternatives);
+                    updated=true;
                 }
-                if(!updated)continue;
-                boolean valid=true;for(Object in:inputs)if(in==null)valid=false;
-                if(!valid)continue;
-                list.set(i,new BlueprintCraftingRecipe(out,inputs));changed++;
+                if(!valid || !updated)continue;
+                list.set(i,new BlueprintCraftingRecipe(out,inputs.toArray(new Object[inputs.size()])));changed++;
             }
         }
         return changed;

@@ -39,7 +39,7 @@ public final class NexusCraftingSync {
                 Object[] adjusted=input.clone();boolean changedInput=false,invalid=false;
                 for(int i=0;i<input.length;i++) {
                     Object next=alternative(mapping,input[i]);
-                    if(next==input[i] && type==RecipeShapedArrayList.class)next=NexusInputAlternatives.extend(mapping,input[i]);
+                    if(next==input[i])next=NexusInputAlternatives.extend(mapping,input[i]);
                     if(next==null && input[i]!=null){invalid=true;break;}
                     if(next!=input[i]){adjusted[i]=next;changedInput=true;}
                 }

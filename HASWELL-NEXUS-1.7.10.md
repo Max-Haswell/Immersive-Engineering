@@ -1,3 +1,9 @@
+# Update: multi-count blueprint and Forge ingredient alternatives in 0.8.269
+
+After successful per-metal preflight, exact untagged direct blueprint ingredients of up to 64 units can be expanded into repeated one-unit old/Nexus alternatives, bounded to 64 total input entries. Mixed original and Nexus stacks retain the exact recipe cost; repeated alternatives are grouped for the formatted blueprint display. Larger or unsafe inputs are left unchanged. Explicit local alternative lists in exact Forge shaped and shapeless ore recipes are also extended, while live OreDictionary lists, tagged or unsafe entries and unknown subclasses remain untouched. These changes do not establish full synchronization: old items remain visible in NEI, and tests use stubs rather than an actual game.
+
+---
+
 # Update: additional crafting handlers in 0.8.255
 
 Exact vanilla shaped recipes are adapted only when their NBT-copy flag can be inspected and is false. Shaped recipes that copy ingredient NBT, recipes where reflection is unavailable and unknown subclasses remain unchanged. The exact IE `RecipeShapedArrayList` class is also synchronized in place without changing its priority or class. Old exact ingredients remain alternatives, and dynamic press support for the known recipe classes is retained. These adapters still depend on per-metal furnace preflight; testing uses stubs, not an actual Nexus pack. Other dynamic/custom/late recipes and NEI gating remain incomplete.

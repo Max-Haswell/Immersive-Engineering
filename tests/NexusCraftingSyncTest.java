@@ -29,5 +29,15 @@ public class NexusCraftingSyncTest {
   blusunrize.immersiveengineering.common.crafting.RecipeShapedArrayList limited=new blusunrize.immersiveengineering.common.crafting.RecipeShapedArrayList(new ItemStack(block,1,0),invalid);
   recipes.add(limited);check(NexusCraftingSync.synchronize(m.restrict(true,false))==0 && limited.getInput()[0]==invalid);
   check(NexusCraftingSync.synchronize(m)==1 && ((ArrayList<?>)limited.getInput()[0]).size()==3);
+  ArrayList<ItemStack> shapeOptions=new ArrayList<ItemStack>();shapeOptions.add(new ItemStack(oldIngot,1,2));
+  ArrayList<ItemStack> looseOptions=new ArrayList<ItemStack>();looseOptions.add(new ItemStack(oldOre,1,0));
+  ShapedOreRecipe plainShape=new ShapedOreRecipe(new ItemStack(block,1,0),shapeOptions,live);
+  ShapelessOreRecipe plainLoose=new ShapelessOreRecipe(new ItemStack(block,1,0),looseOptions,live);
+  recipes.add(plainShape);recipes.add(plainLoose);
+  check(NexusCraftingSync.synchronize(m)==2);
+  check(plainShape.getInput()[0]!=shapeOptions && ((ArrayList<?>)plainShape.getInput()[0]).size()==2 && ((ItemStack)((ArrayList<?>)plainShape.getInput()[0]).get(1)).item==n && plainShape.getInput()[1]==live);
+  check(plainLoose.getInput().get(0)!=looseOptions && ((ArrayList<?>)plainLoose.getInput().get(0)).size()==2 && ((ItemStack)((ArrayList<?>)plainLoose.getInput().get(0)).get(1)).item==cu && plainLoose.getInput().get(1)==live);
+  check(shapeOptions.size()==1 && looseOptions.size()==1 && NexusCraftingSync.synchronize(m)==0);
+
  }
 }
