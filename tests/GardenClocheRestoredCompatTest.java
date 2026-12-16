@@ -34,6 +34,17 @@ public class GardenClocheRestoredCompatTest {
   check(!GardenClocheGrowthcraft.rice() && !GardenClocheGrowthcraft.hops() && !GardenClocheGrowthcraft.grapes() && !GardenClocheGrowthcraft.bamboo() && GardenClocheGrowthcraft.apples()==0);
   r=GardenClocheRecipe.find(new ItemStack(shoot),new ItemStack(Blocks.dirt));check(r!=null && r.getRenderBlock()==stalk && r.getOutputs()[0].getItem()==bamboo && r.getResetPercent()==66);
   for(Object item:new Object[]{appleSeed,saplingItem}) {r=GardenClocheRecipe.find(new ItemStack(item),new ItemStack(Blocks.dirt));check(r!=null && r.getOutputs()[0].getItem()==Items.apple && r.getOutputs()[0].stackSize==2);}
+  check(!GardenClocheEtFuturum.registerBeetroot());
+  Object beetSeed=new Object(),beetFood=new Object();Block beetCrop=new Block();
+  item("etfuturum","beetroot_seeds",beetSeed);item("etfuturum","beetroot",beetFood);
+  check(!GardenClocheEtFuturum.registerBeetroot());
+  block("etfuturum","beetroots",beetCrop);
+  GardenClocheRecipe beetPrior=GardenClocheRecipe.createRecipe(new ItemStack(beetSeed),new ItemStack(Blocks.dirt),new ItemStack[]{new ItemStack(Items.apple)},beetCrop,7);
+  check(GardenClocheRecipe.registerRecipe(beetPrior) && !GardenClocheEtFuturum.registerBeetroot());
+  check(GardenClocheRecipe.find(new ItemStack(beetSeed),new ItemStack(Blocks.dirt))==beetPrior);
+  check(GardenClocheRecipe.removeRecipe(beetPrior) && GardenClocheEtFuturum.registerBeetroot() && !GardenClocheEtFuturum.registerBeetroot());
+  r=GardenClocheRecipe.find(new ItemStack(beetSeed),new ItemStack(Blocks.dirt));
+  check(r!=null && r.getRenderBlock()==beetCrop && r.getOutputs()[0].getItem()==beetFood && r.getOutputs()[0].stackSize==2 && r.getOutputs()[1].getItem()==beetSeed);
   Object berry=new Object();Block sweet=new Block();item("etfuturum","sweet_berries",berry);block("etfuturum","sweet_berry_bush",sweet);
   check(GardenClocheEtFuturum.register());r=GardenClocheRecipe.find(new ItemStack(berry),new ItemStack(Blocks.dirt));
   check(r!=null && r.getRenderBlock()==sweet && r.getMaxStage()==3 && r.getResetPercent()==33 && r.getRenderStyle()==GardenClocheRecipe.RenderStyle.BUSH && r.getOutputs()[0].stackSize==2);
@@ -53,16 +64,17 @@ public class GardenClocheRestoredCompatTest {
   Object fungus=new Object(),nylium=new Object();Block fungusBlock=new Block();
   item("etfuturum","nether_fungus",fungus);block("etfuturum","nether_fungus",fungusBlock);
   GameRegistry.blocks.remove("etfuturum:twisting_vines");
-  check(GardenClocheEtFuturum.registerFungi()==2 && GardenClocheEtFuturum.registerFungi()==0);
+  check(GardenClocheEtFuturum.registerFungi()==4 && GardenClocheEtFuturum.registerFungi()==0);
   check(GardenClocheRecipe.find(new ItemStack(fungus,1,1),new ItemStack(Blocks.netherrack))==null);
   block("etfuturum","twisting_vines",twist);
-  check(GardenClocheEtFuturum.registerFungi()==2 && GardenClocheEtFuturum.registerFungi()==0);
+  check(GardenClocheEtFuturum.registerFungi()==4 && GardenClocheEtFuturum.registerFungi()==0);
   item("etfuturum","nylium",nylium);check(GardenClocheEtFuturum.registerFungi()==2 && GardenClocheEtFuturum.registerFungi()==0);
   for(int type=0;type<2;type++) {
    ItemStack seed=new ItemStack(fungus,1,type),soil=new ItemStack(nylium,1,type);
    r=GardenClocheRecipe.find(seed,soil);check(r!=null && r.getRenderBlock()==fungusBlock && r.getRenderStage(0)==type && r.getRenderStage(1)==type && r.getOutputs()[0].getItemDamage()==type && r.getOutputs()[0].stackSize==2);
    check(GardenClocheRecipe.find(seed,new ItemStack(Blocks.netherrack))!=null && GardenClocheRecipe.find(seed,new ItemStack(Blocks.mycelium))!=null);
-   check(GardenClocheRecipe.find(seed,new ItemStack(Blocks.dirt))==null);
+   check(GardenClocheRecipe.find(seed,new ItemStack(Blocks.dirt))!=null && GardenClocheRecipe.find(seed,new ItemStack(Blocks.grass))!=null);
+   check(GardenClocheRecipe.find(seed,new ItemStack(Blocks.stone))==null);
   }
   Object first=new Object(),second=new Object(),oreberries=new Object();Block bush1=new Block(),bush2=new Block();
   item("TConstruct","ore.berries.one",first);item("TConstruct","ore.berries.two",second);item("TConstruct","oreBerries",oreberries);

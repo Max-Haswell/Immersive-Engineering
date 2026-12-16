@@ -13,7 +13,12 @@ public final class GardenClocheChorusTest {
         check(!GardenClocheVanillaRecipes.registerChorus(flower,soil,harvest,null,top));
         check(!GardenClocheVanillaRecipes.registerChorus(flower,soil,harvest,stem,null));
         check(GardenClocheRecipe.find(flower,soil)==null);
+        GardenClocheRecipe prior=GardenClocheRecipe.createRecipe(flower,soil,new ItemStack[]{harvest},stem,0);
+        check(GardenClocheRecipe.registerRecipe(prior));
+        check(!GardenClocheVanillaRecipes.registerChorus(flower,soil,harvest,stem,top));
+        check(GardenClocheRecipe.find(flower,soil)==prior && GardenClocheRecipe.removeRecipe(prior));
         check(GardenClocheVanillaRecipes.registerChorus(flower,soil,harvest,stem,top));
+        check(!GardenClocheVanillaRecipes.registerChorus(flower,soil,harvest,stem,top));
         GardenClocheRecipe recipe=GardenClocheRecipe.find(flower,soil);
         check(recipe!=null && recipe.getRenderBlock()==stem && recipe.getRenderTop()==top);
         check(recipe.getOutputs().length==1 && recipe.getOutputs()[0].getItem()==fruit && recipe.getOutputs()[0].stackSize==1);
@@ -21,6 +26,9 @@ public final class GardenClocheChorusTest {
         check(GardenClocheRecipe.find(new ItemStack(seed,1,5,null),soil)==null);
         harvest.stackSize=42; check(recipe.getOutputs()[0].stackSize==1);
         check(recipe.getGrowthPercent()==100 && recipe.getResetPercent()==0);
+        ItemStack invalid=harvest.copy();invalid.stackSize=0;
+        check(!GardenClocheVanillaRecipes.registerChorus(new ItemStack(new Object(),1,0,null),soil,invalid,stem,top));
+        check(!GardenClocheVanillaRecipes.registerChorus(new ItemStack(new Object(),1,32767,null),soil,harvest,stem,top));
         Object otherSeed=new Object();ItemStack other=new ItemStack(otherSeed,1,0,null);
         GardenClocheRecipe advanced=GardenClocheRecipe.createStackedGrowthRecipe(other,soil,new ItemStack[]{new ItemStack(fruit,2,0,null)},stem,top,200,50);
         check(advanced.getGrowthPercent()==200 && advanced.getResetPercent()==50 && advanced.getRenderBlock()==stem && advanced.getRenderTop()==top);

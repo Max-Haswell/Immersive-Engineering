@@ -16,6 +16,9 @@ public class GardenClocheCocoaTest {
         check(GardenClocheRecipe.find(new ItemStack(dye,1,2,null),soil)==null);
         check(GardenClocheRecipe.find(beans,new ItemStack(log,1,0,null))==null);
         check(GardenClocheRecipe.find(beans,new ItemStack(log,1,3,"other"))==null);
+        int count=GardenClocheRecipe.getRecipes().size();
+        GardenClocheVanillaRecipes.registerCocoa(beans,soil,cocoaPlant);
+        check(GardenClocheRecipe.getRecipes().size()==count && GardenClocheRecipe.find(beans,soil)==recipe);
         recipe.getOutputs()[0].stackSize=1; check(recipe.getOutputs()[0].stackSize==3);
     }
 }

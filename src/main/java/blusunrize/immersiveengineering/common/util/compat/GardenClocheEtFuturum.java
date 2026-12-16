@@ -41,6 +41,9 @@ public final class GardenClocheEtFuturum {
             if(output.getMaxStackSize()<2)continue;
             if(fungus(seed,output,plant,new ItemStack(Blocks.netherrack),type))count++;
             if(fungus(seed,output,plant,new ItemStack(Blocks.mycelium),type))count++;
+            // EFR also accepts substrates that sustain vanilla tall grass.
+            if(fungus(seed,output,plant,new ItemStack(Blocks.dirt),type))count++;
+            if(fungus(seed,output,plant,new ItemStack(Blocks.grass),type))count++;
             if(valid(nylium,1)) {
                 ItemStack soil=nylium.copy();soil.setItemDamage(type);
                 if(fungus(seed,output,plant,soil,type))count++;
@@ -71,6 +74,15 @@ public final class GardenClocheEtFuturum {
         synchronized(GardenClocheRecipe.class) {
             return GardenClocheRecipe.find(seed,soil)==null && GardenClocheRecipe.registerRecipe(recipe);
         }
+    }
+    /** EFR beetroot components can be disabled independently in other versions. */
+    public static boolean registerBeetroot() {
+        ItemStack seed=GameRegistry.findItemStack("etfuturum","beetroot_seeds",1);
+        ItemStack output=GameRegistry.findItemStack("etfuturum","beetroot",2);
+        Block crop=GameRegistry.findBlock("etfuturum","beetroots");
+        if(!valid(seed,1) || !valid(output,2) || crop==null || crop==Blocks.air) return false;
+        return GardenClocheRecipe.registerConcreteIfAbsent(GardenClocheRecipe.createRecipe(
+                seed,new ItemStack(Blocks.dirt),new ItemStack[]{output,seed},crop,7));
     }
     public static boolean register() {
         ItemStack seed=GameRegistry.findItemStack("etfuturum","sweet_berries",1);

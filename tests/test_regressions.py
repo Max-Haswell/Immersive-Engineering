@@ -2471,11 +2471,13 @@ class RegressionChecks(unittest.TestCase):
         self.assertIn('double bottom = 1.065 + (growth-1)*section', renderer)
 
     def test_cloche_et_futurum_beetroot(self):
-        helper = (ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat/EtFuturumHelper.java').read_text()
-        self.assertIn('findItemStack("etfuturum", "beetroot_seeds", 1)', helper)
-        self.assertIn('findItemStack("etfuturum", "beetroot", 2)', helper)
-        self.assertIn('findBlock("etfuturum", "beetroots")', helper)
-        self.assertIn('GardenClocheRecipe.register(seed, new ItemStack(Blocks.dirt), new ItemStack[]{beetroot, seed}, crop, 7)', helper)
+        base = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat'
+        helper = (base / 'GardenClocheEtFuturum.java').read_text()
+        self.assertIn('findItemStack("etfuturum","beetroot_seeds",1)', helper)
+        self.assertIn('findItemStack("etfuturum","beetroot",2)', helper)
+        self.assertIn('findBlock("etfuturum","beetroots")', helper)
+        self.assertIn('GardenClocheRecipe.registerConcreteIfAbsent', helper)
+        self.assertIn('GardenClocheEtFuturum.registerBeetroot()', (base / 'EtFuturumHelper.java').read_text())
 
     def test_cloche_mod_fertilizer_integration(self):
         compat = ROOT / 'src/main/java/blusunrize/immersiveengineering/common/util/compat'
