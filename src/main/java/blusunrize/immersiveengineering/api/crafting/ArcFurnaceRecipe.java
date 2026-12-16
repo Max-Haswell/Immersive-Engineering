@@ -50,51 +50,9 @@ public class ArcFurnaceRecipe
 	}
 	public boolean matches(ItemStack input, ItemStack[] additives)
 	{
-		if(input!=null && input.getItem()!=null && input.stackSize>0 && additives!=null && ApiUtils.stackMatchesObject(input, this.input))
-		{
-			ArrayList<ItemStack> qAdd = new ArrayList<ItemStack>(additives.length);
-			for(ItemStack s : additives)
-				qAdd.add(s==null?null:s.copy());
-
-			for(Object add : this.additives)
-				if(add==null)
-					return false;
-				else
-				{
-					int addAmount = add instanceof ItemStack?((ItemStack)add).stackSize:1;
-					if(addAmount<=0 || (add instanceof ItemStack && ((ItemStack)add).getItem()==null))return false;
-					Iterator<ItemStack> it = qAdd.iterator();
-					while(it.hasNext())
-					{
-						ItemStack query = it.next();
-						if(query!=null)
-						{
-							if(ApiUtils.stackMatchesObject(query, add))
-							{
-								if(query.stackSize > addAmount)
-								{
-									query.stackSize-=addAmount;
-									addAmount=0;
-								}
-								else
-								{
-									addAmount-=query.stackSize;
-									query.stackSize=0;
-								}
-							}
-							if(query.stackSize<=0)
-								it.remove();
-							if(addAmount<=0)
-								break;
-						}
-					}
-
-					if(addAmount>0)
-						return false;
-				}
-			return true;
-		}
-		return false;
+		return input!=null && input.getItem()!=null && input.stackSize>0 && additives!=null
+				&& (!(this.input instanceof ItemStack) || (((ItemStack)this.input).stackSize>0 && input.stackSize>=((ItemStack)this.input).stackSize))
+				&& ApiUtils.stackMatchesObject(input,this.input) && ArcAdditiveAllocation.plan(this.additives,additives)!=null;
 	}
 	public boolean isValidInput(ItemStack stack)
 	{

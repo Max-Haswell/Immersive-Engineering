@@ -1594,7 +1594,7 @@ class RegressionChecks(unittest.TestCase):
         stubs=[p for p in (ROOT/'tests/sponge_stubs').rglob('*.java') if p.name!='Blocks.java']
         stubs += [ROOT/'tests/optional_squeezer_stubs/net/minecraftforge/oredict/OreDictionary.java']
         stubs += list((ROOT/'tests/ported_processing_stubs').rglob('*.java'))
-        sources=[base/'api/crafting/CrusherRecipe.java',base/'api/crafting/ArcFurnaceRecipe.java',base/'common/util/compat/TConstructAlloys.java',base/'common/util/compat/TConstructAluminumBrass.java',base/'common/util/compat/EnderIOArcRecipes.java',base/'common/util/compat/EnderIOLateAlloys.java',base/'api/crafting/MetalPressRecipe.java',base/'api/energy/DieselHandler.java',base/'common/crafting/PortedProcessingRecipes.java',base/'common/crafting/PortedMetalPressRecipes.java',base/'common/crafting/PortedPressPackingRecipes.java',base/'common/crafting/PortedWireRecipes.java',base/'common/crafting/PortedEngineeringRecipes.java',ROOT/'tests/PortedEngineeringRecipesTest.java',ROOT/'tests/PortedWireRecipesTest.java',ROOT/'tests/PressPackingRecipesTest.java',ROOT/'tests/PortedProcessingRecipesTest.java',ROOT/'tests/PortedMetalPressTest.java',ROOT/'tests/ArcRecipeMatchingTest.java']
+        sources=[base/'api/crafting/CrusherRecipe.java',base/'api/crafting/MixerIngredientAllocation.java',base/'api/crafting/ArcAdditiveAllocation.java',base/'api/crafting/ArcFurnaceRecipe.java',base/'common/blocks/metal/ArcOutputSafety.java',ROOT/'tests/ArcOutputSafetyTest.java',base/'common/util/compat/TConstructAlloys.java',base/'common/util/compat/TConstructAluminumBrass.java',base/'common/util/compat/EnderIOArcRecipes.java',base/'common/util/compat/EnderIOLateAlloys.java',base/'api/crafting/MetalPressRecipe.java',base/'api/energy/DieselHandler.java',base/'common/crafting/PortedProcessingRecipes.java',base/'common/crafting/PortedMetalPressRecipes.java',base/'common/crafting/PortedPressPackingRecipes.java',base/'common/crafting/PortedWireRecipes.java',base/'common/crafting/PortedEngineeringRecipes.java',ROOT/'tests/PortedEngineeringRecipesTest.java',ROOT/'tests/PortedWireRecipesTest.java',ROOT/'tests/PressPackingRecipesTest.java',ROOT/'tests/PortedProcessingRecipesTest.java',ROOT/'tests/PortedMetalPressTest.java',ROOT/'tests/ArcRecipeMatchingTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'PortedProcessingRecipesTest'],check=True)
@@ -1603,6 +1603,10 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['java','-cp',output,'PortedEngineeringRecipesTest'],check=True)
             subprocess.run(['java','-cp',output,'PressPackingRecipesTest'],check=True)
             subprocess.run(['java','-cp',output,'ArcRecipeMatchingTest'],check=True)
+            subprocess.run(['java','-cp',output,'ArcOutputSafetyTest'],check=True)
+        arc=(base/'common/blocks/metal/TileEntityArcFurnace.java').read_text()
+        self.assertIn('ArcAdditiveAllocation.plan(recipe.additives,additiveSlots)',arc)
+        self.assertIn('ArcOutputSafety.fits(this.inventory[22], recipe.slag)',arc)
         recipes=(base/'common/IERecipes.java').read_text()
         self.assertIn('PortedWireRecipes.registerCoils(new ItemStack(IEContent.itemWireCoil))',recipes)
         self.assertIn('PortedEngineeringRecipes.register(',recipes)

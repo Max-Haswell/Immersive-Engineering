@@ -1,3 +1,9 @@
+# Update 0.8.271: arc furnace additive allocation and outputs
+
+Standard arc recipes use a bounded complete allocation for overlapping additive choices. Completion recomputes and consumes that same per-slot allocation instead of a greedy per-ingredient loop; this is relevant to local Nexus alternatives as well as other ore lists. Exact direct main inputs must now have a positive required count and enough input for matching, allowing a later compatible recipe to be selected when the first requires more. The furnace independently rejects nonpositive counts even for custom recipes. Output and slag planning rejects invalid stacks and mismatched NBT when merging; output arithmetic uses a wider integer. These checks do not make foreign callbacks, custom recipes, or the existing furnace transaction atomic. Isolated tests and static wiring checks are not an in-game or protection test.
+
+---
+
 ## Дополнение 0.8.255
 
 Нефтепереработчик может частично опустошить динамический контейнер, если бак принимает только часть жидкости; остаток остаётся в контейнере и помещается в выход. Статические зарегистрированные контейнеры по-прежнему опустошаются только целиком. Предварительный снимок и проверка места сохраняются. Стальная одиночная плита Railcraft для конструкции дуговой печи сравнивается по значению имени, а не по идентичности строк; двойные и неизвестные плиты отклоняются. Оба изменения проверены на заглушках, не в реальной игре.

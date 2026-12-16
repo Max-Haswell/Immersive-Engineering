@@ -1,3 +1,9 @@
+# Update: arc furnace overlapping additives in 0.8.271
+
+Arc recipes now allocate overlapping additive choices completely rather than greedily; the furnace recomputes and consumes the per-slot plan used by the same allocation policy. This helps local old/Nexus ingredient alternatives coexist with exact requirements without losing recipe cost. Exact multi-count arc additives still are not broadened to Nexus alternatives, and synchronization and NEI hiding remain incomplete. Tests use stubs and do not establish safety of arbitrary mod callbacks.
+
+---
+
 # Update: mixer inputs in 0.8.270
 
 After the corresponding per-metal furnace preflight succeeds, registered mixer recipes with exact untagged legacy copper or lead ore/ingot stacks accept the matching Nexus stack as an additional local alternative. The recipe object and order, ingredient quantities (including mixed original/Nexus inputs), fluids and energy remain unchanged. Ore dictionary ingredients, tagged inputs and other metals are untouched. NEI receives detached alternative stacks with the original ingredient count. This is still a partial startup synchronization: late/custom recipes and other acquisition paths remain unaudited, old items stay visible in NEI, and the tests use stubs rather than an actual modpack.

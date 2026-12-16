@@ -137,7 +137,7 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 					if (recipe != null)
 					{
 						int inputSize = recipe.input instanceof ItemStack ? ((ItemStack) recipe.input).stackSize : 1;
-						if (this.getStackInSlot(i).stackSize < inputSize)
+						if (inputSize<=0 || this.getStackInSlot(i).stackSize < inputSize)
 							continue;
 						int[] outputSlots = null;
 						ItemStack[] outUpToNow = new ItemStack[6];
@@ -150,10 +150,11 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 							{
 								outputSlots[iOut] = -1;
 								ItemStack out = outputs[iOut];
+								if (!ArcOutputSafety.valid(out)) { spaceForOutput=false; break; }
 								boolean b0 = false;
 								for (int j = 16; j < 22; j++)
 								{
-									int outSize = out.stackSize;
+									long outSize = out.stackSize;
 									int maxSize = out.getMaxStackSize();
 									if (this.inventory[j] != null)
 									{
@@ -166,9 +167,9 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 										maxSize = Math.min(maxSize, outUpToNow[j - 16].getMaxStackSize());
 									}
 									boolean matches = true;
-									if (this.inventory[j] != null && !OreDictionary.itemMatches(this.inventory[j], out, false))
+									if (!ArcOutputSafety.compatible(this.inventory[j], out))
 										matches = false;
-									else if (outUpToNow[j - 16] != null && !OreDictionary.itemMatches(outUpToNow[j - 16], out, false))
+									else if (!ArcOutputSafety.compatible(outUpToNow[j - 16], out))
 										matches = false;
 									if (matches && outSize <= maxSize)
 									{
@@ -192,7 +193,7 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 						}
 						else
 							continue;
-						if (recipe.slag != null && !(this.inventory[22] == null || OreDictionary.itemMatches(this.inventory[22], recipe.slag, false) && this.inventory[22].stackSize + recipe.slag.stackSize <= this.inventory[22].getMaxStackSize()))
+						if (recipe.slag != null && !ArcOutputSafety.fits(this.inventory[22], recipe.slag))
 							continue;
 
 						if (this.processMax[i] != recipe.time)
@@ -216,22 +217,14 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 							}
 							if (this.process[i] >= this.processMax[i])
 							{
+								// Use the same complete allocation as recipe matching. Greedy
+								// consumption can steal an exact ingredient from a later requirement.
+								ItemStack[] additiveSlots = new ItemStack[4];
+								for (int j=0; j<4; j++) additiveSlots[j]=this.getStackInSlot(12+j);
+								int[] additivePlan = blusunrize.immersiveengineering.api.crafting.ArcAdditiveAllocation.plan(recipe.additives,additiveSlots);
+								if (additivePlan==null) { this.process[i]=0; continue; }
 								this.decrStackSize(i, inputSize);
-								for (Object add : recipe.additives)
-								{
-									int takenAdd = add instanceof ItemStack ? ((ItemStack) add).stackSize : 1;
-									for (int j = 12; j < 16; j++)
-									{
-										if (this.getStackInSlot(j) != null && ApiUtils.stackMatchesObject(this.getStackInSlot(j), add))
-										{
-											int t = Math.min(takenAdd, this.getStackInSlot(j).stackSize);
-											this.decrStackSize(j, t);
-											takenAdd -= t;
-											if (takenAdd <= 0)
-												break;
-										}
-									}
-								}
+								for (int j=0; j<4; j++) if(additivePlan[j]>0) this.decrStackSize(12+j,additivePlan[j]);
 
 								this.processMax[i] = 0;
 								this.process[i] = 0;
