@@ -55,6 +55,10 @@ public final class IC2EnergyTransfer
         double total=offeredRF/(double)rfPerEU;
         if(!finite(acceptedEU) || acceptedEU<0 || acceptedEU>total) return offeredRF;
         if(acceptedEU==0) return 0;
-        return (int)Math.min(offeredRF,Math.ceil(acceptedEU*rfPerEU));
+        int charged=(int)Math.min(offeredRF,Math.ceil(acceptedEU*rfPerEU));
+        // Multiplication can round a value just above an integer down to it.
+        // Compare the resulting payment in EU as well, without exceeding the offer.
+        if(charged<offeredRF && charged/(double)rfPerEU<acceptedEU) charged++;
+        return charged;
     }
 }

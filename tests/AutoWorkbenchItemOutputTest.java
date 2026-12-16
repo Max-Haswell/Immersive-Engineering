@@ -61,5 +61,8 @@ public class AutoWorkbenchItemOutputTest {
   source=new Source();target=new Target();target.source=source;check(AutoWorkbenchItemOutput.transfer(source,target,3,8)==0 && source.stack.stackSize==20);
   source=new Source();source.stack=new ItemStack("dynamic",4,64,"a");target=new Target();target.source=source;target.slots[0]=new ItemStack("dynamic",4,64,"a");target.slots[1]=stack(64,"b");
   check(AutoWorkbenchItemOutput.transfer(source,target,2,1)==0 && source.stack.stackSize==4 && target.slots[0].stackSize==4);
+  source=new Source();source.stack=new ItemStack("dynamic",4,64,"a");target=new Target(){public boolean isItemValidForSlot(int i,ItemStack s){return s.stackSize==2;}};target.source=source;target.slots[0]=new ItemStack("dynamic",2,64,"a");target.slots[1]=stack(64,"b");
+  check(AutoWorkbenchItemOutput.transfer(source,target,2,4)==2 && source.stack.stackSize==2 && target.slots[0].stackSize==4);
+
  }
 }

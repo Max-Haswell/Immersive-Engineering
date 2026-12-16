@@ -45,6 +45,10 @@ public final class ClocheOutputPlannerTest {
         plan=ClocheOutputPlanner.plan(Arrays.asList(original,null),Arrays.asList(new Stack("a",1)),dynamic);
         check(plan!=null && plan.get(0).count==4 && plan.get(1).count==1 && original.count==4);
         check(ClocheOutputPlanner.plan(Arrays.asList((Stack)null),Arrays.asList(new Stack("a",5)),dynamic)==null);
+        Stack left=new Stack("a",2),right=new Stack("a",2);
+        plan=ClocheOutputPlanner.plan(Arrays.asList(left,right),Arrays.asList(new Stack("a",3)),dynamic);
+        check(plan!=null && plan.get(0).count==4 && plan.get(1).count==3 && left.count==2 && right.count==2);
+
         check(ClocheOutputPlanner.plan(Arrays.asList(new Stack("a",0)), Arrays.asList(new Stack("a",1)), OPS)==null);
     }
 }

@@ -62,5 +62,10 @@ public class DynamicPressPackingTest {
   MetalPressRecipe prior=new MetalPressRecipe(s(other,1),one.copy(),m(5),10).setInputSize(5);MetalPressRecipe.registered=prior;
   check(DynamicPressPacking.findAfterRegistered(world,m(5),one,false)==prior && DynamicPressPacking.findAfterRegistered(world,m(5),one,true)==null);
   check(DynamicPressNEI.usages(world,one).isEmpty());
+  MetalPressRecipe.registered=null;recipes.clear();
+  Item limited=new Item(){public int getItemStackLimit(ItemStack stack){return stack.stackSize>=4?1:64;}};
+  ItemStack small=s(limited,1);recipes.add(new ShapedRecipes(small,packed,4));
+  check(DynamicPressPacking.find(world,m(5),small,false)==null && DynamicPressNEI.usages(world,small).isEmpty());
+
  }
 }

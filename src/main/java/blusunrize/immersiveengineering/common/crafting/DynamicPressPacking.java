@@ -81,6 +81,8 @@ public final class DynamicPressPacking {
         }
         if(!same(mold,moldSnapshot) || !same(input,inputSnapshot))return null;
         ItemStack sample=input.copy();sample.stackSize=needed;
+        // A mod's stack limit may change with the stack's count or NBT.
+        if(!valid(sample))return null;
         return new MetalPressRecipe(result,sample,mold.copy(),3200).setInputSize(needed);
     }
     /** Fixed and mod-registered press recipes retain priority. */

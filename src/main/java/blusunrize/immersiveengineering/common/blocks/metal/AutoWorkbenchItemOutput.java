@@ -47,6 +47,19 @@ public final class AutoWorkbenchItemOutput
 			if(old!=null) max=Math.min(max,old.getMaxStackSize());
 			int count=Math.min(probe.stackSize,Math.max(0,max-(old==null ? 0 : old.stackSize)));
 			if(count<=0) continue;
+			// Some items allow a smaller result even if the largest merge is invalid.
+			// Find a valid bounded amount before asking the target about that exact amount.
+			int attempts=0; ItemStack replacement=null, remaining=null;
+			while(count>0 && attempts++<64)
+			{
+				replacement=old==null ? snapshot.copy() : old.copy(); replacement.stackSize=(old==null ? 0 : old.stackSize)+count;
+				remaining=null;
+				if(snapshot.stackSize>count) { remaining=snapshot.copy(); remaining.stackSize-=count; }
+				if(replacement.stackSize<=replacement.getMaxStackSize() && replacement.stackSize<=target.getInventoryStackLimit()
+						&& (remaining==null || remaining.stackSize<=remaining.getMaxStackSize())) break;
+				count--;
+			}
+			if(count<=0 || attempts>64)continue;
 			// Test the exact amount that would be inserted, not the larger initial offer.
 			probe.stackSize=count;
 			boolean accepted=target.isItemValidForSlot(slot,probe.copy());
@@ -60,15 +73,9 @@ public final class AutoWorkbenchItemOutput
 				if(!source.allowed(snapshot.copy()) || !same(snapshot,source.peek()) || !same(old,target.getStackInSlot(slot))) return 0;
 				if(!accepted) continue;
 			}
-			ItemStack replacement=old==null ? snapshot.copy() : old.copy(); replacement.stackSize=(old==null ? 0 : old.stackSize)+count;
-			// Limits may depend on the resulting stack size, not just the original.
-			if(replacement.stackSize>replacement.getMaxStackSize() || replacement.stackSize>target.getInventoryStackLimit()) continue;
-			ItemStack remaining=null;
-			if(snapshot.stackSize>count)
-			{
-				remaining=snapshot.copy(); remaining.stackSize-=count;
-				if(remaining.stackSize>remaining.getMaxStackSize()) continue;
-			}
+			// Callbacks may change dynamic limits: check the selected result again.
+			if(replacement.stackSize>replacement.getMaxStackSize() || replacement.stackSize>target.getInventoryStackLimit()
+					|| (remaining!=null && remaining.stackSize>remaining.getMaxStackSize())) continue;
 			if(!source.allowed(snapshot.copy()) || !same(snapshot,source.peek()) || !same(old,target.getStackInSlot(slot))) continue;
 			// Debit first. If a target writes and then throws, refunding would duplicate items.
 			if(!source.reserve(snapshot,count)) return 0;

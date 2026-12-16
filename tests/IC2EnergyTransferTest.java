@@ -27,6 +27,8 @@ public class IC2EnergyTransferTest {
         sink.demand=-1; close(IC2EnergyTransfer.accepted(sink,5,32,false),0);
         sink.demand=5; int calls=sink.calls; close(IC2EnergyTransfer.accepted(sink,5,0,false),0); check(calls==sink.calls);
         check(IC2EnergyTransfer.chargedRF(1,4,.01)==1);
+        check(IC2EnergyTransfer.chargedRF(10,3,Math.nextUp(1d/3d))==2);
+        check(IC2EnergyTransfer.chargedRF(10,3,1d/3d)==1);
         check(IC2EnergyTransfer.chargedRF(1,4,Double.MIN_VALUE)==1);
         check(IC2EnergyTransfer.chargedRF(1,4,0)==0);
         check(IC2EnergyTransfer.chargedRF(100,0,0)==0);

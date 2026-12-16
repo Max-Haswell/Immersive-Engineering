@@ -67,6 +67,17 @@ public class MixerChargeItemTest {
         calls[0]=0;
         MixerChargeItem.Check revokedAfterDebit=new MixerChargeItem.Check() { public boolean valid() { return ++calls[0]==1; } };
         check(MixerChargeItem.charge(sourceForCheck,new ItemStack(new Battery()),100,revokedAfterDebit)==null && source.energy==0 && calls[0]==2);
+        // Simulations and item callbacks must not silently change the RF source.
+        Storage lying=new Storage(){public int extractEnergy(int n,boolean sim){return Math.min(n,energy);}};
+        check(MixerChargeItem.charge(lying,new ItemStack(new Battery()),100)==null && lying.energy==500);
+        Storage mutatingSimulation=new Storage(){public int extractEnergy(int n,boolean sim){if(sim)energy--;return Math.min(n,energy);}};
+        check(MixerChargeItem.charge(mutatingSimulation,new ItemStack(new Battery()),100)==null && mutatingSimulation.energy==499);
+        final Storage changed=new Storage();
+        ItemStack sideEffect=new ItemStack(new Battery(){public int receiveEnergy(ItemStack s,int n,boolean sim){if(sim)changed.energy--;return super.receiveEnergy(s,n,sim);}});
+        check(MixerChargeItem.charge(changed,sideEffect,100)==null && changed.energy==499);
+        final Storage commitChanged=new Storage();
+        ItemStack commitSideEffect=new ItemStack(new Battery(){public int receiveEnergy(ItemStack s,int n,boolean sim){int r=super.receiveEnergy(s,n,sim);if(!sim)commitChanged.energy++;return r;}});
+        check(MixerChargeItem.charge(commitChanged,commitSideEffect,100)==null && commitChanged.energy==401);
         source.energy=100;
         ItemStack throwing=new ItemStack(new Battery() {
             public int receiveEnergy(ItemStack stack,int n,boolean sim) { if(!sim) throw new RuntimeException(); return n; }
