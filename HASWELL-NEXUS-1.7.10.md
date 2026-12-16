@@ -1,3 +1,9 @@
+# Update: mixer inputs in 0.8.270
+
+After the corresponding per-metal furnace preflight succeeds, registered mixer recipes with exact untagged legacy copper or lead ore/ingot stacks accept the matching Nexus stack as an additional local alternative. The recipe object and order, ingredient quantities (including mixed original/Nexus inputs), fluids and energy remain unchanged. Ore dictionary ingredients, tagged inputs and other metals are untouched. NEI receives detached alternative stacks with the original ingredient count. This is still a partial startup synchronization: late/custom recipes and other acquisition paths remain unaudited, old items stay visible in NEI, and the tests use stubs rather than an actual modpack.
+
+---
+
 # Update: multi-count blueprint and Forge ingredient alternatives in 0.8.269
 
 After successful per-metal preflight, exact untagged direct blueprint ingredients of up to 64 units can be expanded into repeated one-unit old/Nexus alternatives, bounded to 64 total input entries. Mixed original and Nexus stacks retain the exact recipe cost; repeated alternatives are grouped for the formatted blueprint display. Larger or unsafe inputs are left unchanged. Explicit local alternative lists in exact Forge shaped and shapeless ore recipes are also extended, while live OreDictionary lists, tagged or unsafe entries and unknown subclasses remain untouched. These changes do not establish full synchronization: old items remain visible in NEI, and tests use stubs rather than an actual game.

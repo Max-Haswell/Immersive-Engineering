@@ -178,12 +178,33 @@ public final class MixerRecipe
 		return compact ? MixerIngredientAllocation.allocateCompact(amounts,available,matches)
 				: MixerIngredientAllocation.allocate(amounts,available,matches);
 	}
+	/** Add an exact alternative without changing the recipe identity or ingredient cost.
+	 * Intended for startup integrations; ore dictionary ingredients are never modified. */
+	public synchronized boolean addExactIngredientAlternative(int index,ItemStack expected,ItemStack alternative)
+	{
+		if(index<0 || index>=ingredients.length || expected==null || alternative==null
+				|| expected.getItem()==null || alternative.getItem()==null || expected.hasTagCompound()
+				|| alternative.hasTagCompound() || alternative.stackSize<=0 || !(ingredients[index] instanceof ItemStack)) return false;
+		ItemStack existing=(ItemStack)ingredients[index];
+		if(existing.stackSize!=expected.stackSize || !ItemStack.areItemStacksEqual(existing,expected)
+				|| existing.isItemEqual(alternative))return false;
+		ItemStack target=alternative.copy();target.stackSize=amounts[index];
+		ArrayList<ItemStack> choices=new ArrayList<ItemStack>();choices.add(existing.copy());choices.add(target);
+		ingredients[index]=choices;return true;
+	}
 	/** A snapshot for recipe viewers; mutable stacks are copied. */
 	public static synchronized List<MixerRecipe> getRecipes() { return new ArrayList<MixerRecipe>(RECIPES); }
 	public Object[] getIngredients()
 	{
 		Object[] copy = new Object[ingredients.length];
-		for (int i=0; i<copy.length; i++) copy[i] = ingredients[i] instanceof ItemStack ? ((ItemStack)ingredients[i]).copy() : ingredients[i];
+		for (int i=0; i<copy.length; i++) {
+			if(ingredients[i] instanceof ItemStack) copy[i]=((ItemStack)ingredients[i]).copy();
+			else if(ingredients[i] instanceof ArrayList) {
+				ArrayList<ItemStack> choices=new ArrayList<ItemStack>();
+				for(Object choice:(ArrayList<?>)ingredients[i])choices.add(((ItemStack)choice).copy());
+				copy[i]=choices;
+			} else copy[i]=ingredients[i];
+		}
 		return copy;
 	}
 	/** Same item rules as planning, independent of the required stack size. */

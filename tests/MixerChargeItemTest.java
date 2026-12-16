@@ -70,6 +70,10 @@ public class MixerChargeItemTest {
         // Simulations and item callbacks must not silently change the RF source.
         Storage lying=new Storage(){public int extractEnergy(int n,boolean sim){return Math.min(n,energy);}};
         check(MixerChargeItem.charge(lying,new ItemStack(new Battery()),100)==null && lying.energy==500);
+        Storage overreporting=new Storage(){public int extractEnergy(int n,boolean sim){return sim ? n+1 : super.extractEnergy(n,false);}};
+        check(MixerChargeItem.charge(overreporting,new ItemStack(new Battery()),100)==null && overreporting.energy==500);
+        Storage phantom=new Storage(){public int extractEnergy(int n,boolean sim){return sim ? n : super.extractEnergy(n,false);}};
+        phantom.energy=20;check(MixerChargeItem.charge(phantom,new ItemStack(new Battery()),100)==null && phantom.energy==20);
         Storage mutatingSimulation=new Storage(){public int extractEnergy(int n,boolean sim){if(sim)energy--;return Math.min(n,energy);}};
         check(MixerChargeItem.charge(mutatingSimulation,new ItemStack(new Battery()),100)==null && mutatingSimulation.energy==499);
         final Storage changed=new Storage();

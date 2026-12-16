@@ -1,3 +1,9 @@
+# Update 0.8.270
+
+Optional Nexus startup synchronization adds bounded, exact copper/lead alternatives to direct mixer ingredients while preserving the recipe identity, quantity, fluid and RF cost; NEI shows detached alternatives. Ore dictionary ingredients remain unchanged. Energy-item charging now rejects an RF source simulation reporting more than requested or more than its stored amount before any debit. Foreign callbacks remain non-atomic and these changes have not been tested in-game.
+
+---
+
 # Смеситель в 1.7.10: частичный перенос
 
 Добавлен API рецептов `MixerRecipe`: входная и выходная жидкости, стоимость RF и ингредиенты из предметов, блоков, стаков или имён Ore Dictionary. Количество ингредиента задаётся размером стака; строка Ore Dictionary означает одну единицу. Как и другие рецепты этой версии IE, сопоставление предметов не учитывает NBT. Жидкость проверяется через Forge `containsFluid`.

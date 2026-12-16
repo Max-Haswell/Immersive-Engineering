@@ -493,10 +493,11 @@ class RegressionChecks(unittest.TestCase):
         sources = [base / 'api/crafting/MixerRecipe.java', base / 'api/crafting/MixerIngredientAllocation.java',
                    base / 'common/blocks/metal/MixerProcess.java', *[base / ('common/blocks/metal/' + x + '.java') for x in ('MixerCompletionGuard','MixerRemainderResolver','MixerRemainderPlan')], base / 'common/blocks/metal/MixerVisualState.java',
                    base / 'common/util/inventory/MultiFluidTank.java', ROOT / 'src/main/java/cofh/api/energy/IEnergyStorage.java',
-                   ROOT / 'tests/MixerVisualStateTest.java']
+                   ROOT / 'tests/MixerVisualStateTest.java', base / 'common/util/compat/haswellnexus/NexusStackMapping.java', base / 'common/util/compat/haswellnexus/NexusMixerSync.java', ROOT / 'tests/NexusMixerRealTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac', '-encoding', 'UTF-8', '-d', output] + list(map(str, stubs + sources)), check=True)
             subprocess.run(['java', '-cp', output, 'MixerVisualStateTest'], check=True)
+            subprocess.run(['java', '-cp', output, 'NexusMixerRealTest'], check=True)
         tile = (base / 'common/blocks/metal/TileEntityMixer.java').read_text()
         renderer = (base / 'client/render/TileRenderMixer.java').read_text()
         self.assertIn('if (descPacket) nbt.setBoolean("mixerVisualActive", visual.isActive())', tile)
@@ -1557,7 +1558,7 @@ class RegressionChecks(unittest.TestCase):
     def test_nexus_partial_sync_and_optional_audit(self):
         base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/util/compat/haswellnexus'
         stubs=list((ROOT/'tests/nexus_audit_stubs').rglob('*.java'))
-        sources=[ROOT/'src/main/java/blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java',ROOT/'src/main/java/blusunrize/immersiveengineering/api/crafting/BlueprintIngredientAllocation.java',base/'NexusInputAlternatives.java',base/'NexusStackMapping.java',base/'NexusAuditCounts.java',base/'NexusFurnaceSync.java',base/'NexusArcSync.java',base/'NexusPreferenceSync.java',base/'NexusPressSync.java',base/'NexusCraftingSync.java',base/'NexusVanillaCraftingSync.java',base/'NexusMachineSync.java',base/'NexusRecyclingSync.java',base/'NexusBlueprintSync.java',base/'NexusClocheSync.java',base/'NexusRegistryAudit.java',ROOT/'tests/NexusRegistryAuditTest.java',ROOT/'tests/NexusFurnaceSyncTest.java',ROOT/'tests/NexusArcSyncTest.java',ROOT/'tests/NexusPreferenceSyncTest.java',ROOT/'tests/NexusPressSyncTest.java',ROOT/'tests/NexusCraftingSyncTest.java',ROOT/'tests/NexusPartialIntegrationTest.java',ROOT/'tests/NexusMachineSyncTest.java',ROOT/'tests/NexusRecyclingMappingTest.java',ROOT/'tests/NexusVanillaCraftingSyncTest.java',ROOT/'tests/NexusBlueprintSyncTest.java']
+        sources=[ROOT/'src/main/java/blusunrize/immersiveengineering/api/crafting/MixerIngredientAllocation.java',ROOT/'src/main/java/blusunrize/immersiveengineering/api/crafting/BlueprintIngredientAllocation.java',base/'NexusInputAlternatives.java',base/'NexusStackMapping.java',base/'NexusAuditCounts.java',base/'NexusFurnaceSync.java',base/'NexusArcSync.java',base/'NexusPreferenceSync.java',base/'NexusPressSync.java',base/'NexusCraftingSync.java',base/'NexusVanillaCraftingSync.java',base/'NexusMachineSync.java',base/'NexusRecyclingSync.java',base/'NexusBlueprintSync.java',base/'NexusClocheSync.java',base/'NexusMixerSync.java',base/'NexusRegistryAudit.java',ROOT/'tests/NexusRegistryAuditTest.java',ROOT/'tests/NexusFurnaceSyncTest.java',ROOT/'tests/NexusArcSyncTest.java',ROOT/'tests/NexusPreferenceSyncTest.java',ROOT/'tests/NexusPressSyncTest.java',ROOT/'tests/NexusCraftingSyncTest.java',ROOT/'tests/NexusPartialIntegrationTest.java',ROOT/'tests/NexusMachineSyncTest.java',ROOT/'tests/NexusRecyclingMappingTest.java',ROOT/'tests/NexusVanillaCraftingSyncTest.java',ROOT/'tests/NexusBlueprintSyncTest.java']
         with tempfile.TemporaryDirectory() as output:
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+sources)),check=True)
             subprocess.run(['java','-cp',output,'NexusRegistryAuditTest'],check=True)

@@ -27,7 +27,9 @@ public class NexusPartialIntegrationTest {
   BlueprintCraftingRecipe blueprint=new BlueprintCraftingRecipe(new ItemStack(IEContent.itemMetal,1,0),new Object[]{new ItemStack(new Item(),1,0)});BlueprintCraftingRecipe.recipeList.put("components",blueprint);
   CokeOvenRecipe coke=new CokeOvenRecipe(new ItemStack(IEContent.itemMetal,1,2),new ItemStack(new Item(),1,0),200,42);CokeOvenRecipe.recipeList.add(coke);
   ItemStack beforeNexus=new ItemStack(IEContent.itemMetal,1,0);check(NexusRecyclingSync.output(beforeNexus)==beforeNexus);
-  Loader.loaded=false;NexusRegistryAudit.run();check(f.getSmeltingResult(new ItemStack(IEContent.blockOres,1,0)).item==IEContent.itemMetal && ArcFurnaceRecipe.recipeList.get(0)==arc && craft.getRecipeOutput().item==IEContent.itemMetal && MetalPressRecipe.recipeList.get(key).get(0)==press);
+  MixerRecipe mixer=new MixerRecipe(new ItemStack(IEContent.itemMetal,3,2));MixerRecipe.recipes.add(mixer);
+  Loader.loaded=false;NexusRegistryAudit.run();check(mixer.getIngredients()[0] instanceof ItemStack);
+  check(f.getSmeltingResult(new ItemStack(IEContent.blockOres,1,0)).item==IEContent.itemMetal && ArcFurnaceRecipe.recipeList.get(0)==arc && craft.getRecipeOutput().item==IEContent.itemMetal && MetalPressRecipe.recipeList.get(key).get(0)==press);
   Loader.loaded=true;NexusRegistryAudit.run();
   check(f.getSmeltingResult(new ItemStack(IEContent.blockOres,1,0)).item==GameRegistry.ingot && f.getSmeltingResult(new ItemStack(IEContent.itemMetal,1,12)).meta==2);
   check(f.getSmeltingResult(new ItemStack(GameRegistry.copper,1,0)).item==GameRegistry.ingot && f.getSmeltingResult(new ItemStack(GameRegistry.lead,1,0)).meta==2);
@@ -38,6 +40,7 @@ public class NexusPartialIntegrationTest {
   ItemStack nonTarget=new ItemStack(IEContent.itemMetal,1,1);check(NexusRecyclingSync.output(nonTarget)==nonTarget);
   ItemStack taggedRecycle=new ItemStack(IEContent.itemMetal,1,2);taggedRecycle.tagged=true;check(NexusRecyclingSync.output(taggedRecycle)==taggedRecycle);
   check(crop.outputs[0].item==GameRegistry.ingot && crop.outputs[0].meta==2 && crop.outputs[0].stackSize==2);
+  check(mixer.getIngredients()[0] instanceof java.util.ArrayList && ((ItemStack)((java.util.ArrayList<?>)mixer.getIngredients()[0]).get(1)).item==GameRegistry.ingot && ((ItemStack)((java.util.ArrayList<?>)mixer.getIngredients()[0]).get(1)).stackSize==3);
   check(BlueprintCraftingRecipe.recipeList.get("components").get(0).output.item==GameRegistry.ingot && CokeOvenRecipe.recipeList.get(0).output.item==GameRegistry.ingot);
   Loader.loaded=false;NexusRegistryAudit.run();ItemStack afterUnload=new ItemStack(IEContent.itemMetal,1,0);check(NexusRecyclingSync.output(afterUnload)==afterUnload);
  }

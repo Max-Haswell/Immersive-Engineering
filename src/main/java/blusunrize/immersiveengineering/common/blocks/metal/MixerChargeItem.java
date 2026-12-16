@@ -26,8 +26,10 @@ public final class MixerChargeItem
 		ItemStack snapshot = original.copy();
 		int sourceBefore=source.getEnergyStored(), sourceCapacity=source.getMaxEnergyStored();
 		if(sourceBefore<0 || sourceCapacity<0 || sourceBefore>sourceCapacity) return null;
-		int available = Math.min(Math.min(256, maximum), source.extractEnergy(Math.min(256, maximum), true));
-		if (available <= 0 || source.getEnergyStored()!=sourceBefore || source.getMaxEnergyStored()!=sourceCapacity) return null;
+		int requested=Math.min(256,maximum);
+		int available=source.extractEnergy(requested,true);
+		if (available <= 0 || available>requested || available>sourceBefore
+				|| source.getEnergyStored()!=sourceBefore || source.getMaxEnergyStored()!=sourceCapacity) return null;
 		IEnergyContainerItem item = (IEnergyContainerItem)original.getItem();
 		int storedBefore=item.getEnergyStored(snapshot.copy());
 		int capacityBefore=item.getMaxEnergyStored(snapshot.copy());
