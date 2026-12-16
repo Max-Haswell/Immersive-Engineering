@@ -52,7 +52,11 @@ public class GardenClocheRestoredCompatTest {
   r=GardenClocheRecipe.find(new ItemStack(efBamboo),new ItemStack(Blocks.dirt));check(r!=null && r.getRenderBlock()==efStalk && r.getRenderStyle()==GardenClocheRecipe.RenderStyle.THIN_STACK && r.getOutputs()[0].stackSize==2);
   Object fungus=new Object(),nylium=new Object();Block fungusBlock=new Block();
   item("etfuturum","nether_fungus",fungus);block("etfuturum","nether_fungus",fungusBlock);
-  check(GardenClocheEtFuturum.registerFungi()==4 && GardenClocheEtFuturum.registerFungi()==0);
+  GameRegistry.blocks.remove("etfuturum:twisting_vines");
+  check(GardenClocheEtFuturum.registerFungi()==2 && GardenClocheEtFuturum.registerFungi()==0);
+  check(GardenClocheRecipe.find(new ItemStack(fungus,1,1),new ItemStack(Blocks.netherrack))==null);
+  block("etfuturum","twisting_vines",twist);
+  check(GardenClocheEtFuturum.registerFungi()==2 && GardenClocheEtFuturum.registerFungi()==0);
   item("etfuturum","nylium",nylium);check(GardenClocheEtFuturum.registerFungi()==2 && GardenClocheEtFuturum.registerFungi()==0);
   for(int type=0;type<2;type++) {
    ItemStack seed=new ItemStack(fungus,1,type),soil=new ItemStack(nylium,1,type);

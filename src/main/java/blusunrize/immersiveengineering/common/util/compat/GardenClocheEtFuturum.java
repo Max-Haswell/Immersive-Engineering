@@ -31,6 +31,11 @@ public final class GardenClocheEtFuturum {
         ItemStack nylium=GameRegistry.findItemStack("etfuturum","nylium",1);
         int count=0;
         for(int type=0;type<2;type++) {
+            // EFR registers the shared fungus/nylium blocks when either biome is
+            // enabled. The corresponding vine is registered only for that biome.
+            // Avoid advertising disabled metadata variants in partially enabled packs.
+            Block enabledMarker=GameRegistry.findBlock("etfuturum",type==0 ? "weeping_vines" : "twisting_vines");
+            if(enabledMarker==null || enabledMarker==Blocks.air) continue;
             ItemStack seed=fungus.copy();seed.setItemDamage(type);
             ItemStack output=seed.copy();output.stackSize=2;
             if(output.getMaxStackSize()<2)continue;
