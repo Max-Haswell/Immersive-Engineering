@@ -370,6 +370,7 @@ public class IERecipes
 
 		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.register(new ItemStack(IEContent.itemMaterial),new ItemStack(IEContent.blockMetalDecoration),new ItemStack(IEContent.itemToolUpgrades));
 		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.registerMaterialAlternatives(new ItemStack(IEContent.itemMaterial));
+		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.registerWoodenAlternatives(new ItemStack(IEContent.itemMaterial),new ItemStack(IEContent.blockWoodenDecoration),new ItemStack(IEContent.blockWoodenDevice));
 		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.registerComponentAlternatives(new ItemStack(IEContent.blockMetalDecoration),new ItemStack(IEContent.itemSkyhook));
 
 		addOredictRecipe(new ItemStack(IEContent.blockClothDevice, 2,0), " F ","FTF"," S ", 'F',"fabricHemp", 'T',Blocks.torch, 'S',"slabTreatedWood");

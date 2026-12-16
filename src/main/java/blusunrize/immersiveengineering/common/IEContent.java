@@ -410,6 +410,7 @@ public class IEContent
 		OreDictionary.registerOre("concrete", new ItemStack(blockStoneDecoration,1,5));
 		OreDictionary.registerOre("fenceSteel", new ItemStack(blockMetalDecoration,1,BlockMetalDecoration.META_fence));
 		OreDictionary.registerOre("fenceAluminum", new ItemStack(blockMetalDecoration,1,BlockMetalDecoration.META_aluminiumFence));
+		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.registerTreatedFenceOre(new ItemStack(blockWoodenDecoration));
 		blusunrize.immersiveengineering.common.crafting.PortedEngineeringRecipes.registerScaffoldingOres(new ItemStack(blockMetalDecoration));
 		OreDictionary.registerOre("itemSlag", new ItemStack(itemMaterial,1,13));
 		OreDictionary.registerOre("stickIron", new ItemStack(itemMaterial,1,14));

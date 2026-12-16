@@ -30,6 +30,21 @@ public final class PortedEngineeringRecipes {
         IERecipes.addOredictRecipe(stack(material,1,7),"II",'I',"stickSteel");
         IERecipes.addOredictRecipe(stack(material,1,8)," I ","ICI"," I ",'I',"ingotSteel",'C',"componentIron");
     }
+    /** Register the 1.7 fence under the 1.12 Ore Dictionary name. */
+    public static void registerTreatedFenceOre(ItemStack decoration) {
+        OreDictionary.registerOre("fenceTreatedWood",stack(decoration,1,1));
+    }
+    /** 1.12 wooden recipes mapped to their existing 1.7 blocks and material variants.
+     * These are additive: existing 1.7 recipes and their costs remain unchanged. */
+    public static void registerWoodenAlternatives(ItemStack material,ItemStack decoration,ItemStack device) {
+        IERecipes.addOredictRecipe(stack(decoration,3,1),"WSW","WSW",'W',"plankTreatedWood",'S',"stickTreatedWood");
+        IERecipes.addOredictRecipe(stack(decoration,6,5),"WWW"," S ","S S",'W',"plankTreatedWood",'S',"stickTreatedWood");
+        IERecipes.addOredictRecipe(stack(decoration,4,6),"WW","WS",'W',"plankTreatedWood",'S',"stickTreatedWood");
+        IERecipes.addOredictRecipe(stack(device,1,0),"F","F","S",'F',"fenceTreatedWood",'S',"bricksStone");
+        IERecipes.addOredictRecipe(stack(device,1,5),"WWW","B F",'W',"plankTreatedWood",'B',"craftingTableWood",'F',"fenceTreatedWood");
+        IERecipes.addOredictRecipe(stack(device,1,1)," P ","PIP"," P ",'P',stack(material,1,1),'I',"ingotSteel");
+        IERecipes.addOredictRecipe(stack(device,1,2),"PPP","PIP","PPP",'P',stack(material,1,2),'I',"ingotIron");
+    }
     /** Machine blocks and skyhook use equivalent 1.7 metadata, not the 1.12 block ids. */
     public static void registerComponentAlternatives(ItemStack decoration,ItemStack skyhook) {
         IERecipes.addOredictRecipe(stack(decoration,2,7),"IGI","CCC","IGI",'I',"ingotIron",'C',"ingotCopper",'G',"componentIron");
