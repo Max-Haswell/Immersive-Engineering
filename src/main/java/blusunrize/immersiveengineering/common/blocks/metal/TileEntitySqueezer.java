@@ -26,6 +26,7 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 {
 	public int facing = 2;
 	public FluidTank tank = new FluidTank(12000);
+	private final ProcessingFluidOutput fluidOutput = new ProcessingFluidOutput();
 	public EnergyStorage energyStorage = new EnergyStorage(32000, Math.max(256, Config.getInt("squeezer_consumption")));
 	ItemStack[] inventory = new ItemStack[12];
 	public int tick = 0;
@@ -126,9 +127,9 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 			}
 			else if (this.tick > 0)
 				this.tick = 0;
-			if (this.tank.getFluidAmount() > 0 && this.tank.getFluid() != null && (this.inventory[10] == null || this.inventory[10].stackSize < this.inventory[10].getMaxStackSize()))
+			if (this.tank.getFluidAmount() > 0 && this.tank.getFluid() != null)
 			{
-				ItemStack filledContainer = Utils.fillFluidContainer(this.tank, this.inventory[9], this.inventory[10]);
+				ItemStack filledContainer = (this.inventory[10] == null || this.inventory[10].stackSize < this.inventory[10].getMaxStackSize()) ? Utils.fillFluidContainer(this.tank, this.inventory[9], this.inventory[10]) : null;
 				if (filledContainer != null)
 				{
 					if (this.inventory[10] != null && OreDictionary.itemMatches(this.inventory[10], filledContainer, true))
@@ -148,26 +149,29 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 					{
 						direction = ForgeDirection.getOrientation(f);
 						te = Utils.getExistingTileEntity(this.worldObj, this.xCoord + direction.offsetX * 2, this.yCoord - 1, this.zCoord + direction.offsetZ * 2);
-						if (te instanceof IFluidHandler && ((IFluidHandler) te).canFill(direction.getOpposite(), this.tank.getFluid().getFluid()))
+						if (te instanceof IFluidHandler && this.tank.getFluid()!=null && ((IFluidHandler) te).canFill(direction.getOpposite(), this.tank.getFluid().getFluid()))
 							targets.put(direction, (IFluidHandler) te);
 					}
 					if (targets.size() > 0)
 					{
 						int out = (int) Math.ceil(Math.min(144, this.tank.getFluidAmount()) / (float) targets.size());
-						IFluidHandler fluidHandler;
 						for (ForgeDirection targetDirection : targets.keySet())
 						{
 							if (this.tank.getFluid() == null || this.tank.getFluidAmount() < 1)
 								break;
 
-							fluidHandler = targets.get(targetDirection);
-							int accepted = fluidHandler.fill(targetDirection.getOpposite(), new FluidStack(this.tank.getFluid().getFluid(), out), false);
-							if (accepted > 0)
-							{
-								FluidStack drained = this.tank.drain(accepted, true);
-								fluidHandler.fill(targetDirection.getOpposite(), drained, true);
-								update = true;
-							}
+							final ForgeDirection side=targetDirection;
+							final IFluidHandler receiver=targets.get(side);
+							final TileEntity target=(TileEntity)receiver;
+							final FluidTank source=tank;
+							int moved=fluidOutput.transfer(source,new ProcessingFluidOutput.Receiver() {
+								public boolean valid() {
+									return formed && pos==13 && tank==source && Utils.getExistingTileEntity(worldObj,xCoord,yCoord,zCoord)==TileEntitySqueezer.this && Utils.getExistingTileEntity(worldObj,xCoord+side.offsetX*2,yCoord-1,zCoord+side.offsetZ*2)==target;
+								}
+								public int fill(FluidStack fluid,boolean execute) { return receiver.fill(side.getOpposite(),fluid,execute); }
+							},out);
+							if(moved>0)update=true;
+
 						}
 					}
 				}

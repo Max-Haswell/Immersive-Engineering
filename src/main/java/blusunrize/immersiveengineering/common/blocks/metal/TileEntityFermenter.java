@@ -30,6 +30,7 @@ public class TileEntityFermenter extends TileEntityMultiblockPart implements IFl
 {
 	public int facing = 2;
 	public FluidTank tank = new FluidTank(12000);
+	private final ProcessingFluidOutput fluidOutput = new ProcessingFluidOutput();
 	public EnergyStorage energyStorage = new EnergyStorage(32000,Math.max(256, Config.getInt("fermenter_consumption")));
 	ItemStack[] inventory = new ItemStack[12];
 	public int tick=0;
@@ -130,9 +131,9 @@ public class TileEntityFermenter extends TileEntityMultiblockPart implements IFl
 			}
 			else if(tick>0)
 				tick=0;
-			if(tank.getFluidAmount()>0 && tank.getFluid()!=null && (inventory[10]==null||inventory[10].stackSize<inventory[10].getMaxStackSize()))
+			if(tank.getFluidAmount()>0 && tank.getFluid()!=null)
 			{
-				ItemStack filledContainer = Utils.fillFluidContainer(tank, inventory[9], inventory[10]);
+				ItemStack filledContainer = (inventory[10]==null || inventory[10].stackSize<inventory[10].getMaxStackSize()) ? Utils.fillFluidContainer(tank, inventory[9], inventory[10]) : null;
 				if(filledContainer!=null)
 				{
 					if(inventory[10]!=null && OreDictionary.itemMatches(inventory[10], filledContainer, true))
@@ -152,26 +153,29 @@ public class TileEntityFermenter extends TileEntityMultiblockPart implements IFl
 					{
 						direction = ForgeDirection.getOrientation(f);
 						te = Utils.getExistingTileEntity(worldObj, xCoord+direction.offsetX*2, yCoord-1, zCoord+direction.offsetZ*2);
-						if(te instanceof IFluidHandler && ((IFluidHandler)te).canFill(direction.getOpposite(), this.tank.getFluid().getFluid()))
+						if(te instanceof IFluidHandler && this.tank.getFluid()!=null && ((IFluidHandler)te).canFill(direction.getOpposite(), this.tank.getFluid().getFluid()))
 							targets.put(direction, (IFluidHandler) te);
 					}
 					if(targets.size()>0)
 					{
 						int out = (int) Math.ceil(Math.min(144, tank.getFluidAmount()) / (float) targets.size());
-						IFluidHandler fluidHandler;
 						for(ForgeDirection targetDirection: targets.keySet())
 						{
 							if(tank.getFluid()==null || tank.getFluidAmount()<1)
 								break;
 
-							fluidHandler = targets.get(targetDirection);
-							int accepted = fluidHandler.fill(targetDirection.getOpposite(), new FluidStack(this.tank.getFluid().getFluid(), out), false);
-							if(accepted>0)
-							{
-								FluidStack drained = this.tank.drain(accepted, true);
-								fluidHandler.fill(targetDirection.getOpposite(), drained, true);
-								update = true;
-							}
+							final ForgeDirection side=targetDirection;
+							final IFluidHandler receiver=targets.get(side);
+							final TileEntity target=(TileEntity)receiver;
+							final FluidTank source=tank;
+							int moved=fluidOutput.transfer(source,new ProcessingFluidOutput.Receiver() {
+								public boolean valid() {
+									return formed && pos==13 && tank==source && Utils.getExistingTileEntity(worldObj,xCoord,yCoord,zCoord)==TileEntityFermenter.this && Utils.getExistingTileEntity(worldObj,xCoord+side.offsetX*2,yCoord-1,zCoord+side.offsetZ*2)==target;
+								}
+								public int fill(FluidStack fluid,boolean execute) { return receiver.fill(side.getOpposite(),fluid,execute); }
+							},out);
+							if(moved>0)update=true;
+
 						}
 					}
 				}

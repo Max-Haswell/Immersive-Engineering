@@ -29,6 +29,7 @@ public class TileEntityRefinery extends TileEntityMultiblockPart
 	public FluidTank tank0 = new FluidTank(12000);
 	public FluidTank tank1 = new FluidTank(12000);
 	public FluidTank tank2 = new FluidTank(12000);
+	private final ProcessingFluidOutput fluidOutput = new ProcessingFluidOutput();
 	public EnergyStorage energyStorage = new EnergyStorage(32000, Math.max(256, Config.getInt("refinery_consumption")));
 	public ItemStack[] inventory = new ItemStack[6];
 	public boolean computerControlled;
@@ -140,9 +141,9 @@ public class TileEntityRefinery extends TileEntityMultiblockPart
 					}
 				}
 			}
-			if (this.tank2.getFluidAmount() > 0 && (this.inventory[5] == null || this.inventory[5].stackSize < this.inventory[5].getMaxStackSize()))
+			if (this.tank2.getFluidAmount() > 0)
 			{
-				ItemStack filledContainer = Utils.fillFluidContainer(this.tank2, this.inventory[4], this.inventory[5]);
+				ItemStack filledContainer = (this.inventory[5] == null || this.inventory[5].stackSize < this.inventory[5].getMaxStackSize()) ? Utils.fillFluidContainer(this.tank2, this.inventory[4], this.inventory[5]) : null;
 				if (filledContainer != null)
 				{
 					if (this.inventory[5] != null && OreDictionary.itemMatches(this.inventory[5], filledContainer, true))
@@ -154,15 +155,21 @@ public class TileEntityRefinery extends TileEntityMultiblockPart
 				}
 				if (this.tank2.getFluidAmount() > 0)
 				{
-					ForgeDirection f = ForgeDirection.getOrientation(this.facing);
+					final ForgeDirection f = ForgeDirection.getOrientation(this.facing);
 					int out = Math.min(144, this.tank2.getFluidAmount());
-					TileEntity te = Utils.getExistingTileEntity(this.worldObj, this.xCoord + f.offsetX * 2, this.yCoord, this.zCoord + f.offsetZ * 2);
-					if (te instanceof IFluidHandler && ((IFluidHandler) te).canFill(f.getOpposite(), this.tank2.getFluid().getFluid()))
+					final TileEntity te = Utils.getExistingTileEntity(this.worldObj, this.xCoord + f.offsetX * 2, this.yCoord, this.zCoord + f.offsetZ * 2);
+					if (te instanceof IFluidHandler && this.tank2.getFluid()!=null && ((IFluidHandler)te).canFill(f.getOpposite(), this.tank2.getFluid().getFluid()))
 					{
-						int accepted = ((IFluidHandler) te).fill(f.getOpposite(), new FluidStack(this.tank2.getFluid().getFluid(), out), false);
-						FluidStack drained = this.tank2.drain(accepted, true);
-						((IFluidHandler) te).fill(f.getOpposite(), drained, true);
+						final FluidTank source=tank2;
+						int moved=fluidOutput.transfer(source,new ProcessingFluidOutput.Receiver() {
+							public boolean valid() {
+								return formed && pos==17 && tank2==source && facing==f.ordinal() && Utils.getExistingTileEntity(worldObj,xCoord,yCoord,zCoord)==TileEntityRefinery.this && Utils.getExistingTileEntity(worldObj,xCoord+f.offsetX*2,yCoord,zCoord+f.offsetZ*2)==te;
+							}
+							public int fill(FluidStack fluid,boolean execute) { return ((IFluidHandler)te).fill(f.getOpposite(),fluid,execute); }
+						},out);
+						if(moved>0)update=true;
 					}
+
 				}
 			}
 			if (this.tank2.getFluidAmount() != prevAmount)

@@ -1670,6 +1670,17 @@ class RegressionChecks(unittest.TestCase):
             subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[root,ROOT/'tests/DieselRecipeManualTest.java'])),check=True)
             subprocess.run(['java','-cp',output,'DieselRecipeManualTest'],check=True)
 
+    def test_processing_fluid_output(self):
+        base=ROOT/'src/main/java/blusunrize/immersiveengineering/common/blocks/metal'
+        stubs=[ROOT/'tests/sponge_stubs/net/minecraftforge/fluids/Fluid.java', ROOT/'tests/sponge_stubs/net/minecraftforge/fluids/FluidStack.java', ROOT/'tests/processing_fluid_stubs/net/minecraftforge/fluids/FluidTank.java']
+        with tempfile.TemporaryDirectory() as output:
+            subprocess.run(['javac','-encoding','UTF-8','-d',output]+list(map(str,stubs+[base/'ProcessingFluidOutput.java',ROOT/'tests/ProcessingFluidOutputTest.java'])),check=True)
+            subprocess.run(['java','-cp',output,'ProcessingFluidOutputTest'],check=True)
+        for name in ('Squeezer','Fermenter','Refinery'):
+            machine=(base/('TileEntity'+name+'.java')).read_text()
+            self.assertIn('fluidOutput.transfer(source,new ProcessingFluidOutput.Receiver()',machine)
+            self.assertIn('ItemStack filledContainer = (',machine)
+
     def test_diesel_processing_safety(self):
         root=ROOT/'src/main/java/blusunrize/immersiveengineering/api/energy/DieselHandler.java'
         stubs=list((ROOT/'tests/sponge_stubs').rglob('*.java'))+list((ROOT/'tests/diesel_api_stubs').rglob('*.java'))
