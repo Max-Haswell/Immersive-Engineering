@@ -42,23 +42,23 @@ public class Config
 			if(lastVersion<.6)
 			{
 				IELogger.info("The config on transfer rates of IE wires will be reset to the default.");
-				config.getCategory("general").remove("Cable transfer rates");
-				config.getCategory("general").remove("Cable loss");
+				config.getCategory("general").getValues().remove("Cable transfer rates");
+				config.getCategory("general").getValues().remove("Cable loss");
 			}
 			if(lastVersion<.61)
 			{
 				IELogger.info("The config on bullet damage will be reset to the default.");
-				config.getCategory("tools").remove("BulletDamage-Casull");
-				config.getCategory("tools").remove("BulletDamage-AP");
-				config.getCategory("tools").remove("BulletDamage-Buck");
-				config.getCategory("tools").remove("BulletDamage-Dragon");
-				config.getCategory("tools").remove("BulletDamage-Homing");
-				config.getCategory("tools").remove("BulletDamage-Wolfpack");
-				config.getCategory("tools").remove("BulletDamage-WolfpackPart");
-				config.getCategory("tools").remove("BulletDamage-Silver");
-				config.getCategory("tools").remove("BulletDamage-Potion");
+				config.getCategory("tools").getValues().remove("BulletDamage-Casull");
+				config.getCategory("tools").getValues().remove("BulletDamage-AP");
+				config.getCategory("tools").getValues().remove("BulletDamage-Buck");
+				config.getCategory("tools").getValues().remove("BulletDamage-Dragon");
+				config.getCategory("tools").getValues().remove("BulletDamage-Homing");
+				config.getCategory("tools").getValues().remove("BulletDamage-Wolfpack");
+				config.getCategory("tools").getValues().remove("BulletDamage-WolfpackPart");
+				config.getCategory("tools").getValues().remove("BulletDamage-Silver");
+				config.getCategory("tools").getValues().remove("BulletDamage-Potion");
 			}
-			config.getCategory("general").remove("Show Update News");
+			config.getCategory("general").getValues().remove("Show Update News");
 		}
 
 		Property connectionValidation = config.get("general", "Validate Connections", false, "Drop connections with non-existing endpoints when loading the world. Use with care and backups and only when suspecting corrupted data. This option will check and load all connection endpoints and may slow down the world loading process.");

@@ -10,7 +10,6 @@ import blusunrize.immersiveengineering.common.items.ItemGraphiteElectrode;
 import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyReceiver;
-import com.google.common.base.Objects;
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -676,7 +675,7 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 		if ((this.pos == 86 || this.pos == 88) && side == 1)//Input hatches on top
 		{
 			// final TileEntityArcFurnace master = this.master();
-			final TileEntityArcFurnace master = Objects.firstNonNull(this.master(), this);
+			final TileEntityArcFurnace master = this.master() != null ? this.master() : this;
 
 			ArrayList<Integer> slotsMain = new ArrayList<>(12);
 			boolean allOccupied = true;
