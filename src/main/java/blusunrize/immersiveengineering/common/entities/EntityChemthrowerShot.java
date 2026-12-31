@@ -2,8 +2,7 @@ package blusunrize.immersiveengineering.common.entities;
 
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler;
 import blusunrize.immersiveengineering.api.tool.ChemthrowerHandler.ChemthrowerEffect;
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.eventhelper.fake.FakePlayerContainerEntity;
+import com.gamerforea.immersiveengineering.FakePlayerContainerShim;
 import com.gamerforea.immersiveengineering.ModUtils;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -23,7 +22,7 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 	private Fluid fluid;
 	static final int dataMarker_fluid = 13;
 
-	public final FakePlayerContainer fake = new FakePlayerContainerEntity(ModUtils.profile, this);
+	public final FakePlayerContainerShim fake = new FakePlayerContainerShim(ModUtils.profile, this);
 
 	@Override
 	public void writeEntityToNBT(NBTTagCompound nbt)

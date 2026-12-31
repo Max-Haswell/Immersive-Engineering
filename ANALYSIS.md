@@ -223,3 +223,38 @@ MineTweaker, Railcraft, Alchemical Wizardry, Et Futurum.
    чистые для юнит-тестирования участки).
 7. **Не пытаться собирать в современном окружении** без миграции на современный
    toolchain — Gradle 2.0/ForgeGradle 1.2/MC 1.7.10 устарели более чем на 10 лет.
+
+## 8. Разделение релизов: клиент (без EventHelper) и сервер (с EventHelper)
+
+**Требование:** выпускать два релиза мода — клиентский, не требующий EventHelper, и
+серверный, который зависит от EventHelper (основная часть фиксов gamerforEA относится
+к серверной части и работает только при наличии EventHelper).
+
+**Решение.** EventHelper раньше был жёсткой compile-зависимостью, и 8 модных файлов
+напрямую импортировали его классы. Это делало невозможным сборку клиентского варианта
+без EventHelper. Вместо прямой зависимости мод переведён на **рефлексивный мост**:
+
+- `com.gamerforea.immersiveengineering.EventHelperBridge` — static-класс, который
+  инициализирует методы EventHelper через `Class.forName`/`getMethod` и делегирует
+  вызовы. При отсутствии EventHelper все проверки (`cantBreak`, `cantDamage`) возвращают
+  `false` (защита выключена, игра работает), `getConfig`/`getFake` возвращают `null`.
+- `com.gamerforea.immersiveengineering.FakePlayerContainerShim` — замена
+  `FakePlayerContainerEntity`. При наличии EventHelper делегирует в реальный контейнер;
+  при отсутствии — безопасный неоперирующий эквивалент (сохраняет/читает профиль в
+  NBT для совместимости сохранённых миров).
+
+**Переработанные файлы (8):** `EntityRevolvershot`, `EntityRailgunShot`,
+`EntityChemthrowerShot`, `EntityWolfpackShot` (наследник, без изменений),
+`ItemDrill`, `ItemIETool`, `ExplosionByPlayer`, `ModUtils`, `EventConfig`.
+
+**Build.** `build.gradle`:
+- `compile name: 'EventHelper-1.7-dev'` удалён — compile-зависимость от EventHelper
+  отсутствует в обоих вариантах;
+- default `jar` — клиентский вариант (`ImmersiveEngineering-0.7.7.jar`);
+- добавлена задача `serverJar` — серверный вариант
+  (`ImmersiveEngineering-0.7.7-server.jar`) с `mcmod.info` из `src/server/mcmod.info`,
+  в котором объявлена зависимость `EventHelper:required:true`.
+
+**Сборка версий:** клиент — `./gradlew build`; сервер — `./gradlew serverJar`.
+EventHelper не упаковывается в jar ни в одном из вариантов — он требуется в `mods/`
+только серверного релиза.

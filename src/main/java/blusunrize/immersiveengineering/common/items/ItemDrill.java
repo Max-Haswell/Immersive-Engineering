@@ -10,7 +10,7 @@ import blusunrize.immersiveengineering.common.util.IEAchievements;
 import blusunrize.immersiveengineering.common.util.ItemNBTHelper;
 import blusunrize.immersiveengineering.common.util.Lib;
 import blusunrize.immersiveengineering.common.util.network.MessageDrill;
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.immersiveengineering.EventHelperBridge;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Multimap;
 import cpw.mods.fml.common.network.NetworkRegistry.TargetPoint;
@@ -414,7 +414,7 @@ public class ItemDrill extends ItemUpgradeableTool implements IShaderEquipableIt
 						if (event.isCanceled())
 							continue;
 
-						if (EventUtils.cantBreak(player, x, y, z))
+							if (EventHelperBridge.cantBreak(player, x, y, z))
 							continue;
 
 						if (player.capabilities.isCreativeMode)

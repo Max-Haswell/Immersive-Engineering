@@ -9,9 +9,8 @@ import blusunrize.immersiveengineering.common.util.chickenbones.Matrix4;
 import blusunrize.immersiveengineering.common.util.compat.EtFuturumHelper;
 import blusunrize.immersiveengineering.common.util.compat.IC2Helper;
 import cofh.api.energy.IEnergyContainerItem;
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.eventhelper.fake.FakePlayerContainerEntity;
 import com.gamerforea.immersiveengineering.ExplosionByPlayer;
+import com.gamerforea.immersiveengineering.FakePlayerContainerShim;
 import com.gamerforea.immersiveengineering.ModUtils;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -46,7 +45,7 @@ public class EntityRevolvershot extends Entity
 	public boolean bulletElectro = false;
 	public ItemStack bulletPotion = null;
 
-	public final FakePlayerContainer fake = new FakePlayerContainerEntity(ModUtils.profile, this);
+	public final FakePlayerContainerShim fake = new FakePlayerContainerShim(ModUtils.profile, this);
 
 	public EntityRevolvershot(World world)
 	{

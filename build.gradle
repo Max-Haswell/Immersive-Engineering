@@ -40,7 +40,6 @@ minecraft {
 }
 
 dependencies {
-	compile name: 'EventHelper-1.7-dev'
 	compile name: 'AquaTweaks-1.7.10-1.0-dev'
 	compile name: 'industrialcraft-2-2.2.827-experimental-dev'
 }
@@ -49,4 +48,19 @@ jar {
 	manifest {
 		attributes 'FMLAT': 'ImmersiveEngineering_at.cfg'
     }
+}
+
+// Серверный релиз: такой же jar, но с mcmod.info, объявляющим зависимость от EventHelper.
+// EventHelper не упаковывается в jar — он требуется в mods/ на сервере (см. README).
+task serverJar(type: Jar, dependsOn: classes) {
+	classifier = 'server'
+	from(sourceSets.main.output) {
+		exclude '**/mcmod.info'
+	}
+	from('src/server') {
+		into ''
+	}
+	manifest {
+		attributes 'FMLAT': 'ImmersiveEngineering_at.cfg'
+	}
 }

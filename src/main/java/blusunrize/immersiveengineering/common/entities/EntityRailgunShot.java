@@ -4,8 +4,7 @@ import blusunrize.immersiveengineering.api.tool.RailgunHandler;
 import blusunrize.immersiveengineering.api.tool.RailgunHandler.RailgunProjectileProperties;
 import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.common.util.IEDamageSources;
-import com.gamerforea.eventhelper.fake.FakePlayerContainer;
-import com.gamerforea.eventhelper.fake.FakePlayerContainerEntity;
+import com.gamerforea.immersiveengineering.FakePlayerContainerShim;
 import com.gamerforea.immersiveengineering.ModUtils;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
@@ -20,7 +19,7 @@ public class EntityRailgunShot extends EntityIEProjectile
 	static final int dataMarker_ammo = 13;
 	private RailgunHandler.RailgunProjectileProperties ammoProperties;
 
-	public final FakePlayerContainer fake = new FakePlayerContainerEntity(ModUtils.profile, this);
+	public final FakePlayerContainerShim fake = new FakePlayerContainerShim(ModUtils.profile, this);
 
 	public EntityRailgunShot(World world)
 	{

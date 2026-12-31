@@ -17,7 +17,7 @@ import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.IEnergyProvider;
 import cofh.api.energy.IEnergyReceiver;
 import cofh.api.item.IToolHammer;
-import com.gamerforea.eventhelper.util.EventUtils;
+import com.gamerforea.immersiveengineering.EventHelperBridge;
 import com.google.common.collect.ImmutableSet;
 import cpw.mods.fml.common.Optional;
 import net.minecraft.block.Block;
@@ -98,7 +98,7 @@ public class ItemIETool extends ItemIEBase implements IToolHammer, ITool
 	{
 		if (!world.isRemote)
 		{
-			if (EventUtils.cantBreak(player, x, y, z))
+			if (EventHelperBridge.cantBreak(player, x, y, z))
 				return true;
 
 			TileEntity tileEntity = world.getTileEntity(x, y, z);

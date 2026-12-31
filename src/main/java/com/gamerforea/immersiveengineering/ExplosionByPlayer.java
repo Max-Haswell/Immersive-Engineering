@@ -1,6 +1,5 @@
 package com.gamerforea.immersiveengineering;
 
-import com.gamerforea.eventhelper.util.EventUtils;
 import com.google.common.collect.Maps;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
@@ -62,7 +61,7 @@ public final class ExplosionByPlayer extends Explosion
 
 				if (d3 != 0D)
 				{
-					if (EventUtils.cantDamage(this.player, entity))
+					if (EventHelperBridge.cantDamage(this.player, entity))
 						continue;
 
 					d0 /= d3;
@@ -122,7 +121,7 @@ public final class ExplosionByPlayer extends Explosion
 							}
 
 							if (size > 0F && (this.exploder == null || this.exploder.func_145774_a(this, this.worldObj, x, y, z, block, size)))
-								if (!EventUtils.cantBreak(this.player, x, y, z))
+									if (!EventHelperBridge.cantBreak(this.player, x, y, z))
 									set.add(new ChunkPosition(x, y, z));
 
 							dX += d0 * f;
