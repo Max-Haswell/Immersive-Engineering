@@ -44,9 +44,7 @@ public abstract class TileEntityImmersiveConnectable extends TileEntityIEBase im
 		super.invalidate();
 		if (this.worldObj != null && (!this.worldObj.isRemote || !Minecraft.getMinecraft().isSingleplayer()))
 		{
-			// TODO gamerforEA code start
 			ImmersiveNetHandler.init();
-			// TODO gamerforEA code end
 
 			ImmersiveNetHandler.INSTANCE.clearAllConnectionsFor(Utils.toCC(this), this.worldObj, !this.worldObj.isRemote);
 		}
@@ -127,9 +125,7 @@ public abstract class TileEntityImmersiveConnectable extends TileEntityIEBase im
 		super.onChunkUnload();
 		if (!this.worldObj.isRemote)
 		{
-			// TODO gamerforEA code start
 			ImmersiveNetHandler.init();
-			// TODO gamerforEA code end
 
 			ImmersiveNetHandler.INSTANCE.setProxy(new DimensionBlockPos(this), new IICProxy(this));
 		}
@@ -140,9 +136,7 @@ public abstract class TileEntityImmersiveConnectable extends TileEntityIEBase im
 	{
 		super.validate();
 
-		// TODO gamerforEA code start
 		ImmersiveNetHandler.init();
-		// TODO gamerforEA code end
 
 		ImmersiveNetHandler.INSTANCE.resetCachedIndirectConnections();
 	}

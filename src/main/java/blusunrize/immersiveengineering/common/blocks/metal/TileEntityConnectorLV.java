@@ -111,10 +111,8 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 	@Override
 	public int outputEnergy(int amount, boolean simulate, int energyType)
 	{
-		// TODO gamerforEA code start
 		if (amount <= 0)
 			return 0;
-		// TODO gamerforEA code end
 
 		int acceptanceLeft = this.getMaxOutput() - this.currentTickAccepted;
 		if (acceptanceLeft <= 0)
@@ -260,10 +258,8 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 			int powerLeft = Math.min(Math.min(this.getMaxOutput(), this.getMaxInput()), energy);
 			final int powerForSort = powerLeft;
 
-			// TODO gamerforEA code start
 			if (powerForSort <= 0)
 				return 0;
-			// TODO gamerforEA code end
 
 			int sum = 0;
 			HashMap<AbstractConnection, Integer> powerSorting = new HashMap<>();
@@ -271,10 +267,8 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 			{
 				WireType cableType = con.cableType;
 
-				// TODO gamerforEA code start
 				if (cableType == null)
 					continue;
-				// TODO gamerforEA code end
 
 				IImmersiveConnectable end = toIIC(con.end, this.worldObj);
 				if (cableType != null && end != null)
@@ -291,23 +285,15 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 
 			if (sum > 0)
 			{
-				// TODO gamerforEA code replace, old code:
-				// for (AbstractConnection con : powerSorting.keySet())
 				Map<Connection, Integer> transferedRates = ImmersiveNetHandler.INSTANCE.getTransferedRates(this.worldObj.provider.dimensionId);
 				for (Map.Entry<AbstractConnection, Integer> entry : powerSorting.entrySet())
-				// TODO gamerforEA code end
 				{
-					// TODO gamerforEA code start
 					AbstractConnection con = entry.getKey();
-					// TODO gamerforEA code end
 
 					IImmersiveConnectable end = toIIC(con.end, this.worldObj);
 					if (con.cableType != null && end != null)
 					{
-						// TODO gamerforEA code replace, old code:
-						// int output = powerSorting.get(con);
 						int output = entry.getValue();
-						// TODO gamerforEA code end
 
 						int tempR = end.outputEnergy(Math.min(output, con.cableType.getTransferRate()), true, energyType);
 						int r = tempR;
@@ -315,9 +301,7 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 						tempR -= (int) Math.max(0, Math.floor(tempR * con.getPreciseLossRate(tempR, maxInput)));
 						end.outputEnergy(tempR, simulate, energyType);
 
-						// TODO gamerforEA code start
 						if (!simulate && con.subConnections.length > 0)
-						// TODO gamerforEA code end
 						{
 							float mod = (maxInput - tempR) / (float) maxInput / .25f * .1f;
 
@@ -329,7 +313,6 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 								float baseLoss = (float) sub.cableType.getLossRatio();
 								intermediaryLoss = MathHelper.clamp_float(intermediaryLoss + length * (baseLoss + baseLoss * mod), 0, 1);
 
-								// TODO gamerforEA code clear:
 								// Map<Connection, Integer> transferedRates = ImmersiveNetHandler.INSTANCE.getTransferedRates(this.worldObj.provider.dimensionId);
 
 								int transferredPerCon = transferedRates.getOrDefault(sub, 0) + r;

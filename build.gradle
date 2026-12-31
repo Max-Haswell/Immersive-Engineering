@@ -43,14 +43,10 @@ dependencies {
 	compile name: 'EventHelper-1.7-dev'
 	compile name: 'AquaTweaks-1.7.10-1.0-dev'
 	compile name: 'industrialcraft-2-2.2.827-experimental-dev'
-	compile name: archivesBaseName + '-' + version + '-dev'
 }
 
 jar {
 	manifest {
 		attributes 'FMLAT': 'ImmersiveEngineering_at.cfg'
     }
-
-	duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-	from zipTree('lib/' + archivesBaseName + '-' + version + '.jar')
 }

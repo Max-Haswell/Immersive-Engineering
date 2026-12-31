@@ -1,5 +1,6 @@
 package com.gamerforea.immersiveengineering;
 
+import blusunrize.immersiveengineering.common.util.IELogger;
 import com.gamerforea.eventhelper.util.FastUtils;
 import net.minecraftforge.common.config.Configuration;
 
@@ -17,7 +18,7 @@ public final class EventConfig
 	{
 		try
 		{
-			final Configuration cfg = FastUtils.getConfig("ImmersiveEnginnering");
+			final Configuration cfg = FastUtils.getConfig("ImmersiveEngineering");
 			String c = Configuration.CATEGORY_GENERAL;
 
 			logDimensionConnectionsRemoving = cfg.getBoolean("logDimensionConnectionsRemoving", c, logDimensionConnectionsRemoving, "Логирование удаления проводов при отсутствии их игрового мира");
@@ -27,8 +28,7 @@ public final class EventConfig
 		}
 		catch (final Throwable throwable)
 		{
-			System.err.println("Failed load config. Use default values.");
-			throwable.printStackTrace();
+			IELogger.error("Failed load config. Use default values. " + throwable);
 		}
 	}
 }

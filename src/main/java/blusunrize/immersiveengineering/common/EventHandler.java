@@ -195,12 +195,10 @@ public class EventHandler
 				World world = MinecraftServer.getServer().worldServerForDimension(dim);
 				if (world == null)
 				{
-					// TODO gamerforEA code start
 					if (EventConfig.preventDimensionConnectionsRemoving)
 						continue;
 					if (EventConfig.logDimensionConnectionsRemoving)
 						IELogger.warn("Dimension not found for ID " + dim);
-					// TODO gamerforEA code end
 
 					ImmersiveNetHandler.INSTANCE.directConnections.remove(dim);
 					continue;

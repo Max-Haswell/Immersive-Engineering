@@ -46,9 +46,7 @@ public class EntityRevolvershot extends Entity
 	public boolean bulletElectro = false;
 	public ItemStack bulletPotion = null;
 
-	// TODO gamerforEA code start
 	public final FakePlayerContainer fake = new FakePlayerContainerEntity(ModUtils.profile, this);
-	// TODO gamerforEA code end
 
 	public EntityRevolvershot(World world)
 	{
@@ -77,10 +75,8 @@ public class EntityRevolvershot extends Entity
 		this.motionX = this.motionY = this.motionZ = 0.0D;
 		this.bulletType = type;
 
-		// TODO gamerforEA code start
 		if (living instanceof EntityPlayer)
 			this.fake.setRealPlayer((EntityPlayer) living);
-		// TODO gamerforEA code end
 	}
 
 	@Override
@@ -224,13 +220,11 @@ public class EntityRevolvershot extends Entity
 
 		if (mop.entityHit != null)
 		{
-			// TODO gamerforEA code start
 			if (this.fake.cantDamage(mop.entityHit))
 			{
 				this.setDead();
 				return;
 			}
-			// TODO gamerforEA code end
 
 			if (mop.entityHit instanceof EntityLivingBase)
 				headshot = Utils.isVecInEntityHead((EntityLivingBase) mop.entityHit, Vec3.createVectorHelper(this.posX, this.posY, this.posZ));
@@ -286,7 +280,6 @@ public class EntityRevolvershot extends Entity
 		if (!this.worldObj.isRemote)
 		{
 			if (this.bulletType == 3)
-				// TODO gamerforEA use ExplosionByPlayer
 				ExplosionByPlayer.createExplosion(this.fake.get(), this.worldObj, this.shootingEntity, this.posX, this.posY, this.posZ, 2, false);
 			this.secondaryImpact(mop);
 		}
@@ -359,10 +352,8 @@ public class EntityRevolvershot extends Entity
 							double dist = this.getDistanceSqToEntity(living);
 							if (dist < 16D)
 							{
-								// TODO gamerforEA code start
 								if (this.fake.cantDamage(living))
 									continue;
-								// TODO gamerforEA code end
 
 								double dist2 = 1 - Math.sqrt(dist) / 4D;
 								if (living == mop.entityHit)
@@ -418,9 +409,7 @@ public class EntityRevolvershot extends Entity
 		if (this.bulletPotion != null)
 			nbt.setTag("bulletPotion", this.bulletPotion.writeToNBT(new NBTTagCompound()));
 
-		// TODO gamerforEA code start
 		this.fake.writeToNBT(nbt);
-		// TODO gamerforEA code end
 	}
 
 	@Override
@@ -447,9 +436,7 @@ public class EntityRevolvershot extends Entity
 		else
 			this.setDead();
 
-		// TODO gamerforEA code start
 		this.fake.readFromNBT(nbt);
-		// TODO gamerforEA code end
 	}
 
 	@Override

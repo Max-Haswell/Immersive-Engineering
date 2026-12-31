@@ -153,14 +153,6 @@ public class ItemDrill extends ItemUpgradeableTool implements IShaderEquipableIt
 			if (!entityLiving.worldObj.isRemote)
 				synchronized (ItemDrill.animationTimer)
 				{
-					/* TODO gamerforEA code replace, old code:
-					if (!animationTimer.containsKey(entityLiving.getCommandSenderName()))
-					{
-						animationTimer.put(entityLiving.getCommandSenderName(), 40);
-						ImmersiveEngineering.packetHandler.sendToAllAround(new MessageDrill(entityLiving.getCommandSenderName(), true), new TargetPoint(entityLiving.dimension, entityLiving.posX, entityLiving.posY, entityLiving.posZ, 64));
-					}
-					else if (animationTimer.get(entityLiving.getCommandSenderName()) < 18)
-						animationTimer.put(entityLiving.getCommandSenderName(), 20); */
 					String name = entityLiving.getCommandSenderName();
 					Integer timer = animationTimer.get(name);
 					if (timer == null)
@@ -170,7 +162,6 @@ public class ItemDrill extends ItemUpgradeableTool implements IShaderEquipableIt
 					}
 					else if (timer < 18)
 						animationTimer.put(name, 20);
-					// TODO gamerforEA code end
 				}
 			return true;
 		}
@@ -423,10 +414,8 @@ public class ItemDrill extends ItemUpgradeableTool implements IShaderEquipableIt
 						if (event.isCanceled())
 							continue;
 
-						// TODO gamerforEA code start
 						if (EventUtils.cantBreak(player, x, y, z))
 							continue;
-						// TODO gamerforEA code end
 
 						if (player.capabilities.isCreativeMode)
 						{

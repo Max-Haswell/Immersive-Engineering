@@ -42,15 +42,7 @@ public class MessageRequestBlockUpdate implements IMessage
 		@Override
 		public IMessage onMessage(MessageRequestBlockUpdate message, MessageContext ctx)
 		{
-			/* TODO gamerforEA code replace, old code:
-			if (FMLCommonHandler.instance().getEffectiveSide() == Side.SERVER)
-			{
-				World world = MinecraftServer.getServer().worldServerForDimension(message.dim);
-				if (world != null)
-					world.markBlockForUpdate(message.x, message.y, message.z);
-			} */
 			NetworkMessageHandler.handleRequestBlockUpdate(ctx.getServerHandler().playerEntity, message.x, message.y, message.z, message.dim);
-			// TODO gamerforEA code end
 
 			return null;
 		}

@@ -24,7 +24,7 @@ public final class ExplosionByPlayer extends Explosion
 {
 	private final EntityPlayer player;
 	private final World worldObj;
-	private final Map field_77288_k = Maps.newHashMap();
+	private final Map<Entity, Vec3> field_77288_k = Maps.newHashMap();
 
 	public ExplosionByPlayer(EntityPlayer player, World world, Entity exploder, double x, double y, double z, float explosionSize)
 	{

@@ -38,17 +38,6 @@ public class ThermoelectricHandler
 
 	public static int getTemperature(Block block, int meta)
 	{
-		/* TODO gamerforEA code replace, old code:
-		for (int oreID : OreDictionary.getOreIDs(new ItemStack(block, 1, meta)))
-		{
-			if (temperatureMap.containsKey(OreDictionary.getOreName(oreID)))
-				return temperatureMap.get(OreDictionary.getOreName(oreID));
-		}
-
-		if (temperatureMap.containsKey(ApiUtils.nameFromStack(new ItemStack(block, 1, meta)) + "::" + meta))
-			return temperatureMap.get(ApiUtils.nameFromStack(new ItemStack(block, 1, meta)) + "::" + meta);
-
-		return -1; */
 		ItemStack stack = new ItemStack(block, 1, meta);
 		for (int oreID : OreDictionary.getOreIDs(stack))
 		{
@@ -58,7 +47,6 @@ public class ThermoelectricHandler
 		}
 
 		return temperatureMap.getOrDefault(ApiUtils.nameFromStack(stack) + "::" + meta, -1);
-		// TODO gamerforEA code end
 	}
 
 	public static Map<String, Integer> getThermalValuesSorted(boolean inverse)

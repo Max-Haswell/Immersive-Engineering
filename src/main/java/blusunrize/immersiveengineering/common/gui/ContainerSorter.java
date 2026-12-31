@@ -13,12 +13,10 @@ public class ContainerSorter extends Container
 	TileEntityConveyorSorter tile;
 	int slotCount;
 
-	// TODO gamerforEA code start
 	public TileEntityConveyorSorter getTile()
 	{
 		return this.tile;
 	}
-	// TODO gamerforEA code end
 
 	public ContainerSorter(InventoryPlayer inventoryPlayer, TileEntityConveyorSorter tile)
 	{

@@ -1,0 +1,19 @@
+# Build artifacts
+build/
+out/
+eclipse/
+run/
+.gradle/
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db

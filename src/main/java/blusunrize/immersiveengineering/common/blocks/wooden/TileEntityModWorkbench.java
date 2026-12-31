@@ -12,7 +12,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
 
-// TODO gamerforEA implement ISidedInventory
 public class TileEntityModWorkbench extends TileEntityIEBase implements IInventory, ISidedInventory
 {
 	ItemStack[] inventory = new ItemStack[1];
@@ -20,7 +19,6 @@ public class TileEntityModWorkbench extends TileEntityIEBase implements IInvento
 	public int dummyOffset = 0;
 	public boolean dummy = false;
 
-	// TODO gamerforEA code start
 	private static final int[] SLOTS = new int[0];
 	public boolean isOpened;
 
@@ -41,7 +39,6 @@ public class TileEntityModWorkbench extends TileEntityIEBase implements IInvento
 	{
 		return false;
 	}
-	// TODO gamerforEA code end
 
 	@Override
 	public int getSizeInventory()

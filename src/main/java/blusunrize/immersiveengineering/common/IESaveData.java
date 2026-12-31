@@ -36,9 +36,7 @@ public class IESaveData extends WorldSavedData
 	@Override
 	public void readFromNBT(NBTTagCompound nbt)
 	{
-		// TODO gamerforEA code start
 		ImmersiveNetHandler.init();
-		// TODO gamerforEA code end
 
 		int[] savedDimensions = nbt.getIntArray("savedDimensions");
 		for (int dim : savedDimensions)
@@ -95,9 +93,7 @@ public class IESaveData extends WorldSavedData
 	@Override
 	public void writeToNBT(NBTTagCompound nbt)
 	{
-		// TODO gamerforEA code start
 		ImmersiveNetHandler.init();
-		// TODO gamerforEA code end
 
 		Integer[] relDim = ImmersiveNetHandler.INSTANCE.getRelevantDimensions().toArray(new Integer[0]);
 		int[] savedDimensions = new int[relDim.length];
@@ -119,7 +115,6 @@ public class IESaveData extends WorldSavedData
 				}
 				nbt.setTag("connectionList" + dim, connectionList);
 			}
-			// TODO gamerforEA code start
 			else
 			{
 				if (EventConfig.preventDimensionConnectionsRemoving)
@@ -136,7 +131,6 @@ public class IESaveData extends WorldSavedData
 				if (EventConfig.logDimensionConnectionsRemoving)
 					IELogger.warn("Dimension not found for ID " + dim);
 			}
-			// TODO gamerforEA code end
 		}
 
 		NBTTagList mineralList = new NBTTagList();

@@ -98,10 +98,8 @@ public class ItemIETool extends ItemIEBase implements IToolHammer, ITool
 	{
 		if (!world.isRemote)
 		{
-			// TODO gamerforEA code start
 			if (EventUtils.cantBreak(player, x, y, z))
 				return true;
-			// TODO gamerforEA code end
 
 			TileEntity tileEntity = world.getTileEntity(x, y, z);
 			if (stack.getItemDamage() == 0)

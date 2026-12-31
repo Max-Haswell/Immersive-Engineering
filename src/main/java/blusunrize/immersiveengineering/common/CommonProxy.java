@@ -24,9 +24,7 @@ public class CommonProxy implements IGuiHandler
 {
 	public void init()
 	{
-		// TODO gamerforEA code start
 		EventConfig.init();
-		// TODO gamerforEA code end
 	}
 
 	@Override

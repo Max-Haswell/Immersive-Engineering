@@ -546,9 +546,7 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
 
-			// TODO gamerforEA code start
 			if (rec > 0)
-				// TODO gamerforEA code end
 				master.markDirty();
 
 			if (rec > 0)

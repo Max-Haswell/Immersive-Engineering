@@ -6,6 +6,7 @@ import blusunrize.immersiveengineering.api.tool.ITool;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.gui.IESlot.ICallbackContainer;
 import blusunrize.immersiveengineering.common.items.ItemToolbox;
+import blusunrize.immersiveengineering.common.util.IELogger;
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.InventoryPlayer;
@@ -29,7 +30,6 @@ public class ContainerToolbox extends Container implements ICallbackContainer
 	EntityPlayer player = null;
 	public final int internalSlots;
 
-	// TODO gamerforEA code start
 	private static final String NBT_KEY_UID = "UID";
 	private int blockedSlotNumber = -1;
 	private int blockedSlotIndex = -1;
@@ -63,7 +63,6 @@ public class ContainerToolbox extends Container implements ICallbackContainer
 		String comparisonUID = comparison.getTagCompound().getString(NBT_KEY_UID);
 		return baseUID != null && baseUID.equals(comparisonUID);
 	}
-	// TODO gamerforEA code end
 
 	public ContainerToolbox(InventoryPlayer inventoryPlayer, World world)
 	{
@@ -74,7 +73,6 @@ public class ContainerToolbox extends Container implements ICallbackContainer
 		this.input = new InventoryStorageItem(this, this.toolbox);
 		this.blockedSlot = inventoryPlayer.currentItem + 27 + this.internalSlots;
 
-		// TODO gamerforEA code start
 		this.blockedSlotIndex = inventoryPlayer.currentItem;
 		if (this.toolbox != null && this.toolbox.getItem() instanceof ItemToolbox)
 		{
@@ -84,7 +82,6 @@ public class ContainerToolbox extends Container implements ICallbackContainer
 			if (!nbt.hasKey(NBT_KEY_UID))
 				nbt.setString(NBT_KEY_UID, UUID.randomUUID().toString());
 		}
-		// TODO gamerforEA code end
 
 		int i = 0;
 		this.addSlotToContainer(new IESlot.ContainerCallback(this, this.input, i++, 48, 24));
@@ -117,7 +114,7 @@ public class ContainerToolbox extends Container implements ICallbackContainer
 			}
 			catch (Exception e)
 			{
-				e.printStackTrace();
+				IELogger.error("Error loading toolbox contained items: " + e);
 			}
 		this.onCraftMatrixChanged(this.input);
 	}
@@ -169,30 +166,24 @@ public class ContainerToolbox extends Container implements ICallbackContainer
 		{
 			Slot slot = this.addSlotToContainer(new Slot(inventoryPlayer, i, 8 + i * 18, 215));
 
-			// TODO gamerforEA code start
 			if (slot.getSlotIndex() == this.blockedSlotIndex)
 				this.blockedSlotNumber = slot.slotNumber;
-			// TODO gamerforEA code end
 		}
 	}
 
 	@Override
 	public ItemStack transferStackInSlot(EntityPlayer player, int slot)
 	{
-		// TODO gamerforEA code start
 		if (slot == this.blockedSlotNumber)
 			return null;
-		// TODO gamerforEA code end
 
 		ItemStack stack = null;
 		Slot slotObject = (Slot) this.inventorySlots.get(slot);
 
 		if (slotObject != null && slotObject.getHasStack())
 		{
-			// TODO gamerforEA code start
 			if (!this.canInteractWith(player))
 				return null;
-			// TODO gamerforEA code end
 
 			ItemStack stackInSlot = slotObject.getStack();
 			stack = stackInSlot.copy();
@@ -237,9 +228,7 @@ public class ContainerToolbox extends Container implements ICallbackContainer
 	@Override
 	public boolean canInteractWith(EntityPlayer player)
 	{
-		// TODO gamerforEA code replace, old code: return true;
 		return this.blockedSlotIndex == player.inventory.currentItem && isSameItemInventory(this.toolbox, this.player.getCurrentEquippedItem());
-		// TODO gamerforEA code end
 	}
 
 	@Override
@@ -248,14 +237,12 @@ public class ContainerToolbox extends Container implements ICallbackContainer
 		if (slot == this.blockedSlot || buttonType != 0 && button == player.inventory.currentItem)
 			return null;
 
-		// TODO gamerforEA code start
 		if (slot == this.blockedSlotNumber)
 			return null;
 		if (buttonType == 2 && button == this.blockedSlotNumber)
 			return null;
 		if (!this.canInteractWith(player))
 			return null;
-		// TODO gamerforEA code end
 
 		((ItemToolbox) this.toolbox.getItem()).setContainedItems(this.toolbox, ((InventoryStorageItem) this.input).stackList);
 
@@ -271,7 +258,6 @@ public class ContainerToolbox extends Container implements ICallbackContainer
 			((ItemToolbox) this.toolbox.getItem()).setContainedItems(this.toolbox, ((InventoryStorageItem) this.input).stackList);
 			ItemStack hand = this.player.getCurrentEquippedItem();
 
-			// TODO gamerforEA add condition [3]
 			if (hand != null && !this.toolbox.equals(hand) && this.canInteractWith(player))
 				this.player.setCurrentItemOrArmor(0, this.toolbox);
 			this.player.inventory.markDirty();

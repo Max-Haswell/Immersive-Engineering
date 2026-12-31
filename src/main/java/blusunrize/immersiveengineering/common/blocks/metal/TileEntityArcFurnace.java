@@ -675,10 +675,8 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 			return new int[0];
 		if ((this.pos == 86 || this.pos == 88) && side == 1)//Input hatches on top
 		{
-			// TODO gamerforEA code start
 			// final TileEntityArcFurnace master = this.master();
 			final TileEntityArcFurnace master = Objects.firstNonNull(this.master(), this);
-			// TODO gamerforEA code end
 
 			ArrayList<Integer> slotsMain = new ArrayList<>(12);
 			boolean allOccupied = true;
@@ -781,9 +779,7 @@ public class TileEntityArcFurnace extends TileEntityMultiblockPart implements IE
 
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
 
-			// TODO gamerforEA code start
 			if (rec > 0)
-				// TODO gamerforEA code end
 				master.markDirty();
 
 			if (rec > 0)

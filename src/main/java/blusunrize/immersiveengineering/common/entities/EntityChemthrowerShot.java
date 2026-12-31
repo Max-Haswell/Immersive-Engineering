@@ -23,7 +23,6 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 	private Fluid fluid;
 	static final int dataMarker_fluid = 13;
 
-	// TODO gamerforEA code start
 	public final FakePlayerContainer fake = new FakePlayerContainerEntity(ModUtils.profile, this);
 
 	@Override
@@ -39,7 +38,6 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 		super.readEntityFromNBT(nbt);
 		this.fake.readFromNBT(nbt);
 	}
-	// TODO gamerforEA code end
 
 	public EntityChemthrowerShot(World world)
 	{
@@ -59,10 +57,8 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 		this.fluid = fluid;
 		this.setFluidSynced();
 
-		// TODO gamerforEA code start
 		if (living instanceof EntityPlayer)
 			this.fake.setRealPlayer((EntityPlayer) living);
-		// TODO gamerforEA code end
 	}
 
 	@Override
@@ -132,29 +128,23 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 
 				if (mop.typeOfHit == MovingObjectType.ENTITY)
 				{
-					// TODO gamerforEA code start
 					if (this.fake.cantDamage(mop.entityHit))
 						return;
-					// TODO gamerforEA code end
 
 					effect.applyToEntity((EntityLivingBase) mop.entityHit, shooter, thrower, this.fluid);
 				}
 				else if (mop.typeOfHit == MovingObjectType.BLOCK)
 				{
-					// TODO gamerforEA code start
 					if (this.fake.cantBreak(mop.blockX, mop.blockY, mop.blockZ))
 						return;
-					// TODO gamerforEA code end
 
 					effect.applyToBlock(this.worldObj, mop, shooter, thrower, this.fluid);
 				}
 			}
 			else if (mop.entityHit != null && this.getFluid().getTemperature() > 500)
 			{
-				// TODO gamerforEA code start
 				if (this.fake.cantDamage(mop.entityHit))
 					return;
-				// TODO gamerforEA code end
 
 				int tempDiff = this.getFluid().getTemperature() - 300;
 				int damage = Math.abs(tempDiff) / 500;
@@ -166,10 +156,8 @@ public class EntityChemthrowerShot extends EntityIEProjectile
 				int f = this.isBurning() ? this.fire : fire ? 3 : 0;
 				if (f > 0)
 				{
-					// TODO gamerforEA code start
 					if (this.fake.cantDamage(mop.entityHit))
 						return;
-					// TODO gamerforEA code end
 
 					mop.entityHit.setFire(f);
 					if (mop.entityHit.attackEntityFrom(DamageSource.inFire, 2))

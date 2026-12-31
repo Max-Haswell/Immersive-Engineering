@@ -37,13 +37,6 @@ public class TileEntityThermoelectricGen extends TileEntityIEBase implements IEn
 				{
 					int temp0 = this.getTemperature(x1, y1, z1);
 
-					/* TODO gamerforEA code replace, old code:
-					int temp1 = this.getTemperature(x2, y2, z2);
-					if (temp0 > -1 && temp1 > -1)
-					{
-						int diff = Math.abs(temp0 - temp1);
-						energy += (int) (Math.sqrt(diff) / 2 * Config.getDouble("thermoelectric_output"));
-					} */
 					if (temp0 > -1)
 					{
 						int temp1 = this.getTemperature(x2, y2, z2);
@@ -53,7 +46,6 @@ public class TileEntityThermoelectricGen extends TileEntityIEBase implements IEn
 							energy += (int) (Math.sqrt(diff) / 2 * Config.getDouble("thermoelectric_output"));
 						}
 					}
-					// TODO gamerforEA code end
 				}
 			}
 			this.outputEnergy(energy);
@@ -88,19 +80,13 @@ public class TileEntityThermoelectricGen extends TileEntityIEBase implements IEn
 			else if (b.getMaterial().equals(Material.lava))
 				f = FluidRegistry.LAVA;
 
-		// TODO gamerforEA code start
 		if (f == null)
 			return null;
-		// TODO gamerforEA code end
 
 		if (b instanceof IFluidBlock && !((IFluidBlock) b).canDrain(this.worldObj, x, y, z))
 			return null;
 		if (b instanceof BlockStaticLiquid && this.worldObj.getBlockMetadata(x, y, z) != 0)
 			return null;
-
-		/* TODO gamerforEA code clear:
-		if (f == null)
-			return null; */
 
 		return f;
 	}

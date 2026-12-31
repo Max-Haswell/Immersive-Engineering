@@ -20,9 +20,7 @@ public class EntityRailgunShot extends EntityIEProjectile
 	static final int dataMarker_ammo = 13;
 	private RailgunHandler.RailgunProjectileProperties ammoProperties;
 
-	// TODO gamerforEA code start
 	public final FakePlayerContainer fake = new FakePlayerContainerEntity(ModUtils.profile, this);
-	// TODO gamerforEA code end
 
 	public EntityRailgunShot(World world)
 	{
@@ -45,10 +43,8 @@ public class EntityRailgunShot extends EntityIEProjectile
 		this.ammo = ammo;
 		this.setAmmoSynced();
 
-		// TODO gamerforEA code start
 		if (living instanceof EntityPlayer)
 			this.fake.setRealPlayer((EntityPlayer) living);
-		// TODO gamerforEA code end
 	}
 
 	@Override
@@ -114,10 +110,8 @@ public class EntityRailgunShot extends EntityIEProjectile
 				if (this.getAmmoProperties() != null)
 					if (!this.getAmmoProperties().overrideHitEntity(mop.entityHit, this.getShooter()))
 					{
-						// TODO gamerforEA code start
 						if (this.fake.cantDamage(mop.entityHit))
 							return;
-						// TODO gamerforEA code end
 
 						mop.entityHit.attackEntityFrom(IEDamageSources.causeRailgunDamage(this, this.getShooter()), (float) (this.getAmmoProperties().damage * Config.getDouble("railgun_damage_multiplier")));
 					}
@@ -141,9 +135,7 @@ public class EntityRailgunShot extends EntityIEProjectile
 		if (this.ammo != null)
 			nbt.setTag("ammo", this.ammo.writeToNBT(new NBTTagCompound()));
 
-		// TODO gamerforEA code start
 		this.fake.writeToNBT(nbt);
-		// TODO gamerforEA code end
 	}
 
 	@Override
@@ -152,8 +144,6 @@ public class EntityRailgunShot extends EntityIEProjectile
 		super.readEntityFromNBT(nbt);
 		this.ammo = ItemStack.loadItemStackFromNBT(nbt.getCompoundTag("ammo"));
 
-		// TODO gamerforEA code start
 		this.fake.readFromNBT(nbt);
-		// TODO gamerforEA code end
 	}
 }

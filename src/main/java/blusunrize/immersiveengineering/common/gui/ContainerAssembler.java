@@ -13,12 +13,10 @@ public class ContainerAssembler extends Container
 	TileEntityAssembler tile;
 	int slotCount;
 
-	// TODO gamerforEA code start
 	public TileEntityAssembler getTile()
 	{
 		return this.tile;
 	}
-	// TODO gamerforEA code end
 
 	public ContainerAssembler(InventoryPlayer inventoryPlayer, TileEntityAssembler tile)
 	{

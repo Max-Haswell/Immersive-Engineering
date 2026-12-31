@@ -17,9 +17,7 @@ public class ContainerModWorkbench extends Container
 	public TileEntityModWorkbench tile;
 	public InventoryPlayer inventoryPlayer;
 
-	// TODO gamerforEA code start
 	private final boolean needClose;
-	// TODO gamerforEA code end
 
 	public ContainerModWorkbench(InventoryPlayer inventoryPlayer, TileEntityModWorkbench tile)
 	{
@@ -27,7 +25,6 @@ public class ContainerModWorkbench extends Container
 		this.tile = tile;
 		this.rebindSlots();
 
-		// TODO gamerforEA code start
 		if (tile != null)
 		{
 			this.needClose = this.tile.isOpened;
@@ -35,10 +32,8 @@ public class ContainerModWorkbench extends Container
 		}
 		else
 			this.needClose = false;
-		// TODO gamerforEA code end
 	}
 
-	// TODO gamerforEA code start
 	@Override
 	public void onContainerClosed(EntityPlayer player)
 	{
@@ -46,7 +41,6 @@ public class ContainerModWorkbench extends Container
 			this.tile.isOpened = false;
 		super.onContainerClosed(player);
 	}
-	// TODO gamerforEA code end
 
 	private void bindPlayerInv(InventoryPlayer inventoryPlayer)
 	{
@@ -94,10 +88,8 @@ public class ContainerModWorkbench extends Container
 	@Override
 	public boolean canInteractWith(EntityPlayer p_75145_1_)
 	{
-		// TODO gamerforEA code start
 		if (this.needClose)
 			return false;
-		// TODO gamerforEA code end
 
 		return this.tile.isUseableByPlayer(p_75145_1_);
 	}

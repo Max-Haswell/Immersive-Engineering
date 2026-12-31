@@ -55,16 +55,7 @@ public class MessageTileSync implements IMessage
 		@Override
 		public IMessage onMessage(MessageTileSync message, MessageContext ctx)
 		{
-			/* TODO gamerforEA code replace, old code:
-			World world = DimensionManager.getWorld(message.dimension);
-			if (world != null)
-			{
-				TileEntity tile = world.getTileEntity(message.x, message.y, message.z);
-				if (tile instanceof TileEntityIEBase)
-					((TileEntityIEBase) tile).receiveMessageFromClient(message.nbt);
-			} */
 			NetworkMessageHandler.handleTileSync(ctx.getServerHandler().playerEntity, message.x, message.y, message.z, message.dimension, message.nbt);
-			// TODO gamerforEA code end
 
 			return null;
 		}

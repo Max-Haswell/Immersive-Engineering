@@ -35,13 +35,11 @@ public class EntityWolfpackShot extends EntityRevolvershotHoming
 	{
 		if (!this.worldObj.isRemote && mop.entityHit != null)
 		{
-			// TODO gamerforEA code start
 			if (this.fake.cantDamage(mop.entityHit))
 			{
 				this.setDead();
 				return;
 			}
-			// TODO gamerforEA code end
 
 			if (mop.entityHit.hurtResistantTime > 0)
 				mop.entityHit.hurtResistantTime = 0;

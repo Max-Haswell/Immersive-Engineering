@@ -18,7 +18,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import static blusunrize.immersiveengineering.api.ApiUtils.*;
 import static java.util.Collections.newSetFromMap;
 
-// TODO gamerforEA small optimizations
 public class ImmersiveNetHandler
 {
 	public static ImmersiveNetHandler INSTANCE;
@@ -27,7 +26,6 @@ public class ImmersiveNetHandler
 	public ConcurrentHashMap<Integer, ConcurrentHashMap<Connection, Integer>> transferPerTick = new ConcurrentHashMap<>();
 	public ConcurrentHashMap<DimensionBlockPos, IICProxy> proxies = new ConcurrentHashMap<>();
 
-	// TODO gamerforEA code start
 	static
 	{
 		init();
@@ -38,7 +36,6 @@ public class ImmersiveNetHandler
 		if (INSTANCE == null)
 			INSTANCE = new ImmersiveNetHandler();
 	}
-	// TODO gamerforEA code end
 
 	private ConcurrentHashMap<ChunkCoordinates, Set<Connection>> getMultimap(int dimension)
 	{
@@ -145,19 +142,9 @@ public class ImmersiveNetHandler
 
 	public Set<Integer> getRelevantDimensions()
 	{
-		return this.directConnections.keySet();//TODO This will break on Java8. Remember to ask cobra >_>
+		return this.directConnections.keySet();
 	}
 
-	/* TODO gamerforEA code replace, old code:
-	public Collection<Connection> getAllConnections(World world)
-	{
-		Set<Connection> ret = newSetFromMap(new ConcurrentHashMap<>());
-		for (Set<Connection> conlist : this.getMultimap(world.provider.dimensionId).values())
-		{
-			ret.addAll(conlist);
-		}
-		return ret;
-	} */
 	public Collection<Connection> getAllConnections(World world)
 	{
 		return this.getAllConnections(world.provider.dimensionId);
@@ -172,7 +159,6 @@ public class ImmersiveNetHandler
 		}
 		return ret;
 	}
-	// TODO gamerforEA code end
 
 	public synchronized Set<Connection> getConnections(World world, ChunkCoordinates node)
 	{

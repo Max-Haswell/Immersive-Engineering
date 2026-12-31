@@ -5,6 +5,7 @@ import blusunrize.immersiveengineering.api.crafting.MetalPressRecipe;
 import blusunrize.immersiveengineering.common.Config;
 import blusunrize.immersiveengineering.common.IEContent;
 import blusunrize.immersiveengineering.common.blocks.multiblocks.MultiblockMetalPress;
+import blusunrize.immersiveengineering.common.util.IELogger;
 import blusunrize.immersiveengineering.common.util.Utils;
 import cofh.api.energy.EnergyStorage;
 import cofh.api.energy.IEnergyReceiver;
@@ -63,7 +64,7 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 		}
 		catch (Exception e)
 		{
-			e.printStackTrace();
+			IELogger.error("Error reading metal press structure manual: " + e);
 		}
 		return s != null ? s.copy() : null;
 	}
@@ -559,9 +560,7 @@ public class TileEntityMetalPress extends TileEntityMultiblockPart implements IS
 
 			int rec = master.energyStorage.receiveEnergy(maxReceive, simulate);
 
-			// TODO gamerforEA code start
 			if (rec > 0)
-				// TODO gamerforEA code end
 				master.markDirty();
 
 			if (rec > 0)

@@ -269,7 +269,6 @@ public class BlockWoodenDevices extends BlockIEBase implements IPostBlock, IAqua
 					tile = (TileEntityModWorkbench) tileEntityModWorkbench;
 			}
 
-			// TODO gamerforEA add condition [2]
 			if (!world.isRemote && !tile.isOpened)
 				player.openGui(ImmersiveEngineering.instance, Lib.GUIID_Workbench, world, tile.xCoord, tile.yCoord, tile.zCoord);
 			return true;
