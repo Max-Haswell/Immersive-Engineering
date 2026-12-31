@@ -4,6 +4,12 @@ on:
   workflow_dispatch:
     branches:
       - arena/9bb7b670-immersive-engineering
+    inputs:
+      tag:
+        description: 'Release tag to upload assets to'
+        required: true
+        default: 'v1'
+        type: string
 
 jobs:
   upload:
@@ -17,7 +23,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload v1 \
+          gh release upload "${{ inputs.tag }}" \
             --repo "${{ github.repository }}" \
             --clobber \
             releases/ImmersiveEngineering-0.7.7-client.jar \
@@ -27,4 +33,4 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1 --repo "${{ github.repository }}" --json assets --jq '.assets[].name'
+          gh release view "${{ inputs.tag }}" --repo "${{ github.repository }}" --json assets --jq '.assets[].name'
