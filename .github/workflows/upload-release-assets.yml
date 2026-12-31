@@ -1,0 +1,30 @@
+name: upload-release-assets
+
+on:
+  workflow_dispatch:
+    branches:
+      - arena/9bb7b670-immersive-engineering
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload v1 \
+            --repo "${{ github.repository }}" \
+            --clobber \
+            releases/ImmersiveEngineering-0.7.7-client.jar \
+            releases/ImmersiveEngineering-0.7.7-server.jar
+
+      - name: Verify
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1 --repo "${{ github.repository }}" --json assets --jq '.assets[].name'
