@@ -92,10 +92,21 @@ public class TileEntityCokeOven extends TileEntityMultiblockPart implements ISid
 					if(recipe!=null)
 					{
 						this.decrStackSize(0, 1);
+						// Clamp to the remaining capacity: the output slot could have been changed via the GUI
+						// while the process was running (getRecipe() only validated it at start)
+						int outSize = Math.min(recipe.output.copy().stackSize, getInventoryStackLimit() - (inventory[1]==null?0:inventory[1].stackSize));
+						// Only add if the slot is empty or holds the same item: the GUI could have changed
+						// the slot while the process was running (getRecipe() only validated it at start)
 						if(inventory[1]!=null)
-							inventory[1].stackSize+=recipe.output.copy().stackSize;
-						else if(inventory[1]==null)
+						{
+							if(OreDictionary.itemMatches(inventory[1], recipe.output, true))
+								inventory[1].stackSize+=outSize;
+						}
+						else if(outSize>0)
+						{
 							inventory[1] = recipe.output.copy();
+							inventory[1].stackSize = outSize;
+						}
 						this.tank.fill(new FluidStack(IEContent.fluidCreosote,recipe.creosoteOutput), true);
 					}
 					processMax=0;

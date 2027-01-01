@@ -84,17 +84,34 @@ public class TileEntityBlastFurnace extends TileEntityMultiblockPart implements 
 						if(recipe!=null)
 						{
 							this.decrStackSize(0, recipe.input instanceof ItemStack?((ItemStack)recipe.input).stackSize:1);
-							if(inventory[2]!=null)
-								inventory[2].stackSize+=recipe.output.copy().stackSize;
-							else
-								inventory[2] = recipe.output.copy();
-							if (recipe.slag!=null)
+						// Clamp to remaining capacity and only merge same items: the output slots could have
+						// been changed via the GUI while the process was running (getRecipe() only validated
+						// them at start)
+						int outSize = Math.min(recipe.output.copy().stackSize, getInventoryStackLimit() - (inventory[2]==null?0:inventory[2].stackSize));
+						if(inventory[2]!=null)
+						{
+							if(OreDictionary.itemMatches(inventory[2], recipe.output, true))
+								inventory[2].stackSize+=outSize;
+						}
+						else if(outSize>0)
+						{
+							inventory[2] = recipe.output.copy();
+							inventory[2].stackSize = outSize;
+						}
+						if (recipe.slag!=null)
+						{
+							int slagSize = Math.min(recipe.slag.copy().stackSize, getInventoryStackLimit() - (inventory[3]==null?0:inventory[3].stackSize));
+							if(inventory[3]!=null)
 							{
-								if(inventory[3]!=null)
-									inventory[3].stackSize+=recipe.slag.copy().stackSize;
-								else
-									inventory[3] = recipe.slag.copy();
+								if(OreDictionary.itemMatches(inventory[3], recipe.slag, true))
+									inventory[3].stackSize+=slagSize;
 							}
+							else if(slagSize>0)
+							{
+								inventory[3] = recipe.slag.copy();
+								inventory[3].stackSize = slagSize;
+							}
+						}
 						}
 						processMax=0;
 						active=false;
