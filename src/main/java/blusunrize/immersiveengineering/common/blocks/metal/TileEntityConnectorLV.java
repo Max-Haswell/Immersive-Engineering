@@ -156,7 +156,10 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 		super.readCustomNBT(nbt, descPacket);
 		this.facing = nbt.getInteger("facing");
 		this.lastTransfer = nbt.getLong("lastTransfer");
-		this.energyStored = nbt.getInteger("stored");
+		// Guard against corrupted saves: clamp stored energy to [0, maxInput]
+		int maxInput = this.getMaxInput();
+		int stored = nbt.getInteger("stored");
+		this.energyStored = Math.max(0, Math.min(maxInput, stored));
 	}
 
 	@Override
@@ -381,7 +384,9 @@ public class TileEntityConnectorLV extends TileEntityImmersiveConnectable implem
 	public double injectEnergy(ForgeDirection directionFrom, double amount, double voltage)
 	{
 		int rf = ModCompatability.convertEUtoRF(amount);
-		int r = Math.min(this.getMaxInput() - this.energyStored, rf);
+		// Clamp to [0, maxInput - energyStored]: if energyStored exceeds the limit (e.g. from a corrupted save),
+		// the raw difference would be negative and would drain energy instead of charging it.
+		int r = Math.max(0, Math.min(this.getMaxInput() - this.energyStored, rf));
 		this.energyStored += r;
 		double eu = ModCompatability.convertRFtoEU(r, this.getIC2Tier());
 		return amount - eu;
