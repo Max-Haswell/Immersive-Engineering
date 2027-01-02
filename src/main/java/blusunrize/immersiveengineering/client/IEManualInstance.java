@@ -1,5 +1,6 @@
 package blusunrize.immersiveengineering.client;
 import blusunrize.immersiveengineering.common.util.IELogger;
+import blusunrize.immersiveengineering.common.util.Fields;
 
 import java.util.LinkedHashSet;
 
@@ -22,8 +23,18 @@ public class IEManualInstance extends ManualInstance
 	{
 		super(new FontRenderer(ClientUtils.mc().gameSettings, new ResourceLocation("textures/font/ascii.png"), ClientUtils.mc().renderEngine, false), "immersiveengineering:textures/gui/manual.png");
 		
-		this.fontRenderer.colorCode[0+6] = 0xf78034;
-		this.fontRenderer.colorCode[16+6] = 0x3e200d;
+		// FontRenderer.colorCode is private in the obfuscated runtime, so direct
+		// field access throws IllegalAccessError on GTNH. Set it via reflection.
+		int[] colorCode = (int[])Fields.get(this.fontRenderer, FontRenderer.class, "field_78285_g", "colorCode");
+		if (colorCode != null)
+		{
+			colorCode[0 + 6] = 0xf78034;
+			colorCode[16 + 6] = 0x3e200d;
+		}
+		else
+		{
+			IELogger.error("Could not access FontRenderer colorCode via reflection");
+		}
 		if (Minecraft.getMinecraft().gameSettings.language != null)
 		{
 			this.fontRenderer.setUnicodeFlag(ClientUtils.mc().getLanguageManager().isCurrentLocaleUnicode());

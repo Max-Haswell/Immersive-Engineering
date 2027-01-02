@@ -33,6 +33,7 @@ import blusunrize.immersiveengineering.common.items.ItemDrill;
 import blusunrize.immersiveengineering.common.items.ItemRevolver;
 import blusunrize.immersiveengineering.common.items.ItemSkyhook;
 import blusunrize.immersiveengineering.common.util.IELogger;
+import blusunrize.immersiveengineering.common.util.Fields;
 import blusunrize.immersiveengineering.common.util.ItemNBTHelper;
 import blusunrize.immersiveengineering.common.util.Lib;
 import blusunrize.immersiveengineering.common.util.SkylineHelper;
@@ -55,6 +56,7 @@ import net.minecraft.client.renderer.RenderGlobal;
 import net.minecraft.client.renderer.RenderHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.entity.RenderItem;
+import net.minecraft.client.renderer.entity.RendererLivingEntity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -877,7 +879,8 @@ public class ClientEventHandler
 	{
 		if(event.entity.getEntityData().hasKey("headshot"))
 		{
-			ModelBase model = event.renderer.mainModel;
+			// RendererLivingEntity.mainModel is protected; access via reflection.
+			ModelBase model = (ModelBase)Fields.get(event.renderer, RendererLivingEntity.class, "field_77045_g", "mainModel");
 			if(model instanceof ModelBiped)
 				((ModelBiped)model).bipedHead.showModel=false;
 			else if(model instanceof ModelVillager)
@@ -895,7 +898,8 @@ public class ClientEventHandler
 	{
 		if(event.entity.getEntityData().hasKey("headshot"))
 		{
-			ModelBase model = event.renderer.mainModel;
+			// RendererLivingEntity.mainModel is protected; access via reflection.
+			ModelBase model = (ModelBase)Fields.get(event.renderer, RendererLivingEntity.class, "field_77045_g", "mainModel");
 			if(model instanceof ModelBiped)
 				((ModelBiped)model).bipedHead.showModel=true;
 			else if(model instanceof ModelVillager)

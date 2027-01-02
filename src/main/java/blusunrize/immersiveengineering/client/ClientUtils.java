@@ -15,6 +15,7 @@ import blusunrize.immersiveengineering.api.energy.ImmersiveNetHandler;
 import blusunrize.immersiveengineering.api.energy.ImmersiveNetHandler.Connection;
 import blusunrize.immersiveengineering.client.render.TileRenderIE;
 import blusunrize.immersiveengineering.common.util.IESound;
+import blusunrize.immersiveengineering.common.util.Fields;
 import blusunrize.immersiveengineering.common.util.Utils;
 import blusunrize.immersiveengineering.common.util.chickenbones.Matrix4;
 import codechicken.lib.gui.GuiDraw;
@@ -353,7 +354,8 @@ public class ClientUtils
 	}
 	public static Timer timer()
 	{
-		return mc().timer;
+		// Minecraft.timer is private in the obfuscated runtime; access via reflection.
+		return (Timer)Fields.get(mc(), Minecraft.class, "field_71428_T", "timer");
 	}
 
 	public static String getResourceNameForItemStack(ItemStack stack)
@@ -422,10 +424,11 @@ public class ClientUtils
 		for(int i=0; i<newRenderers.length; i++)
 			if(oldRenderers[i]!=null)
 			{
-				newRenderers[i] = new ModelRenderer(model, oldRenderers[i].boxName);
-				int toX = oldRenderers[i].textureOffsetX;
-				int toY = oldRenderers[i].textureOffsetY;
-				newRenderers[i].setTextureOffset(toX,toY);
+			newRenderers[i] = new ModelRenderer(model, oldRenderers[i].boxName);
+			// textureOffsetX/Y are private in the obfuscated runtime; read via reflection.
+			int toX = (Integer)Fields.get(oldRenderers[i], ModelRenderer.class, "field_78803_o", "textureOffsetX");
+			int toY = (Integer)Fields.get(oldRenderers[i], ModelRenderer.class, "field_78813_p", "textureOffsetY");
+			newRenderers[i].setTextureOffset(toX,toY);
 				newRenderers[i].mirror = oldRenderers[i].mirror;
 				ArrayList<ModelBox> newCubes = new ArrayList<ModelBox>();
 				for(ModelBox cube :  (List<ModelBox>)oldRenderers[i].cubeList)

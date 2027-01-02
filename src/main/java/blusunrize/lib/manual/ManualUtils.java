@@ -12,6 +12,7 @@ import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
 import blusunrize.immersiveengineering.common.util.IELogger;
+import blusunrize.immersiveengineering.common.util.Fields;
 import blusunrize.lib.manual.ManualPages.PositionedItemStack;
 import cpw.mods.fml.relauncher.ReflectionHelper;
 import net.minecraft.client.Minecraft;
@@ -121,19 +122,20 @@ public class ManualUtils
 	public static void drawSplitString(FontRenderer fontRenderer, String string, int x, int y, int width, int colour)
 	{
 		fontRenderer.resetStyles();
-		fontRenderer.textColor = colour;
+		// FontRenderer.textColor is private in the obfuscated runtime; access via reflection.
+		Fields.set(fontRenderer, FontRenderer.class, "field_78304_r", "textColor", Integer.valueOf(colour));
 		List list = fontRenderer.listFormattedStringToWidth(string, width);
 		FloatBuffer currentGLColor = BufferUtils.createFloatBuffer(16);
 		for(Iterator iterator = list.iterator(); iterator.hasNext(); y += fontRenderer.FONT_HEIGHT)
 		{
 			String next = (String)iterator.next();
-			int currentColour = fontRenderer.textColor;
+			int currentColour = (Integer)Fields.get(fontRenderer, FontRenderer.class, "field_78304_r", "textColor");
 			GL11.glGetFloat(GL11.GL_CURRENT_COLOR, currentGLColor);
 			//Resetting colour if GL colour differs from textColor
 			//that case happens because the formatting reset does not reset textColor
 			if(!(currentGLColor.get(0)==(currentColour>>16&255)/255f && currentGLColor.get(1)==(currentColour>>8&255)/255f && currentGLColor.get(2)==(currentColour&255)/255f))
-				fontRenderer.textColor = colour;
-			fontRenderer.drawString(next, x, y, fontRenderer.textColor, false);
+				Fields.set(fontRenderer, FontRenderer.class, "field_78304_r", "textColor", Integer.valueOf(colour));
+			fontRenderer.drawString(next, x, y, (Integer)Fields.get(fontRenderer, FontRenderer.class, "field_78304_r", "textColor"), false);
 		}
 	}
 

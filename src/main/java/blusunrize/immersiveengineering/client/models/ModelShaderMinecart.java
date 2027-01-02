@@ -11,6 +11,7 @@ import blusunrize.immersiveengineering.api.shader.ShaderCase;
 import blusunrize.immersiveengineering.api.shader.ShaderCaseMinecart;
 import blusunrize.immersiveengineering.client.ClientEventHandler;
 import blusunrize.immersiveengineering.client.ClientUtils;
+import blusunrize.immersiveengineering.common.util.Fields;
 import net.minecraft.client.model.ModelBox;
 import net.minecraft.client.model.ModelMinecart;
 import net.minecraft.client.model.ModelRenderer;
@@ -129,10 +130,16 @@ public class ModelShaderMinecart extends ModelMinecart
 		modelRemapped.textureHeight = ClientEventHandler.itemSheetHeight;
 		for(ModelRenderer mr : modelRemapped.sideModels)
 			if(mr!=null)
-				mr.setTextureOffset(mr.textureOffsetX+ox, mr.textureOffsetX+oy);
+			{
+				int offX = (Integer)Fields.get(mr, ModelRenderer.class, "field_78803_o", "textureOffsetX");
+				mr.setTextureOffset(offX+ox, offX+oy);
+			}
 		for(ModelRenderer mr : modelRemapped.sideModelsMirrored)
 			if(mr!=null)
-				mr.setTextureOffset(mr.textureOffsetX+ox, mr.textureOffsetX+oy);
+			{
+				int offX = (Integer)Fields.get(mr, ModelRenderer.class, "field_78803_o", "textureOffsetX");
+				mr.setTextureOffset(offX+ox, offX+oy);
+			}
 		modelRemapped.sideModels = ClientUtils.copyModelRenderers(modelRemapped, modelRemapped.sideModels);
 		modelRemapped.sideModelsMirrored = ClientUtils.copyModelRenderers(modelRemapped, modelRemapped.sideModelsMirrored);
 		remappedModels.put(icon, modelRemapped);
