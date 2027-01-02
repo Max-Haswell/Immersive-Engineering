@@ -66,22 +66,25 @@ def parse_mappings(path):
                 c, d = parts[2].rsplit('/', 1)
                 fd[(a, b)] = (c, d)
             elif kind == 'MD':
-                # Format: "MD: cls/name (desc) cls/name (desc)".  The right
-                # side starts with a class path (net/... for MC), so split on
-                # the space before it.  Descriptors may contain ')', so parse
-                # each side as: head = before the " (" that starts the desc.
+                # Format: "MD: cls/name (desc) cls/name (desc)".  JVM
+                # descriptors never contain spaces, so splitting the payload
+                # on whitespace yields exactly four tokens:
+                #   [left_class/name, "(desc)", right_class/name, "(desc)"]
+                # (the old " net/" split only matched refs to net/minecraft/*
+                # and silently dropped every declared member of the mod, whose
+                # both sides are blusunrize/...).
                 rest = line.split(None, 1)[1]
-                try:
-                    sep = rest.index(' net/')
-                except ValueError:
+                toks = rest.split()
+                if len(toks) != 4:
                     continue
-                left, right = rest[:sep], rest[sep + 1:]
-                lp = left.index(' (')
-                rp = right.index(' (')
-                lhead = left[:lp]
-                ldesc = left[lp + 2:-1]        # strip wrapping " (" and trailing ")"
-                rhead = right[:rp]
-                rdesc = right[rp + 2:-1]
+                lhead, ldesc_tok, rhead, rdesc_tok = toks
+                # ldesc_tok is "(desc)" — strip the wrapping parens
+                if not (ldesc_tok.startswith('(') and ldesc_tok.endswith(')')):
+                    continue
+                ldesc = ldesc_tok[1:-1]
+                if not (rdesc_tok.startswith('(') and rdesc_tok.endswith(')')):
+                    continue
+                rdesc = rdesc_tok[1:-1]
                 lclass, lname = lhead.rsplit('/', 1)
                 rclass, rname = rhead.rsplit('/', 1)
                 md[(lclass, lname, ldesc)] = (rclass, rname, rdesc)
