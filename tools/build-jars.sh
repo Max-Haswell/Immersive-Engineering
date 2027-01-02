@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # ============================================================================
-# Immersive Engineering 8.0.0 — reproducible jar build (no Gradle needed)
+# Immersive Engineering — reproducible jar build (no Gradle needed)
 #
 # Assembles the two release artifacts:
-#   build/ImmersiveEngineering-8.0.0.jar      (client — no EventHelper dep)
-#   build/ImmersiveEngineering-8.0.0-server.jar (server — requires EventHelper)
+#   build/ImmersiveEngineering-<VERSION>.jar      (client — no EventHelper dep)
+#   build/ImmersiveEngineering-<VERSION>-server.jar (server — requires EventHelper)
+# Version is read from tools/package-jars.py (VERSION variable), kept in sync
+# with build.gradle and mcmod.info.
 #
 # Pipeline:
 #   1. Build compile-time stubs.jar from lib/stubs (mods whose jars are not
@@ -39,7 +41,7 @@ ECJ_MAIN="org.eclipse.jdt.internal.compiler.batch.Main"
 WORK="${WORK:-/tmp/iebuild}"
 mkdir -p "$WORK/out" "$WORK/stubs-out" build
 
-echo "==> [1/4] Compiling compile-time stubs"
+echo "==> [1/5] Compiling compile-time stubs"
 find lib/stubs -name '*.java' > "$WORK/stubs-sources.txt"
 "$JAVA_BIN" -cp "$ECJ_JAR" "$ECJ_MAIN" \
     -source 1.8 -target 1.8 -encoding UTF-8 \
@@ -56,14 +58,14 @@ with zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as z:
 print('    stubs.jar:', os.path.getsize(dst), 'bytes')
 PY
 
-echo "==> [2/4] Building forge-bin-public.jar (visibility patch)"
+echo "==> [2/5] Building forge-bin-public.jar (visibility patch)"
 if [ ! -f lib/forge-bin-public.jar ] || [ lib/forge-bin.jar -nt lib/forge-bin-public.jar ]; then
     python3 tools/patch-forge-visibility.py
 else
     echo "    already up to date"
 fi
 
-echo "==> [3/4] Compiling client sources (ECJ)"
+echo "==> [3/5] Compiling client sources (ECJ)"
 find src/main/java -name '*.java' > "$WORK/client-sources.txt"
 CP="lib/forge-bin-public.jar:lib/stubs/stubs.jar:lib/AquaTweaks-1.7.10-1.0-dev.jar"
 CP="$CP:lib/compat/CoFHCore.jar:lib/compat/NotEnoughItems.jar:lib/compat/CodeChickenLib.jar"
@@ -82,11 +84,15 @@ echo "==> [4/5] Packaging jars"
 python3 tools/package-jars.py "$WORK/out" build/
 
 echo "==> [5/5] Reobfuscating jars to SRG names"
+# derive the current version from package-jars.py so the jar names stay in
+# sync with the version bump (build.gradle / mcmod.info / package-jars.py)
+VERSION=$(python3 -c "import re;print(re.search(r'VERSION\s*=\s*\"([^\"]+)\"', open('tools/package-jars.py').read()).group(1))")
+echo "    version: $VERSION"
 python3 tools/build_srg_from_pair.py \
     lib/ImmersiveEngineering-0.7.7-dev.jar \
     lib/ImmersiveEngineering-0.7.7.jar \
     "$WORK/ie-diff.srg"
-for jar in build/ImmersiveEngineering-8.0.0.jar build/ImmersiveEngineering-8.0.0-server.jar; do
+for jar in build/ImmersiveEngineering-$VERSION.jar build/ImmersiveEngineering-$VERSION-server.jar; do
     base=$(basename "$jar")
     python3 tools/merge_csv_mapping.py \
         "$WORK/ie-diff.srg" "$jar" lib/ImmersiveEngineering-0.7.7.jar \
@@ -99,4 +105,4 @@ done
 
 echo
 echo "==> Done:"
-ls -la build/ImmersiveEngineering-8.0.0.jar build/ImmersiveEngineering-8.0.0-server.jar
+ls -la build/ImmersiveEngineering-$VERSION.jar build/ImmersiveEngineering-$VERSION-server.jar
