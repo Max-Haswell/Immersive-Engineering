@@ -6,7 +6,7 @@ package powercrystals.minefactoryreloaded.api;
  */
 public class FactoryRegistry
 {
-    public static void sendMessage(String message, Object... args)
+    public static void sendMessage(String message, Object args)
     {
     }
 }
