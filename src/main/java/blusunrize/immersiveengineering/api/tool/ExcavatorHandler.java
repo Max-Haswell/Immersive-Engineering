@@ -169,6 +169,25 @@ public class ExcavatorHandler
 			return this;
 		}
 
+		// MineralMix instances are used as HashMap keys (mineralList, network sync).
+		// The mix name is the unique identifier, so equality and hash must be based on it,
+		// otherwise distinct instances with the same name would never match in a map.
+		@Override
+		public int hashCode()
+		{
+			return name != null ? name.hashCode() : 0;
+		}
+		@Override
+		public boolean equals(Object o)
+		{
+			if(this==o)
+				return true;
+			if(!(o instanceof MineralMix))
+				return false;
+			MineralMix other = (MineralMix)o;
+			return name != null ? name.equals(other.name) : other.name == null;
+		}
+
 		public void recalculateChances()
 		{
 			double chanceSum = 0;

@@ -7,7 +7,9 @@ public class ModCompatability
 {
 	public static double convertRFtoEU(int rf, int maxTier)
 	{
-		return rf/(double)Config.getInt("euConversion");
+		// Guard against a zero EU conversion rate in the config (division by zero)
+		int euConversion = Config.getInt("euConversion");
+		return euConversion>0 ? rf/(double)euConversion : 0;
 	}
 	public static int convertEUtoRF(double eu)
 	{

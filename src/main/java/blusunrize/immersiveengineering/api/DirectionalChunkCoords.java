@@ -30,6 +30,39 @@ public class DirectionalChunkCoords extends ChunkCoordinates
 		return "DirectionalChunkCoords{x=" + this.posX + ", y=" + this.posY + ", z=" + this.posZ + ", direction=" + this.direction.toString() + "}";
 	}
 
+	@Override
+	public int hashCode()
+	{
+		final int prime = 31;
+		int result = 1;
+		result = prime * result + ((direction == null) ? 0 : direction.hashCode());
+		result = prime * result + posX;
+		result = prime * result + posY;
+		result = prime * result + posZ;
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object obj)
+	{
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		DirectionalChunkCoords other = (DirectionalChunkCoords) obj;
+		if (direction != other.direction)
+			return false;
+		if (posX != other.posX)
+			return false;
+		if (posY != other.posY)
+			return false;
+		if (posZ != other.posZ)
+			return false;
+		return true;
+	}
+
 	public TileEntity getTile(World world)
 	{
 		return world.getTileEntity(posX, posY, posZ);

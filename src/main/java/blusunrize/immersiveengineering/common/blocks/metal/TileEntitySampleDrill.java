@@ -47,7 +47,9 @@ public class TileEntitySampleDrill extends TileEntityIEBase implements IEnergyRe
 	  */
 	public float getSampleProgress()
 	{
-		return process/(float)Config.getInt("coredrill_time");
+		// Guard against a zero evaluation time in the config (division by zero)
+		int time = Config.getInt("coredrill_time");
+		return time>0 ? process/(float)time : 0;
 	}
 	public boolean isSamplingFinished()
 	{
@@ -77,7 +79,11 @@ public class TileEntitySampleDrill extends TileEntityIEBase implements IEnergyRe
 		else if(info.mineralOverride==null && info.mineral==null)
 			return 0;
 		else
-			return (Config.getInt("excavator_depletion")-info.depletion)/(float)Config.getInt("excavator_depletion");
+		{
+			// Guard against a zero depletion limit in the config (division by zero)
+			int limit = Config.getInt("excavator_depletion");
+			return limit>0 ? (limit-info.depletion)/(float)limit : 0;
+		}
 	}
 
 	@Override
