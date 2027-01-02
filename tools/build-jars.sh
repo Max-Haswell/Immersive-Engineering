@@ -16,7 +16,15 @@
 #      unchanged.
 #   3. Compile all client sources with the Eclipse JDT compiler (ECJ) against
 #      forge-bin-public.jar + stubs.jar + the compat jars in lib/.
-#   4. Package client/server jars with the correct mcmod.info.
+#   4. Package client/server jars with the correct mcmod.info (MCP-named).
+#   5. Reobfuscate the packaged jars from MCP names to SRG names so they run
+#      on an obfuscated (SRG) Minecraft/Forge runtime. The MCP->SRG map is
+#      derived by diffing the known-good reference pair
+#      lib/ImmersiveEngineering-0.7.7-dev.jar (MCP) vs lib/ImmersiveEngineering-0.7.7.jar
+#      (SRG), then completed with the flat MCP->SRG CSVs in tools/mappings/
+#      for any Minecraft members the diff did not reference. Members that
+#      ForgeGradle deliberately keeps as MCP names (present as MCP-named refs
+#      in the reference SRG jar) are left untouched.
 # ============================================================================
 set -euo pipefail
 
@@ -70,8 +78,24 @@ rm -rf "$WORK/out" && mkdir -p "$WORK/out"
     @"$WORK/client-sources.txt"
 echo "    compiled: $(find "$WORK/out" -name '*.class' | wc -l) classes"
 
-echo "==> [4/4] Packaging jars"
+echo "==> [4/5] Packaging jars"
 python3 tools/package-jars.py "$WORK/out" build/
+
+echo "==> [5/5] Reobfuscating jars to SRG names"
+python3 tools/build_srg_from_pair.py \
+    lib/ImmersiveEngineering-0.7.7-dev.jar \
+    lib/ImmersiveEngineering-0.7.7.jar \
+    "$WORK/ie-diff.srg"
+for jar in build/ImmersiveEngineering-8.0.0.jar build/ImmersiveEngineering-8.0.0-server.jar; do
+    base=$(basename "$jar")
+    python3 tools/merge_csv_mapping.py \
+        "$WORK/ie-diff.srg" "$jar" lib/ImmersiveEngineering-0.7.7.jar \
+        tools/mappings/fields.csv tools/mappings/methods.csv \
+        "$WORK/ie-full-$base.srg"
+    python3 tools/reobfuscate.py "$jar" "$WORK/ie-full-$base.srg" "$WORK/reobf-$base"
+    mv "$WORK/reobf-$base" "$jar"
+    echo "    reobfuscated: $jar"
+done
 
 echo
 echo "==> Done:"
