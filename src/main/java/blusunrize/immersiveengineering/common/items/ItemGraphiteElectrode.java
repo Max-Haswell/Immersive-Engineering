@@ -53,7 +53,7 @@ public class ItemGraphiteElectrode extends ItemIEBase
 	@Override
 	public double getDurabilityForDisplay(ItemStack stack)
 	{
-		return ItemNBTHelper.getInt(stack, "graphDmg") / (double)electrodeMaxDamage;
+		return electrodeMaxDamage>0 ? ItemNBTHelper.getInt(stack, "graphDmg") / (double)electrodeMaxDamage : 0;
 	}
 	@Override
 	public int getMaxDamage(ItemStack stack)
