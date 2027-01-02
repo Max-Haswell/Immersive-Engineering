@@ -11,7 +11,7 @@ import os
 import sys
 import zipfile
 
-VERSION = "0.7.7"
+VERSION = "8.0.0"
 NAME = "ImmersiveEngineering"
 
 

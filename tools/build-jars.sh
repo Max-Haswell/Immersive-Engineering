@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # ============================================================================
-# Immersive Engineering 0.7.7 — reproducible jar build (no Gradle needed)
+# Immersive Engineering 8.0.0 — reproducible jar build (no Gradle needed)
 #
 # Assembles the two release artifacts:
-#   build/ImmersiveEngineering-0.7.7.jar      (client — no EventHelper dep)
-#   build/ImmersiveEngineering-0.7.7-server.jar (server — requires EventHelper)
+#   build/ImmersiveEngineering-8.0.0.jar      (client — no EventHelper dep)
+#   build/ImmersiveEngineering-8.0.0-server.jar (server — requires EventHelper)
 #
 # Pipeline:
 #   1. Build compile-time stubs.jar from lib/stubs (mods whose jars are not
@@ -75,4 +75,4 @@ python3 tools/package-jars.py "$WORK/out" build/
 
 echo
 echo "==> Done:"
-ls -la build/ImmersiveEngineering-0.7.7.jar build/ImmersiveEngineering-0.7.7-server.jar
+ls -la build/ImmersiveEngineering-8.0.0.jar build/ImmersiveEngineering-8.0.0-server.jar
