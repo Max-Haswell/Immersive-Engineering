@@ -26,8 +26,8 @@ jobs:
           gh release upload "${{ inputs.tag }}" \
             --repo "${{ github.repository }}" \
             --clobber \
-            releases/ImmersiveEngineering-0.7.7-client.jar \
-            releases/ImmersiveEngineering-0.7.7-server.jar
+            "releases/Immersive.Engineering-${{ inputs.tag }}-client.jar" \
+            "releases/Immersive.Engineering-${{ inputs.tag }}-server.jar"
 
       - name: Verify
         env:
