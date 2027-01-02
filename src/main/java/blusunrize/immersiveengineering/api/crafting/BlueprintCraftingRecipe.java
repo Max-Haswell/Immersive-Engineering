@@ -124,7 +124,9 @@ public class BlueprintCraftingRecipe
 		{
 			Object o = formInputIt.next();
 			int supplied = 0;
-			int req = o instanceof ItemStack?((ItemStack)o).stackSize: o instanceof ArrayList?((ItemStack)((ArrayList)o).get(0)).stackSize: 0;
+			int req = o instanceof ItemStack?((ItemStack)o).stackSize: o instanceof ArrayList && !((ArrayList)o).isEmpty()?((ItemStack)((ArrayList)o).get(0)).stackSize: 0;
+			if(req<=0)
+				continue;
 			Iterator<Entry<ItemStack, Integer>> queryIt = queryAmount.entrySet().iterator();
 			while(queryIt.hasNext())
 			{

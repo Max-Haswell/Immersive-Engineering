@@ -98,10 +98,12 @@ public class TileEntitySqueezer extends TileEntityMultiblockPart
 
 							if (recipe != null)
 							{
-								int recipeInputSize = recipe.input instanceof ItemStack ? ((ItemStack) recipe.input).stackSize : 1;
-								int outLimit = recipe.output == null ? 9 : (64 - (this.inventory[11] != null ? this.inventory[11].stackSize : 0)) / recipe.output.stackSize;
-								int fluidLimit = recipe.fluid == null ? 9 : (this.tank.getCapacity() - this.tank.getFluidAmount()) / recipe.fluid.amount;
-								int taken = Math.min(Math.min(inputs, stack.stackSize / recipeInputSize), Math.min(outLimit, fluidLimit));
+						int recipeInputSize = recipe.input instanceof ItemStack ? ((ItemStack) recipe.input).stackSize : 1;
+						if (recipeInputSize <= 0)
+							continue;
+						int outLimit = recipe.output == null || recipe.output.stackSize <= 0 ? 9 : (64 - (this.inventory[11] != null ? this.inventory[11].stackSize : 0)) / recipe.output.stackSize;
+						int fluidLimit = recipe.fluid == null || recipe.fluid.amount <= 0 ? 9 : (this.tank.getCapacity() - this.tank.getFluidAmount()) / recipe.fluid.amount;
+						int taken = Math.min(Math.min(inputs, stack.stackSize / recipeInputSize), Math.min(outLimit, fluidLimit));
 								//
 								if (taken > 0)
 								{
